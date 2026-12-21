@@ -75,7 +75,7 @@ describe("how Submit's acts reach Ask", () => {
       .filter((d) => (d as ActionDef).closedOk)
       .map((d) => (d as ActionDef).name)
       .filter((n) => /^(debrief|outcome|final_qa|response|placements|instruction|submission|extracted)_/.test(n));
-    expect(closedOk.sort()).toEqual(["debrief_edit", "debrief_mark_answer", "debrief_read_notes", "debrief_record", "outcome_record", "outcome_resolve_mismatch"]);
+    expect(closedOk.sort()).toEqual(["debrief_edit", "debrief_mark_answer", "debrief_read_notes", "debrief_record", "outcome_record", "outcome_resolve_mismatch", "submission_receipt_put_back", "submission_receipt_take_back"]);
   });
 });
 

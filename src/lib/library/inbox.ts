@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { liveReceipts, rfpsWithLiveReceipt } from "@/lib/export/receipts";
 import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
@@ -29,14 +30,26 @@ import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
-import { lastAppEdits, trueAsOf } from "./shipped";
+import { lastAppEditsExcept, pieceQuestion, trueAsOf } from "./shipped";
 import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
-import { heldMatches } from "./held-matches";
+import { heldMatches, inSlices } from "./held-matches";
+import { flagNames, mentionOf } from "./inbox-hold";
 import { recordEvent } from "@/lib/domain/events";
+import { txDb } from "@/lib/domain/tx";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
+import { APPROVED_CURRENT } from "@/lib/domain/latest-version";
+import { finalOverrides, type FinalOverrides } from "./final-pairs";
+import { rfpShortName } from "@/lib/rfp/short-name";
+import { receiptIsNext } from "@/lib/rfp/past-deadline";
+import { undoneDecisionIds } from "./inbox-undo";
+import { newBatchId, writeTrustBatch } from "./bulk";
+import { CHANGED_AFTER_SENT, asSentCondition, sameWords, sentLabel, type AddTrust } from "./add-trust";
+import type { FromRfps } from "./edit";
+import { rowNamesFor } from "@/lib/extract/row-name";
+import { entryBody, entryTitle } from "./new-entry";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -71,6 +84,8 @@ export interface InboxMatch {
   same?: number | null;
 }
 
+export type SentTo = { to: string; on: string };
+
 export interface InboxCandidate {
   /** `response_item:<id>`, `sme_question:<id>` or `shipped_answer:<id>`. */
   id: string;
@@ -81,8 +96,11 @@ export interface InboxCandidate {
   rfp_name: string;
   /** D-254: the bid of a proposal a person added from the Library, so its answers sit together. */
   bid: string | null;
+  /** Zoom-out step 5: a piece of a Signet bid's final whose words are not the version Signet sent (an edit made in Word). */
+  changed_in_word?: true;
   requirement_id: string | null;
   label: string | null;
+  place: number | null;
   question: string;
   text: string;
   by: string | null;
@@ -92,6 +110,7 @@ export interface InboxCandidate {
   match: InboxMatch | null;
   /** The entry's words against the candidate's, for `revise`. */
   parts: DiffPart[] | null;
+  sent?: SentTo | null;
   /** The issuer's name appears in the text, so it may be written for this client only. */
   names_client: string | null;
   domains: string[];
@@ -111,7 +130,7 @@ export interface Inbox {
   in_library: number;
 }
 
-const DECIDED_EVENTS = ["content.created", "content.edited", "content.candidate_dismissed"] as const;
+const DECIDED_EVENTS = ["content.created", "content.edited", "content.candidate_dismissed", "content.candidate_replaced"] as const;
 const GENERIC = new Set(["the", "of", "and", "for", "county", "city", "state", "department", "dept", "office", "agency", "authority", "district", "board", "commission", "services", "service", "health", "university", "college", "inc", "llc", "corp", "corporation", "company", "group", "public", "government", "division", "bureau"]);
 
 /** A distinctive word of the issuer's name that the text uses, e.g. "Maricopa" in "Maricopa County". */
@@ -125,25 +144,32 @@ export function issuerNamedIn(issuer: string, text: string): string | null {
 
 /** Candidate ids a person already decided: added, used for an update, or dismissed. Edit proposals share them. */
 export function decidedIds(db: Db): Set<string> {
+  // D-572: a carry decision a taken-back receipt undid does not count, so the answer comes back with a new receipt.
   const rows = db
-    .select({ c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
+    .select({ id: workflow_events.event_id, c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
     .from(workflow_events)
-    .where(and(inArray(workflow_events.event_type, [...DECIDED_EVENTS]), sql`json_extract(${workflow_events.metadata}, '$.candidate') IS NOT NULL`))
+    .where(
+      and(
+        inArray(workflow_events.event_type, [...DECIDED_EVENTS]),
+        sql`json_extract(${workflow_events.metadata}, '$.candidate') IS NOT NULL`,
+        sql`not exists (select 1 from workflow_events w, json_each(w.metadata, '$.undecided') j where w.event_type = 'submission.receipt_withdrawn' and j.value = ${workflow_events.event_id} and not exists (select 1 from workflow_events r where json_extract(r.metadata, '$.reverses') = w.event_id))`,
+      ),
+    )
     .all();
-  return new Set(rows.map((r) => r.c));
+  // D-566: a decision an Undo took back does not count, so its answer is offered again.
+  const undone = undoneDecisionIds(db);
+  return new Set(rows.filter((r) => !undone.has(r.id)).map((r) => r.c));
 }
 
 type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "domains" | "flags"> & { cited: string[]; issuer: string; stored: GovernanceFlag[] };
 
-/** The number a stored figure flag is about: its detail opens with it in quotes. */
-const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
 
 /**
  * The flags that still hold for these words: every blocked certification the check
  * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
  * while its words are still in the text. Editing them out clears them.
  */
-export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: CertificationSet): GovernanceFlag[] {
+export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications: CertificationSet): GovernanceFlag[] {
   const blocked = certificationCheck(text, certifications).filter((f) => f.verdict === "blocked");
   const held = stored.filter((f) => {
     if (f.verdict !== "red") return false;
@@ -156,8 +182,24 @@ export function openClaimFlags(text: string, stored: GovernanceFlag[], certifica
   return [...blocked, ...held];
 }
 
-/** The latest version of each requirement's answer, when that version is approved or final. */
-function approvedAnswers(db: Db, only?: string[]): Raw[] {
+function sentDayByVersion(db: Db, rfp_ids: readonly string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const r of liveReceipts(db, { rfp_ids: [...new Set(rfp_ids)] })) for (const id of r.shipped_response_item_ids) if (!out.has(id)) out.set(id, r.submitted_at.slice(0, 10));
+  return out;
+}
+
+type Finals = FinalOverrides;
+const NO_FINALS: Finals = { replaced: new Set(), repeats: new Set(), changed: new Set(), sent: new Map(), questions: new Map() };
+
+/**
+ * The latest version of each requirement's answer, when that version is approved or final. With `only`, those answers;
+ * else, for From RFPs, the sent ones (`finals.sent`): D-566, an answer a submission receipt names was sent, and D-644, so
+ * was one the bid's final holds while the bid has no receipt. One approved while the bid is drafted waits for either. The carry's preview under an answer (`carryLine`) reads one answer, sent or not.
+ */
+function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): Raw[] {
+  // Zoom-out step 5: a sent version whose question the bid's final changed in Word leaves; the final's words are offered.
+  const ids = only ?? [...finals.sent.keys()].filter((id) => !finals.replaced.has(id));
+  if (!ids.length) return [];
   const proof = withCurrentProof(db);
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
@@ -169,7 +211,8 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
     // D-132: practice RFPs stay out. Their answers are never offered to the library. D-145: nor are a duplicate's.
-    .where(and(notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
+    // D-566: the sent list ranks among the sent versions, so a version made after the receipt does not hide the one sent.
+    .where(and(only ? undefined : inArray(response_items.response_item_id, ids), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .as("ranked");
   const rows = db
     .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
@@ -177,10 +220,12 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .innerJoin(response_items, eq(response_items.response_item_id, ranked.id))
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(eq(ranked.n, 1), inArray(response_items.status, [...APPROVED_STATUSES]), only ? inArray(response_items.response_item_id, only) : undefined))
+    .where(and(eq(ranked.n, 1), inArray(response_items.status, [...APPROVED_STATUSES]), inArray(response_items.response_item_id, ids)))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const roster = peopleNames(db);
+  const names = rowNamesFor(db, rows.map(({ q }) => q.requirement_id));
+  const sentOn = sentDayByVersion(db, rows.map(({ rfp }) => rfp.rfp_id));
   return rows
     .map(({ r, q, rfp }) => ({
       id: `response_item:${r.response_item_id}`,
@@ -189,7 +234,8 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       rfp_name: rfp.rfp_name,
       bid: null,
       requirement_id: q.requirement_id,
-      label: q.source_label ?? `#${q.ordinal + 1}`,
+      label: names.get(q.requirement_id)!,
+      place: q.ordinal,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
       // D-233: a graphic is the RFP's own exhibit, never the library's words.
@@ -199,6 +245,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       lob: rfp.line_of_business,
       cited: [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])],
       issuer: rfp.issuer_name,
+      sent: sentOn.has(r.response_item_id) ? { to: rfp.issuer_name, on: sentOn.get(r.response_item_id)! } : null,
       stored: proof(r.governance_flags),
     }));
 }
@@ -208,7 +255,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
  * what the SME's words became, and it is offered instead.
  */
 function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
-  return db
+  const found = db
     .select({ s: sme_questions, q: requirements, rfp: rfp_opportunities, name: people.name })
     .from(sme_questions)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, sme_questions.rfp_id))
@@ -216,7 +263,9 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
     .leftJoin(people, eq(people.person_id, sme_questions.sme_person_id))
     .where(and(eq(sme_questions.status, "answered"), isNotNull(sme_questions.answer_text), notPractice(sme_questions.rfp_id), notDuplicate(sme_questions.rfp_id)))
     .all()
-    .filter(({ s }) => isAnswerWords(s.verdict) && !(s.requirement_id && approvedRequirements.has(s.requirement_id)))
+    .filter(({ s }) => isAnswerWords(s.verdict) && !(s.requirement_id && approvedRequirements.has(s.requirement_id)));
+  const names = rowNamesFor(db, found.flatMap(({ q }) => (q ? [q.requirement_id] : [])));
+  return found
     .map(({ s, q, rfp, name }) => ({
       id: `sme_question:${s.sme_question_id}`,
       source: "sme_answer" as const,
@@ -224,7 +273,8 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       rfp_name: rfp.rfp_name,
       bid: null,
       requirement_id: s.requirement_id,
-      label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
+      label: q ? names.get(q.requirement_id)! : null,
+      place: q?.ordinal ?? null,
       question: q?.requirement_text ?? s.subject,
       text: withoutFigures(s.answer_text ?? ""),
       by: name,
@@ -232,8 +282,16 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       lob: rfp.line_of_business,
       cited: [],
       issuer: rfp.issuer_name,
+      sent: null,
       stored: [],
     }));
+}
+
+/** Zoom-out step 5: a proposal tied to an RFP is that RFP's bid, so its answers carry the RFP's name (inbox-bids.ts). */
+function rfpNamesOf(db: Db, rows: ReadonlyArray<{ rfp_id: string | null; bid_key: string }>): (s: { rfp_id: string | null; bid_key: string; buyer: string }) => string {
+  const ids = [...new Set(rows.flatMap((r) => (r.rfp_id && isAddedBid(r.bid_key) ? [r.rfp_id] : [])))];
+  const names = new Map(ids.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, ids)).all().map((r) => [r.id, r.name]) : []);
+  return (s) => (s.rfp_id && isAddedBid(s.bid_key) && names.get(s.rfp_id)) || s.buyer;
 }
 
 /**
@@ -242,7 +300,8 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
  * taking these words) drops it. Once a person decides an entry's latest rewording, older bids'
  * words for it aren't offered; a later bid's are.
  */
-function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; match: InboxMatch }> {
+function shippedRewordings(db: Db, decided: Set<string>, finals: Finals): Array<{ raw: Raw; match: InboxMatch }> {
+  // Zoom-out step 5: a piece of a final that only repeats the version Signet sent is that version, offered once.
   const rows = db
     .select({ s: shipped_answers, e: content_items })
     .from(shipped_answers)
@@ -250,36 +309,49 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
     .where(eq(shipped_answers.match, "newer"))
     .all();
   if (!rows.length) return [];
-  const edits = lastAppEdits(db, [...new Set(rows.map((r) => r.e.content_item_id))]);
+  const edits = lastAppEditsExcept(db, [...new Set(rows.map((r) => r.e.content_item_id))]);
   const latest = new Map<string, (typeof rows)[number]>();
   for (const r of rows) {
     if (r.e.content_type === "attachment" || isRetired(r.e.trust_status)) continue;
-    if (r.s.shipped_on <= trueAsOf(r.e, edits.get(r.e.content_item_id) ?? null)) continue;
+    if (r.s.shipped_on <= trueAsOf(r.e, edits(r.e.content_item_id, r.s.rfp_id))) continue;
     const prev = latest.get(r.e.content_item_id);
     if (!prev || r.s.shipped_on > prev.s.shipped_on || (r.s.shipped_on === prev.s.shipped_on && (r.s.match_score ?? 0) > (prev.s.match_score ?? 0))) latest.set(r.e.content_item_id, r);
   }
+  const nameOf = rfpNamesOf(db, [...latest.values()].map(({ s }) => s));
   return [...latest.values()]
-    .filter(({ s }) => !decided.has(`shipped_answer:${s.shipped_answer_id}`))
+    .filter(({ s }) => !decided.has(`shipped_answer:${s.shipped_answer_id}`) && !finals.repeats.has(s.shipped_answer_id))
     .map(({ s, e }) => ({
+      // D-597: the question the piece answers, or its section's heading, so the read compares it with the entry's.
       raw: {
         id: `shipped_answer:${s.shipped_answer_id}`,
         source: "shipped_answer" as const,
         rfp_id: s.rfp_id,
-        rfp_name: s.buyer,
+        rfp_name: nameOf(s),
         bid: isAddedBid(s.bid_key) ? s.bid_key : null,
+        ...(finals.changed.has(s.shipped_answer_id) && { changed_in_word: true as const }),
         requirement_id: null,
         label: s.section || null,
-        question: s.question,
+        place: null,
+        question: finals.questions.get(s.shipped_answer_id) ?? pieceQuestion(s),
         text: withoutFigures(s.answer_text),
         by: null,
         at: s.shipped_on,
         lob: s.line_of_business ?? e.line_of_business_tags[0] ?? "OTHER",
         cited: [],
         issuer: s.buyer,
+        sent: s.shipped_on ? { to: s.buyer, on: s.shipped_on } : null,
         stored: [],
       },
-      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 },
-    }));
+      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 } as InboxMatch,
+    }))
+    .map((r) => {
+      // D-597: Update is offered on the Inbox's stored read that the two are the same answer. Until it is read, the
+      // rewording waits as unread (Check which are the same answer reads it); one read as another answer is not offered.
+      const stored = storedJudgeRead(db, pairState(r.match, r.raw), [interchangeableQuestion()]);
+      r.match.same = stored ? readNoul(stored, "interchangeable") : null;
+      return r;
+    })
+    .filter(({ match }) => match.same == null || match.same >= policy.library.fold_accept.value);
 }
 
 /** Shorter than this, an unmatched piece is a label or a one-word reply, not an answer worth an entry. */
@@ -289,28 +361,33 @@ const ADDED_MIN_CHARS = 40;
  * D-254. Answers in a proposal a person added that no entry shares wording with (D-152's "new").
  * Each is matched the way an approved answer is, so a paraphrase still reads as an entry's next version.
  */
-function addedNewAnswers(db: Db, decided: Set<string>): Raw[] {
-  return db
+function addedNewAnswers(db: Db, decided: Set<string>, finals: Finals): Raw[] {
+  const rows = db
     .select()
     .from(shipped_answers)
     .where(and(eq(shipped_answers.match, "new"), like(shipped_answers.bid_key, `${ADDED_BID_PREFIX}%`)))
-    .all()
-    .filter((s) => !decided.has(`shipped_answer:${s.shipped_answer_id}`) && plainText(s.answer_text).trim().length >= ADDED_MIN_CHARS)
+    .all();
+  const nameOf = rfpNamesOf(db, rows);
+  return rows
+    .filter((s) => !decided.has(`shipped_answer:${s.shipped_answer_id}`) && !finals.repeats.has(s.shipped_answer_id) && plainText(s.answer_text).trim().length >= ADDED_MIN_CHARS)
     .map((s) => ({
       id: `shipped_answer:${s.shipped_answer_id}`,
       source: "shipped_answer" as const,
       rfp_id: s.rfp_id,
-      rfp_name: s.buyer,
+      rfp_name: nameOf(s),
       bid: s.bid_key,
+      ...(finals.changed.has(s.shipped_answer_id) && { changed_in_word: true as const }),
       requirement_id: null,
       label: s.section || null,
-      question: s.question,
+      place: null,
+      question: finals.questions.get(s.shipped_answer_id) ?? s.question,
       text: withoutFigures(s.answer_text),
       by: null,
       at: s.shipped_on,
       lob: s.line_of_business ?? "OTHER",
       cited: [],
       issuer: s.buyer,
+      sent: s.shipped_on ? { to: s.buyer, on: s.shipped_on } : null,
       stored: [],
     }));
 }
@@ -378,10 +455,10 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
+const pick = ({ id, source, rfp_id, rfp_name, bid, changed_in_word, requirement_id, label, place, question, text, by, at, lob, sent }: Raw) => ({ id, source, rfp_id, rfp_name, bid, ...(changed_in_word && { changed_in_word }), requirement_id, label, place, question, text, by, at, lob, sent: sent ?? null });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
-function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet | undefined): InboxCandidate {
+function asCandidate(raw: Raw, match: InboxMatch | null, certifications: CertificationSet): InboxCandidate {
   // In the middle band Jev's read, when there is one, says whether it is the same answer.
   const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
   return {
@@ -407,10 +484,10 @@ export function approvedCandidate(db: Db, response_item_id: string): (InboxCandi
 }
 
 /** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */
-function inboxRaws(db: Db, decided: Set<string>): Raw[] {
-  const answers = approvedAnswers(db);
+function inboxRaws(db: Db, decided: Set<string>, finals: Finals = finalOverrides(db)): Raw[] {
+  const answers = approvedAnswers(db, undefined, finals);
   const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
-  return [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  return [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided, finals)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
 }
 
 /**
@@ -419,6 +496,22 @@ function inboxRaws(db: Db, decided: Set<string>): Raw[] {
  */
 export function warmInboxMatches(db: Db): Promise<number> {
   return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
+}
+
+/** How many picked answers a bulk Add works out fresh between two yields to waiting requests. */
+const FRESH_SLICE = 25;
+
+/**
+ * Works out fresh the closest entry of each picked answer, a slice at a time, so the decision that follows reads every
+ * one at the library as it stands without holding the server for the whole pick (D-566).
+ */
+export function freshenCandidates(db: Db, ids: readonly string[]): Promise<void> {
+  const picked = new Set(ids);
+  const raws = inboxRaws(db, decidedIds(db)).filter((r) => picked.has(r.id));
+  return inSlices(raws, FRESH_SLICE, (slice) => {
+    const read = closestFor(db, true);
+    for (const raw of slice) read(raw);
+  });
 }
 
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
@@ -432,7 +525,9 @@ interface Offered {
 
 function offered(db: Db, fresh: Fresh = false): Offered {
   const decided = decidedIds(db);
-  const raws = inboxRaws(db, decided);
+  // Zoom-out step 5: what the finals override, worked out once for this read.
+  const finals = finalOverrides(db);
+  const raws = inboxRaws(db, decided, finals);
   let in_library = 0;
   let unread = 0;
   const out: Offered["offered"] = [];
@@ -448,8 +543,43 @@ function offered(db: Db, fresh: Fresh = false): Offered {
     if (match?.same === null) unread++;
     out.push({ raw, match });
   }
-  const rewordings = shippedRewordings(db, decided).filter(({ raw }) => qualityFlags(raw.text).length === 0);
+  const rewordings = shippedRewordings(db, decided, finals).filter(({ raw }) => qualityFlags(raw.text).length === 0);
+  unread += rewordings.filter(({ match }) => match.same === null).length;
   return { offered: out, rewordings, unread, in_library };
+}
+
+/** A bid whose approved answers wait on its receipt, and whether the receipt is the bid's next step. */
+export type AwaitingBid = { rfp_id: string; name: string; approved: number; due_at: string | null; receipt_next: boolean };
+
+/**
+ * D-566: the RFPs with no receipt that have approved answers, which join From RFPs once the receipt is recorded.
+ * The page says so, so a list that shrank does not read as answers lost. D-581: `receipt_next` marks a bid marked
+ * sent or past its deadline (the bids Today asks "Did this go out?" or for the receipt), so the empty page can
+ * name the one whose receipt would fill it. Latest due first: the bid people still remember, not one long past.
+ */
+export function approvalsAwaitingReceipt(db: Db, now: Date = new Date()): AwaitingBid[] {
+  const rows = db
+    .select({ rfp_id: response_items.rfp_id, approved: sql<number>`count(*)` })
+    .from(response_items)
+    .where(
+      and(
+        APPROVED_CURRENT,
+        sql`${response_items.rfp_id} not in ${rfpsWithLiveReceipt}`,
+        notPractice(response_items.rfp_id),
+        notDuplicate(response_items.rfp_id),
+      ),
+    )
+    .groupBy(response_items.rfp_id)
+    .all();
+  if (!rows.length) return [];
+  const rfps = new Map(db.select().from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rows.map((r) => r.rfp_id))).all().map((r) => [r.rfp_id, r]));
+  return rows
+    .flatMap((r) => {
+      const rfp = rfps.get(r.rfp_id);
+      if (!rfp) return [];
+      return [{ rfp_id: r.rfp_id, name: rfpShortName(rfp), approved: Number(r.approved), due_at: rfp.submission_deadline, receipt_next: receiptIsNext(rfp, now) }];
+    })
+    .sort((a, b) => (b.due_at ?? "").localeCompare(a.due_at ?? ""));
 }
 
 export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {
@@ -482,9 +612,12 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * Inbox reads the stored verdicts from then on.
  */
 function inboxReadTodo(db: Db, fresh = false) {
-  const raws = inboxRaws(db, decidedIds(db));
+  const decided = decidedIds(db);
+  const finals = finalOverrides(db);
+  const raws = inboxRaws(db, decided, finals);
   const closest = closestFor(db, fresh);
-  return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
+  const rewordings = shippedRewordings(db, decided, finals).filter(({ raw, match }) => match.same === null && qualityFlags(raw.text).length === 0);
+  return [...raws.map((raw) => ({ raw, match: closest(raw), rewording: false })), ...rewordings.map((r) => ({ ...r, rewording: true }))].filter((x) => x.match?.same === null);
 }
 
 /** Tokens Jev reads around the pair: the question and its instructions. */
@@ -523,7 +656,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
   // The stored reads change what these matches say, so they are worked out again before the page reads them.
   try {
-    matches.refreshNow(db, slice.map((x) => x.raw));
+    matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
   } catch (err) {
     // The reads are stored; the background pass works these matches out at the next library change.
     log.error("library", "inbox matches not worked out after the reads", { err });
@@ -552,18 +685,24 @@ export function inboxCount(db: Db, now: Date = new Date()): number {
   return n;
 }
 
-export type InboxDecision = { as: "new" } | { as: "update" } | { as: "dismiss"; note?: string };
+export type InboxDecision = { as: "new"; trust?: AddTrust } | { as: "update" } | { as: "dismiss"; note?: string };
+
+/** What one decision wrote, or why it wrote nothing. */
+export type Decided = { ok: true; message: string; content_item_id?: string; demoted?: boolean; /** D-643: approved as sent in the same press. */ approved?: boolean; /** D-643: why the checks left it unreviewed. */ held?: string } | { ok: false; message: string };
+
 
 /**
- * A person's decision on one candidate. `text` and `title` are the words as they edited them
- * before accepting (for instance with the client's name taken out); by default the candidate's.
+ * One From RFPs decision on one candidate, written under the batch it belongs to (D-566), so the batch's Undo takes it
+ * back. `text` and `title` are the words as a person edited them; by default the candidate's. A flagged claim never
+ * stops the words (D-621, D-545): the person who adds them read the flags on the card, and the event records each one
+ * still open as vouched for. The caller owns the transaction.
  */
-export function decideCandidate(
+export function writeDecision(
   db: Db,
-  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
-): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
-  const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
-  if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
+  c: InboxCandidate,
+  decision: InboxDecision,
+  ctx: { batch_id: string; actor_id: string; via?: "app" | "ask"; text?: string; title?: string; pressed?: boolean },
+): Decided {
   const [type, source_id] = c.id.split(":");
   const from =
     c.source === "approved_answer"
@@ -572,41 +711,47 @@ export function decideCandidate(
         ? `the proposal sent to ${c.rfp_name} (${c.at})`
         : `${c.by ?? "an expert"}'s answer for ${c.rfp_name}`;
 
-  if (input.decision.as === "dismiss") {
+  if (decision.as === "dismiss") {
     recordEvent(db, {
-      correlation_id: `library-inbox-${source_id}`,
-      rfp_id: c.rfp_id,
+      correlation_id: ctx.batch_id,
+      // The decision is the Library's, so the RFP's own state (closed after the bid) never holds its Undo.
+      rfp_id: null,
       event_type: "content.candidate_dismissed",
       actor_type: "user",
-      actor_id: input.actor_id,
-      reason: input.decision.note?.trim() || null,
+      actor_id: ctx.actor_id,
+      reason: decision.note?.trim() || null,
       related_object_type: type,
       related_object_id: source_id,
-      metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null },
+      metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null, rfp_id: c.rfp_id, from_rfps: ctx.batch_id },
     });
     return { ok: true, message: "Rejected. The library is unchanged." };
   }
 
-  const body = (input.text ?? c.text).trim();
-  // A flagged claim is taken out before the words reach the library, where drafting reuses them.
-  const still = openClaimFlags(body, c.flags);
-  if (still.length) {
-    const what = still.map((f) => (f.kind === "number_check" ? `"${mentionOf(f)}"` : `"${f.claim_text}"`)).join(", ");
-    return { ok: false, message: `Take out ${what} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
-  }
-  if (input.decision.as === "update") {
+  const body = (ctx.text ?? c.text).trim();
+  // D-621: a flag is a warning a person read, never a stop. The claims still open go on the record with the add.
+  const still = openClaimFlags(body, c.flags, readCertificationSet(db));
+  const shipped = c.source === "shipped_answer" ? db.select().from(shipped_answers).where(eq(shipped_answers.shipped_answer_id, source_id)).get() : undefined;
+  const from_rfps: FromRfps = {
+    batch_id: ctx.batch_id,
+    ...(shipped ? { shipped_before: { content_item_id: shipped.content_item_id, match: shipped.match, match_score: shipped.match_score } } : {}),
+    ...(still.length ? { vouched: flagNames(still) } : {}),
+  };
+  if (decision.as === "update") {
     if (!c.match) return { ok: false, message: "There is no close entry to update. Add it as a new entry." };
     const r = editContentItem(db, {
       content_item_id: c.match.content_item_id,
       body,
-      actor_id: input.actor_id,
-      via: input.via ?? "app",
+      actor_id: ctx.actor_id,
+      via: ctx.via ?? "app",
       note: `From ${from}.`,
       related_object_id: source_id,
       candidate: c.id,
+      // Its Undo puts back the words and the trust before it, as a Save's does.
+      entry_save: true,
+      from_rfps,
     });
     if (!r.ok) return r;
-    if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
+    if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
     return {
       ok: true,
       message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It is back in To review until someone approves these words." : ""}`,
@@ -616,19 +761,44 @@ export function decideCandidate(
   }
 
   const r = createContentItem(db, {
-    title: input.title?.trim() || c.question,
-    body,
+    writer_id: ctx.pressed ? (db.select({ id: people.person_id }).from(people).where(eq(people.person_id, ctx.actor_id)).get()?.id ?? null) : null,
+    title: ctx.title?.trim() || entryTitle(c.question),
+    body: entryBody(body),
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
-    actor_id: input.actor_id,
+    actor_id: ctx.actor_id,
     note: `From ${from}.`,
     origin: c.source === "approved_answer" ? "rfp_answer" : c.source === "shipped_answer" ? "shipped_proposal" : "sme_answer",
     origin_ref: source_id,
     candidate: c.id,
+    from_rfps,
   });
   if (!r.ok) return r;
-  if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
-  return { ok: true, message: "Added to the library. It is unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
+  if (shipped) nowTheEntrys(db, source_id, r.item.content_item_id);
+  const id = r.item.content_item_id;
+  // D-643: only a person's press approves, only unchanged sent words, with bulk's holds, in this decision's batch (one Undo).
+  if (decision.trust === "unreviewed") return { ok: true, message: "Added to the library as unreviewed. Approve it on To review.", content_item_id: id };
+  if (decision.trust !== "approve_as_sent" || !c.sent || !ctx.pressed) return { ok: true, message: "Added to the library, unreviewed.", content_item_id: id };
+  if (sameWords(body) !== sameWords(c.text)) return { ok: true, message: `Added to the library, unreviewed: ${CHANGED_AFTER_SENT}.`, content_item_id: id, held: CHANGED_AFTER_SENT };
+  const t = writeTrustBatch(db, { ids: [id], choice: "approve_conditions", conditions: asSentCondition(c.sent.to, sentLabel(c.sent.on)), actor_id: ctx.actor_id, batch_id: ctx.batch_id });
+  const held = t.held[0]?.why;
+  if (held) return { ok: true, message: `Added to the library, unreviewed: ${held}.`, content_item_id: id, held };
+  return { ok: true, message: `Added to the library, approved as sent to ${c.sent.to}, ${sentLabel(c.sent.on)}.`, content_item_id: id, approved: true };
+}
+
+/**
+ * A person's decision on one candidate: a batch of one, so it has Undo too. `text` and `title` are the words as they
+ * edited them before accepting (for instance with the client's name taken out); by default the candidate's.
+ */
+export function decideCandidate(
+  db: Db,
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask"; batch_id?: string; pressed?: boolean },
+): (Extract<Decided, { ok: true }> & { batch_id: string }) | { ok: false; message: string } {
+  const c = libraryInbox(db, { fresh: (raw) => raw.id === input.candidate_id }).open.find((x) => x.id === input.candidate_id);
+  if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
+  const batch_id = input.batch_id ?? newBatchId();
+  const r = db.transaction((tx) => writeDecision(txDb(tx), c, input.decision, { batch_id, actor_id: input.actor_id, via: input.via, text: input.text, title: input.title, pressed: input.pressed }));
+  return r.ok ? { ...r, batch_id } : r;
 }
 
 /** A shipped piece a person took into an entry is now that entry's words, so its bid counts toward the entry's bids sent (D-152). */

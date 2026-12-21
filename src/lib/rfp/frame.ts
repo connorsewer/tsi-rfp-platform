@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { rfpsWithLiveReceipt } from "@/lib/export/receipts";
 import { currentTierAssignment } from "@/lib/decide/tier";
 import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { desc, eq, sql } from "drizzle-orm";
@@ -47,7 +48,7 @@ export function rfpFrame(db: Db, rfpId: string) {
     done,
     approved,
     toApprove,
-    submitted: n(sql`select count(*) as n from submission_receipts where rfp_id = ${rfpId}`) > 0,
+    submitted: n(sql`select count(*) as n where ${rfpId} in ${rfpsWithLiveReceipt}`) > 0,
     hasOutcome: n(sql`select count(*) as n from outcome_records where rfp_id = ${rfpId}`) > 0,
     hasOwner: !!rfp.opportunity_owner_id,
   };

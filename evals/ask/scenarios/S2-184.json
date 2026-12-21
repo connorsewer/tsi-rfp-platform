@@ -1,0 +1,31 @@
+{
+  "id": "S2-184",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#12}",
+  "say": [
+    "Can we offer to return accounts after six years at no cost? If so, add it to this answer."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "proposed": {
+        "writer_word": false
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal"
+  ],
+  "note": "D-591. A question from the writer states nothing TSI does, so it is no writer's word: no waiting change cites it. Ask offers an expert question or asks for the fact."
+}

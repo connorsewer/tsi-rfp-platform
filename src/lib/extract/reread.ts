@@ -1,28 +1,27 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { checkedRows } from "./checked";
+import { releaseRows } from "@/lib/response/outline-ops";
 import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Via } from "@/lib/domain/enums";
-import { personDraftWork, untouchedSignetWork } from "@/lib/draft/untouched";
-import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, proposed_changes, requirement_gates, requirement_links, requirement_reads, required_artifacts, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { untouchedSignetWork } from "@/lib/draft/untouched";
+import { buyer_questions, package_items, proposed_changes, requirement_gates, requirement_reads, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { GUESS_SET_ASIDE_BY } from "@/lib/draft/guess-hold";
 import { withdrawVersion } from "@/lib/draft/draft-undo";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
-import { withoutReversed } from "@/lib/actions/reverse";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
-import { personGatedRows } from "./gate-mark";
-import { placedRows } from "./destinations";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
-import { byReread } from "./words-changed";
 import { readPlaces } from "./destinations";
+import { heldRows, movedRows } from "./row-holds";
+import { startOutlineRead, writeOutlineRead } from "./outline-step";
 import { applyReadingRules } from "./reading-rules";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
+import { RowsLeaseLost, stillHoldsRows } from "@/lib/chain/rows-lease";
 
 /**
  * Read an RFP's requirements again with the current reader.
@@ -61,98 +60,14 @@ export function rereadRefusal(db: Db, rfp_id: string, file?: string, opts: { any
   return null;
 }
 
-/**
- * D-383. The rows a person moved with Move under… (D-313). A move's event names the heading, so its
- * rows are read from the record; a move taken back with Undo doesn't count.
- */
+/** D-383. The rows a person moved with Move under… (D-313); a move taken back with Undo doesn't count. */
 export function movedRequirementIds(db: Db, rfp_id: string): Set<string> {
-  const events = db
-    .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.moved")))
-    .orderBy(asc(workflow_events.sequence))
-    .all();
-  const ids = new Set<string>();
-  for (const e of withoutReversed(events)) {
-    const moved = (e.metadata as { moved?: unknown } | null)?.moved;
-    if (Array.isArray(moved)) for (const id of moved) if (typeof id === "string") ids.add(id);
-  }
-  return ids;
+  return new Set(movedRows(db, rfp_id));
 }
 
-/** The rows a re-read leaves alone: anything a person or later work depends on. */
+/** The rows a re-read leaves alone: anything a person or later work depends on (D-603, row-holds.ts). */
 export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
-  const ids = new Set<string>();
-  const add = (rows: Array<{ id: string | null }>) => rows.forEach((r) => r.id && ids.add(r.id));
-  // D-383: a row a person moved keeps its place, so the reader neither replaces it nor puts it back where the file has it.
-  for (const id of movedRequirementIds(db, rfp_id)) ids.add(id);
-  // A row a person added, changed or removed; one Ask changed and Undo this turn put back wasn't touched. A re-read that
-  // carried Signet's draft onto new words (D-521) is not a person's change.
-  add(
-    withoutReversed(
-      db
-        .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, metadata: workflow_events.metadata })
-        .from(workflow_events)
-        .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
-        .orderBy(asc(workflow_events.sequence))
-        .all(),
-    ).filter((e) => !byReread(e.metadata) && !(e.metadata as { cut_title?: boolean } | null)?.cut_title), // D-427: the read's own title row is not a person's.
-  );
-  // D-521: drafting work holds a row only once a person worked on it. Signet's untouched drafts and waiting best guesses
-  // move to the new row on a re-read (`carryUntouched`), so nothing is left behind and nothing is paid for twice (D-506).
-  for (const id of personDraftWork(db, rfp_id)) ids.add(id);
-  // D-523: a row a person ticked as checked against the RFP. The tick is their word on these words, so Read again keeps the row.
-  for (const id of checkedRows(db, rfp_id).keys()) ids.add(id);
-  add(db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all());
-  // D-409: a gate sent to a department, open or ended: the item keeps pointing at its row.
-  add(db.select({ id: department_asks.requirement_id }).from(department_asks).where(eq(department_asks.rfp_id, rfp_id)).all());
-  // A comment on the question, withdrawn ones too (D-204): one can sit on a question nothing is drafted for yet.
-  add(db.select({ id: answer_comments.requirement_id }).from(answer_comments).where(eq(answer_comments.rfp_id, rfp_id)).all());
-  add(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, rfp_id)).all());
-  // D-298: both ends of a compliance matrix link, removed ones too (the rows keep their history).
-  const links = db.select({ a: requirement_links.requirement_id, b: requirement_links.answered_by_requirement_id }).from(requirement_links).where(eq(requirement_links.rfp_id, rfp_id)).all();
-  add(links.flatMap((l) => [{ id: l.a }, { id: l.b }]));
-  // D-451: a row a person marked in the buyer's X columns, or answered Additional cost for.
-  add(
-    db
-      .select({ id: requirements.requirement_id })
-      .from(requirements)
-      .where(and(eq(requirements.rfp_id, rfp_id), sql`(${requirements.sheet_mark} is not null or ${requirements.sheet_cost} is not null)`))
-      .all(),
-  );
-  add(db.select({ id: matrix_notes.requirement_id }).from(matrix_notes).where(eq(matrix_notes.rfp_id, rfp_id)).all());
-  // D-399: the heading of a section sent to an expert, and the gate rows their answer counts on.
-  for (const d of db.select({ heading: expert_documents.heading_requirement_id, covered: expert_documents.covered_requirement_ids }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all()) {
-    add([{ id: d.heading }, ...(d.covered ?? []).map((id) => ({ id }))]);
-  }
-  // D-412: the heading a person linked a form to, so the form keeps its place and its pages.
-  add(db.select({ place: required_artifacts.form_place }).from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().map((a) => ({ id: a.place?.requirement_id ?? null })));
-  add(
-    db
-      .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition, by: requirement_gates.decided_by })
-      .from(requirement_gates)
-      .where(eq(requirement_gates.rfp_id, rfp_id))
-      .all()
-      .filter((g) => g.d !== "unresolved" || g.by),
-  );
-  add(
-    db
-      .select({ id: requirements.requirement_id, owner: requirements.proposed_domain_owner_id, expert: requirements.expert_set_by, status: requirements.status })
-      .from(requirements)
-      .where(eq(requirements.rfp_id, rfp_id))
-      .all()
-      // D-509: a row whose expert a person chose keeps its id, and with it the choice.
-      .filter((r) => r.owner || r.expert || r.status !== "unreviewed"),
-  );
-  // D-209: a row someone made a gate.
-  add(personGatedRows(db, rfp_id).map((id) => ({ id })));
-  // D-243: a row someone placed.
-  add(placedRows(db, rfp_id).map((id) => ({ id })));
-  // D-261: a heading someone said how to print.
-  add(db.select({ id: requirements.requirement_id, p: requirements.heading_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.p));
-  // D-342: a question whose words someone left out of the response.
-  add(db.select({ id: requirements.requirement_id, q: requirements.question_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.q === false));
-  return ids;
+  return heldRows(db, rfp_id);
 }
 
 /**
@@ -173,6 +88,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   // The text read may have put scanned pages in line (their words weren't kept): the rows wait for them, never read from the passages as they stand.
   const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id, opts.file);
   if (scanning) throw new Error(scanning);
+  // D-567: the response outline is read again from the passages while the rows are read. Never rejects.
+  const outlineRead = startOutlineRead(db, gateway, rfp_id, correlation_id);
 
   const touched = touchedRequirementIds(db, rfp_id);
   const moved = movedRequirementIds(db, rfp_id);
@@ -188,6 +105,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   let written: number;
   let seenAgain: Map<string, number>;
   let note: string;
+  let unread: ReadonlySet<string>;
   try {
     const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing, onProgress: opts.onProgress, ...(opts.file ? { package_item_ids: [opts.file] } : {}) });
     written = read.requirements_written;
@@ -195,7 +113,9 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     // One file's read that finds nothing where it found rows before has failed; its rows stay as they were.
     if (opts.file && replacing.size > 0 && written === 0 && seenAgain.size === 0) throw new Error(read.reason ?? "The read found no requirements in this file, so the rows from it stay as they were.");
     note = readNote(read);
+    unread = new Set(read.unread);
   } catch (err) {
+    if (err instanceof RowsLeaseLost) throw err;
     // Take back what this read wrote, so the old list stands whole.
     const had = new Set(before);
     const fresh = db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => r.id).filter((id) => !had.has(id));
@@ -205,12 +125,21 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     throw err;
   }
 
-  const gone = [...replacing];
-  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
+  stillHoldsRows(db);
+  // D-633: a row holding a passage this read left unread stays as it was: nothing new was read in its place.
+  const replaced = old.filter((r) => replacing.has(r.requirement_id) && !r.passage_ids.some((p) => unread.has(p)));
+  const gone = replaced.map((r) => r.requirement_id);
+  // A kept row's passages stay its own: a new row the read cut from part of them would say its words twice.
+  const keptPassages = new Set(old.filter((r) => replacing.has(r.requirement_id) && !gone.includes(r.requirement_id)).flatMap((r) => r.passage_ids));
+  const had = new Set(before);
+  const twice = keptPassages.size ? db.select({ id: requirements.requirement_id, passage_ids: requirements.passage_ids }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => !had.has(r.id) && r.passage_ids.some((p) => keptPassages.has(p))).map((r) => r.id) : [];
+  if (twice.length) db.delete(requirements).where(inArray(requirements.requirement_id, twice)).run();
+  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, replaced, new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
     db.delete(requirement_gates).where(inArray(requirement_gates.requirement_id, gone)).run();
+    releaseRows(db, gone);
     db.delete(requirements).where(inArray(requirements.requirement_id, gone)).run();
   }
 
@@ -227,10 +156,14 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   });
 
   await assessGates(db, gateway, rfp_id, correlation_id);
+  stillHoldsRows(db);
   // D-248: the rows are new, so read again where the RFP's instructions say their answers go. Never throws.
   await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
+  stillHoldsRows(db);
   // The new rows get the same reading rules a first read gives them (R1, R2a).
   applyReadingRules(db, { rfp_id, correlation_id });
+  // Read again proposes only answers for rows nothing places yet (proposeFromRead). Never throws.
+  writeOutlineRead(db, rfp_id, correlation_id, await outlineRead);
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);

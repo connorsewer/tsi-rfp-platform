@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { fixCount, railCounts } from "./counts";
+import { teamViewer } from "@/lib/today/viewer";
 
 describe("railCounts", () => {
   it("counts active RFPs, intake waiting on a person and items in review", () => {
@@ -15,7 +16,7 @@ describe("railCounts", () => {
       { title: "a", content_type: "fact", content_text_or_reference: "a", content_hash: "a", origin: "kb_wiki", trust_status: "review_needed" },
       { title: "b", content_type: "fact", content_text_or_reference: "b", content_hash: "b", origin: "kb_wiki" },
     ]).run();
-    const c = railCounts(db, "nikki.parker");
+    const c = railCounts(db, teamViewer());
     expect(c).toMatchObject({ rfps: 1, intake: 1, review: 1, inbox: 0 });
     expect(c.today).toBeGreaterThanOrEqual(0);
   });
@@ -27,6 +28,6 @@ describe("railCounts", () => {
     expect(fixCount(db, now)).toBe(1);
     db.insert(S.rfp_opportunities).values({ rfp_name: "No writer", issuer_name: "B", lifecycle_state: "drafting", estimated_total_value_usd: 1 }).run();
     expect(fixCount(db, now)).toBe(2);
-    expect(railCounts(db, "nikki.parker", now).fix).toBe(2);
+    expect(railCounts(db, teamViewer(), now).fix).toBe(2);
   });
 });

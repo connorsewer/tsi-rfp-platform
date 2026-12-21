@@ -1,0 +1,77 @@
+{
+ "key": "161cecb7f1ea9574acee536982cd5a56",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089053ca78f114c5006b2433a7c8b887d1ac82adf8ea3a0473",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089053ca78f114c5006b2433a7c8b887d1ac82adf8ea3a0473",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089053ca78f114c5006b2433a7c8b887d1ac82adf8ea3a0473",
+   "delta": "**Draft all** will draft the five questions without answers when you press the card. The estimated cost is $0.20; your remaining weekly allowance is $19.64. Nothing has run yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089053ca78f114c5006b2433a7c8b887d1ac82adf8ea3a0473",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089053ca78f114c5006b2433a7c8b887d1ac82adf8ea3a0473",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14571,
+     "noCache": 3,
+     "cacheRead": 14373,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14571,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 195
+      },
+      "cached_tokens": 14373
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14650
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089053ca78f114c5006b2433a706e887d1b86f97f486231ac1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

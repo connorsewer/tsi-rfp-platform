@@ -3,13 +3,15 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import type { Act, ActGroup } from "@/lib/today/acts";
 import { RAIL_RFPS, railRfps } from "./rail-rfps";
+import { viewerOf } from "@/lib/today/viewer";
+import { personId, actorId } from "@/lib/people/ids";
 
 // The rail's "Your RFPs", sorted by what needs the person.
 
 const NIKKI = "nikki.parker";
 const NOW = new Date("2026-10-12T15:00:00.000Z");
 /** Nikki signed in as a writer. A bare "nikki.parker" is the team queue (sign-in off), which keeps every RFP. */
-const ME = { ids: ["p-nikki", NIKKI], keeper: false };
+const ME = { ids: [personId("p-nikki"), actorId(NIKKI)], keeper: false };
 
 function setup() {
   const db = openDb(":memory:");
@@ -103,13 +105,13 @@ describe("railRfps", () => {
       { rfp_id: theirs, actor_id: "dani.smathers" },
     ]).run();
     expect(names(railRfps(db, ME, [], NOW))).toEqual(["My practice"]);
-    expect(names(railRfps(db, "dani.smathers", [], NOW))).toEqual(["Dani's practice"]);
+    expect(names(railRfps(db, viewerOf({ actor_id: "dani.smathers" }), [], NOW))).toEqual(["Dani's practice"]);
   });
 
   it("is empty for a person with no RFPs of their own", () => {
     const { db, rfp } = setup();
     rfp("Someone's", { rfp_lead_id: "neil.brooks" });
-    expect(railRfps(db, { ids: ["p-expert", "expert.one"], keeper: false, role: "viewer" }, [], NOW)).toEqual([]);
+    expect(railRfps(db, { ids: [personId("p-expert"), actorId("expert.one")], keeper: false, role: "viewer" }, [], NOW)).toEqual([]);
   });
 
   it("gives a super admin every live RFP, still without someone else's practice RFP or a sent, closed or duplicate bid", () => {
@@ -124,7 +126,7 @@ describe("railRfps", () => {
       { rfp_id: practice, actor_id: "dani.smathers" },
       { rfp_id: own, actor_id: NIKKI },
     ]).run();
-    const admin = { ids: ["p-nikki", NIKKI], keeper: true, role: "super_admin" as const };
+    const admin = { ids: [personId("p-nikki"), actorId(NIKKI)], keeper: true, role: "super_admin" as const };
     expect(names(railRfps(db, admin, [], NOW))).toEqual(["Neil's", "My practice", "Nobody's"]);
   });
 
@@ -132,7 +134,7 @@ describe("railRfps", () => {
     const { db, rfp } = setup();
     rfp("Led", { rfp_lead_id: NIKKI });
     const acted = rfp("Acted");
-    const keeper = { ids: ["p-nikki", NIKKI], keeper: true };
+    const keeper = { ids: [personId("p-nikki"), actorId(NIKKI)], keeper: true };
     rfp("Someone else's", { rfp_lead_id: "neil.brooks" });
     const rows = railRfps(db, keeper, [act(acted, "overdue")], NOW);
     const mine = Object.fromEntries(rows.map((r) => [r.name, r.mine]));

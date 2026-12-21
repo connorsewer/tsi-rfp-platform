@@ -32,8 +32,8 @@ const gatesWord = (n: number, open: boolean, group: ExpertGroup | null, words: G
  * not a send, so nothing here marks a gate as asked.
  */
 export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey }: { rfpId: string; rows: readonly RequirementView[]; file: string | null; actorName: string; acts: GatesExportActs; /** D-578: a department's key, so a department chosen as a row's Expert decides its gate's group. */ departmentKey?: (department_id: string) => string | null | undefined }) {
-  const gates = useMemo(() => gatesOf(rows, departmentKey), [rows, departmentKey]);
   const words = acts.words ?? GROUP_WORDS;
+  const gates = useMemo(() => gatesOf(rows, departmentKey, words), [rows, departmentKey, words]);
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<ExpertGroup | "all">("all");
   const [onlyOpen, setOnlyOpen] = useState(true);
@@ -124,7 +124,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey 
             onSubmit={(e) => {
               e.preventDefault();
               if (pending) return;
-              if (picked.length === 0) return setError("No gates match this choice. Choose another group.");
+              if (picked.length === 0) return setError("No gates match this choice. Choose another department.");
               if (format === "text") copy();
               else download();
             }}
@@ -134,8 +134,8 @@ export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey 
               <DialogDescription className="text-pretty">Choose the gates to send to experts by email.</DialogDescription>
             </DialogHeader>
             <fieldset className="grid min-w-0 gap-1.5">
-              <legend className="mb-1.5 text-meta text-muted-foreground">Group</legend>
-              <Segmented label="Group" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : words[g], count: counts[g] }))} />
+              <legend className="mb-1.5 text-meta text-muted-foreground">Department</legend>
+              <Segmented label="Department" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : words[g], count: counts[g] }))} />
             </fieldset>
             {both && (
               <fieldset className="grid min-w-0 gap-1.5">
@@ -156,7 +156,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts, departmentKey 
               <Segmented label="Format" value={format} onValueChange={setFormat} options={(["xlsx", "docx", "text"] as const).map((f) => ({ value: f, label: FORMAT_WORDS[f] }))} />
             </fieldset>
             <p className="text-table text-pretty">
-              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${words[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another group.` : `${gatesWord(picked.length, choice.open, choice.group, words)}${file ? " from the file the list shows" : ""}.`}
+              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${words[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another department.` : `${gatesWord(picked.length, choice.open, choice.group, words)}${file ? " from the file the list shows" : ""}.`}
               {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.`}
             </p>
             {error && <FormError>{error}</FormError>}

@@ -7,6 +7,7 @@ import { openActs } from "@/lib/today/acts";
 import { personNextStep, planNextStep, setNextStep } from "./next-step";
 import { rfpOpenWork } from "./open-work-lines";
 import { portfolioRows } from "./portfolio";
+import { viewerOf } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T12:00:00Z");
 
@@ -102,7 +103,7 @@ describe("an RFP's next step in a person's words (D-213)", () => {
 
   it("holds over Today's top act on the RFP list, with who set it; the stage's stored line never shows", () => {
     const { db, rfp } = seed();
-    const acts = openActs(db, "nobody", NOW);
+    const acts = openActs(db, viewerOf({ actor_id: "nobody" }), NOW);
     const before = portfolioRows(db, NOW, acts).find((r) => r.rfp_id === rfp.rfp_id)!;
     expect(before.next_action).not.toBe("Draft the responses");
     expect(before.next_action_due_at).not.toBe("2026-10-01");

@@ -82,7 +82,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     );
   }
 
-  const { fix, reviewers, personId, packet, linkRows, untouched } = page;
+  const { named, reviewers, personId, packet, linkRows, untouched } = page;
 
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
@@ -113,7 +113,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                   <Card
                     key={entry.response_item.response_item_id}
                     as="div"
-                    title={fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}
+                    title={named(entry.requirement.requirement_id)}
                     actions={
                       <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`}>
                         Open in Answers

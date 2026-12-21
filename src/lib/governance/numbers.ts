@@ -1,7 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeFeature, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import type { GovernanceFlag } from "@/lib/domain/schema";
-import { factsFor, LOB_VALUE, REGISTRY_SUBJECT, RFP_VALUE, type FactCandidate, type FactRow, type FactSubject } from "@/lib/facts/resolve";
+import { COMPANY_VALUE, companyName, factsFor, isFactCompany, LOB_VALUE, REGISTRY_SUBJECT, RFP_VALUE, type FactCandidate, type FactRow, type FactSubject } from "@/lib/facts/resolve";
 import { policy } from "@/config/policy";
 import { lobLabel } from "@/lib/library/labels";
 
@@ -131,6 +131,10 @@ export function matchesFact(mention: NumberMention, fact: FactRow): boolean {
 export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governance">): string {
   if (fact.source === RFP_VALUE) return "kept for this RFP";
   if (fact.source.startsWith(LOB_VALUE)) return `the ${lobLabel(fact.source.slice(LOB_VALUE.length))} value`;
+  if (fact.source.startsWith(COMPANY_VALUE)) {
+    const company = fact.source.slice(COMPANY_VALUE.length);
+    return `the ${isFactCompany(company) ? companyName(company) : company} value`;
+  }
   if (fact.source !== "demo_overlay") return "registry";
   const tag = /-(d\d+)-/i.exec(fact.fact_id)?.[1];
   return `${tag ? tag.toUpperCase() : "demo"} overlay${/pending/i.test(fact.governance ?? "") ? ", pending sign-off" : ""}`;
@@ -152,9 +156,14 @@ export interface NumberCheckResult {
 }
 
 export function flagFor(mention: NumberMention, candidate: FactCandidate, probability?: number, calibrated?: boolean): GovernanceFlag {
-  const { fact, superseded } = candidate;
+  const { fact, superseded, borrowed_for } = candidate;
   const base = { kind: "number_check" as const, claim_text: mention.context, fact_id: fact.fact_id, probability, calibrated };
   const supersedes = superseded ? ` It supersedes the registry row, which says ${superseded.value_text}.` : "";
+  // D-547: TSI's value, read for a company that keeps none of its own. A person checks it; it is never red.
+  if (borrowed_for) {
+    const name = companyName(borrowed_for);
+    return { ...base, verdict: "amber", borrowed_for, detail: `"${mention.text}" was read against TSI's value for ${fact.label}: ${fact.value_text} (${sourceLabel(fact)}). No ${name} value yet: check the figure for ${name}.` };
+  }
   return matchesFact(mention, fact)
     ? { ...base, verdict: "green", detail: `"${mention.text}" matches ${fact.label}: registry says ${fact.value_text} (${sourceLabel(fact)}).${supersedes}` }
     : { ...base, verdict: "red", detail: `"${mention.text}" is not what the registry says for ${fact.label}: registry says ${fact.value_text} (${sourceLabel(fact)}).${supersedes}` };

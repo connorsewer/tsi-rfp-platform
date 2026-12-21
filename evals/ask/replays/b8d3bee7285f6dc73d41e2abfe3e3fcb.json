@@ -1,0 +1,77 @@
+{
+ "key": "b8d3bee7285f6dc73d41e2abfe3e3fcb",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0673d12756f08e70006b241c8a667c87d18d214086a08127b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0673d12756f08e70006b241c8a667c87d18d214086a08127b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0673d12756f08e70006b241c8a667c87d18d214086a08127b2",
+   "delta": "From RFPs shows **nothing already added to the library** from its current list. Five answers are waiting: two expert replies from October 5 and three approved Lakeview answers from August 10. [[/content/inbox]]\n\nThe waiting items cover hosted-system availability, a signed proposal form, Lakeview reporting, call-recording consent, and hospital self-pay experience. The consent answer is suggested as an update to an existing entry; the other four are suggested as new entries. [[/content/inbox]]\n\nThe Library shows its last import was September 26, but it does not say that import came from an RFP. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0673d12756f08e70006b241c8a667c87d18d214086a08127b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0673d12756f08e70006b241c8a667c87d18d214086a08127b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19027,
+     "noCache": 3,
+     "cacheRead": 18812,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 135,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19027,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 212
+      },
+      "cached_tokens": 18812
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19162
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0673d12756f08e70006b241c89650087d1b865143142ec6fbc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

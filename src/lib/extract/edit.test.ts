@@ -298,7 +298,7 @@ describe("removeRequirement", () => {
     const dept = db.insert(departments).values({ name: "Compliance" }).returning().get();
     const ask = db.insert(department_asks).values({ send_id: "s", department_id: dept.department_id, rfp_id, requirement_id: requirement_id!, sent_by: "p-nikki" }).returning().get();
 
-    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({ ok: true, message: "Question removed. Its gate is recorded as Not a gate." });
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({ ok: true, message: "#1 removed. Its gate is recorded as Not a gate." });
     expect(db.select().from(requirement_gates).get()).toMatchObject({ final_disposition: "not_a_gate", decided_by: "a.b", decision_notes: "The question was removed." });
     expect(db.select().from(department_asks).get()).toMatchObject({ state: "taken_back", closed_by: "a.b" });
 

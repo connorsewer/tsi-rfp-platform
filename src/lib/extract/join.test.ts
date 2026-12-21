@@ -83,7 +83,7 @@ describe("joinRows", () => {
 
   it("joins a heading and a row of another kind into that row, from Join with next and Ask's preview too (D-569)", () => {
     const { db, rfp_id, heading, a } = setup();
-    expect(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id })).toMatchObject({ says: 'Join 7 into 7.1, so it reads: "7 Insurance Supplier shall maintain". 7.1 stays an instruction' });
+    expect(joinPreview(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id })).toMatchObject({ says: 'Join 7 Insurance into 7.1, so it reads: "7 Insurance Supplier shall maintain". 7.1 stays an instruction' });
     const r = joinWithNext(db, { rfp_id, requirement_id: heading.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true, message: "2 rows joined into 7.1.", requirement_id: a.requirement_id });
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get()).toMatchObject({ kind: "instruction", source_label: "7.1" });
@@ -282,7 +282,7 @@ describe("joining heading rows", () => {
     db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: scope.requirement_id, title: "Scope", mode: "items", created_by: "nikki.parker" }).run();
     db.insert(response_items).values({ rfp_id, requirement_id: q1.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
     expect(joinRows(db, { rfp_id, requirement_ids: [scope.requirement_id, q1.requirement_id], actor_id: "nikki.parker" }).message).toBe(
-      "The section under #1 was sent to an expert, and no heading would hold it after the join. Join it into a heading instead.",
+      "The section under Scope was sent to an expert, and no heading would hold it after the join. Join it into a heading instead.",
     );
   });
 

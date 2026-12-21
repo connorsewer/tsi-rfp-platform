@@ -23,6 +23,9 @@ import { startFromLastTime } from "@/lib/write/last-time";
 import { copySameAnswer, unlinkSameQuestion } from "@/lib/write/reworded";
 import { stopDraftingAs, stoppedLine } from "./batch";
 import { putBackPreview, putBackRun, takeBackPreview, takeBackRun } from "./take-back";
+import { putBackRedrafted, redraftBackPreview } from "./redraft";
+import { NOTHING_TO_REDRAFT, redraftLine, redraftPreview, startRedraft } from "./redraft-run";
+import { draftingRefusal } from "./draft";
 import { refuse } from "@/lib/actions/refusal";
 import { checkAnswer, checkInBackground, isChecking } from "./check-answer";
 import { startConsistency } from "./consistency";
@@ -32,6 +35,7 @@ import { setDraftingSpeed } from "./speed";
 import { DRAFTING_SPEED } from "@/lib/domain/enums";
 import { personNote, revisedFrom, revisionNotes } from "./revise";
 import * as P from "./drafting-previews";
+import { mayGiveWord, recordWord, settleWords } from "@/lib/write/writer-word";
 
 /**
  * Drafting, defined once. The Draft page's buttons, Today's Run checks and
@@ -164,6 +168,62 @@ export const DRAFTING_ACTIONS = {
     },
   }),
 
+  /**
+   * D-595: Redraft untouched answers. Each answer only the older drafter wrote, that nobody has changed, and each question
+   * it declined, is drafted again by the current drafter in one run under the first-draft budget. Undo this turn does not
+   * reverse a background run, so its way back is Undo the redraft, which puts the old versions and best guesses back.
+   */
+  redraft_untouched_answers: defineAction({
+    name: "redraft_untouched_answers",
+    title: "Redraft untouched answers",
+    describe: "Drafts again, under the first-draft budget, each answer or decline from the older drafter that nobody has changed.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "undo_redraft" },
+    input: z.object({ rfp_id }),
+    preview: async (i, { db }) => {
+      const refusal = draftingRefusal(db, i.rfp_id);
+      if (refusal) return refuse("invalid_input", refusal);
+      const p = await redraftPreview(db, i.rfp_id);
+      if (!p.count) return refuse("invalid_input", NOTHING_TO_REDRAFT);
+      if (!p.fits) return refuse("invalid_input", "The first-draft budget for this RFP is used.");
+      return { says: redraftLine(p), shows: { answers: p.fits, not_covered: p.count - p.fits, estimated_usd: p.estimated_usd }, versions: { [`redraft:${i.rfp_id}`]: `${p.count}:${p.fits}` } };
+    },
+    lasting: "Each redrafted answer is a new draft; the old versions are kept, and Undo the redraft puts them back while nobody has changed the new one.",
+    refresh: rfpAndToday,
+    run: async (i, { db, principal, gateway }) => {
+      const refusal = draftingRefusal(db, i.rfp_id);
+      if (refusal) return { ok: false, message: refusal };
+      const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      const r = await startRedraft(db, g, principal, i.rfp_id);
+      return r.ok ? { ok: true, message: r.message, job_id: r.job_id } : { ok: false, message: r.message };
+    },
+  }),
+
+  /** D-595: Undo the redraft. The newest redraft's new versions nobody has changed are withdrawn, and the old ones come back. */
+  undo_redraft: defineAction({
+    name: "undo_redraft",
+    title: "Undo the redraft",
+    describe: "Puts back the answers and best guesses the newest Redraft untouched answers replaced, where nobody has changed the new draft since.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "redraft_untouched_answers" },
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => {
+      const p = redraftBackPreview(db, i.rfp_id);
+      if (!p.ok) return refuse("invalid_input", p.message);
+      return { says: `Put back ${p.back} ${p.back === 1 ? "answer" : "answers"} as they were before the redraft`, shows: { answers: p.back, kept: p.kept }, versions: { [`redraft:${i.rfp_id}`]: p.correlation_id } };
+    },
+    lasting: "Each answer is back as it was before the redraft; one someone changed since stays as it is.",
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const r = putBackRedrafted(db, principal, i.rfp_id);
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
   /** D-025: matched questions start from what was sent to this client last time. No model call; the checks after are the person's. */
   answer_reuse_last_time: defineAction({
     name: "answer_reuse_last_time",
@@ -238,13 +298,19 @@ export const DRAFTING_ACTIONS = {
       const notes = [...revisionNotes(db, i.requirement_id), ...(typed ? [typed] : [])];
       if (!notes.length) return { ok: false, message: "Say what to change. Nothing on this answer asks for a change yet." };
       const g = await gatewayOf(gateway);
+      // D-591: what the writer typed is their word, a source for this revision, kept only if the new version cites it.
+      const recorded = typed && mayGiveWord(principal) ? recordWord(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, actor_id: principal.actor_id, words: i.note, via: "page" }) : null;
+      let cited: readonly string[] = [];
       try {
-        const drafted = await draftResponse(db, g, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, correlation_id: `revise-${i.requirement_id}-${Date.now()}`, revise: { notes } });
+        const drafted = await draftResponse(db, g, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, correlation_id: `revise-${i.requirement_id}-${Date.now()}`, revise: { notes, ...(recorded ? { words: [recorded] } : {}) } });
         if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No revision." };
+        cited = drafted.response_item.source_content_item_ids;
         checkInBackground(db, g, drafted.response_item.response_item_id, chargedToStarter(principal.actor_id));
         return { ok: true, message: `Revised into version ${drafted.response_item.version}. The checks are reading it now; Undo puts the previous words back.`, response_item_id: drafted.response_item.response_item_id };
       } catch (err) {
         return { ok: false, message: plainError(err) };
+      } finally {
+        settleWords(db, { recorded, carried: [], cited, proposed_change_id: null });
       }
     },
   }),

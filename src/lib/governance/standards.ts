@@ -34,6 +34,8 @@ export interface Standard {
   claim_word?: string;
   /** True when a version is part of the claim ("PCI DSS 4.0", "NIST CSF 2.0"). */
   versioned?: boolean;
+  /** A law TSI complies with, not a certificate it can hold: "HIPAA-compliant" claims nothing (D-622). */
+  law?: boolean;
 }
 
 export const STANDARDS: readonly Standard[] = [
@@ -41,8 +43,8 @@ export const STANDARDS: readonly Standard[] = [
     key: "hitrust",
     name: "HITRUST",
     mention: String.raw`H[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T`,
-    claim: String.raw`\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status))*`,
-    claim_word: "(?:r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status)$",
+    claim: String.raw`\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|accredited|accreditation|compliant|compliance|assessed|assessment|status))*`,
+    claim_word: "(?:r2|i1|e1|validated|validation|certified|certification|accredited|accreditation|compliant|compliance|assessed|assessment|status)$",
     default_status: "not_held",
   },
   {
@@ -57,8 +59,8 @@ export const STANDARDS: readonly Standard[] = [
   { key: "soc_2", name: "SOC 2 Type II", mention: String.raw`SOC\s?2` },
   { key: "soc_3", name: "SOC 3", mention: String.raw`SOC\s?3` },
   { key: "pci_dss", name: "PCI DSS", mention: String.raw`PCI(?:\s+DSS)?`, versioned: true },
-  { key: "hipaa", name: "HIPAA", mention: "HIPAA" },
-  { key: "fisma", name: "FISMA", mention: "FISMA" },
+  { key: "hipaa", name: "HIPAA", mention: "HIPAA", law: true },
+  { key: "fisma", name: "FISMA", mention: "FISMA", law: true },
   { key: "nist_csf", name: "NIST CSF", mention: String.raw`NIST(?:\s+CSF)?`, versioned: true },
   { key: "fedramp", name: "FedRAMP", mention: "FedRAMP" },
   { key: "stateramp", name: "StateRAMP", mention: "StateRAMP" },
@@ -69,10 +71,16 @@ export const STANDARDS: readonly Standard[] = [
 
 const CLAIM_WORDS = "certified|certification|compliant|compliance|accredited|accreditation";
 
-/** A mention of `s`, with a claim word when one follows. */
-export const claimPattern = (s: Standard): RegExp => new RegExp(s.claim ?? String.raw`\b(?:${s.mention})\b(?:[\s-]+(?:${CLAIM_WORDS}))?`, "gi");
+/** A mention of `s`, with its version and a claim word when they follow ("PCI DSS 4.0 compliant"). */
+export const claimPattern = (s: Standard): RegExp => new RegExp(s.claim ?? String.raw`\b(?:${s.mention})\b${s.versioned ? String.raw`(?:[\s-]+v?\d+(?:\.\d+)*)?` : ""}(?:[\s-]+(?:${CLAIM_WORDS}))?`, "gi");
 /** True when the matched words claim TSI holds it ("certified"), not only name it. */
 export const claimsHolding = (s: Standard, words: string): boolean => new RegExp(s.claim_word ?? `(?:${CLAIM_WORDS})$`, "i").test(words);
+
+/** D-622. A plain mention of a law ("applicable HIPAA") claims nothing; of any other standard it is a claim unless aligned. */
+export const mentionIsClaim = (s: Standard): boolean => !s.law || !!s.default_status;
+const HOLDS_LAW = /\b(?:certified|certification|accredited|accreditation|validated|validation)$/i;
+/** D-622. The matched words say TSI holds `s`: a claim word, where for a law "compliant" is not one ("HIPAA-compliant"). */
+export const saysHeld = (s: Standard, words: string): boolean => (s.law ? HOLDS_LAW.test(words) : claimsHolding(s, words));
 
 const BY_KEY = new Map(STANDARDS.map((s) => [s.key, s] as const));
 export const standardByKey = (key: string): Standard | undefined => BY_KEY.get(key);

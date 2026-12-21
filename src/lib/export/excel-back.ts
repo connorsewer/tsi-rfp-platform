@@ -17,7 +17,9 @@ import { FORMATTING_LOST, placeEdit, sameCell } from "./place-edit";
 import { copyIdOf, parseRef } from "./xlsx-cells";
 import { matchSheet, sameWords, type SheetMatch } from "./excel-match";
 import { plainText } from "@/lib/text/rich";
-import type { WorkingCell } from "./xlsx-fill";
+import type { WorkingCell, WorkingMark } from "./xlsx-fill";
+import { markIn, marksOf } from "./sheet-marks";
+import { rfpRefusal } from "@/lib/actions/rfp-gate";
 
 /**
  * D-505. An Excel working copy coming back. Signet finds the copy it made (by the id the file
@@ -49,7 +51,7 @@ export const UNSAFE = `Signet cannot open this file safely. ${SAVE_AS_XLSX}`;
 export const NOT_A_COPY = `This file is not a working copy Signet made. ${DOWNLOAD_AGAIN}`;
 export const BLANK_ORIGINAL = `This is the buyer's blank spreadsheet, not a working copy. ${DOWNLOAD_AGAIN}`;
 export const FINAL_FILE = `This is the final file made for the buyer, not a working copy. ${DOWNLOAD_AGAIN}`;
-export const TOO_DIFFERENT = `Most answers in this file differ from the copy it came from, so Signet brought nothing back rather than propose a page of changes. Check that this is the right file. ${DOWNLOAD_AGAIN}`;
+export const TOO_DIFFERENT = "Most answers in this file differ from the copy it came from. Check that this is the right file before you accept the changes.";
 
 /** The legacy Office header: an .xls, or an .xlsx Excel locked with a password. */
 const OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0]);
@@ -59,6 +61,8 @@ export interface CopyMade {
   package_item_id: string;
   file: string;
   cells: WorkingCell[];
+  /** D-593: each row's mark cells and the mark the copy carried; none on a copy made before. */
+  marks: WorkingMark[];
   copy_id: string;
 }
 
@@ -71,23 +75,23 @@ function copiesOf(db: Db, rfp_id: string): CopyMade[] {
     .orderBy(desc(workflow_events.sequence))
     .all()
     .flatMap((e) => {
-      const m = (e.metadata ?? {}) as { path?: string; copy_id?: string; working_cells?: WorkingCell[] };
+      const m = (e.metadata ?? {}) as { path?: string; copy_id?: string; working_cells?: WorkingCell[]; working_marks?: WorkingMark[] };
       const file = m.path ? path.resolve(m.path) : "";
       if (!m.copy_id || !m.working_cells || !e.related_object_id || !file || !fs.existsSync(file)) return [];
-      return [{ event_id: e.event_id, package_item_id: e.related_object_id, file, cells: m.working_cells, copy_id: m.copy_id }];
+      return [{ event_id: e.event_id, package_item_id: e.related_object_id, file, cells: m.working_cells, marks: m.working_marks ?? [], copy_id: m.copy_id }];
     });
 }
 
-/** Every text cell's words in a workbook, for matching a copy that lost its id. */
-function wordsIn(book: ExcelJS.Workbook): Set<string> {
+/** Every text cell's words in a workbook, for matching a copy that lost its id. A mark's word ("Fully Compliant") is a choice, not words that name the copy, so `skip` leaves those cells out (D-593). */
+function wordsIn(book: ExcelJS.Workbook, skip: Set<string> = new Set()): Set<string> {
   const out = new Set<string>();
   book.eachSheet((sheet) => sheet.eachRow((row) => row.eachCell((cell) => {
+    if (skip.has(`${sheet.name}!${cell.address}`)) return;
     const w = sameWords(cellText(cell));
     if (w.length >= 12) out.add(w);
   })));
   return out;
 }
-
 
 /** Excel's own kind of value in a cell: words come back, a formula, date or number is listed. */
 function isText(cell: ExcelJS.Cell): boolean {
@@ -112,6 +116,9 @@ export type ExcelRead = { ok: true; copy: CopyMade; read: Read; checksum: string
 /** Reads an edited working copy and records one proposed change per answer whose words changed. */
 export async function importExcelCopy(db: Db, input: ExcelBackInput & { actor_id: string; now?: Date }): Promise<ExcelBackResult> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to bring the file back." };
+  // D-612: only to an RFP this person may change, as a Word copy (`importEditedDocument`).
+  const refused = rfpRefusal(db, input.rfp_id, input.actor_id);
+  if (refused) return { ok: false, message: refused.message };
   const r = await readExcelCopy(db, input);
   if (!r.ok) return r;
   const { copy, read, checksum } = r;
@@ -186,7 +193,7 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
     for (const c of copies.slice(0, 10)) {
       const kept = new ExcelJS.Workbook();
       await kept.xlsx.readFile(c.file);
-      const ours = [...wordsIn(kept)];
+      const ours = [...wordsIn(kept, new Set(c.marks.flatMap((w) => w.cells.map((cell) => `${w.sheet}!${cell}`))))];
       const share = ours.length ? ours.filter((w) => theirs.has(w)).length / ours.length : 0;
       if (share > (best?.share ?? 0)) best = { copy: c, share };
     }
@@ -198,11 +205,10 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
   const kept = new ExcelJS.Workbook();
   await kept.xlsx.readFile(copy.file);
   const read = readBack(db, input.rfp_id, copy, kept, back);
-  if (read.tooDifferent) return { ok: false, message: TOO_DIFFERENT };
   return { ok: true, copy, read, checksum };
 }
 
-const countsOf = (e: ExcelBackSummary) => ({ cleared: e.cleared, not_text: e.not_text, unmatched: e.unmatched, outside: e.outside, short_disagrees: e.short_disagrees, comments: e.comments, brought_before: e.brought_before ?? 0 });
+const countsOf = (e: ExcelBackSummary) => ({ cleared: e.cleared, not_text: e.not_text, unmatched: e.unmatched, outside: e.outside, short_disagrees: e.short_disagrees, comments: e.comments, brought_before: e.brought_before ?? 0, ...(e.too_different ? { too_different: true } : {}) });
 
 /** Whether a final file Signet made for the buyer carried this name. */
 function finalFillNamed(db: Db, rfp_id: string, file_name: string): boolean {
@@ -221,7 +227,6 @@ export interface Read {
   unchanged: number;
   proposals: Proposal[];
   excel: ExcelBackSummary;
-  tooDifferent: boolean;
 }
 
 function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook, back: ExcelJS.Workbook): Read {
@@ -259,13 +264,27 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   }
   const slots = named.filter((s) => reader.get(`${s.sheet}!${s.cell}`) === s);
 
+  // The columns of each sheet that hold an answer cell: a sheet with no questionnaire header is matched by its other words (D-592).
+  const answerCols = new Map<string, Set<number>>();
+  for (const s of [...slots.map((x) => ({ sheet: x.sheet, cell: x.cell })), ...shorts]) {
+    const at = parseRef(s.cell);
+    if (at) answerCols.set(s.sheet, (answerCols.get(s.sheet) ?? new Set()).add(at.col));
+  }
+  // D-593: a mark cell is a choice a person makes, never words that tell a row apart, so it does not place rows either.
+  const placingCols = new Map([...answerCols].map(([k, v]) => [k, new Set(v)]));
+  for (const w of copy.marks)
+    for (const cell of w.cells) {
+      const at = parseRef(cell);
+      if (at) placingCols.set(w.sheet, (placingCols.get(w.sheet) ?? new Set()).add(at.col));
+    }
+
   // Per sheet: where its columns and rows went in the file that came back.
   const matches = new Map<string, SheetMatch | null>();
   const matchOf = (name: string): SheetMatch | null => {
     if (!matches.has(name)) {
       const ours = kept.getWorksheet(name);
       const theirs = back.getWorksheet(name);
-      matches.set(name, ours && theirs ? matchSheet(ours, theirs) : null);
+      matches.set(name, ours && theirs ? matchSheet(ours, theirs, placingCols.get(name)) : null);
     }
     return matches.get(name)!;
   };
@@ -344,12 +363,17 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     if (!sameCell(cellText(cell), cellText(ours!.getCell(at!.row, at!.col)))) items.push({ kind: "short_disagrees", sheet: s.sheet, cell: cell.address, requirement_id: s.requirement_id });
   }
 
+  // D-593: the marks. Only a row whose mark cells are the ones the copy wrote is read; any other mark cell is said below as typed outside.
+  const marks = readMarks(all, copy.marks, (sheet, cell) => {
+    const at = parseRef(cell);
+    const theirs = back.getWorksheet(sheet);
+    const there = at && theirs && kept.getWorksheet(sheet) ? placeOf(sheet, at) : null;
+    return there ? { address: theirs!.getCell(there.row, there.col).address, text: cellText(theirs!.getCell(there.row, there.col)), kept: cellText(kept.getWorksheet(sheet)!.getCell(at!.row, at!.col)) } : null;
+  });
+  items.push(...marks.listed);
+  const markRead = new Set(marks.read);
+
   // Typing outside the answers: on each matched row, any other cell that changed; any row or column the copy did not have.
-  const answerCols = new Map<string, Set<number>>();
-  for (const s of [...slots.map((x) => ({ sheet: x.sheet, cell: x.cell })), ...shorts]) {
-    const at = parseRef(s.cell);
-    if (at) answerCols.set(s.sheet, (answerCols.get(s.sheet) ?? new Set()).add(at.col));
-  }
   let comments = 0;
   back.eachSheet((theirs) => {
     const ours = kept.getWorksheet(theirs.name);
@@ -371,8 +395,9 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
           comments++;
           items.push({ kind: "comment", sheet: theirs.name, cell: cell.address });
         }
-        // An answer cell on a placed row was read above.
+        // An answer cell on a placed row, or a mark cell, was read above.
         if (fromCol !== null && cols.has(fromCol) && from !== null && m?.row(from) === n) return;
+        if (markRead.has(`${theirs.name}!${cell.address}`)) return;
         if (!sameCell(cellText(cell), was ? cellText(was) : "")) items.push({ kind: "outside", sheet: theirs.name, cell: cell.address });
       });
     });
@@ -387,11 +412,12 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     comments,
     brought_before: items.filter((i) => i.kind === "brought_before").length,
     items,
+    ...(marks.changed.length ? { marks: marks.changed } : {}),
   };
-  // Most answers are gone, or most share almost no words with the answer the copy carried: the wrong file, not a page of edits.
+  // Most answers are gone or share almost no words with the copy's: maybe the wrong file, still brought back with a warning (D-632).
   const unlike = proposals.filter((p) => p.base_version && overlap(p.base_text, p.proposed_text) < UNLIKE).length;
-  const tooDifferent = carried >= 4 && (unlike > carried / 2 || excel.unmatched > carried / 2);
-  return { found, unchanged, proposals, excel, tooDifferent };
+  if (carried >= 4 && (unlike > carried / 2 || excel.unmatched > carried / 2)) excel.too_different = true;
+  return { found, unchanged, proposals, excel };
 }
 
 /** Below this share of the copy's words still in the answer, the answer reads as another answer, not an edit of it. */
@@ -405,16 +431,6 @@ function overlap(before: string, after: string): number {
   return [...was].filter((w) => now.has(w)).length / was.size;
 }
 
-/** The buyer's workbook a working copy came from, and its name, for the page and Ask. */
-export function excelImportsFor(db: Db, rfp_id: string) {
-  return db
-    .select()
-    .from(document_imports)
-    .where(and(eq(document_imports.rfp_id, rfp_id), eq(document_imports.kind, "excel")))
-    .orderBy(desc(document_imports.uploaded_at))
-    .all();
-}
-
 /** What each listed cell says on the review page, in Signet's words: why it did not come back as a change. */
 export const LISTED_WORDS: Record<ExcelListed["kind"], string> = {
   cleared: "Answer emptied in Excel. Signet keeps the answer; to return a question, use Send back.",
@@ -424,6 +440,8 @@ export const LISTED_WORDS: Record<ExcelListed["kind"], string> = {
   short_disagrees: "The short Yes or No was changed. The final file writes it from the answer, so change the answer if it is wrong.",
   comment: "A comment added in Excel. Read it in the file; comments do not come back.",
   brought_before: "These words were already proposed for this answer, so Signet did not propose them again.",
+  mark_unreadable: "The mark here is not one of the buyer's choices, or more than one is marked. Choose the mark on Draft.",
+  mark_cleared: "The mark was taken out in Excel. Signet keeps the mark it has.",
 };
 
 /** Where an edit brought back before stands now: its proposal's decision, and the file that proposed it when one did. */
@@ -452,4 +470,43 @@ export function broughtBeforeOf(db: Db, rfp_id: string, proposal_ids: string[]):
       .map((i) => [i.id, i.at]),
   );
   return new Map(rows.map((r) => [r.id, { decision: r.decision, ...(imports.has(r.batch_id) ? { import_id: r.batch_id, uploaded_at: imports.get(r.batch_id) } : {}) }]));
+}
+
+type Row = typeof requirements.$inferSelect;
+type MarkBack = NonNullable<ExcelBackSummary["marks"]>[number];
+
+/**
+ * D-593. The marks a working copy brought back, each read with `markIn` from the cells the copy wrote. A mark changed in
+ * Excel is offered, never set: a person presses Use this mark (D-451). A cell Signet cannot read as one mark, and a mark
+ * taken out in Excel, are listed. A row a person removed since, or whose mark cells moved on a read of the file again, is not read.
+ */
+export function readMarks(
+  all: Row[],
+  carried: WorkingMark[],
+  /** The cell where the file has it now, its text, and the text the kept copy has there. */
+  cellOf: (sheet: string, cell: string) => { address: string; text: string; kept: string } | null,
+): { changed: MarkBack[]; listed: ExcelListed[]; read: string[] } {
+  const rows = new Map(all.map((r) => [r.requirement_id, r]));
+  const changed: MarkBack[] = [];
+  const listed: ExcelListed[] = [];
+  const read: string[] = [];
+  for (const w of carried) {
+    const r = rows.get(w.requirement_id);
+    const m = r ? marksOf(r) : null;
+    if (!r || !m || r.answer_slot!.sheet !== w.sheet) continue;
+    const now = [...new Set([m.partial, m.fully, m.no].filter((c): c is string => !!c))];
+    if (now.length !== w.cells.length || now.some((c) => !w.cells.includes(c))) continue;
+    const there = new Map(w.cells.map((c) => [c, cellOf(w.sheet, c)]));
+    if ([...there.values()].some((t) => t === null)) continue;
+    for (const t of there.values()) read.push(`${w.sheet}!${t!.address}`);
+    // A cell nobody changed in Excel brings nothing, whatever it holds (a "Select one" placeholder, a word a read again took off the list).
+    if ([...there.values()].every((t) => sameCell(t!.text, t!.kept))) continue;
+    const mark = markIn(m, (c) => there.get(c)?.text ?? "");
+    const first = there.get(w.cells[0])!.address;
+    if (mark === "unreadable") listed.push({ kind: "mark_unreadable", sheet: w.sheet, cell: first, requirement_id: r.requirement_id });
+    else if (mark === w.base || mark === r.sheet_mark) continue;
+    else if (mark === null) listed.push({ kind: "mark_cleared", sheet: w.sheet, cell: first, requirement_id: r.requirement_id });
+    else changed.push({ requirement_id: r.requirement_id, sheet: w.sheet, cell: first, mark, base: w.base, now: r.sheet_mark });
+  }
+  return { changed, listed, read };
 }

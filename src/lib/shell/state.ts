@@ -5,7 +5,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
-import { asViewer, type Act, type Viewer } from "@/lib/today/acts";
+import { type Act, type Viewer } from "@/lib/today/acts";
 import { railActs, railCounts, type Defer, type RailCounts } from "./counts";
 import { railRfps, type RailRfp } from "./rail-rfps";
 import { isDemoMode } from "./demo";
@@ -85,7 +85,7 @@ function railConversations(db: Db, actor_id: string, waitingIds: string[]): Rail
 /** A side menu read at least this long logs its parts. */
 const SLOW_SHELL_MS = 250;
 
-export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null, rfpViewChoice: RfpView = "full", defer?: Defer): ShellState {
+export function shellState(db: Db, path: string, viewer: Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null, rfpViewChoice: RfpView = "full", defer?: Defer): ShellState {
   const asking = !!me && askOn();
   const t = splits();
   const started = me ? t.part("onboarding", () => onboardingFor(db, me.actorId)) : FRESH;
@@ -106,7 +106,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
   const now = new Date();
   // One Today computation serves the count and the RFP rows: the request's own, or the rail's memo.
   const onToday = /^\/today(?:[?#]|$)/.test(path);
-  const rail = acts ? { acts, held: false } : t.part("acts", () => railActs(db, actorId, now, onToday ? undefined : defer));
+  const rail = acts ? { acts, held: false } : t.part("acts", () => railActs(db, viewer, now, onToday ? undefined : defer));
   const mine = rail.acts;
   const waiting = asking ? t.part("waiting", () => waitingConversations(db, me.actorId)) : [];
   const askMoves = t.part("moves", () =>
@@ -121,7 +121,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
   );
   const state: ShellState = {
     path,
-    counts: railCounts(db, actorId, now, mine, t.part),
+    counts: railCounts(db, viewer, now, mine, t.part),
     rfpId,
     rfpName: rfp ? rfpShortName(rfp) : null,
     rfpFullName: rfp?.rfp_name ?? null,
@@ -134,8 +134,8 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     askRunning: asking ? t.part("running", () => askRunning(db, me.actorId)) : null,
     askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
     askMoves,
-    railRfps: t.part("rfps", () => railRfps(db, actorId, mine, now)),
-    railRfpsAll: asViewer(actorId).keeper,
+    railRfps: t.part("rfps", () => railRfps(db, viewer, mine, now)),
+    railRfpsAll: viewer.keeper,
     railConversations: asking ? t.part("conversations", () => railConversations(db, me.actorId, waiting)) : [],
     rfpViewChoice,
     railHeld: rail.held,

@@ -222,7 +222,7 @@ export function instantOrNull(value: string, zone?: string | null): string | nul
 export const INSTANT_TEXT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?\s*(?:Z|[+-]\d{2}:?\d{2})$/i;
 
 /**
- * How a due time is stored (primitive obsession PR 3): only as a real instant that carries its zone, so every reader, `new Date`
+ * How a due time is stored: only as a real instant that carries its zone, so every reader, `new Date`
  * included, reads the same moment. A bare day or a clock time with no zone is not one: turn it into an instant first, on the
  * clock it belongs to (`instantOrNull`, `endOfDayIn`, `readInstant(...).toISOString()`).
  */
@@ -242,7 +242,7 @@ export function readInstant(value: string | null | undefined, zone?: string | nu
 }
 
 /**
- * What to store for a due time that a person, a document or an import gives (primitive obsession PR 3): the moment `readInstant`
+ * What to store for a due time that a person, a document or an import gives: the moment `readInstant`
  * reads, as an instant with Z, so the stored value reads the same on every clock and in every reader. Null when it reads nothing.
  */
 export const storedInstant = (value: string | null | undefined, zone?: string | null): string | null =>

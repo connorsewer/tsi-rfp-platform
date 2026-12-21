@@ -19,6 +19,8 @@ export interface StandardPosition {
 
 export interface CertificationSet {
   positions: ReadonlyMap<string, StandardPosition>;
+  /** D-602: the company this set is for, by name ("TSI Canada"), when it is not TSI's own (U.S.) set. */
+  of?: string;
 }
 
 /** The position on a standard: its fact's, else the catalogue's safe default, else undefined (nobody said). */
@@ -64,14 +66,8 @@ export interface CertificationFactInput {
 }
 
 /** One fact per standard. A row naming a standard outside the catalogue is kept under its own key. */
-export function setFromFacts(rows: readonly CertificationFactInput[]): CertificationSet {
+export function setFromFacts(rows: readonly CertificationFactInput[], of?: string): CertificationSet {
   const positions = new Map<string, StandardPosition>();
   for (const r of rows) positions.set(r.standard, { key: r.standard, status: r.status, version: r.version, fact_id: r.fact_id, text: r.value_text });
-  return { positions };
-}
-
-/** The standard a mention names, with TSI's position on it. */
-export function positionForMention(set: CertificationSet, mention: string): { standard: Standard; position: StandardPosition | undefined } | null {
-  const standard = standardOf(mention);
-  return standard ? { standard, position: positionOf(set, standard.key) } : null;
+  return of ? { positions, of } : { positions };
 }

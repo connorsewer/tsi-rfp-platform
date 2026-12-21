@@ -1,0 +1,77 @@
+{
+ "key": "7b9d9c9a2cd696a1bf9dd2496eb4e7f8",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c6c7df47ea4d1a006b243421dae487d180ae9acd54b23d88",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c6c7df47ea4d1a006b243421dae487d180ae9acd54b23d88",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c6c7df47ea4d1a006b243421dae487d180ae9acd54b23d88",
+   "delta": "To assign the **writer for an RFP**, open that RFP’s **Plan & assign** page. In **Who works on it**, select **Change** and choose the writer. [[/rfps/⟨id:9⟩/plan]]\n\nIf you mean assigning **specific questions** to a writer, use **Assign questions** on the same page. [[/rfps/⟨id:9⟩/plan]]\n\nThe button below goes to Riverbend County’s Plan & assign page as an example."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c6c7df47ea4d1a006b243421dae487d180ae9acd54b23d88",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c6c7df47ea4d1a006b243421dae487d180ae9acd54b23d88",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19332,
+     "noCache": 3,
+     "cacheRead": 19169,
+     "cacheWrite": 160
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19332,
+     "input_tokens_details": {
+      "cache_write_tokens": 160,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 160
+      },
+      "cached_tokens": 19169
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19475
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c6c7df47ea4d1a006b243420f5ec87d19cd11f21f7de7198",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

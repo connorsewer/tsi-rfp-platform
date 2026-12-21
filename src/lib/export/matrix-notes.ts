@@ -4,14 +4,14 @@ import type { Principal } from "@/lib/actions/principal";
 import type { Db } from "@/lib/domain/db";
 import { isDuplicateVersion } from "@/lib/domain/latest-version";
 import { matrix_notes, requirements } from "@/lib/domain/schema";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { recordEvent } from "./paths";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * D-298. A compliance matrix row's notes: what the printed matrix says where no question answers the
  * row. Drafted from the library like an answer (`draftResponse` with `note`), edited and approved by a
- * person. Kept in `matrix_notes`, so nothing that reads answers takes a note for one. Only an approved
- * latest version prints; approving is a person's act, with no Ask way by design.
+ * person. Kept in `matrix_notes`, so nothing that reads answers takes a note for one. The latest version
+ * prints, approved or not (D-565); approving is a person's record, with no Ask way by design.
  */
 
 export type MatrixNote = typeof matrix_notes.$inferSelect;
@@ -92,16 +92,16 @@ export function writeNoteVersion(
   }
 }
 
-/** A person edits a row's notes; the new words wait for approval. */
+/** A person edits a row's notes; the new words print at once (D-565). */
 export function editNote(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; note_text: string; open?: number }): Said {
   const r = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   if (!r || r.rfp_id !== input.rfp_id || (r.kind !== "question" && r.kind !== "instruction")) return { ok: false, message: "That row is gone. Reload and try again." };
   const w = writeNoteVersion(db, { rfp_id: input.rfp_id, requirement_id: r.requirement_id, note_text: input.note_text, by: principal.actor_id, edited: principal, ...(input.open !== undefined ? { open: input.open } : {}), correlation_id: principal.correlation_id });
   if (!w.ok) return { ok: false, message: w.error };
-  return { ok: true, message: `Notes saved for ${labelFixer(db, input.rfp_id)(r.source_label) ?? `#${r.ordinal + 1}`}. They go in the matrix once someone approves them.` };
+  return { ok: true, message: `Notes saved for ${rowName(db, r.requirement_id)}. They go in the matrix as they are.` };
 }
 
-/** A person approves the latest notes on a row, so they print. The version they read is the one approved. */
+/** A person approves the latest notes on a row, a record on the matrix. The version they read is the one approved. */
 export function approveNote(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; version: number }): Said {
   // A person's word, at the page's button. No Ask way and no agent key, by design.
   if (principal.via !== "button") return { ok: false, message: "Approving notes is a person's word on what the buyer reads, so it is done on the matrix page." };
@@ -127,5 +127,5 @@ export function approveNote(db: Db, principal: Principal, input: { rfp_id: strin
     return true;
   });
   if (!changed) return { ok: true, message: "These notes are already approved." };
-  return { ok: true, message: "Notes approved. They go in the matrix the buyer receives." };
+  return { ok: true, message: "Notes approved." };
 }

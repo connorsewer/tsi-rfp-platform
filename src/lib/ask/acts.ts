@@ -237,8 +237,10 @@ export function landsOf(db: Db, actor_id: string, call_id: string): string | nul
   return first ? rowOf(first) : null;
 }
 
-const WAITS_CARD = "The person presses the card to run it. Say what it will do; do not say it is done.";
-const WAITS_CONFIRM = "The person fills in the card's own fields, if it has any, and presses it themselves. Say what it will do once they press it; do not pick or write what it leaves to them, and do not say it is done.";
+/** You are not told of a press, so a promise to confirm one later is a claim you cannot keep. */
+const NOT_TOLD = "You are not told when they press it, so never say it is done or sent, and never offer to confirm it later: the card shows what happened.";
+const WAITS_CARD = `The person presses the card to run it. Say what it will do once they press it. ${NOT_TOLD}`;
+const WAITS_CONFIRM = `The person fills in the card's own fields, if it has any, and presses it themselves. Say what it will do once they press it, and do not pick or write what it leaves to them. ${NOT_TOLD}`;
 const WAITS_PROPOSED = "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; do not say the answer changed.";
 
 async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, input: unknown, call: ToolCall): Promise<ActResult> {

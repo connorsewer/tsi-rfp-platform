@@ -75,7 +75,7 @@ export const GATES_EXPORT_ACTIONS = {
     preview: (i, { db, principal }) => {
       const p = picked(db, i, principal.actor_id);
       if (!p) return refuse("invalid_input", RFP_NOT_FOUND);
-      if (p.gates.length === 0) return refuse("invalid_input", `No ${p.choice.open ? "open " : ""}gates${p.choice.group ? ` in ${GROUP_WORDS[p.choice.group]}` : ""}${p.choice.file ? " in that file" : ""}. Choose another group${p.choice.open ? " or every gate" : ""}.`);
+      if (p.gates.length === 0) return refuse("invalid_input", `No ${p.choice.open ? "open " : ""}gates${p.choice.group ? ` in ${GROUP_WORDS[p.choice.group]}` : ""}${p.choice.file ? " in that file" : ""}. Choose another department${p.choice.open ? " or every gate" : ""}.`);
       const twins = p.gates.filter((g) => g.same.length > 0).length;
       return {
         says: `${i.format === "text" ? "Copy" : "Download"} ${gatesWord(p.gates.length, p.choice)}${p.choice.file ? " from one file" : ""} as ${FORMAT_WORDS[i.format]}, to send to experts by email. Nothing is sent.${twins ? ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.` : ""}`,
@@ -87,7 +87,7 @@ export const GATES_EXPORT_ACTIONS = {
     run: async (i, { db, principal }) => {
       const p = picked(db, i, principal.actor_id);
       if (!p) return { ok: false, message: RFP_NOT_FOUND };
-      if (p.gates.length === 0) return { ok: false, message: "No gates match this choice. Choose another group." };
+      if (p.gates.length === 0) return { ok: false, message: "No gates match this choice. Choose another department." };
       const words = gatesWord(p.gates.length, p.choice);
       if (i.format !== "text") return { ok: true, message: `Ready: ${words} as ${FORMAT_WORDS[i.format]}. Press Download below. Signet records the download under your name. Nothing was sent.`, download: { path: gatesFilePath(i, p.choice), name: `${fileName(db, i.rfp_id, p.choice)} (${FORMAT_WORDS[i.format]})` }, count: p.gates.length };
       try {

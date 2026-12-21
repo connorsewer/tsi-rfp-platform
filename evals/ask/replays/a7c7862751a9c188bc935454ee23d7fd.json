@@ -1,0 +1,77 @@
+{
+ "key": "a7c7862751a9c188bc935454ee23d7fd",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ea1d978a2a8e0f006b248e8a910487d1b5120422a8c422fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ea1d978a2a8e0f006b248e8a910487d1b5120422a8c422fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ea1d978a2a8e0f006b248e8a910487d1b5120422a8c422fa",
+   "delta": "I proposed a best guess for question #34, with blanks for TSI-specific details about breach notice and timing. It is waiting for you to review, edit, accept, or reject; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ea1d978a2a8e0f006b248e8a910487d1b5120422a8c422fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ea1d978a2a8e0f006b248e8a910487d1b5120422a8c422fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21737,
+     "noCache": 3,
+     "cacheRead": 21512,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21737,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 222
+      },
+      "cached_tokens": 21512
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ea1d978a2a8e0f006b248e89921487d1954f53dbd058da95",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

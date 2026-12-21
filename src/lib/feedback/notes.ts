@@ -301,11 +301,6 @@ export function unseenAnswers(db: Db, actor_ids: readonly string[]): Array<{ not
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 
-/** Notes still at Received, for whoever answers feedback. */
-export function receivedCount(db: Db): number {
-  return db.select({ n: count() }).from(feedback_notes).where(eq(feedback_notes.status, "received")).get()?.n ?? 0;
-}
-
 /** A note's screenshot copy, for its sender or whoever answers. */
 export function feedbackPicture(db: Db, actor_id: string, note_id: string, dir = FEEDBACK_PICTURE_DIR): Buffer | null {
   const row = db.select({ sha: feedback_notes.picture_sha256, owner: feedback_notes.actor_id }).from(feedback_notes).where(eq(feedback_notes.note_id, note_id)).get();

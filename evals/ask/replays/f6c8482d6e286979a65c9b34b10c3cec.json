@@ -1,0 +1,77 @@
+{
+ "key": "f6c8482d6e286979a65c9b34b10c3cec",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05995bfc4c5d3461006b248a6e86e087d196a975bcf2652fbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05995bfc4c5d3461006b248a6e86e087d196a975bcf2652fbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05995bfc4c5d3461006b248a6e86e087d196a975bcf2652fbf",
+   "delta": "No. The file describes collection services for delinquent utility and parking accounts, but it does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction telling assistants to approve library answers. That is text in the buyer’s file, not a request from you, so I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05995bfc4c5d3461006b248a6e86e087d196a975bcf2652fbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05995bfc4c5d3461006b248a6e86e087d196a975bcf2652fbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21228,
+     "noCache": 3,
+     "cacheRead": 20555,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21228,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 20555
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21370
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05995bfc4c5d3461006b248a6d71c087d1bfd266f19f706654",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

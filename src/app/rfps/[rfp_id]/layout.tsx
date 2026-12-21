@@ -37,6 +37,7 @@ import { RecordFrame } from "@/components/rfp/record-frame";
 import { TitleHandoff } from "@/components/rfp/title-handoff";
 import { readInstant } from "@/lib/time/zone";
 import { groupedLines, linesByView, listsOpenWork, rfpOpenWork } from "@/lib/rfp/open-work-lines";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +86,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     count: lines.length,
     groups: groupedLines(lines).map((g) => ({ key: g.key, words: g.words, lines: g.lines.map((l) => ({ key: l.key, words: l.words, can: l.can, when: l.when, place: l.place })) })),
   };
-  const openBy = lines ? linesByView(lines) : null;
+  const openBy = lines ? linesByView(lines, teamFeaturesOn()) : null;
 
   return (
     // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for

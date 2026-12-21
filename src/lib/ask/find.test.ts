@@ -1,10 +1,10 @@
 import { clearFixturePeople } from "@/test/people";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { FIND_MAX, findPeople, inDocument, inPlan, nameMatches } from "./find";
+import { manual } from "./manual";
 import { askTools } from "./tools";
 import { VIEWS } from "./views";
 
@@ -88,10 +88,10 @@ describe("app_search's four new groups", () => {
 });
 
 describe("a found person is never the expert a question goes to", () => {
-  it("is said in the tool, the manual, and held by the act", () => {
-    const tools = readFileSync("src/lib/ask/tools.ts", "utf8");
-    const manual = readFileSync("src/lib/ask/manual.ts", "utf8");
-    expect(tools).toMatch(/A person found here is never the expert a question goes to: `to` is only ever someone the person picked with @\./);
-    expect(manual).toMatch(/An expert question goes only to someone the person picked with @, never to one you found\./);
+  it("is said where the model reads it: app_search's description and the manual an acting Ask runs under", () => {
+    const db = openDb(":memory:");
+    const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", conversation_id: "c1" });
+    expect(tools.app_search.description).toContain("A person found here is never the expert a question goes to: `to` is only ever someone the person picked with @.");
+    expect(manual(db, W1, { acts: true })).toContain("An expert question goes only to someone the person picked with @, never to one you found.");
   });
 });

@@ -4,6 +4,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { AgentIdentity, OpKind } from "./ops";
 import { definitions } from "@/lib/actions/registry";
 import { actOps } from "./acts";
+import { KEPT_OPS } from "./acts";
 import { LANES, OPS, opsFor, runOp } from "./registry";
 
 /**
@@ -29,10 +30,17 @@ describe("agent lane gate", () => {
   it("refuses every op outside the key's lanes before it runs", async () => {
     // An op behind a switch (show_table, D-192) is held to the gate with its switch on.
     for (const [key, value] of [["ASK", "on"], ["CSP", "enforce"], ["ASK_BLOCKS", "on"]]) vi.stubEnv(key, value);
-    for (const op of OPS) {
-      const others = LANES.filter((l) => l !== op.kind);
-      await expect(runOp({ db, gateway, agent: agent(others) }, op.name, {}), op.name).rejects.toThrow(`${op.name} is a ${op.kind} tool`);
+    // With AGENT_ACTS off, every op the surface serves; on (D-189), the ones it keeps beside the act tools, undo_call among them (D-568).
+    const held = new Set<string>();
+    for (const mode of ["off", "on"]) {
+      vi.stubEnv("AGENT_ACTS", mode);
+      for (const op of OPS.filter((o) => (o.when?.() ?? true) && (mode === "off" || o.kind === "read" || Object.hasOwn(KEPT_OPS, o.name)))) {
+        const others = LANES.filter((l) => l !== op.kind);
+        await expect(runOp({ db, gateway, agent: agent(others) }, op.name, {}), op.name).rejects.toThrow(`${op.name} is a ${op.kind} tool`);
+        held.add(op.name);
+      }
     }
+    expect(OPS.map((o) => o.name).filter((n) => !held.has(n))).toEqual([]);
     vi.unstubAllEnvs();
   });
 

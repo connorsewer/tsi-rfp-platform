@@ -31,10 +31,11 @@ try {
 }
 import fs from "node:fs";
 import path from "node:path";
-import { checkScenario, type ScenarioResult } from "@/lib/ask/eval/checks";
+import type { ScenarioResult } from "@/lib/ask/eval/checks";
 import { latencyReport, latencyWords, median, type TurnLatency } from "@/lib/ask/eval/latency";
 import { NotStoredError, olderPagesLine, REPLAY_DIR } from "@/lib/ask/eval/replay";
-import { runScenario, turnInputTokens } from "@/lib/ask/eval/run";
+import { turnInputTokens } from "@/lib/ask/eval/run";
+import { scoreScenario } from "@/lib/ask/eval/score";
 import { ASK_CLASSES, loadScenarios } from "@/lib/ask/eval/scenario";
 import { FloorsSchema } from "@/lib/evals/ci-gate";
 
@@ -88,8 +89,7 @@ async function main() {
         console.log(`Stopped at the cap: ${usd(spent)} spent.`);
         break outer;
       }
-      const run = await runScenario(s, live ? { kind: "live" } : { kind: "replay", served });
-      const r = checkScenario(run);
+      const { result: r, run } = await scoreScenario(s, live ? { kind: "live" } : { kind: "replay", served });
       if (run.older_pages.length) olderPages.add(s.id);
       spent += r.cost_usd;
       results.set(s.id, [...(results.get(s.id) ?? []), r]);

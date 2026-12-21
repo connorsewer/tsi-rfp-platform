@@ -132,6 +132,12 @@
           "text": "The Technical Proposal shall be organized in the following tabs: Tab A Title Page and Transmittal Letter; Tab B Claim of Confidentiality; Tab C Table of Contents; Tab D Executive Summary; Tab E Minimum Qualifications; Tab F Offeror Technical Response to RFP Requirements."
         },
         {
+          "id": "p-font",
+          "file": "RFP 41-2207 Account Collection Services.pdf",
+          "page": 30,
+          "text": "All text in the Technical Proposal, tables included, shall be in Arial and no smaller than 12 point."
+        },
+        {
           "id": "p19",
           "file": "RFP 41-2207 Account Collection Services.pdf",
           "page": 30,
@@ -178,6 +184,7 @@
             "match": ["Technical Proposal"],
             "kind": ["narrative_word"],
             "file": null,
+            "format": { "font": "Arial", "min_size_pt": 12, "line_spacing": null, "margins_in": null, "unsure": false },
             "items": [
               {
                 "key": "tabA",
@@ -366,6 +373,7 @@
             "match": ["overview"],
             "kind": ["narrative_word", "supporting_document"],
             "file": null,
+            "format": null,
             "covers": ["q6"],
             "items": [
               {
@@ -376,6 +384,98 @@
                 "covers": ["q6"]
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "format-choice-and-forms",
+      "note": "Shaped like a city parking RFP: the narrative's rule gives a choice of fonts and sizes, a buyer cost form has its own size rule, and a sample letter names a font that is not a rule.",
+      "files": [
+        { "name": "RFP 7-330 Parking Citation Collections.pdf", "type": "solicitation" },
+        { "name": "Attachment C Cost Proposal.xlsx", "type": "pricing_form" }
+      ],
+      "passages": [
+        {
+          "id": "f1",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 6,
+          "text": "5 Proposal Format"
+        },
+        {
+          "id": "f2",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 6,
+          "text": "5.1 The Technical Proposal shall be typed in Arial or Calibri, 11 or 12 point, single spaced, with one inch margins on all sides."
+        },
+        {
+          "id": "f3",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 6,
+          "text": "5.2 Attachment C Cost Proposal must be completed in 10 point type and returned in its original Excel format."
+        },
+        {
+          "id": "f4",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 6,
+          "text": "5.3 Exhibit 4 is a sample notice letter, printed in Times New Roman on City letterhead, for reference only."
+        },
+        {
+          "id": "f5",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 7,
+          "text": "6 Technical Proposal"
+        },
+        {
+          "id": "f6",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 7,
+          "text": "6.1 Describe the Offeror's approach to locating vehicle owners who have moved out of state."
+        },
+        {
+          "id": "f7",
+          "file": "RFP 7-330 Parking Citation Collections.pdf",
+          "page": 7,
+          "text": "6.2 Describe how the Offeror will report collections to the City each month."
+        },
+        {
+          "id": "f8",
+          "file": "Attachment C Cost Proposal.xlsx",
+          "text": "Cost Proposal | Contingency fee, percent of amount collected"
+        }
+      ],
+      "expect": {
+        "deliverables": [
+          {
+            "key": "tech",
+            "match": ["Technical Proposal"],
+            "kind": ["narrative_word"],
+            "file": null,
+            "format": { "font": "Arial", "min_size_pt": 11, "line_spacing": 1, "margins_in": 1, "unsure": true },
+            "covers": ["f6", "f7"],
+            "items": [
+              {
+                "key": "a61",
+                "match": ["6.1"],
+                "kind": ["answer"],
+                "parent": null,
+                "covers": ["f6"]
+              },
+              {
+                "key": "a62",
+                "match": ["6.2"],
+                "kind": ["answer"],
+                "parent": null,
+                "covers": ["f7"]
+              }
+            ]
+          },
+          {
+            "key": "cost",
+            "match": ["Cost"],
+            "kind": ["buyer_spreadsheet", "buyer_form"],
+            "file": "Attachment C Cost Proposal.xlsx",
+            "items": []
           }
         ]
       }

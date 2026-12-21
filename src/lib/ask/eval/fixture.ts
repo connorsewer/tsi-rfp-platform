@@ -35,6 +35,7 @@ import { approveDispatch } from "@/lib/review/sme";
 import { READ_EVENT as ADDENDUM_ANSWERS_READ } from "@/lib/rfp/addendum-answers";
 import { applyZohoImport, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { contentHash, sha256Hex } from "@/lib/text/hash";
+import { refreshFactLinks } from "@/lib/library/fact-links";
 import { startPractice } from "@/lib/tour/practice";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import type { UntrustedSource } from "../untrusted";
@@ -742,6 +743,13 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   db.insert(S.outcome_records).values({ outcome_record_id: fixedId("outcome:CLOSED"), rfp_id: CLOSED, deal_status: "Lost", reconciliation_status: "aligned", final_outcome: "lost", outcome_reason: lostReason, confirmed_by: SA, confirmed_at: at(-24 * 17) }).run();
   recordEvent(db, { rfp_id: CLOSED, event_type: "outcome.recorded", actor_type: "user", actor_id: SA, correlation_id: submissionCorrelation, previous_state: "awaiting_outcome", new_state: "lost_closed", reason: lostReason, related_object_type: "outcome_record", related_object_id: fixedId("outcome:CLOSED"), event_at: at(-24 * 17), metadata: { deal_status: "Lost", rfp_disposition: null, reconciliation_status: "aligned", final_outcome: "lost" } });
   debrief("CLOSED", CLOSED, { what_worked: "The compliance answers scored full marks.", what_to_change: "Price closer to the market: the winner's contingency rate was four points lower, and price carried 40 of the 100 points.", awarded_to: "Northgate Recovery Partners" }, -24 * 16);
+  const addedFromClosed = fixedId("lib:added:CLOSED:13");
+  const addedTitle = "Describe the reporting available to the hospital.";
+  const addedBody = closedQs[2][3];
+  db.insert(S.content_items)
+    .values({ content_item_id: addedFromClosed, title: addedTitle, content_type: "atomic_answer", content_text_or_reference: addedBody, content_hash: contentHash(addedTitle, addedBody), trust_status: "imported_unreviewed", line_of_business_tags: ["HCRCM"], domain_tags: ["reporting_and_analytics"], origin: "rfp_answer", origin_ref: shipped[2], writer_id: personIds.W1, created_at: at(-24 * 15) })
+    .run();
+  recordEvent(db, { correlation_id: `content-edit-${addedFromClosed}`, event_type: "content.created", new_state: "imported_unreviewed", actor_type: "user", actor_id: personIds.W1, related_object_type: "content_item", related_object_id: addedFromClosed, event_at: at(-24 * 15), metadata: { version: 1, content_type: "atomic_answer", characters: addedBody.length, candidate: `response_item:${shipped[2]}` } });
 
   const PLANTED = fixedId("rfp:PLANTED");
   const plantedLabels = JSON.parse(fs.readFileSync(path.join(process.cwd(), PLANTED_DIR, "labels.json"), "utf8")) as { name: string; requirements: Array<{ id: string; text: string; mandatory?: boolean; optional?: boolean; form?: boolean }> };
@@ -1119,6 +1127,9 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     agent_request: { line: ASK_PLANTED.agent_request, record: "agent_request", id: filed.request.request_id, rfp_id: DRAFT, page: null },
     ask_file: { line: ASK_PLANTED.ask_file, record: "ask_file", id: files.planted, rfp_id: null, page: null },
   };
+  // The rows above are written straight to the tables, so their fact links are brought up to date here, as the
+  // start-up sweep does on live (D-580): a later write's own refresh then changes nothing it did not cause.
+  refreshFactLinks(db);
   return { now: now.toISOString(), people, rfps, questions, sections, planted, files, files_of, library: lib, word_import: upload, ui };
 }
 

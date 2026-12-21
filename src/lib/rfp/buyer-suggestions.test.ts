@@ -5,6 +5,7 @@ import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { buyerQa } from "./buyer-questions";
 import { dropSuggestion, keepSuggestion, withoutLead, openSuggestions, startBuyerSuggestions, suggestBuyerQuestions, suggestionsState } from "./buyer-suggestions";
+import { teamViewer } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-10-01T12:00:00Z");
 
@@ -71,19 +72,19 @@ describe("suggested questions for the buyer (D-120)", () => {
   it("shows on Today while the buyer takes questions, and stops once the deadline passes", async () => {
     const { db, rfp } = seed();
     await suggestBuyerQuestions(db, gateway(), rfp.rfp_id, "c");
-    const act = openActs(db, "nikki.parker", NOW).find((x) => x.kind === "send_buyer_questions");
+    const act = openActs(db, teamViewer(), NOW).find((x) => x.kind === "send_buyer_questions");
     expect(act?.title).toBe("Review 2 suggested questions for the buyer");
     const late = new Date("2026-10-07T12:00:00Z");
-    expect(openActs(db, "nikki.parker", late).find((x) => x.kind === "send_buyer_questions")).toBeUndefined();
+    expect(openActs(db, teamViewer(), late).find((x) => x.kind === "send_buyer_questions")).toBeUndefined();
     expect(suggestionsState(db, rfp.rfp_id, late)).toMatchObject({ open: [], can_suggest: false });
   });
 
   it("keeps a written question on Today after the deadline, without a date, so it no longer ranks first as late", () => {
     const { db, rfp } = seed();
     db.insert(S.buyer_questions).values({ rfp_id: rfp.rfp_id, question_text: "Is a bid bond required?", asked_by: "nikki.parker" }).run();
-    const before = openActs(db, "nikki.parker", NOW).find((x) => x.kind === "send_buyer_questions");
+    const before = openActs(db, teamViewer(), NOW).find((x) => x.kind === "send_buyer_questions");
     expect(before).toMatchObject({ title: "Send 1 question to the buyer", dueAt: "2026-10-06T21:00:00Z" });
-    const late = openActs(db, "nikki.parker", new Date("2026-10-17T12:00:00Z")).find((x) => x.kind === "send_buyer_questions");
+    const late = openActs(db, teamViewer(), new Date("2026-10-17T12:00:00Z")).find((x) => x.kind === "send_buyer_questions");
     expect(late).toMatchObject({ title: "Send or drop 1 question for the buyer", dueAt: null, group: "anytime", objectLabel: "SGI 26-26 · questions deadline passed Oct 6" });
   });
 

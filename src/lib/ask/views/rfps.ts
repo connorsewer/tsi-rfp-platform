@@ -1,7 +1,8 @@
 import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, orderForView, type PortfolioViewKey } from "@/lib/rfp/portfolio-views";
-import { STAGES, stageOfState } from "@/lib/rfp/stages";
+import { shownStageOf, shownStages } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { actorName } from "@/lib/shell/people";
 import { PRIORITY_LEVELS } from "@/lib/shell/prioritize";
 import { compareActs, type Act } from "@/lib/today/acts";
@@ -30,9 +31,10 @@ export const rfpsView = defineView({
     const asked = search.get("view") ?? "";
     const view = (PORTFOLIO_VIEW_KEYS as readonly string[]).includes(asked) ? (asked as PortfolioViewKey) : "all";
     const q = search.get("q") ?? "";
-    const stage = STAGES.find((s) => s.key === search.get("stage"))?.key ?? null;
+    const team = teamFeaturesOn();
+    const stage = shownStages(team).find((s) => s.key === search.get("stage"))?.key ?? null;
     const counts = new Map(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length] as const));
-    const shown = orderForView(rows.filter((r) => inView(r, view, now) && matchesFilter(r, q) && (!stage || stageOfState(r.lifecycle_state) === stage)), view);
+    const shown = orderForView(rows.filter((r) => inView(r, view, now) && matchesFilter(r, q) && (!stage || shownStageOf(r.lifecycle_state, team) === stage)), view);
     const o = winRate(db);
     // The list names a person from People; someone not on it is named from their id.
     const name = (id: string | null, listed: string | null) => (id ? (listed && listed !== id ? listed : actorName(id)) : null);
@@ -40,7 +42,7 @@ export const rfpsView = defineView({
       view,
       filter: q.trim() || null,
       stage,
-      summary: lifecycleFacts(rows),
+      summary: lifecycleFacts(rows, team),
       outcomes: o.won + o.lost > 0 ? { won: o.won, lost: o.lost, win_rate: o.rate } : null,
       // A view with nothing in it isn't offered; Live stays, and so does the view open now.
       views: PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === view || (counts.get(v.key) ?? 0) > 0).map((v) => ({ view: v.key, label: v.label, rfps: counts.get(v.key) ?? 0 })),

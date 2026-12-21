@@ -6,6 +6,7 @@ import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { peopleNames } from "@/lib/people/roster";
+import { rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * D-029. When library text changes (a hand edit, a reviewer's edit, an accepted Word edit:
@@ -109,6 +110,7 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
       .map((r) => [r.id, r] as const),
   );
 
+  const rowNames = rowNamesFor(db, answers.map((a) => a.requirement_id));
   const out: SourceChange[] = [];
   for (const a of answers) {
     const seen = [a.created_at, a.owner_approved_at ?? ""].sort().at(-1)!;
@@ -128,7 +130,7 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
         rfp_id: a.rfp_id,
         rfp_name: rfpName.get(a.rfp_id) ?? "",
         requirement_id: a.requirement_id,
-        label: q?.label ?? `#${(q?.ordinal ?? 0) + 1}`,
+        label: rowNames.get(a.requirement_id) ?? "",
         owner_id: q?.owner ?? null,
         response_item_id: a.response_item_id,
         content_item_id: retired[0],
@@ -146,7 +148,7 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
       rfp_id: a.rfp_id,
       rfp_name: rfpName.get(a.rfp_id) ?? "",
       requirement_id: a.requirement_id,
-      label: q?.label ?? `#${(q?.ordinal ?? 0) + 1}`,
+      label: rowNames.get(a.requirement_id) ?? "",
       owner_id: q?.owner ?? null,
       response_item_id: a.response_item_id,
       content_item_id: change.content_item_id,

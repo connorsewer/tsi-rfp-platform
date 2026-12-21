@@ -33,6 +33,7 @@ const APPROVED = new Set<string>(APPROVED_TRUST);
 function main() {
   const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const retired = new Set<string>(RETIRED_TRUST);
+  const held = readCertificationSet(db);
   const rows = db
     .select()
     .from(content_items)
@@ -41,7 +42,7 @@ function main() {
     .filter((r) => !retired.has(r.trust_status))
     .sort((a, b) => (b.usage_count ?? 0) - (a.usage_count ?? 0));
 
-  const planned = rows.map((r) => ({ row: r, fix: fixFacts(r.content_text_or_reference) })).filter((p) => p.fix.changes.length || p.fix.kept.length);
+  const planned = rows.map((r) => ({ row: r, fix: fixFacts(r.content_text_or_reference, held) })).filter((p) => p.fix.changes.length || p.fix.kept.length);
   const changing = planned.filter((p) => p.fix.changes.length);
   const approved = changing.filter((p) => APPROVED.has(p.row.trust_status)).length;
 

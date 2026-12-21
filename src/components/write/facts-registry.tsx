@@ -2,20 +2,21 @@
 
 import { instantMs } from "@/lib/time/zone";
 import { parseAsString, useQueryStates } from "nuqs";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
 import { FindField } from "@/components/tsi/list-toolbar";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
+import { columnNorm, Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
+import { STATUS_WORDS } from "@/lib/governance/standards";
 import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { cycleLabel, everyWords } from "@/lib/facts/terms";
-import { nextCheckWords } from "@/lib/facts/next-check";
+import { nextCheckWords, noNextCheck, VALID_THROUGH } from "@/lib/facts/next-check";
+import { NEEDS_SOURCE, NO_SOURCE } from "@/lib/facts/source";
 import { SortMenu } from "@/components/tsi/sort-menu";
-import { ExportButton } from "@/components/tsi/export-button";
 import type { KeepingPickers } from "./fact-keeping";
 import { useZone } from "@/components/shell/zone";
 import type { FactProposal } from "@/lib/facts/proposals";
@@ -28,8 +29,11 @@ import { ClosedQuestions, FactQuestions } from "./fact-questions";
 import type { ClosedQuestion } from "@/lib/facts/questions";
 import type { FactRequestRow } from "@/lib/facts/fact-home";
 import { cn } from "@/lib/utils";
+import { actorName } from "@/lib/shell/people";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { factGroups } from "@/lib/facts/fact-groups";
+import { FactSectionHeading } from "./fact-section-tools";
 
 
 export type { RegistryRow };
@@ -108,6 +112,8 @@ export function FactsRegistryView({
   closed = [],
   summary = "line",
   mine = [],
+  certifications,
+  sections = [],
 }: {
   rfpId: string | null;
   rows: RegistryRow[];
@@ -118,7 +124,7 @@ export function FactsRegistryView({
   add?: React.ReactNode;
   /**
    * D-534: Library › Facts's keeping columns (owner, last checked, next check with its cycle), its owner and cycle
-   * filters, its sort and its CSV. `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
+   * filters and its sort (its Download CSV is in the page's More menu). `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
    */
   keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */
@@ -128,6 +134,15 @@ export function FactsRegistryView({
   mine?: string[];
   /** D-513: questions closed as "Not a fact we keep", each with Undo. */
   closed?: ClosedQuestion[];
+  /**
+   * D-553: Library › Facts groups its certification facts first, under "Certifications"; `foot` goes under
+   * its sets (deleted ones, with Put back). D-602: one set per company that keeps its own, TSI U.S. first.
+   * Each set has its "Add a certification" at its heading and a line naming what it does not have yet.
+   * TSI U.S.'s rows are this table's rows; another set brings its own.
+   */
+  certifications?: { foot?: React.ReactNode; sets: CertificationSetView[] };
+  /** D-637: Library › Facts's sections, in order, each drawn as a heading with its facts, between Certifications and Other facts. */
+  sections?: ReadonlyArray<{ section_id: string; name: string; fact_ids: readonly string[] }>;
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
@@ -143,28 +158,32 @@ export function FactsRegistryView({
   // Inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
   // D-101: a check filter asks about the whole registry, not only this RFP's facts.
   const usedHere = !!rfpId && p.used !== "all" && !p.check && rows.some((r) => r.used.length > 0);
-  // D-534: the owner, cycle and sort are Library › Facts's; its CSV reads the same params through the same helpers.
+  // D-534: the owner, cycle and sort are Library › Facts's; More › Download CSV reads the same params through the same helpers.
   const sort: FactSort = keeping && isFactSort(p.sort) ? p.sort : "fact";
   const list = { proof: p.proof, check: p.check, owner: keeping ? p.owner : null, cycle: keeping ? p.cycle : null, q: p.q };
-  const shown = sortFacts(
+  const sorted = sortFacts(
     filterFacts(rows, list).filter((r) => !usedHere || r.used.length > 0),
     sort,
   );
+  // D-553: on Library › Facts the certification facts lead, one set after another (D-602), in the sort asked for.
+  // D-637: then each section the team made, then the rest under Other facts.
+  const groups = certifications ? factGroups(sorted, sections) : null;
+  const sets = (certifications?.sets ?? []).map((s) => ({ ...s, rows: s.key === US_SET ? groups!.certifications : sortFacts(filterFacts(s.rows, list), sort) }));
+  // A filter or a find hides a section with no fact it leaves; with none on, an empty section shows, so a person can fill it.
+  const narrowed = !!(p.proof || p.check || p.owner || p.cycle || q);
+  const shownSections = (groups?.sections ?? []).filter((s) => s.rows.length > 0 || !narrowed);
+  const others = groups ? groups.others : sorted;
+  const shown = [...sets.flatMap((s) => s.rows), ...shownSections.flatMap((s) => s.rows), ...others];
+  const grouped = !!certifications;
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
-  const exportFile = () => {
-    const sp = new URLSearchParams(Object.entries({ ...list, sort: sort === "fact" ? null : sort }).filter((e): e is [string, string] => !!e[1]));
-    // The route answers with the file, so the page stays where it is.
-    const a = document.createElement("a");
-    a.href = `/content/facts/export${sp.size ? `?${sp}` : ""}`;
-    a.download = "";
-    a.click();
-  };
   const checkCount = (k: StewardState) => rows.filter((r) => r.steward.state === k).length;
   const checks = (["due", "unowned", "current"] as StewardState[]).filter((k) => checkCount(k) > 0);
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
   const usedCount = rows.filter((r) => r.used.length > 0).length;
   const proofs = (Object.keys(PROOF_WORD) as ProofKind[]).filter((k) => count(k) > 0);
+  // D-579: offered after the proof kinds, and only while some fact needs a source.
+  const proofChoices = [...proofs, ...(rows.some((r) => r.no_source) || p.proof === NEEDS_SOURCE ? [NEEDS_SOURCE] : [])];
   const most = [...proofs].sort((a, b) => count(b) - count(a))[0];
   const norm = most === "verified" || most === "external_safe" ? most : null;
   // The norm line names the marks a row can show instead ("unless the row says Needs verification").
@@ -186,6 +205,8 @@ export function FactsRegistryView({
     ...(keepingSay && !norm ? [{ column: "Keeping", usual: keepingSay, say: keepingSay }] : []),
   ];
   const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "Not set" : (people.find((x) => x.person_id === id)?.name ?? id));
+
+  const cols = 4 + (ownerColumn ? 1 : 0) + (checkedColumn ? 1 : 0) + (nextColumn ? 1 : 0) + (rfpId ? 1 : 0);
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -230,7 +251,7 @@ export function FactsRegistryView({
         {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
-          {!onQuestions && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
+          {!onQuestions && (proofChoices.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofChoices} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => (k === NEEDS_SOURCE ? "Needs a source" : (PROOF_WORD[k as ProofKind] ?? k))} />}
           {!onQuestions && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
           {!onQuestions && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
           {!onQuestions && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={cycleLabel} count={(v) => filterFacts(rows, { ...list, cycle: v }).length} />}
@@ -250,7 +271,6 @@ export function FactsRegistryView({
           {keeping && !proposed && !onQuestions && (
             <div className="ml-auto flex items-center gap-2">
               <SortMenu value={sort} options={FACT_SORTS} labelFor={(v) => FACT_SORT_LABELS[v]} onChange={(v) => void setP({ sort: v === "fact" ? null : v })} />
-              <ExportButton onClick={exportFile} shown={shown.length} noun="facts" />
               {add}
             </div>
           )}
@@ -321,7 +341,7 @@ export function FactsRegistryView({
         </TableHeader>
         <TableBody>
             {shown.length === 0 && (
-              <TableEmpty colSpan={4 + (ownerColumn ? 1 : 0) + (checkedColumn ? 1 : 0) + (nextColumn ? 1 : 0) + (rfpId ? 1 : 0)}>
+              <TableEmpty colSpan={cols}>
                   {usedHere && !p.proof && !q ? (
                     "No answer on this RFP cites a registry number yet."
                   ) : (
@@ -334,20 +354,59 @@ export function FactsRegistryView({
                   )}
               </TableEmpty>
             )}
-            {shown.map((r) => {
+            {grouped && (
+              <>
+                <TableGroupRow colSpan={cols}>Certifications</TableGroupRow>
+                {sets.map((s) => (
+                  <Fragment key={s.key}>
+                    <CertificationSetHeading cols={cols} name={s.name} add={s.add} empty={!s.rows.length} />
+                    {s.rows.map((r) => row(r, `${s.key}:${r.fact_id}`))}
+                    {s.missing && <TableFullRow colSpan={cols}><span className="block text-meta text-pretty text-muted-foreground">{s.missing}</span></TableFullRow>}
+                  </Fragment>
+                ))}
+                {certifications?.foot && <TableFullRow colSpan={cols}>{certifications.foot}</TableFullRow>}
+                {shownSections.map((s) => (
+                  <Fragment key={s.section_id}>
+                    <FactSectionHeading cols={cols} section={s} sections={sections} facts={rows} canEdit={!!keeping?.canEdit} />
+                    {s.rows.map((r) => row(r, `section:${r.fact_id}`))}
+                  </Fragment>
+                ))}
+                {others.length > 0 && <TableGroupRow colSpan={cols}>Other facts</TableGroupRow>}
+              </>
+            )}
+            {others.map((r) => row(r, r.fact_id))}
+        </TableBody>
+      </Table>
+      )}
+    </div>
+  );
+
+  /** One fact's row; a row of a company's set (D-602) shows that company's position and who set it. */
+  function row(r: RegistryRow, key: string) {
               const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
               return (
-                <TableRow key={r.fact_id} data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
+                <Fragment key={key}>
+                <TableRow data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
                   <TableRowHead top stack="lead" className="max-w-0">
                     {/* A long name takes two lines rather than lose its end (on a phone, as many as it needs). */}
                     <span className="line-clamp-2 block max-sm:line-clamp-none" title={r.label}>
                       {r.label}
+                      {/* D-553, Design MUST 2: where the Value column steps aside, a certification's status rides on its name's line. */}
+                      {r.certification && <span className="hidden font-medium @max-2xl:inline"> · {STATUS_WORDS[r.certification.status]}</span>}
                     </span>
                     {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
-                    <span className="hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal" title={r.value_text}>
-                      {r.value_text}
-                      {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
-                    </span>
+                    {r.certification ? (
+                      r.certification.extras && (
+                        <span className="hidden truncate text-meta text-muted-foreground @max-2xl:block max-sm:whitespace-normal" title={r.value_text}>
+                          {r.certification.extras}
+                        </span>
+                      )
+                    ) : (
+                      <span className="hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal" title={r.value_text}>
+                        {r.value_text}
+                        {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
+                      </span>
+                    )}
                     {keeping && (
                       <PhoneKeeping
                         steward={r.steward}
@@ -356,11 +415,21 @@ export function FactsRegistryView({
                       />
                     )}
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
-                    <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex")}>
-                      <span className="min-w-0 truncate" title={r.note || undefined}>
-                        {sourceWord(r.source)}
-                        {r.note && !r.supersedes ? ` · ${r.note}` : ""}
+                    {/* D-553, Design MUST 1: a certification shows nothing here; its source and note are in its panel. Only its mark rides on this line. */}
+                    {/* D-602, Design SHOULD 4: a company's position keeps who set it and its source on the row at any width. */}
+                    {r.set && (
+                      <span className={cn("hidden text-meta text-muted-foreground", keeping ? "@max-7xl:block" : "@max-4xl:block")}>
+                        <SetBy position={r.set.position} />
                       </span>
+                    )}
+                    {(!r.certification || (r.library && r.library.disagree > 0)) && (
+                    <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex", r.certification && "@2xl:hidden")}>
+                      {!r.certification && (
+                        <span className="min-w-0 truncate" title={r.note || undefined}>
+                          {r.no_source ? NO_SOURCE : sourceWord(r.source)}
+                          {r.note && !r.supersedes ? ` · ${r.note}` : ""}
+                        </span>
+                      )}
                       {/* The Value column (and its mark) steps aside below 2xl, so the mark rides on this line. */}
                       {r.library && r.library.disagree > 0 && (
                         <span className="shrink-0 @2xl:hidden">
@@ -374,14 +443,24 @@ export function FactsRegistryView({
                         </span>
                       )}
                     </span>
+                    )}
                   </TableRowHead>
                   <TableCell top hide="2xl" className="max-w-0 tabular-nums">
                     {/* One line: the value (with its unit), then the verdict on library answers as a mark with a link (never stacked in the value). */}
-                    <span className="flex items-baseline gap-2">
-                      <span className={cn("min-w-0", keeping ? "line-clamp-2" : "truncate")} title={r.value_text}>
-                        {r.value_text}
-                        {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
-                      </span>
+                    {/* D-553, Design MUST 2: a certification's mark takes its own line, so it never splits the status. */}
+                    <span className={cn("flex gap-2", r.certification ? "flex-col items-start gap-0.5" : "items-baseline")}>
+                      {r.certification ? (
+                        // D-553, Design MUST 1: the status word once, then only what it does not say.
+                        <span className={cn("min-w-0", keeping ? "line-clamp-2" : "truncate")} title={r.value_text}>
+                          <span className="font-medium">{STATUS_WORDS[r.certification.status]}</span>
+                          {r.certification.extras && <span className="text-meta text-muted-foreground"> {r.certification.extras}</span>}
+                        </span>
+                      ) : (
+                        <span className={cn("min-w-0", keeping ? "line-clamp-2" : "truncate")} title={r.value_text}>
+                          {r.value_text}
+                          {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
+                        </span>
+                      )}
                       {r.library && r.library.disagree > 0 && (
                         <span className="shrink-0 text-meta">
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
@@ -390,8 +469,9 @@ export function FactsRegistryView({
                     </span>
                   </TableCell>
                   <TableCell top hide={keeping ? "7xl" : "4xl"} className="max-w-0">
-                    {sourceWord(r.source)}
-                    {r.supersedes ? (
+                    {/* D-579: a value set with nothing said on where it comes from; quiet, since it is a record, not a fault. */}
+                    {r.set ? <SetBy position={r.set.position} /> : r.no_source ? <span className="text-muted-foreground">{NO_SOURCE}</span> : sourceWord(r.source)}
+                    {r.certification ? null : r.supersedes ? (
                       <span className="block truncate text-meta text-muted-foreground" title={r.supersedes.value_text}>
                         Replaces registry {r.supersedes.value_text}
                       </span>
@@ -416,9 +496,10 @@ export function FactsRegistryView({
                       {nextColumn && (
                         <TableCell top hide="2xl" className="max-w-0">
                           {/* D-576: on Never the cycle picker alone says it, so "Never" is not said twice. */}
-                          {!(r.steward.review_every_days === null && r.steward.checked_at) && <NextCheck steward={r.steward} />}
+                          {!noNextCheck(r.steward) && <NextCheck steward={r.steward} />}
+                          {/* D-640: a valid-through day is the next check, so no cycle is offered under it; the fact's panel changes the day. */}
                           <span className="block min-w-0 text-meta text-muted-foreground">
-                            <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
+                            {r.steward.valid_through ? VALID_THROUGH : <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />}
                           </span>
                         </TableCell>
                       )}
@@ -432,13 +513,9 @@ export function FactsRegistryView({
                   </TableCell>
                   )}
                 </TableRow>
+                </Fragment>
               );
-            })}
-        </TableBody>
-      </Table>
-      )}
-    </div>
-  );
+  }
 }
 
 function UsedLinks({ rfpId, used }: { rfpId: string; used: FactUse[] }) {
@@ -470,7 +547,7 @@ export function keepingNorms(rows: RegistryRow[]) {
   return {
     owner: drop(rows.map((r) => r.steward.owner?.person_id ?? null)),
     checked: drop(rows.map((r) => r.steward.checked_at ?? null)),
-    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}`)),
+    next: drop(rows.map((r) => `${r.steward.due_at ?? ""}|${r.steward.state === "due"}|${r.steward.review_every_days}|${r.steward.valid_through ?? ""}`)),
   };
 }
 
@@ -489,7 +566,15 @@ export function keepingLine(rows: RegistryRow[], same: ReturnType<typeof keeping
   if (same.next) {
     const every = everyWords(first.review_every_days).toLowerCase();
     // D-576: Never reads as its own sentence, not "checked never".
-    parts.push(first.review_every_days === null && first.checked_at ? "No fact is checked again by date." : first.due_at ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.` : `Each fact is checked ${every}.`);
+    parts.push(
+      noNextCheck(first)
+        ? "No fact is checked again by date."
+        : first.valid_through && first.due_at
+          ? `Every fact is valid through ${monthDayYear(first.due_at, zone)}, and is checked then.`
+          : first.due_at
+            ? `Each fact is checked ${every}, next on ${monthDayYear(first.due_at, zone)}.`
+            : `Each fact is checked ${every}.`,
+    );
   }
   return parts.length ? parts.join(" ") : null;
 }
@@ -560,3 +645,43 @@ function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship
   return <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">{parts.flatMap((p, i) => (i ? [" · ", p] : [p]))}</span>;
 }
 
+/** D-602: who set a company's position and when, then where it comes from: "Set by <name>, Dec 4 · from the 2026 audit letter". */
+function SetBy({ position }: { position: { set_by: string; set_at: string; source: string | null } }) {
+  const zone = useZone();
+  return (
+    <span className="block min-w-0 text-pretty">
+      Set by {actorName(position.set_by)}, {monthDay(position.set_at, zone)}
+      {position.source && <span className="text-muted-foreground"> · from {position.source}</span>}
+    </span>
+  );
+}
+
+/** D-602: the key of TSI's own (U.S.) set, whose rows are the table's own certification rows. */
+export const US_SET = "TSI";
+
+export interface CertificationSetView {
+  key: string;
+  /** "TSI U.S.", "TSI Canada". */
+  name: string;
+  add?: React.ReactNode;
+  /** A company's set brings its rows; TSI U.S.'s are the table's own. */
+  rows: RegistryRow[];
+  /** What the set does not have yet, and what a bid that names one gets. */
+  missing: string | null;
+}
+
+/** D-553, D-602, D-618: a set's heading, "No certifications yet" while empty, and its "Add a certification" under the name. */
+function CertificationSetHeading({ cols, name, add, empty }: { cols: number; name: string; add?: React.ReactNode; empty: boolean }) {
+  return (
+    <TableFullRow colSpan={cols}>
+      <span className="flex flex-col items-start gap-1 text-table">
+        <span className="flex flex-wrap items-baseline gap-x-3">
+          {/* Design SHOULD 2: the set reads as a heading, as "Certifications" does, not as a fact. */}
+          <span className="font-semibold text-foreground">{name}</span>
+          {empty && <span className="text-muted-foreground">No certifications yet</span>}
+        </span>
+        {add && <span className="font-normal">{add}</span>}
+      </span>
+    </TableFullRow>
+  );
+}

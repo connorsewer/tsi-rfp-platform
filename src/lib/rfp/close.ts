@@ -1,9 +1,9 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { blanksFrom, crmFields, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
+import { blanksFrom, crmFields, matchRoster, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
 import { label } from "./labels";
@@ -135,7 +135,7 @@ export function closeRfp(
         const stored = tx.select().from(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, rfp.zoho_rfp_record_id!)).get();
         const record = stored ? toRecord({ cells: stored.row as Record<string, string>, line: 0 }) : null;
         if (record) {
-          const match = personMatcher(tx.select({ person_id: people.person_id, name: people.name }).from(people).all());
+          const match = personMatcher(matchRoster(tx));
           const { zoho_rfp_record_id: _id, ...fields } = crmFields(record, match);
           const patch = blanksFrom(keep, fields);
           if (Object.keys(patch).length) tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
@@ -152,7 +152,6 @@ export function closeRfp(
         to,
         correlation_id: rfp.rfp_id,
         actor_id: input.actor_id,
-        actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
         metadata: { by_hand: true, close_reason: kind, note: note || null, ...(input.act ? { act: input.act, updated_at_before: rfp.updated_at, updated_at: at } : {}), blocker_before: rfp.blocker ?? null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}), ...(crmBefore ? { crm_before: crmBefore } : {}) } : {}) },
         patch: { blocker: null, updated_at: at },
@@ -225,7 +224,6 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string; act
       to: closed.from,
       correlation_id: rfp.rfp_id,
       actor_id: input.actor_id,
-      actor_type: "user",
       reason: "Reopened by hand.",
       metadata: { by_hand: true, reopened: true, ...(input.act ? { act: input.act, updated_at_before: rfp.updated_at, updated_at: at } : {}), ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
       patch: { updated_at: at },

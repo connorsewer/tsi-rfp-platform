@@ -118,10 +118,16 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["requirement_confirmations", "confirmed_by"],
   ["requirement_links", "confirmed_by"],
   ["requirement_links", "removed_by"],
+  ["deliverables", "created_by"],
+  ["deliverables", "updated_by"],
+  ["outline_items", "created_by"],
+  ["outline_items", "updated_by"],
   ["requirement_gates", "decided_by"],
+  ["requirement_gates", "department_set_by"],
   ["requirements", "proposed_domain_owner_id"],
   ["requirements", "expert_set_by"],
   ["requirements", "destination_by"],
+  ["requirements", "heading_level_by"],
   ["requirements", "sheet_mark_by"],
   ["requirements", "sheet_cost_by"],
   ["response_items", "edited_by"],
@@ -145,11 +151,14 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["source_references", "captured_by"],
   ["submission_authorizations", "authorized_by"],
   ["submission_receipts", "submitted_by"],
+  ["submission_receipts", "withdrawn_by"],
   ["support_tier_assignments", "assigned_by"],
   ["tasks", "owner_id"],
   ["tasks", "backup_owner_id"],
   ["triage_decision_packages", "required_decision_owner_id"],
   ["verification_ledger", "actor_id"],
+  ["writer_words", "actor_id"],
+  ["writer_words", "taken_back_by"],
 ];
 
 /** Columns whose names end like an actor column but never hold one. */
@@ -186,6 +195,8 @@ const TEXT_COLUMNS: ReadonlyArray<{ table: string; key: string; column: string; 
   { table: "intake_events", key: "intake_event_id", column: "subject_line", json: false },
   // The AI's routing rationale names the owner it recommends.
   { table: "intake_events", key: "intake_event_id", column: "recommendation_rationale", json: false },
+  // A writer's word (D-591) is a copy of what someone typed in Ask or into Revise, so it can name anyone.
+  { table: "writer_words", key: "writer_word_id", column: "words", json: false },
 ];
 
 /** The parts of an event that are text, and its correlation id (an Ask turn's id, or anything else naming them). */

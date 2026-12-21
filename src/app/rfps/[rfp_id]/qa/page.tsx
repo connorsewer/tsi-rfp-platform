@@ -21,7 +21,7 @@ export default async function QaPage({ params }: PageProps<"/rfps/[rfp_id]/qa">)
   const page = qaPage(getDb(), rfp_id, now);
   if (!page) notFound();
   const { rfp, qa, questions, roster, suggestions, fromAddenda } = page;
-  const about = questions.map((r) => ({ value: r.id, label: `${r.label ?? `#${r.ordinal + 1}`}  ${clip(r.text.replace(/\s+/g, " "), 60)}` }));
+  const about = questions.map((r) => ({ value: r.id, label: `${r.name}  ${clip(r.text.replace(/\s+/g, " "), 60)}` }));
   const ids = [...qa.answered.map((q) => q.answered_by), ...qa.addenda.map((a) => a.checked?.by)].filter((x): x is string => !!x);
   const names = Object.fromEntries(ids.map((id) => [id, actorName(id, roster)]));
   const isoDates = [

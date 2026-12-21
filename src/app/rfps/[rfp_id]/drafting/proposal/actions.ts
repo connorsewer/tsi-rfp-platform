@@ -16,6 +16,11 @@ export const saveProposalAct = serverAction("proposal_save_choices", (rfp_id: st
 
 /** D-575. The RFP's document format (font, smallest size), set at once with the toast's Undo. Defined once in `lib/response/format-actions.ts`. */
 export const setFormatAct = serverAction("set_document_format", (rfp_id: string, c: FormatChange) => ({ rfp_id, reset: c.reset ?? null, font: c.font ?? null, size_pt: c.size_pt ?? null, size_scope: c.size_scope ?? null, line_spacing: c.line_spacing ?? null, margins_in: c.margins_in ?? null }));
+export const undoFormatAct = serverAction("set_document_format_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
+/** D-583. The RFP's type from the Cover: the details act with only the type, so every other detail stays as it is. Toast Undo puts it back. */
+export const setRfxTypeAct = serverAction("rfp_save_details", (rfp_id: string, rfx_type: string) => ({ rfp_id, rfx_type }));
+export const undoRfxTypeAct = serverAction("rfp_save_details_undo", (rfp_id: string, undo_id: string) => ({ rfp_id, undo_id }));
 
 /** D-265. The summary page drafted again from the answers, charged to the person. Defined once in `lib/export/proposal/proposal-actions.ts`. */
 export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_id: string) => ({ rfp_id }));

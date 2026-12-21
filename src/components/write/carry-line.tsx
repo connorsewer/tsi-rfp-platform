@@ -15,8 +15,8 @@ const KEPT_NOTE = "Kept for this RFP only.";
 const TITLE_MAX = 70;
 
 /**
- * D-226. One line under an approved answer saying what the library does with it: these words
- * become an entry's next version (when the package goes out, or now), they become a new entry when
+ * D-226. One line under an approved answer saying what the library does with it (D-566: only once its
+ * package is recorded): these words become an entry's next version, they become a new entry when
  * none answers the question (step 4), they did, or a person kept them for this RFP only. "Keep for
  * this RFP only" stops the library taking them.
  */
@@ -41,7 +41,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "will_add")
     return (
       <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry." : "The library adds these words as a new entry."} It is approved on the condition: {line.condition}
+        {line.sent ? "The Library adds this answer as a new entry." : "When the receipt is recorded, the Library adds this answer as a new entry."} It is approved on the condition: {line.condition}
         {clientLine}{" "}
         {keepButton}
       </p>
@@ -61,7 +61,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
     );
   return (
     <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-      {line.when === "package_out" ? "When the package goes out, the library takes these words as " : "The library takes these words as "}version {line.version} of {entry}.{clientLine}{" "}
+      {line.sent ? "The Library takes this answer as " : "When the receipt is recorded, the Library takes this answer as "}version {line.version} of {entry}.{clientLine}{" "}
       {keepButton}
     </p>
   );

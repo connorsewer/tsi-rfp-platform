@@ -46,5 +46,3 @@ export function entryPage(db: Db, id: string) {
   const cleanup = entryCleanup(db, item, detail.roster);
   return { detail, cleanup, outcomes, shipped, use, dates, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview };
 }
-
-export type EntryPage = NonNullable<ReturnType<typeof entryPage>>;

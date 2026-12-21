@@ -1,0 +1,4 @@
+# What is new: each PR adds one line at the top; the list sorts itself by date (src/lib/tour/whats-new.ts).
+src/lib/tour/whats-new.ts merge=union
+# Decisions: each PR adds its index row after the last row and its entry at the end, so two PRs never conflict (D-646).
+docs/DECISIONS.md merge=union

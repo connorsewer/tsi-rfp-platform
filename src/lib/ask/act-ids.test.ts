@@ -51,23 +51,24 @@ const SOURCES: Record<string, Source[]> = {
   exhibit_id: [{ file: `${VIEW}/exhibits.ts`, returns: /exhibit_id: e\.exhibit_id,/ }],
   version_id: [{ file: `${VIEW}/exhibits.ts`, returns: /versions: versionsOf\(db, e\.exhibit_id\)\.map\(\(v\) => \(\{ id: v\.version_id,/ }],
   fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
+  fact_ids: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
   // The Fields view lists each field by the id fieldsView gives it, the extracted field's own.
   extracted_field_id: [
     { file: `${VIEW}/fields.ts`, returns: /const field = \(f: FieldView\) => \{\n      const value = f\.confirmed \?\? f\.normalized \?\? f\.extracted;\n      return \{\n        id: f\.id,/ },
     { file: "src/lib/extract/fields-view.ts", returns: /id: f\.extracted_field_id,/ },
   ],
-  // The library's Inbox and Suggested owners.
+  // The library's Inbox and Experts tab.
   candidate_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /answers: open\.slice\(0, LIST_MAX\)\.map\(\(c\) => \{\n        const w = wordsOf\(c\);\n        return \{\n          id: c\.id,/ }],
   proposal_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /edits: proposals\.map\(\(p\) => \(\{\n          id: p\.id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
   requirement_id: [
     { file: SEARCH, returns: /const questions = r\.requirements\.map\(entry\("buyer_file"\)\);[^]*?questions: questions\.map\(/ },
-    { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
+    { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines, groupOf: GroupOf\) \{[^]*?return \{\n    id: r\.id,/ },
     // D-352: a removed row, to put back.
     { file: `${VIEW}/requirements.ts`, returns: /removed: data\.removed\.map\(\(r\) => \(\{ id: r\.id,/ },
   ],
   // D-567: an answer is a question row on Requirements.
-  answer_id: [{ file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ }],
+  answer_id: [{ file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines, groupOf: GroupOf\) \{[^]*?return \{\n    id: r\.id,/ }],
   // A file on Files and checks, and an addendum to check, by the id the page lists it under.
   package_item_id: [
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
@@ -80,9 +81,9 @@ const SOURCES: Record<string, Source[]> = {
   // A debrief to correct, by the id Debrief lists it under.
   debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.
-  requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
+  requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines, groupOf\)\)/ }],
   // The row after it in the Requirements list, as the list returns it.
-  next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
+  next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines, groupOf\)\)/ }],
   // A fact's keepers are named on Facts; their ids come from the People list, as an owner's do.
   backup_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   // A figure the library proposes as a fact is named by its key on Facts and the registry.
@@ -106,7 +107,7 @@ const SOURCES: Record<string, Source[]> = {
   proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   person_id: [
     { file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ },
-    // The expert map's suggested owners, on Suggested owners.
+    // The expert map's suggested owners, on Library › Experts.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
   // D-409. A department's open items, on its page.
@@ -133,6 +134,11 @@ const SOURCES: Record<string, Source[]> = {
     { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
     { file: `${VIEW}/library-search.ts`, returns: /entries: result\.hits\.map\(\(h\) => \(\{ id: h\.content_item_id,/ },
   ],
+  // D-589: library entries a rewrite draws on, as library_search and a Library entry give them.
+  entry_ids: [
+    { file: SEARCH, returns: /searchContent\(ctx\.db, \{ query, usableOnly: true, limit, mode: "library", now: now\(\) \}\)\.map\(\(h\) => \(\{\n\s+id: h\.content_item_id,/ },
+    { file: `${VIEW}/library-entry.ts`, returns: /id: item\.content_item_id,/ },
+  ],
   // D-211: a comment thread and each comment in it, as Answers' open question gives them; who it is for, from the People list.
   thread_id: [{ file: `${VIEW}/answers.ts`, returns: /\.map\(\(t\) => \(\{\n      thread_id: t\.thread_id,/ }],
   comment_id: [{ file: `${VIEW}/answers.ts`, returns: /comments: t\.comments\.map\(\(c\) => \(\{ comment_id: c\.comment_id,/ }],
@@ -158,6 +164,7 @@ const SOURCES: Record<string, Source[]> = {
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
 const ELSEWHERE: Record<string, string> = {
+  word_id: "A writer's words are a source an answer cites (writer_word_...), named in the answer's sources on the Draft page and in get_answer (D-591).",
   keep_rfp_id: "An RFP's id from the RFP list (rfp_id); the close refuses one the header's Close form would not offer and names those it would, with their ids (D-568).",
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
@@ -175,6 +182,8 @@ const ELSEWHERE: Record<string, string> = {
   file_id: "A file the person attached to their own message, named there by its file_id (D-218).",
   file_ids: "Files the person attached to their own message, each named there by its file_id (D-218).",
   // D-226 step 5: the batch card sends the answers it showed; Ask's card holds its batch by the preview's digest.
+  // D-572: the Receipt card sends it; Ask takes the RFP's newest receipt.
+  receipt_id: "The Checklist page's Receipt card sends it; Ask sends null and the act takes the RFP's newest receipt, or the one taken back last.",
   response_item_ids: "Only From RFPs' batch card sends the answers it showed; Ask sends null and its card's preview holds the batch.",
   // D-379: an Apply's result hands it back, and the toast's Undo sends it.
   batch_id: "fact_wording_apply's result returns it, and the page's Undo sends it; Ask takes it only from an Apply in the same conversation.",

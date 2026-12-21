@@ -153,6 +153,7 @@ function stateOf(e: DeskEntry): string {
   if (e.closed) return `No longer needed. Approved by ${e.closed.by} on ${monthDay(e.closed.at)}.`;
   if (e.link.state === "completed") return "Done";
   if (e.link.state === "expired") return "Expired";
+  if (e.link.state === "closed") return "Closed";
   if (e.link.state !== "unknown" && e.link.superseded) return "Changed since";
   return e.due_at
     ? `${isPast(e.due_at) ? "Was due" : "Due"} ${weekdayMonthDay(e.due_at)}`

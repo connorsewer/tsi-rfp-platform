@@ -11,8 +11,8 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
-import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport, draftingRefusal } from "./draft";
-import { withExpiry } from "@/lib/extract/jobs";
+import { PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport, draftingRefusal } from "./draft";
+import { STALE_MS, withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
 import { draftAll, requirementsNeedingDraft, stopDrafting } from "./batch";
@@ -278,6 +278,14 @@ describe("draftResponse", () => {
     const row = result.response_item!;
     expect(row.response_text).toBe("TSI serves Province of Testing with XXX agents.");
     expect(row.unsupported_inferences).toContain("The draft still has a blank to fill before it goes out: XXX");
+  });
+
+  it("keeps the cells a person filled beside the answer on a redraft (D-563)", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    db.update(response_items).set({ fields: { C4: "Second reference" } }).where(eq(response_items.requirement_id, requirement_id)).run();
+    const second = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c2" });
+    expect([second.response_item!.version, second.response_item!.fields]).toEqual([2, { C4: "Second reference" }]);
   });
 
   it("downgrades a claim that cites outside the frozen set and increments the version", async () => {
@@ -670,13 +678,13 @@ describe("audit fixes", () => {
     expect(lobFilter("HCRCM")).toEqual(["HCRCM", "OTHER"]);
   });
 
-  it("drops sources the judge scored 2 or lower and returns cannot_complete_safely when none are left", async () => {
+  it("drops sources the judge scored 2 or lower, and still drafts when none are left (D-595)", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const gateway = stubGateway({ rerankScore: 2 });
     const result = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: "c1" });
-    expect(result.status).toBe("cannot_complete_safely");
-    expect(result.reason).toContain(NO_RELEVANT_SOURCE);
-    expect(gateway.generateCalls).toHaveLength(0);
+    // The drafter is called with no sources: how TSI will meet it, a blank for each hard fact.
+    expect(gateway.generateCalls).toHaveLength(1);
+    expect((gateway.inputs[0] as { retrieved_sources: unknown[] }).retrieved_sources).toEqual([]);
     expect(frozenSourcesFor(db, result.retrieval_snapshot_id!).irrelevant).toHaveLength(2);
 
     const fresh = seed();
@@ -747,9 +755,9 @@ describe("audit fixes", () => {
     expect(job.error).toContain("503");
   });
 
-  it("reads a running job older than 15 minutes as failed", () => {
+  it("reads a running job nobody vouched for in STALE_MS as failed", () => {
     const { db, rfp_id } = seed();
-    const old = new Date(Date.now() - 16 * 60_000).toISOString();
+    const old = new Date(Date.now() - STALE_MS - 60_000).toISOString();
     const job = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c", status: "running", started_at: old }).returning().get();
     expect(withExpiry(job)!.status).toBe("failed");
     expect(withExpiry({ ...job, started_at: new Date().toISOString() })!.status).toBe("running");

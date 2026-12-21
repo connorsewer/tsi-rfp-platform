@@ -1,0 +1,84 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "73685d7bc21c29e475ac1da9e61998b6fd32a6c71a9f3d4cff1741b701451de5",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:10:23.173Z",
+  "cost_usd": 0.018308200000000004,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will address your higher-education student account collection requirement with its experience, first- and second-placement recovery results, and a consistent method for calculating and assessing recovery rates.\n\n# Higher-Education Experience\n\nTSI has collected college and university student accounts since 1985, at first and second placement, including private student loans and state-funded loans. [eval-d424-student-accounts] TSI Canada develops individual client work plans and collection processes around each client’s requirements and portfolio makeup. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI will apply that portfolio-specific approach to Saskatchewan Government Insurance’s student accounts.\n\n# Historical Recovery Rates\n\nFor first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023. [eval-d424-student-accounts] For second-placement student accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023. [eval-d424-student-accounts]\n\n# Calculation and Performance Factors\n\nTSI calculates recovery rates as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. [eval-d424-student-accounts] TSI compares results by debt type, balance, account age at placement, and prior collection activity. [eval-d424-student-accounts] TSI will use that calculation and those portfolio factors when assessing recovery performance for your student accounts.",
+      "claims": [
+        {
+          "claim_text": "TSI will address your higher-education student account collection requirement with its experience, first- and second-placement recovery results, and a consistent method for calculating and assessing recovery rates.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI has collected college and university student accounts since 1985, at first and second placement, including private student loans and state-funded loans.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops individual client work plans and collection processes around each client’s requirements and portfolio makeup.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that portfolio-specific approach to Saskatchewan Government Insurance’s student accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "For first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For second-placement student accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates recovery rates as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI compares results by debt type, balance, account age at placement, and prior collection activity.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use that calculation and those portfolio factors when assessing recovery performance for your student accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.95,
+        "requirement_coverage": 1,
+        "freshness": 0.8,
+        "promise_risk": 0.1,
+        "overall": 0.91
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

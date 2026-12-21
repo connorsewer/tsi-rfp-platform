@@ -5,7 +5,7 @@ import { createRfpRow, newRfpProblem } from "./create";
 
 const base = { rfp_name: "Billing services", issuer_name: "County of Example", line_of_business: "HCRCM", entity: "", submission_timezone: "America/Chicago" };
 
-describe("a new RFP's deadline (primitive obsession PR 3)", () => {
+describe("a new RFP's deadline", () => {
   it("stores what a person or Ask types as its moment on the deadline's clock", () => {
     const db = openDb(":memory:");
     const at = (submission_deadline: string) => {

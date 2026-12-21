@@ -10,6 +10,7 @@ import { intakeQueue } from "@/lib/today/detail";
 import { recordReview, resolveReviewLink } from "@/lib/review/review-links";
 import { createIntakeEvent, reviewIntake } from "./intake";
 import { createRouteLink, recordRouteAnswer, routeNote, routeStatus } from "./route-link";
+import { teamViewer, viewerOf } from "@/lib/today/viewer";
 
 const NIKKI = "nikki.parker";
 // After the routing, which reviewIntake stamps with the clock.
@@ -59,18 +60,18 @@ describe("routing an intake item to anyone (D-176)", () => {
     expect(status?.link?.state).toBe("open");
 
     // The router sees it waiting; nobody else does.
-    const waiting = openActs(db, NIKKI, NOW).find((a) => a.kind === "routed_intake");
+    const waiting = openActs(db, teamViewer(), NOW).find((a) => a.kind === "routed_intake");
     expect(waiting?.group).toBe("waiting");
     expect(waiting?.waitingOn?.name).toBe("Lucien Shnayderman");
-    expect(openActs(db, "someone.else", NOW).some((a) => a.kind === "routed_intake")).toBe(false);
+    expect(openActs(db, viewerOf({ actor_id: "someone.else" }), NOW).some((a) => a.kind === "routed_intake")).toBe(false);
   });
 
   it("asks the router again when no link went out or it lapsed", () => {
     const { item } = routed();
-    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "routed_intake")?.title).toBe("Send Lucien the link: SERVICES DE COLLECTION DE CRÉANCES");
+    expect(openActs(db, teamViewer(), NOW).find((a) => a.kind === "routed_intake")?.title).toBe("Send Lucien the link: SERVICES DE COLLECTION DE CRÉANCES");
     createRouteLink(db, { intake_event_id: item.intake_event_id, requested_by: NIKKI, now: NOW });
     const later = new Date(NOW.getTime() + 3 * 86_400_000);
-    const act = openActs(db, NIKKI, later).find((a) => a.kind === "routed_intake");
+    const act = openActs(db, teamViewer(), later).find((a) => a.kind === "routed_intake");
     expect(act?.title).toBe("No answer from Lucien: SERVICES DE COLLECTION DE CRÉANCES");
     expect(act?.group).not.toBe("waiting");
   });
@@ -83,7 +84,7 @@ describe("routing an intake item to anyone (D-176)", () => {
     const r = recordRouteAnswer(db, { token: token(made.path), answer: "pass", note: "We don't collect in Quebec.", now: NOW });
     expect(r.ok).toBe(true);
     expect(recordRouteAnswer(db, { token: token(made.path), answer: "pursue", now: NOW }).ok).toBe(false);
-    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "routed_intake");
+    const act = openActs(db, teamViewer(), NOW).find((a) => a.kind === "routed_intake");
     expect(act?.title).toBe("Lucien says pass: SERVICES DE COLLECTION DE CRÉANCES");
     expect(act?.evidenceSummary).toContain("We don't collect in Quebec.");
     const [queued] = intakeQueue(db, [item.intake_event_id]);
@@ -91,7 +92,7 @@ describe("routing an intake item to anyone (D-176)", () => {
     expect(queued.route?.answer?.value).toBe("pass");
     // Recording the outcome clears it.
     reviewIntake(db, { intake_event_id: item.intake_event_id, review_outcome: "passed_before_zoho", reviewed_by: NIKKI, reason: "Lucien: no Quebec collections." });
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "routed_intake")).toBe(false);
   });
 
   it("withdraws the old link when a new one is made, and refuses review actions on it", () => {

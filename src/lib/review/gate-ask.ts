@@ -6,12 +6,12 @@ import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { rfpLob } from "@/lib/people/directory";
 import { questionExperts } from "@/lib/write/experts";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
 import { rowsAsWords } from "@/lib/text/rich";
 import { headingPathLine, headingPaths, inDocumentOrder } from "@/lib/extract/outline";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -109,13 +109,13 @@ export function planGateAsk(
       .all()
       .map((g) => [g.requirement_id, g]),
   );
-  const fix = labelFixer(db, input.rfp_id);
+  const named = rowNamer(db, input.rfp_id);
   // D-537: the row's expert, the one a person chose before Signet's suggestion.
   const expertOf = questionExperts(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: GateAskSkipped[] = [];
   for (const r of rows) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     if (!g || g.final_disposition === "not_a_gate") {
       skipped.push({ label, why: "not_a_gate" });

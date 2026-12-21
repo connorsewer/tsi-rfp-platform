@@ -78,7 +78,6 @@ export const UNDO_GAPS: readonly string[] = [
   "library_entry_replace",
   "library_entry_review_link",
   "library_fact_edits_decide",
-  "library_inbox_decide",
   "library_inbox_read",
   "library_pair_resolve",
   "library_place_change",

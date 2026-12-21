@@ -7,7 +7,6 @@ export const PRESS_AREAS_LEFT: string[] = [
   "/content · a 22px",
   "/content/facts · button[popover-trigger] 20px",
   "/content/facts · button[sheet-trigger] 42px",
-  "/content/inbox · button[button] 22px",
   "/content/review · a[role=button][button] 42px",
   "/insights · a 22px",
   "/insights · button[sheet-trigger] 42px",

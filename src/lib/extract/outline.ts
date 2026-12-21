@@ -6,9 +6,9 @@ import { requirements } from "@/lib/domain/schema";
  * D-174. The RFP's own outline: headings at four levels (D-178), in the order the RFP reads, so the
  * response can be organized the way the buyer wrote it.
  *
- * Document order is `ordinal`, then the order rows were written. A heading a person inserts
- * takes the ordinal of the row above it and so lands just after that row, without renumbering
- * anything: "#70" stays "#70".
+ * Document order is `ordinal`, then the order rows were written (a last guard: each row has its own
+ * ordinal). D-429: every page reads this order, and a row a person adds or splits off takes its own
+ * ordinal right where it goes (`./place`).
  */
 
 export const HEADING_LEVELS = [1, 2, 3, 4] as const;
@@ -24,9 +24,14 @@ export interface OutlineRow {
   requirement_text: string;
   /** The RFP's own number: "3.1" under "3" holds even when both read as the same level. */
   source_label?: string | null;
+  /** D-587: who set the heading's level. A person's level beats every guess below. */
+  heading_level_by?: string | null;
 }
 
 export const isHeading = (r: { kind: string }) => r.kind === "heading";
+
+/** D-587: a heading whose level a person set or confirmed. */
+const levelSetByPerson = (r: OutlineRow) => isHeading(r) && !!r.heading_level_by;
 
 /** A stored level, kept to 1-4; a heading with none reads as level 1. */
 export const levelOf = (r: { heading_level: number | null }): HeadingLevel => ((HEADING_LEVELS as readonly number[]).includes(r.heading_level ?? 0) ? (r.heading_level as HeadingLevel) : 1);
@@ -132,6 +137,66 @@ function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean, heldBe
   return adjacent && level(open) === level(next) && !heldBeside.has(open.requirement_id) ? "beside" : null;
 }
 
+/** How many parts of `numbers` the deepest outline heading in `rows` holds by its number ("1.1" holds 2 of "1.1.2"); 0 for none. */
+function deepestHolder(rows: readonly OutlineRow[], numbers: string[], listNumbered: ReadonlySet<string>): number {
+  let most = 0;
+  for (const h of rows) {
+    const a = outlineNumbers(h.source_label);
+    if (a && !listNumbered.has(h.requirement_id) && a.length < numbers.length && a.every((n, i) => n === numbers[i])) most = Math.max(most, a.length);
+  }
+  return most;
+}
+
+/**
+ * D-608. What the rows after a one-part number say it is:
+ * - "list" when the same number comes again ("2." then "2"), a later number goes back to an earlier section
+ *   ("2." then "1.2"), or the first numbered heading under it carries on a section already read ("1." then
+ *   "1.2" after "1.1");
+ * - "outline" when that heading starts a section under it ("2" then "2.1").
+ * Neither: the walk decides from what came before.
+ */
+function oneNumberReads(rows: readonly OutlineRow[]): Map<string, "list" | "outline"> {
+  const headings = rows.filter(isHeading);
+  const numbers = headings.map((h) => outlineNumbers(h.source_label));
+  // Forward: for each heading of two parts or more, whether it carries on a section read before it ("2.3"
+  // after "2.2", "2.2.4" under a "2.2" already read), and where the last one-part heading of its first number was.
+  const carries = new Map<number, boolean>();
+  const lastOneOf = new Map<number, number>();
+  const sections = new Set<string>();
+  const lastOne = new Map<string, number>();
+  numbers.forEach((n, i) => {
+    if (!n) return;
+    if (n.length === 1) return void lastOne.set(n[0], i);
+    carries.set(i, n.length > 2 ? sections.has(`${n[0]}.${n[1]}`) : Number(n[1]) > 1 && sections.has(`${n[0]}.${Number(n[1]) - 1}`));
+    lastOneOf.set(i, lastOne.get(n[0]) ?? -1);
+    sections.add(`${n[0]}.${n[1]}`);
+  });
+  // Backward: for each one-part heading, the next heading with the same number and the next of two parts or more.
+  const out = new Map<string, "list" | "outline">();
+  const nextSame = new Map<string, number>();
+  let nextDeeper = Infinity;
+  for (let i = headings.length - 1; i >= 0; i--) {
+    const own = numbers[i];
+    if (!own) continue;
+    if (own.length > 1) {
+      nextDeeper = i;
+      continue;
+    }
+    const same = nextSame.get(own[0]) ?? Infinity;
+    nextSame.set(own[0], i);
+    if (same < nextDeeper) out.set(headings[i].requirement_id, "list");
+    if (same < nextDeeper || nextDeeper === Infinity) continue;
+    const n = numbers[nextDeeper]!;
+    // An outline never goes back to an earlier section: "2." then "1.2" was a list.
+    if (Number(n[0]) < Number(own[0])) out.set(headings[i].requirement_id, "list");
+    // A one-part heading in between holds it ("2", "3", "3.1"): it says nothing about this one.
+    else if (lastOneOf.get(nextDeeper)! > i) continue;
+    // "2.1" starts a section under "2"; "2.3" after "2.2", or "2.2.4" under a "2.2" already read, carries one on.
+    else out.set(headings[i].requirement_id, n[0] !== own[0] || carries.get(nextDeeper) ? "list" : "outline");
+  }
+  return out;
+}
+
 /** The deepest Word heading a response writes an RFP heading at; its questions go one deeper. */
 const MAX_LEVEL = 5;
 
@@ -147,6 +212,10 @@ const ROOT = "";
  * sibling's from then on, so the headings under it nest as they would under the sibling.
  *
  * Every other heading closes the open headings at its level or deeper, unless one holds it (`holds`).
+ *
+ * D-587: a heading whose level a person set is placed by that level before anything else: no run, no
+ * number and no "beside" guess holds it, so a "3.2" a person set to level 1 never prints at level 2 under
+ * an empty "3".
  */
 function walk<T extends OutlineRow>(rows: T[]) {
   const open: T[] = [];
@@ -160,12 +229,23 @@ function walk<T extends OutlineRow>(rows: T[]) {
   /** The last heading placed directly under each heading (ROOT at the top). */
   const lastChild = new Map<string, T>();
   const level = (r: T) => stored.get(r.requirement_id) ?? levelOf(r);
+  /** The last one-part number of the RFP's own outline ("3"), never a list's. */
+  let lastTop: number | null = null;
+  /** D-608: the headings open before a list closed them, while nothing but the list has come since. */
+  let suspended: T[] | null = null;
+  const reads = oneNumberReads(rows);
   let prev: T | undefined;
   for (const r of rows) {
     if (isHeading(r)) {
       const series = seriesOf(r);
+      const set = levelSetByPerson(r);
+      const own = outlineNumbers(r.source_label);
+      // D-608: a list closes sections only by the levels a read guessed; a later number the closed sections
+      // hold ("1.2" under "1") opens them again, so a list never takes the next section.
+      if (suspended && !set && own && own.length >= 2 && deepestHolder(suspended, own, listNumbered) > deepestHolder(open, own, listNumbered)) open.splice(0, open.length, ...suspended);
+      const before = [...open];
       let sibling: T | undefined;
-      for (const run of series) {
+      for (const run of set ? [] : series) {
         // A number names its own holder, so the nearest run wins ("3.2" beside "3.1" under "3", not an
         // earlier "3.1" elsewhere). A word run is searched from the outside in, so "Tab G" closes the
         // lists and sub-sections inside Tab F.
@@ -194,17 +274,35 @@ function walk<T extends OutlineRow>(rows: T[]) {
         while (open.length) {
           const top = open[open.length - 1];
           if (level(top) < level(r)) break;
-          const why = holds(top, r, prev === top, heldBeside, listNumbered, level);
+          const why = set ? null : holds(top, r, prev === top, heldBeside, listNumbered, level);
           if (why === "beside") heldBeside.add(r.requirement_id);
           if (why) break;
           open.pop();
         }
-        const own = outlineNumbers(r.source_label);
         const numberedAbove = [...open].reverse().find((h) => outlineNumbers(h.source_label));
         const above = numberedAbove && outlineNumbers(numberedAbove.source_label)!;
-        if (own?.length === 1 && above && !(above.length < own.length && above.every((n, i) => n === own[i]))) listNumbered.add(r.requirement_id);
+        // D-608: what follows settles a one-part number first. Otherwise it counts a list when it does not carry
+        // on from the numbered heading above it, or when it goes back (at or below the outline's last top
+        // number, inside a section) after levels closed every heading above it. The outline's next top number
+        // ("3" after "2") stays the outline's.
+        const k = own?.length === 1 ? Number(own[0]) : null;
+        const read = reads.get(r.requirement_id);
+        const listed =
+          k !== null &&
+          (read
+            ? read === "list"
+            : k !== (lastTop ?? -2) + 1 &&
+              ((above && !(above.length < own!.length && above.every((n, i) => n === own![i]))) ||
+                (lastTop !== null && k <= lastTop && (suspended !== null || before.some((h) => outlineNumbers(h.source_label) && !listNumbered.has(h.requirement_id))))));
+        if (listed) listNumbered.add(r.requirement_id);
         const parent = open.at(-1);
         levels.set(r.requirement_id, Math.min(Math.max(level(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
+      }
+      if (listNumbered.has(r.requirement_id)) {
+        if (!suspended && before.some((h) => outlineNumbers(h.source_label) && !open.includes(h))) suspended = before;
+      } else {
+        suspended = null;
+        if (own?.length === 1) lastTop = Number(own[0]);
       }
       const holder = open.at(-1)?.requirement_id ?? ROOT;
       for (const run of series) lastInRun.set(`${holder}|${run.key}`, { row: r, at: run.at });

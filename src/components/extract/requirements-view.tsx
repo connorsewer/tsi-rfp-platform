@@ -1,15 +1,16 @@
 "use client";
 
 import { isTitlePair } from "@/lib/extract/title-split";
-import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
+import { joinNames, ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { Fragment, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FacetMenu } from "@/components/tsi/facet-menu";
+import { bareName, chipName } from "@/lib/format/file-name";
 import { usePhone } from "@/components/tsi/use-phone";
 import { activatable, typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
@@ -34,10 +35,11 @@ import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar"
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
 import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
-import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
-import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
+import { byExpert, CHECKS, expertKey, GATE_FILTERS, gateOrigin, isGate, NO_FILE, NO_FILE_WORDS, notSent, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateFilter, type PlanView } from "@/lib/extract/row-filter";
+import { Table, TableBody, TableCell, TableGapRow, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { Tip } from "@/components/tsi/tip";
 import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
@@ -58,8 +60,10 @@ import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
-import { gateGroup, gateRouteWords } from "@/lib/extract/expert-groups";
+import { gateGroup, gateGroupWords, groupWordsFrom, suggestedGroup } from "@/lib/extract/expert-groups";
+import { GatesFor } from "./gates-for";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
@@ -80,6 +84,7 @@ import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
 import { useSteady, useSteadyActs, useSteadyRows } from "@/components/tsi/use-steady";
+import { useRowWindow } from "@/components/ui/use-row-window";
 
 const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -99,8 +104,9 @@ export interface EditActs {
   /** D-352: a removed row put back, from the note under its file and the Remove toast's Undo. */
   restore?: (rfp_id: string, requirement_id: string) => Promise<GateActionResult>;
   addArtifact: Act;
-  /** Several rows' kind at once. */
+  /** Several rows' kind at once, and (D-587) its toast's Undo by the press's id. */
   kinds: Act;
+  unmarkKinds?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-306: How required on the picked rows. */
   levels?: Act;
   /** D-578: Category on the picked rows. */
@@ -117,6 +123,8 @@ export interface EditActs {
   oneGate?: OneGateAct;
   separateGates?: SeparateAct;
   moveRows?: Act;
+  /** D-582: the Move dialog's line before the press. */
+  previewMove?: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
   /** D-349: a passage left off the list as a page number or header, put on it as a boilerplate row. */
   addPassage?: Act;
   unmoveRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
@@ -136,6 +144,10 @@ export interface EditActs {
   /** D-209: a question or an instruction made a gate, and a person-made gate taken off. D-578: a gate's category is the row's; nothing changes it here. */
   markGate?: Act;
   unmarkGate?: Act;
+  /** D-584: the group that answers the picked gates. */
+  setGroup?: Act;
+  /** D-584: the Undo on Change department's toast, the whole press at once. */
+  unsetGroup?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
   /** D-409: open gates to a whole department. */
@@ -151,6 +163,8 @@ export interface EditActs {
   printHeading?: Act;
   printQuestion?: Act;
 }
+const TEAM_PLAN_VIEWS: ReadonlySet<PlanView> = new Set(["expert", "no_writer"]);
+
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
 /**
@@ -170,13 +184,6 @@ const responseWord = (v: string) => (v === "yes_no" ? "Yes or no" : label(v));
 const WORDS_VALUES = ["changed", "not_changed"] as const;
 const WORDS_WORDS: Record<(typeof WORDS_VALUES)[number], string> = { changed: "Changed by a person", not_changed: "Not changed" };
 
-/** D-393: a file's name as a row says it, without ".pdf" or ".docx". */
-const bareName = (name: string) => name.replace(/\.(pdf|docx?|xlsx?|csv|txt|rtf|pptx?)$/i, "");
-/** D-393: a file's name on the File chip, cut from the front so its end ("REVISED 11-2", "Addendum 2") stays and the toolbar's acts keep their room. */
-const chipName = (name: string, most = 24) => {
-  const bare = bareName(name);
-  return bare.length <= most ? bare : `…${bare.slice(-(most - 1)).trimStart()}`;
-};
 
 
 const PARAMS = {
@@ -215,6 +222,12 @@ export interface ExpertDocs {
   newLink?: SendAct;
 }
 
+/** Under this many lines every row stays on the page, where the browser's own find reaches it. */
+const WINDOW_ROWS_AFTER = 500;
+
+/** One line of the table: a group's heading (By expert) or a row. */
+type Line = { key: string; group: { key: string; label: string; rows: RequirementView[] } } | { key: string; row: RequirementView };
+
 const sendTarget = (v: string | null): SendTarget | null =>
   v?.startsWith("file:") ? { package_item_id: v.slice(5) } : v?.startsWith("heading:") ? { heading_requirement_id: v.slice(8) } : null;
 
@@ -251,22 +264,98 @@ export function askedLine(gate: Pick<NonNullable<RequirementView["gate"]>, "expe
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
 
-/** "Finance", "Finance and Mike Morris", "Finance, HR and Mike Morris". */
-const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-
 /** D-297: a person in a cell, by first name; the full name is the hover. */
 const firstName = (name: string) => name.split(" ")[0] || name;
 
 /**
- * D-297: the one person a gate cell names: who made the gate, when a person did (a suggestion taken off names who
- * took it off, in GateCell). Never who settled it, since the experts asked decide a gate (D-271) and the detail says who.
+ * D-297: who made an open gate, when a person did (a suggestion taken off names who took it off, in GateCell).
+ * D-448: a decided gate names who decided it instead (DecidedBy), so "made by" never reads as the decision.
  */
 function GateBy({ gate, className, dot = false }: { gate: NonNullable<RequirementView["gate"]>; className?: string; /** D-578: after "Not sent", a dot between the two. */ dot?: boolean }) {
   const who = gate.made_by?.name;
   if (!who) return null;
   return (
-    <span className={cn("truncate text-meta text-tertiary", className)} title={`Made a gate by ${who}`}>
+    <span className={cn("truncate text-meta text-tertiary", className)} title={`Gate made by ${who}`}>
       {dot && <span aria-hidden>· </span>}made by {firstName(who)}
+    </span>
+  );
+}
+
+/** D-448: "every expert asked" only while the experts who said "meets" are all of those asked about the gate. */
+const everyoneSaid = (gate: NonNullable<RequirementView["gate"]>) => gate.deciders.length >= new Set(gate.experts.map((e) => e.department_id ?? e.person_id)).size;
+
+/**
+ * D-448: who decided a gate, beside its verdict: the person on the gate form, or every expert asked whose "meets"
+ * passed it, by first name (a department by its name); three or more read "Danielle and 2 others". It wraps under
+ * the verdict rather than cut a name; the hover, opened below so it never covers the verdict, says every name in full.
+ */
+export function DecidedBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
+  if (!gate.deciders.length) return null;
+  const names = gate.deciders.map((d) => (d.department ? d.name : firstName(d.name)));
+  const short = names.length > 2 ? `${names[0]} and ${names.length - 1} others` : joinNames(names);
+  return (
+    <Tip plain side="bottom" text={gate.by_experts ? `${everyoneSaid(gate) ? "Every expert asked said" : "Said"} TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
+      <span className={cn("min-w-0 whitespace-normal text-meta text-tertiary", className)}>decided by {short}</span>
+    </Tip>
+  );
+}
+
+/** D-448: in a gate's detail, who made it, the same words open or decided; only an open one still waits for a person. */
+export function MadeGateLine({ gate, zone }: { gate: NonNullable<RequirementView["gate"]>; zone?: string }) {
+  if (!gate.made_by) return null;
+  return (
+    <p className="max-w-measure text-table text-pretty">
+      {gate.made_by.via === "owner" ? "Gate made when it was routed, by " : "Gate made by "}
+      {gate.made_by.name}, {formatDateTime(gate.made_by.at, zone)}. Signet did not suggest it
+      {gate.decided_by ? "." : <>, so it waits for a person&rsquo;s decision.</>}
+    </p>
+  );
+}
+
+type GroupWordsOf = { name: string; state: "chosen" | "archived" | "suggested" };
+
+/**
+ * D-584 (Design): the gate's group in the row's pane. "Department: Finance · chosen by a person, with the date · Change", or
+ * "Department: IT, suggested by Signet · Choose", with Signet's reason under it once.
+ */
+function GroupLine({ rfpId, row, departments, zone, mark, setGroup, unsetGroup }: { rfpId: string; row: RequirementView; departments: ReadonlyArray<{ id: string; name: string; key?: string | null }>; zone: string; mark?: Act; setGroup?: Act; unsetGroup?: EditActs["unsetGroup"] }) {
+  const gate = row.gate!;
+  const keyOf = (id: string) => departments.find((d) => d.id === id)?.key;
+  const g = gateGroupWords(row, groupWordsFrom(departments), keyOf);
+  const choose = setGroup && mark ? (
+    <GatesFor rfpId={rfpId} label={g.state === "suggested" ? "Choose" : "Change"} variant="ghost" gateable={[]} gated={[{ id: row.id, name: row.label, gate_id: gate.gate_id, group_id: gate.group?.department_id ?? null, removable: false }]} groups={departments.map((d) => ({ id: d.id, name: d.name }))} mark={mark} setGroup={setGroup} unsetGroup={unsetGroup} />
+  ) : null;
+  // D-584 (Design): "chosen by" sits on its own line, never after a separator dot, and says the date only (Activity has the time).
+  const day = gate.group?.at ? new Date(gate.group.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone }) : null;
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="flex max-w-measure flex-wrap items-baseline gap-x-1.5 text-table text-pretty">
+        <span className="text-muted-foreground">Department:</span>
+        {g.state === "suggested" ? <span className="text-muted-foreground">{g.name}, suggested by Signet</span> : <b className="font-semibold">{g.state === "archived" ? `${g.name} (archived)` : g.name}</b>}
+        {choose}
+      </p>
+      {gate.group?.by && <p className="text-meta text-muted-foreground">Chosen by {gate.group.by}{day ? `, ${day}` : ""}</p>}
+      {/* D-584: Signet's own words for a gate are a reason, never a category. */}
+      {gate.signet_reason && <p className="max-w-measure text-meta text-muted-foreground text-pretty">Why Signet suggests it: {gate.signet_reason}.</p>}
+    </div>
+  );
+}
+
+/** D-584, D-618: a gate's department; Signet's suggestion carries the dashed tag (rule 2). */
+function GroupWords({ group, wrap = false, tag = true }: { group: GroupWordsOf; /** On a phone the words wrap, so a long department name never widens the table. */ wrap?: boolean; tag?: boolean }) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-1.5 text-meta", group.state === "chosen" ? "text-foreground" : "text-muted-foreground")}>
+      <span className={wrap ? "min-w-0 whitespace-normal break-words" : "truncate"}>{group.state === "archived" ? `${group.name} (archived)` : group.name}</span>
+      {tag && group.state === "suggested" && <SuggestedTag className="shrink-0" />}
+    </span>
+  );
+}
+
+function GroupWord({ group, wrap = false }: { group: GroupWordsOf; wrap?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-meta">
+      <span aria-hidden className="text-tertiary">·</span>
+      <GroupWords group={group} wrap={wrap} />
     </span>
   );
 }
@@ -287,9 +376,20 @@ function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: stri
 }
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean }) {
+export function GateCell({ gate, narrow = false, usualClass, quiet = false, blank = false, group = null }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356, D-618: the norm line says "open and not sent", so a gate leaves those words out. */ quiet?: boolean; blank?: boolean; /** D-584: the gate's group, or Signet's suggestion, marked so. */ group?: GroupWordsOf | null }) {
   if (!gate) return null;
-  if (quiet && plainOpen(gate, usualClass)) return <span className="sr-only">Open gate</span>;
+  // D-584 (Design): quiet means muted, not missing. A plain open gate in a quiet list says only its group.
+  if (quiet && plainOpen(gate, usualClass))
+    return group ? (
+      <span className="flex min-w-0 items-center">
+        <span className="sr-only">Open gate</span>
+        <GroupWords group={group} />
+      </span>
+    ) : blank ? (
+      <span className="sr-only">Open gate</span>
+    ) : (
+      <span className="text-meta text-muted-foreground">Open</span>
+    );
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
   if (gate.disposition === "not_a_gate")
     return (
@@ -300,19 +400,27 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
     return (
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
         <GovernanceChip {...e} title={narrow ? `Gate: ${e.label}` : undefined} />
-        <GateBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
+        {group && <GroupWord group={group} />}
+        <DecidedBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
       </span>
     );
   }
   // Under the label there is no Gate header above it, so it names itself.
   if (narrow)
     return (
-      <span className="flex min-w-0 items-baseline gap-1.5">
-        <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 whitespace-normal">
+        {quiet && group ? (
+          <GroupWords group={group} wrap />
+        ) : (
+          <>
+            <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
+            {group && <GroupWord group={group} wrap />}
+          </>
+        )}
         {/* D-578 (Design): on a phone "Not sent" is never the part cut off; who made the gate is in the row's pane. */}
-        {notSent(gate) ? <NotSentWord /> : <GateBy gate={gate} />}
+        {notSent(gate) ? !quiet && <NotSentWord /> : <GateBy gate={gate} />}
       </span>
     );
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
@@ -321,11 +429,23 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
   const told = asked?.cannot || !gate.made_by ? asked?.text : undefined;
   // The system's read is a suggestion, so it reads as one: the class, then the dashed "suggested" tag (DESIGN rule 2).
   const suggestion = !told && !gate.made_by && gate.classification !== usualClass ? encode("gate_classification", gate.classification).label : null;
-  return (
-    <span className="flex min-w-0 items-baseline gap-1.5">
+  // D-618: under the norm line a cell leaves out "Open" and "Not sent". The department is never cut; the class wraps under it, and is the part cut.
+  const tag = !suggestion;
+  const lead = quiet ? (group ? <GroupWords group={group} tag={tag} wrap /> : <span className="text-muted-foreground">Open</span>) : (
+    <>
       <span className="text-muted-foreground">Open</span>
-      {/* D-578: marking and sending are separate, so an open gate says when nobody has been asked yet, at every width. */}
-      {notSent(gate) && <NotSentWord />}
+      {group && (
+        <span className="flex min-w-0 items-center gap-1.5 text-meta">
+          <span aria-hidden className="text-tertiary">·</span>
+          <GroupWords group={group} tag={tag} wrap />
+        </span>
+      )}
+    </>
+  );
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+      {lead}
+      {notSent(gate) && !quiet && <NotSentWord />}
       {told ? (
         // D-578 (Design): an expert's "not as written" is their answer, said as quietly as "asked", never as a stop.
         <span className="flex min-w-0 items-baseline gap-1.5 text-meta text-tertiary @max-2xl:hidden">
@@ -335,11 +455,11 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
       ) : suggestion ? (
         <span className="flex min-w-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
           <span aria-hidden className="text-tertiary">·</span>
-          <span className="truncate">{suggestion}</span>
+          <span className="min-w-0 truncate">{suggestion}</span>
           <SuggestedTag />
         </span>
       ) : (
-        <GateBy gate={gate} className="@max-2xl:hidden" dot={notSent(gate)} />
+        <GateBy gate={gate} className="@max-2xl:hidden" dot />
       )}
     </span>
   );
@@ -468,6 +588,7 @@ export function RequirementsView({
   const writers = useSteady(sentWriters ?? sentPeople);
   const departments = useSteady(sentDepartments);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
+  const team = useTeamFeatures();
   const findRef = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<string | null>(p.req);
   // Rows picked for "Mark as". Only a writer sees the boxes.
@@ -484,14 +605,19 @@ export function RequirementsView({
   // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
   const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
   // The filters as the URL holds them now, for the list and for which Show view is lit.
-  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: team ? p.expert : null, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q, team]);
   // D-523: By expert draws the same rows in groups; each row keeps its place in the list inside its group.
   const groups = useMemo(() => {
     const shown = data.rows.filter((r) => (p.filter !== "twice" || twice.has(r.id)) && rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
-    return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
-  }, [data.rows, twice, facets, p.filter, p.group]);
+    return team && p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
+  }, [data.rows, twice, facets, p.filter, p.group, team]);
   const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
+  // A group's heading before its first row, then the rows; a long list draws only the lines near the screen.
+  const lines = useMemo(() => matches.flatMap((r): Line[] => { const g = groupStart.get(r.id); return g ? [{ key: `group:${g.key}`, group: g }, { key: r.id, row: r }] : [{ key: r.id, row: r }]; }), [matches, groupStart]);
+  const lineOf = useMemo(() => new Map(lines.map((l, i) => [l.key, i] as const)), [lines]);
+  const { bodyRef, windowed, indexes, padTop, padBottom, measure, reveal: revealLine } = useRowWindow({ count: lines.length, keyAt: (i) => lines[i]?.key ?? String(i), after: WINDOW_ROWS_AFTER });
+  const reveal = (id: string) => revealLine(lineOf.get(id) ?? -1);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -531,15 +657,22 @@ export function RequirementsView({
   const pickedPlaceable = data.rows.filter((r) => picked.has(r.id) && r.goes && r.goes.from !== "file");
   // D-302: once a question is in the pick, only the writing team can take it.
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
-  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
-  // D-578: picked rows that are gates already, so the bar and Make a gate's toast can say so.
-  const pickedAlready = data.rows.filter((r) => picked.has(r.id) && isGate(r)).length;
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
   // D-455: an instruction's "Who confirms we can comply" goes with it and is pre-picked first; a question's Writer never is.
   const departmentKey = useCallback((id: string) => departments?.find((d) => d.id === id)?.key, [departments]);
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === gateGroup(r, departmentKey))?.id ?? null) }] : []));
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.gate.group && !r.gate.group.archived ? r.gate.group.department_id : r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === gateGroup(r, departmentKey))?.id ?? null) }] : []));
   // D-578: a department's key, for the export's groups.
   // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
+  // D-584: the groups a gate can be (People's active departments) and, for each picked row, Signet's suggestion.
+  const groupChoices = useMemo(() => (departments ?? []).map((d) => ({ id: d.id, name: d.name })), [departments]);
+  const suggestionFor = useCallback((r: RequirementView) => {
+    const key = suggestedGroup(r, departmentKey);
+    const d = departments?.find((x) => x.key === key);
+    return d ? { id: d.id, name: d.name } : null;
+  }, [departments, departmentKey]);
+  const pickedForGates = data.rows.filter((r) => picked.has(r.id));
+  const gateableForMenu = pickedForGates.filter((r) => GATEABLE_KINDS.includes(r.kind) && canGate(r)).map((r) => ({ id: r.id, name: r.label, suggested: suggestionFor(r) }));
+  const gatedForMenu = pickedForGates.flatMap((r) => (r.gate && isGate(r) ? [{ id: r.id, name: r.label, gate_id: r.gate.gate_id, group_id: r.gate.group?.department_id ?? null, removable: r.gate.removable }] : []));
   const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   // The last row picked one at a time, where a Shift press runs from.
@@ -606,7 +739,7 @@ export function RequirementsView({
   const select = (id: string) => {
     setCursor(id);
     if (p.req) void setP({ req: id });
-    document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
+    reveal(id);
   };
 
   const move = (step: 1 | -1) => {
@@ -616,7 +749,7 @@ export function RequirementsView({
     setCursor(next.id);
     // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
     if (p.req) void setP({ req: next.id, act: null });
-    document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
+    reveal(next.id);
   };
   const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
   const step: DockStep = { prev: () => move(-1), next: () => move(1), at, total: matches.length, noun: "requirement" };
@@ -654,7 +787,7 @@ export function RequirementsView({
 
   const f = data.facts;
   const fileOptions = [...data.reads.map((r) => r.package_item_id), ...(data.rows.some((r) => !r.file) ? [NO_FILE] : [])];
-  const fileName = (v: string) => (v === NO_FILE ? "Added by hand" : (data.reads.find((r) => r.package_item_id === v)?.name ?? "Other file"));
+  const fileName = (v: string) => (v === NO_FILE ? NO_FILE_WORDS : (data.reads.find((r) => r.package_item_id === v)?.name ?? "Other file"));
   const fileCount = (v: string) => data.rows.filter((r) => r.kind !== "heading" && (v === NO_FILE ? !r.file : r.file === v)).length;
   const narrowed = p.file ? (data.reads.find((r) => r.package_item_id === p.file) ?? null) : null;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
@@ -682,7 +815,7 @@ export function RequirementsView({
   const planNow = p.filter === "all" ? (planViewOf(facets, p.group) ?? "document") : null;
   const showValue: ShowValue = planNow ?? (p.filter as Exclude<(typeof VIEWS)[number], "all">);
   const showOptions = [
-    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0)).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
+    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || ((team || !TEAM_PLAN_VIEWS.has(v)) && (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0))).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
     ...VIEWS.filter((v) => v !== "all" && (counts[v] > 0 || v === p.filter)).map((v) => ({ value: v as ShowValue, label: VIEW_WORDS[v], count: counts[v] })),
   ];
   // The views' row scrolls sideways when narrow: the view chosen scrolls into view, and an edge that hides views fades (Design, 14 Nov).
@@ -719,7 +852,10 @@ export function RequirementsView({
   const gateWide = data.rows.some((r) => r.gate && !plainOpen(r.gate, usualGate.classification ?? undefined));
   // D-356: where every row shown is a gate (the Gates view) and most only say "Open", the norm line says it once and those
   // cells draw blank, at every width. With other rows shown a blank would also mean "no gate", so the word stays.
-  const openQuiet = matches.length >= 3 && matches.every((r) => r.gate) && matches.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > matches.length;
+  // D-618: wherever most gates shown are plain open; a blank cell only where every row is a gate.
+  const gatesShown = matches.filter((r) => r.gate);
+  const openQuiet = gatesShown.length >= 3 && gatesShown.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > gatesShown.length;
+  const openBlank = openQuiet && gatesShown.length === matches.length;
   // D-391: Type, Requirement level and Answer type say the usual value on every row, in grey, so a blank cell never reads as
   // "not set" (Nikki and Joana, State of Minnesota: a row marked Informational looked unmarked). Rows that differ keep their chip.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
@@ -745,8 +881,8 @@ export function RequirementsView({
   );
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
-    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
-    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
+    () => ({ rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0, team }),
+    [rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size, team],
   );
   const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
   useLayoutEffect(() => {
@@ -769,7 +905,7 @@ export function RequirementsView({
   );
   const norms = [
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
-    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: "Gate is open and not sent unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
+    ...(openQuiet ? [{ column: "Gate", usual: "Open · Not sent", say: suggests ? `Gates are open and not sent, and Signet suggests ${suggestWord}, unless a row shows more` : "Gates are open and not sent unless a row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
   ];
 
   return (
@@ -791,6 +927,7 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
+          {windowed && <span>· Long list: your browser&apos;s Find sees only the rows on screen. Use Find here (/) to search every row.</span>}
           {data.coverage?.running && (
             <span role="status" className="text-activity">
               · Reading the library against each question.
@@ -837,7 +974,7 @@ export function RequirementsView({
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
                     <FacetMenu name="Gate" value={p.gate} options={GATE_FILTERS} labelFor={(v) => GATE_FILTER_WORDS[v as GateFilter]} count={(v) => originCounts[v as GateFilter]} onChange={(v) => void setP({ gate: v as GateFilter | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-                    {expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
+                    {team && expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {/* D-393: only once a person has changed some row's words. */}
                     {(changedCount > 0 || p.words) && (
@@ -930,12 +1067,11 @@ export function RequirementsView({
             {pickedPlaceable.length > 0 && edit.placeRows && <PlacePicked rfpId={rfpId} ids={pickedPlaceable.map((r) => r.id)} own={pickedPlaceable.filter((r) => r.goes?.from === "own").length} place={edit.placeRows} unplace={edit.unplaceRows} onDone={() => setPicked(new Set())} />}
             {pickedOwnable.length > 0 && edit.expert && <ExpertForPicked rfpId={rfpId} ids={pickedOwnable} people={people} departments={departments ?? []} set={edit.expert} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
-            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} already={pickedAlready} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} variant="outline" />}
-            {/* D-578: when every row picked is a gate already, the bar says so where Make a gate would be, as a status in plain words. */}
-            {pickedGateable.length === 0 && pickedAlready > 0 && edit.markGate && <span className="shrink-0 px-1 text-foreground">{pickedAlready === 1 ? (picked.size === 1 ? "Already a gate" : "1 is already a gate") : pickedAlready === picked.size ? `All ${pickedAlready} are gates already` : `${pickedAlready} are gates already`}</span>}
+            {/* D-584: every gate act for the picked rows in one menu; Make gates asks which group answers them. */}
+            {edit.markGate && (gateableForMenu.length > 0 || gatedForMenu.length > 0) && <GatesFor rfpId={rfpId} gateable={gateableForMenu} gated={gatedForMenu} groups={groupChoices} mark={edit.markGate} unmark={edit.unmarkGate} setGroup={edit.setGroup} unsetGroup={edit.unsetGroup} onDone={() => setPicked(new Set())} />}
             {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
-            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
-            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
+            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} previewMove={edit.previewMove} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
+            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory, category: r.category }))} change={edit.kinds} unmark={edit.unmarkKinds} setLevels={edit.levels} setCategories={edit.categories} onDone={() => setPicked(new Set())} />
           </span>
           )}
         </div>
@@ -955,7 +1091,7 @@ export function RequirementsView({
           />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements">
+        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements" aria-rowcount={windowed ? lines.length + 1 : undefined}>
           <TableHeader sticky>
             <TableRow className={cn("group/head", edit && "h-10")}>
               {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
@@ -989,7 +1125,7 @@ export function RequirementsView({
               )}
               {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
               {/* D-509: who each row goes to, beside its gate. */}
-              <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
+              {team && <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>}
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[136px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
@@ -1002,20 +1138,21 @@ export function RequirementsView({
               )}
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {matches.map((r) => {
-              const starts = groupStart.get(r.id);
-              return (
-                <Fragment key={r.id}>
-                  {starts && (
-                    <TableGroupRow colSpan={12}>
-                      {starts.label} <span className="font-normal text-muted-foreground">{starts.rows.length}</span>
-                    </TableGroupRow>
-                  )}
-                  <RequirementRow row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
-                </Fragment>
-              );
+          <TableBody ref={bodyRef}>
+            {padTop > 0 && <TableGapRow height={padTop} colSpan={12} />}
+            {indexes.map((i) => {
+              const line = lines[i];
+              if (!line) return null;
+              if ("group" in line)
+                return (
+                  <TableGroupRow key={line.key} data-index={measure ? i : undefined} aria-rowindex={windowed ? i + 2 : undefined} ref={measure} colSpan={12}>
+                    {line.group.label} <span className="font-normal text-muted-foreground">{line.group.rows.length}</span>
+                  </TableGroupRow>
+                );
+              const r = line.row;
+              return <RequirementRow key={r.id} index={windowed ? i : undefined} measure={measure} row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />;
             })}
+            {padBottom > 0 && <TableGapRow height={padBottom} colSpan={12} />}
           </TableBody>
         </Table>
       )}
@@ -1049,6 +1186,7 @@ interface RowLook {
   phone: boolean;
   longPress: ReturnType<typeof useLongPress>;
   openQuiet: boolean;
+  openBlank: boolean;
   usualGate: { classification: string | undefined };
   usual: { kind: string | undefined; mandatory: string | undefined; response: string | undefined };
   place: ReturnType<typeof usualPlace>;
@@ -1057,10 +1195,11 @@ interface RowLook {
   varies: { mandatory: boolean; response: boolean };
   paged: boolean;
   people: ExpertPerson[];
-  departments: ExpertDepartment[];
+  departments: Array<ExpertDepartment & { key?: string | null }>;
   canSend: boolean;
   /** D-523: By expert draws the rows under their expert's heading, so a row does not name its expert again. */
   grouped: boolean;
+  team: boolean;
 }
 
 /** What a row's presses do. One object for the whole list, so a row that did not change is not drawn again. */
@@ -1080,13 +1219,18 @@ interface RowActs {
  * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
-const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
-  const { rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
+const RequirementRow = memo(function RequirementRow({ index, measure, row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { /** Its line in the table, while the list draws only the rows on screen. */ index: number | undefined; measure: ((el: Element | null) => void) | undefined; row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+  const { rfpId, edit, phone, longPress, openQuiet, openBlank, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend, team } = look;
+  // D-584: the gate's group, or Signet's suggestion, for the Gate column.
+  const groupOfRow = r.gate && r.gate.disposition !== "not_a_gate" ? gateGroupWords(r, groupWordsFrom(departments), (id) => departments.find((d) => d.id === id)?.key) : null;
   // Shift on the box, between its click and its change.
   const shift = useRef(false);
   return (
     <TableRow
+      ref={measure}
       data-row={r.id}
+      data-index={measure ? index : undefined}
+      aria-rowindex={index === undefined ? undefined : index + 2}
       aria-current={current || undefined}
       selected={active}
       tabIndex={0}
@@ -1131,25 +1275,25 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           />
         </TableCell>
       )}
-      <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums", r.kind === "heading" && !r.source_label && "text-tertiary")}>
+      <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums max-sm:whitespace-normal", r.kind === "heading" && !r.source_label && "text-tertiary")}>
         <RowLink param="req" id={r.id} onOpen={() => acts.open(r.id)}>
           {r.label}
         </RowLink>
         {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
             Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
         {/* D-356: a plain open gate in the Gates view says nothing here, not even the dot (the norm line says it). */}
-        {r.gate && openQuiet && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
+        {r.gate && openBlank && !groupOfRow && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
           <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
         ) : r.gate && (
-          <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
-            <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
+          <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:max-w-full max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+            <GateCell gate={r.gate} narrow quiet={openQuiet} blank={openBlank} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
           </span>
         )}
         {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
           <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
         )}
         {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joana Budish"). */}
-        {OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
+        {team && OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
           <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
             <ExpertCell expert={r.expert} />
           </span>
@@ -1194,7 +1338,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
             <span className="contents max-sm:hidden">
               {/* Queried on the table's frame, not this column's: the gate drops under the words only when the Gate column itself is hidden. */}
               <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl/table:flex">
-                <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
+                <GateCell gate={r.gate} narrow quiet={openQuiet} blank={openBlank} usualClass={usualGate.classification ?? undefined} group={groupOfRow} />
               </span>
             </span>
           )}
@@ -1239,11 +1383,13 @@ const RequirementRow = memo(function RequirementRow({ row: r, above, below, acti
           )}
         </TableCell>
       )}
-      <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
-      </TableCell>
+      {team && (
+        <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
+          <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
+        </TableCell>
+      )}
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
-        <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
+        <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} blank={openBlank} group={groupOfRow} />
       </TableCell>
       <TableCell stack="end" className="py-0" onClick={(e) => e.stopPropagation()}>
         <RowTick rfpId={rfpId} row={r} set={edit?.check} />
@@ -1312,6 +1458,7 @@ function Detail({
   placePicked?: number;
 }) {
   const zone = useZone();
+  const team = useTeamFeatures();
   const g = row.gate;
   // D-309: a gate recorded Not a gate is no longer one, so the detail says who took it off instead of the gate's form.
   const off = g?.disposition === "not_a_gate";
@@ -1328,7 +1475,7 @@ function Detail({
       title={
         <>
           <span className={cn(!(heading && !row.source_label) && "font-mono")}>{heading && !row.source_label ? kindLabel(row) : row.label}</span>
-          {g && !off && <span className="font-normal text-muted-foreground"> · {label(g.category)} gate</span>}
+          {g && !off && <span className="font-normal text-muted-foreground"> · Gate</span>}
         </>
       }
     >
@@ -1355,6 +1502,7 @@ function Detail({
           {row.kind === "question" && <RowOwner rfpId={rfpId} row={row} people={writers} assign={edit?.owner} />}
           {/* D-509: who the row goes to. Signet's suggestion until a person chooses; it never becomes the Writer (D-302). */}
           {OWNABLE_KINDS.includes(row.kind) &&
+            team &&
             (edit?.expert ? (
               <ExpertPicker
                 key={`${row.id}:${expertValue(row.expert)}`}
@@ -1375,11 +1523,8 @@ function Detail({
                 {expertLabel(row.expert)}
               </p>
             ))}
-          {/* D-578: on an open gate, where it goes and what decided that, in one quiet line. */}
-          {OWNABLE_KINDS.includes(row.kind) && row.gate && row.gate.disposition === "unresolved" && !row.gate.decided_by && (() => {
-            const why = gateRouteWords(row, (g) => departments?.find((d) => d.key === g)?.name);
-            return why ? <p className="max-w-measure text-meta text-muted-foreground text-pretty">{why}</p> : null;
-          })()}
+          {/* D-584: a gate's group, who chose it, and Change; or Signet's suggestion and Choose. */}
+          {row.gate && row.gate.disposition !== "not_a_gate" && <GroupLine rfpId={rfpId} row={row} departments={departments ?? []} zone={zone} mark={edit?.markGate} setGroup={edit?.setGroup} unsetGroup={edit?.unsetGroup} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} picked={placePicked} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />
@@ -1446,7 +1591,12 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
+              {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && (() => {
+                // D-584: Make a gate asks which group answers it, Signet's suggestion first.
+                const key = suggestedGroup(row, (id) => departments?.find((d) => d.id === id)?.key);
+                const sug = departments?.find((d) => d.key === key);
+                return <GatesFor rfpId={rfpId} label="Make a gate" variant="ghost" gateable={[{ id: row.id, name: row.label, suggested: sug ? { id: sug.id, name: sug.name } : null }]} gated={[]} groups={(departments ?? []).map((d) => ({ id: d.id, name: d.name }))} mark={edit.markGate} unmark={edit.unmarkGate} />;
+              })()}
               {(() => {
                 const j = joinPair(row, above, below);
                 // D-564: two headings are named by their words, as the list shows them, and the button keeps its menu name.
@@ -1494,10 +1644,7 @@ function Detail({
               </div>
             )}
             {g.made_by ? (
-              <p className="max-w-measure text-table text-pretty">
-                {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system did not suggest it, so it waits for a person&rsquo;s decision.
-              </p>
+              <MadeGateLine gate={g} zone={zone} />
             ) : (
               <div>
                 <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
@@ -1524,7 +1671,7 @@ function Detail({
             {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
             {g.proposed ? (
               <p className="text-meta text-muted-foreground">
-                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
+                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting for a writer to confirm it on{" "}
                 <TextLink inline href="/content/facts">
                   Facts
                 </TextLink>

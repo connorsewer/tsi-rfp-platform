@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -93,15 +93,6 @@ export function editForm(db: Db, input: { rfp_id: string; required_artifact_id: 
     },
   });
   return { ok: true, message: `${r.after.name} saved.` };
-}
-
-/** The rows folded into this one, for "Separate". */
-export function mergedInto(db: Db, rfp_id: string, keep_id: string): Row[] {
-  return db
-    .select()
-    .from(required_artifacts)
-    .where(and(eq(required_artifacts.rfp_id, rfp_id), eq(required_artifacts.merged_into, keep_id)))
-    .all();
 }
 
 /** Why a folded row can't be separated, or the row and the one it went into. */

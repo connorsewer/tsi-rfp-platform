@@ -21,6 +21,7 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { recordEvent } from "@/lib/domain/events";
 import * as schema from "@/lib/domain/schema";
+import { registerEmailKey } from "@/lib/people/email-sql";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -74,7 +75,7 @@ function main() {
   const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
   const sqlite = new Database(file, { fileMustExist: true });
   sqlite.pragma("foreign_keys = ON");
-  const db = drizzle(sqlite, { schema });
+  const db = drizzle(registerEmailKey(sqlite), { schema });
 
   const indexed = !!sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'response_items_req_version_idx'").get();
   const moves = sqlite.prepare(PLAN).all() as Move[];

@@ -5,6 +5,7 @@ import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
 import { cleanLine } from "@/lib/shell/clean-text";
+import { writerRefusal } from "./owner";
 
 /**
  * The RFP's own details, edited by a person from the header: name, issuer, solicitation
@@ -47,7 +48,8 @@ export interface RfpDetailsInput {
   actor_id: string;
 }
 
-export type RfpDetailsResult = { ok: true; message: string; changed: string[] } | { ok: false; message: string };
+/** `event_id`: the save's event, which a page's Undo takes back (D-583); absent when nothing changed. */
+export type RfpDetailsResult = { ok: true; message: string; changed: string[]; event_id?: string } | { ok: false; message: string };
 
 const clean = (v: string) => v.trim().replace(/\s+/g, " ");
 
@@ -115,6 +117,11 @@ export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">)
     // A writer already on the RFP stays, even one the roster no longer lists.
     const known = new Set([...rfp.proposal_writer_ids, ...db.select({ id: people.person_id }).from(people).where(inArray(people.person_id, writers)).all().map((p) => p.id)]);
     if (writers.some((w) => !known.has(w))) return { ok: false, message: "Pick proposal writers from the roster." };
+    // D-614: a writer added here is on the writing team, as on the header.
+    for (const w of writers) {
+      const notWriter = rfp.proposal_writer_ids.includes(w) ? null : writerRefusal(db, w);
+      if (notWriter) return { ok: false, message: notWriter };
+    }
   }
 
   const next = {
@@ -164,7 +171,7 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
   const changed = Object.keys(after);
   if (!changed.length) return { ok: true, message: "Nothing changed.", changed };
   db.update(rfp_opportunities).set({ ...after, updated_at: now.toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-  recordEvent(db, {
+  const event = recordEvent(db, {
     correlation_id: rfp.rfp_id,
     rfp_id: rfp.rfp_id,
     event_type: "rfp.details_edited",
@@ -176,5 +183,5 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     // WO-ask (slice D): the row's stamp before the save, so Undo this turn leaves the row exactly as it was.
     metadata: { before: plan.before, after, updated_at_before: rfp.updated_at, updated_at: now.toISOString() },
   });
-  return { ok: true, message: "Saved the RFP details.", changed };
+  return { ok: true, message: "Saved the RFP details.", changed, event_id: event.event_id };
 }

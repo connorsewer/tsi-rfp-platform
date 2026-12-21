@@ -14,7 +14,7 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
 import { countDone, questionStates, type DoneCounts } from "@/lib/review/question-done";
 import { questionExperts } from "@/lib/write/experts";
-import { labelFixer } from "./source-label";
+import { rowNames } from "@/lib/extract/row-name";
 
 /**
  * D-481: the facts each open-work kind reads, one function per kind. Each returns what is open and the
@@ -50,18 +50,18 @@ const tally = (people: (string | null)[]): ByPerson => {
 };
 
 export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
-  const fix = labelFixer(db, rfp_id);
   // Read only when a gate is open: it reads the subject-area covers.
   let experts: ReturnType<typeof questionExperts> | null = null;
   const expertLookup = () => (experts ??= questionExperts(db, rfp_id));
-  const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
+  const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqs = new Map(all.map((r) => [r.requirement_id, r] as const));
+  const names = rowNames(db, rfp_id);
   return {
     db,
     rfp_id,
     now,
     ref: (id, fallback) => {
-      const r = reqs.get(id);
-      return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : fallback;
+      return names.get(id) ?? fallback;
     },
     writerOf: (id) => reqs.get(id)?.proposed_domain_owner_id ?? null,
     expertOf: (id) => {
@@ -146,7 +146,6 @@ export function noArtifactsConfirmation(db: Db, rfp_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .get();
 }
-export type BuyerForms = ReturnType<typeof buyerForms>;
 
 /**
  * D-030: mandatory requirements with no place in the response. D-298: when the response carries the buyer's

@@ -19,10 +19,32 @@ import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
+import { holdOf } from "@/lib/library/inbox-hold";
+import { inboxBids } from "@/lib/library/inbox-bids";
+import { BidDone, type BidRow } from "./inbox-bids";
+import { entryTitle } from "@/lib/library/new-entry";
+import { Checkbox } from "@/components/ui/checkbox";
+import { HIT_AREA } from "@/components/ui/hit-area";
+import { useUndo } from "@/components/shell/undo";
 import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
+import type { AddTrust } from "@/lib/library/add-trust";
+import { ApproveAsSent, useApproveAsSent } from "./approve-as-sent";
 
-type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
+type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string; trust?: AddTrust }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean; batch_id?: string }>;
+/** D-566: many answers added or rejected as one batch, which one Undo takes back. */
+export type DecideMany = (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean; trust?: AddTrust }) => Promise<{ ok: boolean; message: string; id?: string; changed?: number; held?: Array<{ id: string; why: string }> }>;
+export type UndoDecision = (input: { batch_id: string }) => Promise<{ ok: boolean; message: string }>;
+
+/** What a row needs to be picked for a batch, and to be added anyway when a batch left it for a look. */
+interface Picking {
+  picked: boolean;
+  onPick: (id: string, range: boolean) => void;
+  /** Why a bulk Add left it, once one did. */
+  why: string | null;
+  addAnyway: () => void;
+  anywayPending: boolean;
+}
 
 /**
  * The toast after a From RFPs decision. When an approved entry went back to review,
@@ -42,17 +64,18 @@ const shortDate = (iso: string | null) => (iso ? monthDay(iso) : null);
 /** A shipped proposal's date is inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: Decide; onDone: (id: string) => void; batched: boolean }) {
+function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: InboxCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking; trust: AddTrust }) {
   const router = useRouter();
+  const { offer } = useUndo();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(c.question);
+  const [title, setTitle] = useState(entryTitle(c.question));
   const [text, setText] = useState(c.text);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
-  // Once editing, the words are checked again when they're added; before that, the flags hold.
+  // D-621: a flagged answer is added like any other; the flags are a warning to read first. Its words sit in a
+  // bounded block under the warning and open in place, so the warning stays in view.
   const held = c.flags.length > 0 && !editing;
-  // A held answer sits in a bounded block under its blockers; it opens in place.
   const [whole, setWhole] = useState(false);
   const [cut, setCut] = useState(false);
   const words = useRef<HTMLDivElement>(null);
@@ -76,9 +99,12 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
     setBusy(note ? `${as}:${note}` : as);
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
-      const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}) });
+      const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}), ...(as === "new" ? { trust } : {}) });
       if (r.ok) {
-        decidedToast(r, (href) => router.push(href));
+        // D-566: every decision is a batch, so its toast offers Undo; the entry it made is a link in To review.
+        const batch_id = r.batch_id;
+        if (batch_id) offer({ message: r.message, undo: () => undo({ batch_id }) });
+        else decidedToast(r, (href) => router.push(href));
         // The card leaves with the toast, not a beat later when the refreshed list lands.
         onDone(c.id);
       } else toast.error(r.message);
@@ -91,12 +117,31 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
       : c.source === "shipped_answer"
-        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.bid ? " · Added from a Word file" : ""}`
+        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}${c.changed_in_word ? " · Changed in Word" : c.bid ? " · Added from an uploaded file" : ""}`
         : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
   const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
   return (
-    <li data-candidate={c.id} tabIndex={-1} className="flex flex-col gap-2 px-4 py-4 outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
+    <li
+      data-candidate={c.id}
+      tabIndex={-1}
+      // Space picks the row that has focus, as on Entries.
+      onKeyDown={(e) => {
+        if (e.key === " " && e.target === e.currentTarget) {
+          e.preventDefault();
+          picking.onPick(c.id, e.shiftKey);
+        }
+      }}
+      className={cn("flex gap-3 py-4 pr-4 pl-2 outline-none focus-visible:focus-ring focus-visible:-outline-offset-2", picking.picked && "bg-selection/40")}
+    >
+      {/* A 44 px target on a phone around the 16 px box; Shift picks the range from the last one picked. */}
+      <span
+        className="grid size-11 shrink-0 cursor-pointer place-items-center self-start -my-3 sm:-my-2.5"
+        onClick={(e) => e.target === e.currentTarget && picking.onPick(c.id, e.shiftKey)}
+      >
+        <Checkbox aria-label={`Select ${c.question}`} className={HIT_AREA} checked={picking.picked} onClick={(e) => picking.onPick(c.id, e.shiftKey)} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
       <div className="flex flex-col gap-0.5">
         <p className="text-table font-semibold text-pretty">{c.question}</p>
         <p className="text-meta text-muted-foreground">
@@ -124,9 +169,9 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
 
       {c.flags.length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-sm bg-surface-hover px-3 py-2 text-table">
-          {/* Plain words, and one style for every claim that holds the answer back. */}
+          {/* Plain words, and one style for every claim a person should read before adding the answer. */}
           <p>
-            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer cannot go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
+            Check {c.flags.length === 1 ? "this claim" : `these ${c.flags.length} claims`} before you add the answer. Change {c.flags.length === 1 ? "it" : "them"}{editing ? "" : " with Edit"} if {c.flags.length === 1 ? "it is" : "they are"} not true:
           </p>
           <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
@@ -184,6 +229,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
             }}
             contentClassName="min-h-40"
           />
+          {trust === "approve_as_sent" && c.sent && <p className="text-meta text-muted-foreground">Changed words go in unreviewed.</p>}
         </div>
       ) : c.parts ? (
         <Diff parts={c.parts} />
@@ -208,12 +254,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {/* The library refuses a flagged claim, so while one holds the first act is the edit. */}
-        {held ? (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => setEditing(true)}>
-            Edit to add
-          </Button>
-        ) : c.kind === "revise" && c.match ? (
+        {c.kind === "revise" && c.match ? (
           <>
             <Button size="sm" variant="outline" disabled={pending && !on("update")} pending={on("update")} onClick={() => act("update")}>
               Update the entry
@@ -227,7 +268,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
             Add to library
           </Button>
         )}
-        {!editing && !held && (
+        {!editing && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing(true)}>
             Edit
           </Button>
@@ -247,6 +288,16 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
           onCancel={() => setDismissing(false)}
         />
       )}
+      {picking.why && (
+        // A held answer is never a dead end: why, in plain words, and one press that adds it as it stands.
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-table text-pretty">
+          <span>Waits for a look. {picking.why}</span>
+          <Button size="sm" variant="outline" disabled={pending || picking.anywayPending} pending={picking.anywayPending} onClick={picking.addAnyway}>
+            Add anyway
+          </Button>
+        </p>
+      )}
+      </div>
     </li>
   );
 }
@@ -254,12 +305,15 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
 /** Why something stays out, in one click, or in the person's own words. Shared by the Inbox's cards. */
 export function DismissWhy({
   reasons,
+  question = "Why?",
   pending,
   pendingOn = () => false,
   onDismiss,
   onCancel,
 }: {
   reasons: readonly string[];
+  /** What it asks, with the count when it applies to many: "Why reject 6?". */
+  question?: string;
   pending: boolean;
   /** D-100: whether this reason's own dismiss is the one running, so its button alone shows it. */
   pendingOn?: (note: string) => boolean;
@@ -269,14 +323,14 @@ export function DismissWhy({
   const [other, setOther] = useState<string | null>(null);
   return (
     <div role="group" aria-label="Why reject it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
-      <span>Why?</span>
+      <span>{question}</span>
       {reasons.map((r) => (
-        <Button key={r} size="sm" variant="outline" disabled={pending && !pendingOn(r)} pending={pendingOn(r)} onClick={() => onDismiss(r)}>
+        <Button key={r} size="sm" variant="outline" className="pointer-coarse:h-11" disabled={pending && !pendingOn(r)} pending={pendingOn(r)} onClick={() => onDismiss(r)}>
           {r}
         </Button>
       ))}
       {other === null ? (
-        <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOther("")}>
+        <Button size="sm" variant="ghost" className="pointer-coarse:h-11" disabled={pending} onClick={() => setOther("")}>
           Something else
         </Button>
       ) : (
@@ -292,14 +346,14 @@ export function DismissWhy({
             autoFocus
             value={other}
             onChange={(e) => setOther(e.target.value)}
-            className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
+            className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring pointer-coarse:h-11"
           />
-          <SubmitButton missing={other.trim() ? null : "Say why it is rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
+          <SubmitButton missing={other.trim() ? null : "Say why it is rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5 pointer-coarse:h-11">
             Reject
           </SubmitButton>
         </form>
       )}
-      <Button size="sm" variant="ghost" disabled={pending} onClick={onCancel}>
+      <Button size="sm" variant="ghost" className="pointer-coarse:h-11" disabled={pending} onClick={onCancel}>
         Cancel
       </Button>
     </div>
@@ -317,9 +371,41 @@ export function DismissWhy({
  * change on the page slow. Each card's count is still its whole count.
  */
 const PAGE = 50;
-export function InboxReview({ candidates, decide, lead, batched }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode; batched?: ReadonlySet<string> }) {
-  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+const NONE: ReadonlySet<string> = new Set();
+export function InboxReview({
+  candidates,
+  decide,
+  decideMany,
+  undo,
+  lead,
+  batched,
+  done,
+}: {
+  candidates: InboxCandidate[];
+  decide: Decide;
+  decideMany: DecideMany;
+  undo: UndoDecision;
+  lead?: React.ReactNode;
+  batched?: ReadonlySet<string>;
+  /** D-627: one open bid. Once its answers are all decided it says so, named while this view still knows it, with the next bid. */
+  done?: { name: string | null; next: BidRow | null };
+}) {
+  const router = useRouter();
+  const { offer } = useUndo();
+  // The answers decided here, hidden until the server's list catches up. A new list (after a refresh) starts empty,
+  // so an Undo that brings an answer back shows it again.
+  const [hidden, setHidden] = useState<{ of: InboxCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
+  const gone = hidden.of === candidates ? hidden.ids : NONE;
+  const setGone = (next: (was: ReadonlySet<string>) => ReadonlySet<string>) => setHidden((h) => ({ of: candidates, ids: next(h.of === candidates ? h.ids : NONE) }));
   const [shown, setShown] = useState(PAGE);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const last = useRef<string | null>(null);
+  // Why the last bulk Add left an answer, by id, as the server said it.
+  const [heldWhy, setHeldWhy] = useState<ReadonlyMap<string, string>>(new Map());
+  const [running, setRunning] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const [asSent, setAsSent] = useApproveAsSent();
+  const trust: AddTrust = asSent ? "approve_as_sent" : "unreviewed";
   const onDone = (id: string) => {
     // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
     const rows = [...document.querySelectorAll<HTMLElement>("[data-candidate]")];
@@ -332,40 +418,66 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
     }
     setGone((g) => new Set(g).add(id));
   };
-  // D-156: rewordings from shipped proposals sit together, since each comes from a different bid.
-  // D-254: a proposal a person added is one bid, so its answers sit under it.
-  const byRfp = new Map<string, { key: string; rfp_id: string | null; rfp_name: string; items: InboxCandidate[] }>();
-  for (const c of candidates) {
-    if (gone.has(c.id)) continue;
-    const key = c.bid ? `bid:${c.bid}` : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id);
-    const g =
-      byRfp.get(key) ??
-      (c.bid
-        ? { key, rfp_id: c.rfp_id, rfp_name: `Proposal sent to ${c.rfp_name}${c.at ? `, ${shortDate(c.at)}` : ""}`, items: [] }
-        : c.source === "shipped_answer"
-          ? { key, rfp_id: null, rfp_name: "Reworded in proposals TSI sent", items: [] }
-          : { key, rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] });
-    g.items.push(c);
-    byRfp.set(key, g);
-  }
-  const groups = [...byRfp.values()];
+  // D-627: the page's grouping, so a card is the bid the list names (D-156, D-254 keys).
+  const groups = inboxBids(candidates.filter((c) => !gone.has(c.id))).map((g) => ({
+    ...g,
+    rfp_name: g.sent_at && !g.rfp_id ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
+  }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
-  let left = shown;
+  // The order the rows are drawn in, for a Shift range.
+  const order = groups.flatMap((g) => [...g.items.filter((c) => c.kind === "revise"), ...g.items.filter((c) => c.kind === "create")]);
+  const live = new Map(order.map((c) => [c.id, c] as const));
+  const chosen = [...picked].map((id) => live.get(id)).filter((c): c is InboxCandidate => !!c);
+  const addable = chosen.filter((c) => !holdOf(c)).length;
+  const onPick = (id: string, range: boolean) => {
+    setPicked((was) => {
+      const next = new Set(was);
+      const on = !was.has(id);
+      const from = range && last.current ? order.findIndex((c) => c.id === last.current) : -1;
+      const to = order.findIndex((c) => c.id === id);
+      if (from >= 0 && to >= 0) for (const c of order.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+        if (on) next.add(c.id);
+        else next.delete(c.id);
+      }
+      else if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    last.current = id;
+  };
+  const pickGroup = (items: InboxCandidate[]) =>
+    setPicked((was) => {
+      const all = items.every((c) => was.has(c.id));
+      const next = new Set(was);
+      for (const c of items) {
+        if (all) next.delete(c.id);
+        else next.add(c.id);
+      }
+      return next;
+    });
+  const many = (key: string, input: Parameters<DecideMany>[0]) => {
+    setRunning(key);
+    start(async () => {
+      const r = await decideMany(input.as === "add" ? { ...input, trust } : input);
+      setRunning(null);
+      if (!r.ok) return void toast.error(r.message);
+      const held = new Map((r.held ?? []).map((h) => [h.id, h.why] as const));
+      const went = input.ids.filter((id) => !held.has(id));
+      setGone((g) => new Set([...g, ...went]));
+      // What waits for a look stays on the page, still selected, each row saying why.
+      setPicked((was) => new Set([...was].filter((id) => held.has(id))));
+      setHeldWhy((was) => new Map([...was, ...held]));
+      const batch_id = r.id;
+      if (r.changed && batch_id) offer({ message: r.message, undo: () => undo({ batch_id }) });
+      else toast(r.message);
+      router.refresh();
+    });
+  };
+  if (total === 0 && done) return <BidDone name={inboxBids(hidden.of)[0]?.name ?? done.name} next={done.next} />;
+  const drawnGroups = drawUpTo(groups, shown);
   return (
     <div className="flex flex-col gap-card-gap">
-      {groups.map((g, gi) => {
-        if (left <= 0) return null;
-        // The part headings show when the card holds both kinds, drawn or not yet drawn.
-        const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
-        const parts = [];
-        for (const p of [
-          { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
-          { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
-        ]) {
-          const drawn = p.items.slice(0, Math.max(0, left));
-          left -= drawn.length;
-          if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
-        }
+      {drawnGroups.map(({ g, split, parts }, gi) => {
         return (
           <Card
             key={g.key}
@@ -379,11 +491,10 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
                 g.rfp_name
               )
             }
-            meta={g.items.length}
-            // A long RFP name wraps inside the band and the count stays at its inline end.
-            className="[&>div:first-child]:flex-nowrap [&>div:first-child>div:first-child]:flex-1"
+            actions={<PickAll items={g.items} picked={picked} name={g.rfp_id ? g.rfp_name : null} onPick={() => pickGroup(g.items)} />}
           >
             {gi === 0 && lead && <div className="flex flex-col gap-1 border-b border-divider px-4 py-3">{lead}</div>}
+            <ApproveAsSent items={g.items} on={asSent} onChange={setAsSent} />
             {parts.map((p) => (
               <div key={p.key} className="border-b border-divider last:border-b-0">
                 {split && (
@@ -393,7 +504,23 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
                 )}
                 <ul className="divide-y divide-divider">
                   {p.drawn.map((c) => (
-                    <Candidate key={c.id} c={c} decide={decide} onDone={onDone} batched={!!batched?.has(c.id)} />
+                    <Candidate
+                      key={c.id}
+                      c={c}
+                      decide={decide}
+                      undo={undo}
+                      onDone={onDone}
+                      batched={!!batched?.has(c.id)}
+                      trust={trust}
+                      picking={{
+                        picked: picked.has(c.id),
+                        onPick,
+                        // Before a press, the row's own lines (a flagged claim, the client's name) say it; after one, the server's why.
+                        why: heldWhy.get(c.id) ?? null,
+                        addAnyway: () => many(`anyway:${c.id}`, { ids: [c.id], as: "add", anyway: true }),
+                        anywayPending: pending && running === `anyway:${c.id}`,
+                      }}
+                    />
                   ))}
                 </ul>
               </div>
@@ -402,6 +529,93 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
         );
       })}
       {total > shown && <MoreRows left={total - shown} more={() => setShown((n) => n + PAGE)} />}
+      {chosen.length > 0 && (
+        <PickedBar
+          count={chosen.length}
+          addable={addable}
+          pending={pending}
+          running={running}
+          // When every selected answer waits for a look, the primary adds them anyway, as each row's press does.
+          add={() => many("add", { ids: chosen.map((c) => c.id), as: "add", ...(addable ? {} : { anyway: true }) })}
+          reject={(note) => many(`reject:${note}`, { ids: chosen.map((c) => c.id), as: "reject", note })}
+          clear={() => setPicked(new Set())}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The first `shown` answers, in order across the cards, each card split into updates and new answers. */
+function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: number) {
+  let left = shown;
+  return groups.flatMap((g) => {
+    if (left <= 0) return [];
+    // The part headings show when the card holds both kinds, drawn or not yet drawn.
+    const split = g.items.some((c) => c.kind === "revise") && g.items.some((c) => c.kind === "create");
+    const parts = [];
+    for (const p of [
+      { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
+      { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
+    ]) {
+      const drawn = p.items.slice(0, Math.max(0, left));
+      left -= drawn.length;
+      if (drawn.length) parts.push({ key: p.key, title: p.title, count: p.items.length, drawn });
+    }
+    return [{ g, split, parts }];
+  });
+}
+
+/** A card's head: every answer from this RFP picked at once, or none. */
+function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
+  const n = items.filter((c) => picked.has(c.id)).length;
+  const all = n === items.length;
+  const named = `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-meta text-muted-foreground sm:min-h-0">
+      <Checkbox className={HIT_AREA} checked={all} indeterminate={n > 0 && !all} onCheckedChange={onPick} aria-label={all ? `Clear ${named.slice("Select all ".length)}` : named} />
+      <span className="whitespace-nowrap">{all ? "Clear" : "Select all"}</span>
+    </label>
+  );
+}
+
+/**
+ * D-566. What the selected answers can do, at the list's foot and in view while the list scrolls: Add (the one
+ * primary, its count without the answers that wait for a look), Reject (asks why once for all of them) and Clear.
+ */
+function PickedBar({ count, addable, pending, running, add, reject, clear }: { count: number; addable: number; pending: boolean; running: string | null; add: () => void; reject: (note: string) => void; clear: () => void }) {
+  const [why, setWhy] = useState(false);
+  const n = (x: number) => x.toLocaleString("en-US");
+  const look = count - addable;
+  return (
+    <div role="toolbar" aria-label="Change the selected answers" className="sticky bottom-0 z-[3] flex flex-col gap-2 border-t border-border bg-surface px-4 py-2">
+      {why ? (
+        <DismissWhy
+          reasons={DISMISS_REASONS}
+          question={`Why reject ${n(count)}?`}
+          pending={pending}
+          pendingOn={(note) => pending && running === `reject:${note}`}
+          onDismiss={(note) => reject(note)}
+          onCancel={() => setWhy(false)}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-table font-semibold tabular-nums">
+            {n(count)} selected
+            {look > 0 && <span className="font-normal text-muted-foreground"> · {n(look)} {look === 1 ? "waits" : "wait"} for a look</span>}
+          </p>
+          <div className="grid w-full grid-cols-[1.5fr_1fr_auto] gap-2 sm:ml-auto sm:flex sm:w-auto">
+            <Button className="h-11 sm:h-control" disabled={pending} pending={pending && running === "add"} onClick={add}>
+              {pending && running === "add" ? `Adding ${n(addable || count)}…` : addable ? `Add ${n(addable)} to library` : `Add ${n(count)} anyway`}
+            </Button>
+            <Button className="h-11 sm:h-control" variant="outline" disabled={pending} onClick={() => setWhy(true)}>
+              Reject {n(count)}
+            </Button>
+            <Button className="h-11 sm:h-control" variant="ghost" disabled={pending} onClick={clear}>
+              Clear
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

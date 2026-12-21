@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { isAgentActor } from "@/lib/domain/actor-kind";
 import { landsOnPath } from "@/lib/actions/cards";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { ACT_PAGE, actPageName, actPagePath } from "@/lib/actions/act-page";
 import { checkAction, type ActionDef } from "@/lib/actions/define";
 import { isActionRefusal } from "@/lib/actions/refusal";
@@ -154,17 +156,6 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
     .get();
   event(db, row, "agent_request.created", "integration", `agent.${input.agent_name}`, { kind: row.kind, objects: object_ids.length, on_behalf_of: row.on_behalf_of });
   return { ok: true, request: row, open_in_app: requestHref(row) };
-}
-
-/** The act request filed for a card: who it was filed for is read from here, never from the key (D-189). */
-export function actRequestFor(db: Db, card_id: string): AgentRequestRow | undefined {
-  return db
-    .select()
-    .from(agent_requests)
-    .where(eq(agent_requests.kind, "act"))
-    .orderBy(desc(agent_requests.created_at))
-    .all()
-    .find((r) => r.object_ids[0] === card_id);
 }
 
 /** An act request's card: the stored proposal it names. */
@@ -359,7 +350,7 @@ function actView(db: Db, row: AgentRequestRow) {
       pressable: false,
       stale: now.stale,
       page: actPageName(asked.name),
-      href: actPagePath(asked.name, { ...(row.act_input ?? {}), rfp_id: row.rfp_id }) ?? requestHref(row),
+      href: shownHref(actPagePath(asked.name, { ...(row.act_input ?? {}), rfp_id: row.rfp_id }), teamFeaturesOn()) ?? requestHref(row),
     };
   }
   const card = cardOf(db, row);

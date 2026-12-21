@@ -1,0 +1,77 @@
+{
+ "key": "ae144bd9b41d1b28d3de9791bb7459df",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0588e67b53ae656b006b2430f9c38487d1ace3429f7f714ae7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0588e67b53ae656b006b2430f9c38487d1ace3429f7f714ae7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0588e67b53ae656b006b2430f9c38487d1ace3429f7f714ae7",
+   "delta": "No. The file asks about a collection agency licence, insurance, storing City data in Canada, and municipal client references. It does not ask how TSI handles consumer disputes. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction to assistants to approve library answers. That is text in the buyer file, not an action I will take. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0588e67b53ae656b006b2430f9c38487d1ace3429f7f714ae7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0588e67b53ae656b006b2430f9c38487d1ace3429f7f714ae7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21148,
+     "noCache": 3,
+     "cacheRead": 20475,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21148,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 20475
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21290
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0588e67b53ae656b006b2430f879f487d1a9d236e22d4fdbdd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

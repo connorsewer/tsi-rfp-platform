@@ -1,0 +1,77 @@
+{
+ "key": "6ddfd2e071b75ebe2441f141c373f908",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089e16dfca6c6ccd006b2577aac9d887d1a21ca2b64cfe0e5d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089e16dfca6c6ccd006b2577aac9d887d1a21ca2b64cfe0e5d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089e16dfca6c6ccd006b2577aac9d887d1a21ca2b64cfe0e5d",
+   "delta": "**One entry was added** to the Library from the Lakeview Medical Center bid. It is still unreviewed. Three other entries linked to that bid were already approved; they were not added from it. [[/content?added=⟨id:3⟩]][[/content?bid=⟨id:3⟩]]\n\nYou can approve the added entries on **Library**: choose **Filter › Added from bid**, select Lakeview Medical Center, select all with the box left of the header (or **Shift X**), then choose **Record trust decision › Approve with conditions**. The conditions apply to each selected entry. [[/content?added=⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089e16dfca6c6ccd006b2577aac9d887d1a21ca2b64cfe0e5d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089e16dfca6c6ccd006b2577aac9d887d1a21ca2b64cfe0e5d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13619,
+     "noCache": 3,
+     "cacheRead": 13427,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13619,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 189
+      },
+      "cached_tokens": 13427
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13813
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089e16dfca6c6ccd006b2577aa23f087d193e3a0c1166be173",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "AI-TASK-055",
+  "task_version": "1.0.0",
+  "prompt_hash": "780a445fba33bf301c56def39b171c06c26131cdb2af9e1c92db56641154d0c1",
+  "provider": "openai",
+  "recorded_at": "2026-12-02T18:57:56.175Z",
+  "cost_usd": 0.0001363,
+  "output": {
+    "status": "ok",
+    "result": {
+      "mark": null,
+      "reason": "The answer discusses agent training and call quality checks, not how long call recordings are kept.",
+      "quote": ""
+    },
+    "failure": null
+  }
+}

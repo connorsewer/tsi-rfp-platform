@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { focusWhenReady } from "@/components/shell/focus";
+import { HeldQueue, type Result } from "@/components/shell/held-queue";
 import { onKeyAct, useKeys } from "@/components/shell/keymap";
 
 /**
@@ -25,10 +26,7 @@ export const UNDO_MS = 6_000;
 /** How long a toast with an Undo button stays, unless the act sets its own length. */
 export const UNDO_TOAST_MS = 10_000;
 
-export interface Result {
-  ok: boolean;
-  message: string;
-}
+export type { Result };
 
 export interface Held<D = unknown> {
   /** What the act is about, unique while it's held: "act:<id>", "answer:<id>". Rows with this key hide while held. */
@@ -52,18 +50,36 @@ export interface Reversible {
   duration?: number;
 }
 
-interface Pending {
-  held: Held;
-  timer: ReturnType<typeof setTimeout>;
-  toastId: string | number;
-}
+const TIMERS = { set: (run: () => void, ms: number) => setTimeout(run, ms), clear: (t: unknown) => clearTimeout(t as ReturnType<typeof setTimeout>) };
 
 class UndoStore {
-  pending = new Map<string, Pending>();
+  private toasts = new Map<string, string | number>();
+  private afterWrite: (held: Held, r: Result) => void = () => {};
+  readonly queue: HeldQueue<Held> = new HeldQueue<Held>(UNDO_MS, TIMERS, {
+    writing: (held) => {
+      this.dropToast(held.key);
+      if (!this.queue.size) this.clearLast();
+    },
+    written: (held, r) => this.afterWrite(held, r),
+    changed: () => this.changed(),
+  });
+  setAfterWrite(fn: (held: Held, r: Result) => void) {
+    this.afterWrite = fn;
+  }
+  showToast(key: string, id: string | number) {
+    this.dropToast(key);
+    this.toasts.set(key, id);
+  }
+  dropToast(key: string) {
+    const id = this.toasts.get(key);
+    // Sonner's dismiss with no id dismisses every toast.
+    if (id === undefined) return;
+    toast.dismiss(id);
+    this.toasts.delete(key);
+  }
   restores = new Map<string, unknown>();
   private restorers = new Map<string, (data: unknown) => void>();
   private listeners = new Set<() => void>();
-  private keys: string[] = [];
   last: (() => void) | null = null;
   /** The Undo ⌘Z runs now. */
   setLast(fn: (() => void) | null) {
@@ -78,9 +94,8 @@ class UndoStore {
     this.listeners.add(fn);
     return () => void this.listeners.delete(fn);
   };
-  heldKeys = () => this.keys;
+  heldKeys = () => this.queue.heldKeys();
   changed() {
-    this.keys = [...this.pending.keys()];
     for (const fn of this.listeners) fn();
   }
   /** Hands `data` to the form for `key` now if it's mounted, or when it mounts. */
@@ -139,58 +154,31 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     [router, store],
   );
 
-  const write = useCallback(
-    async (key: string) => {
-      const p = store.pending.get(key);
-      if (!p) return;
-      clearTimeout(p.timer);
-      store.pending.delete(key);
-      toast.dismiss(p.toastId);
-      store.changed();
-      if (!store.pending.size) store.clearLast();
-      let r: Result;
-      try {
-        r = await p.held.commit();
-      } catch {
-        r = { ok: false, message: "That did not save. Check your connection and try again." };
-      }
-      if (r.ok) p.held.onCommitted?.(r);
-      else
-        toast.error(r.message, {
-          duration: 10_000,
-          action: { label: "Open", onClick: () => goBack(p.held.back, p.held.key, p.held.data) },
-        });
+  useEffect(() => {
+    store.setAfterWrite((held, r) => {
+      if (r.ok) held.onCommitted?.(r);
+      else toast.error(r.message, { duration: 10_000, action: { label: "Open", onClick: () => goBack(held.back, held.key, held.data) } });
       clearEvidenceCache();
       router.refresh();
-    },
-    [store, router, goBack],
-  );
+    });
+  }, [store, router, goBack]);
 
-  const flush = useCallback(async () => {
-    await Promise.all([...store.pending.keys()].map((k) => write(k)));
-  }, [store, write]);
+  const flush = useCallback(() => store.queue.flush(), [store]);
 
   const hold = useCallback(
     <D,>(held: Held<D>) => {
-      // One act waits at a time: an earlier one is written now, so Undo always means the last act.
-      for (const k of [...store.pending.keys()]) if (k !== held.key) void write(k);
       const undo = () => {
-        const p = store.pending.get(held.key);
-        if (!p) return;
-        clearTimeout(p.timer);
-        store.pending.delete(held.key);
-        toast.dismiss(p.toastId);
-        store.changed();
+        if (!store.queue.undo(held.key)) return;
+        store.dropToast(held.key);
         store.clearLast();
         toast("Undone. Nothing was recorded.", { duration: 2_500 });
         goBack(held.back, held.key, held.data);
       };
-      const toastId = toast(held.message, { duration: UNDO_MS + 1_000, action: { label: "Undo", onClick: undo } });
-      store.pending.set(held.key, { held: held as Held, toastId, timer: setTimeout(() => void write(held.key), UNDO_MS) });
+      store.queue.hold(held as Held);
+      store.showToast(held.key, toast(held.message, { duration: UNDO_MS + 1_000, action: { label: "Undo", onClick: undo } }));
       store.setLast(undo);
-      store.changed();
     },
-    [store, write, goBack],
+    [store, goBack],
   );
 
   const offer = useCallback(
@@ -225,7 +213,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
       if (document.visibilityState === "hidden") void flush();
     };
     const unload = (e: BeforeUnloadEvent) => {
-      if (!store.pending.size) return;
+      if (!store.queue.size) return;
       void flush();
       e.preventDefault();
     };
@@ -249,13 +237,13 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
       "button:not([aria-expanded]):not([aria-haspopup]):not([role=tab]), [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio]";
     const writes = (t: EventTarget | null) => t instanceof Element && !t.closest("[data-sonner-toaster]") && t.closest(WRITES) !== null;
     const press = (e: Event) => {
-      if (store.pending.size && (e.type === "submit" ? !(e.target instanceof Element && e.target.closest("[data-sonner-toaster]")) : writes(e.target))) void flush();
+      if (store.queue.size && (e.type === "submit" ? !(e.target instanceof Element && e.target.closest("[data-sonner-toaster]")) : writes(e.target))) void flush();
     };
     const key = (e: KeyboardEvent) => {
-      if (store.pending.size && (e.key === "Enter" || e.key === " ") && !e.metaKey && !e.ctrlKey && !e.altKey && writes(e.target)) void flush();
+      if (store.queue.size && (e.key === "Enter" || e.key === " ") && !e.metaKey && !e.ctrlKey && !e.altKey && writes(e.target)) void flush();
     };
     const off = onKeyAct(() => {
-      if (store.pending.size) void flush();
+      if (store.queue.size) void flush();
     });
     document.addEventListener("click", press, true);
     document.addEventListener("submit", press, true);

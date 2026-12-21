@@ -22,7 +22,9 @@ import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
-import { CheckedPick } from "@/components/write/fact-keeping";
+import { CheckedPick, ValidThroughPick } from "@/components/write/fact-keeping";
+import { noNextCheck, VALID_THROUGH } from "@/lib/facts/next-check";
+import { FactSectionPick } from "@/components/write/fact-section-tools";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -39,6 +41,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
   const zone = useZone();
   const { steward, fact } = data;
   const [editing, setEditing] = useState<"owner" | "value" | "details" | null>(null);
+  const cert = data.certification;
   const [allStating, setAllStating] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -96,6 +99,8 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       done();
     });
 
+  const lastChange = data.last_change;
+
   const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
@@ -104,7 +109,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       {editing === "owner" ? (
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
-        <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
+        <dl className="grid grid-cols-[108px_1fr] gap-x-3 gap-y-1.5 text-table">
           <dt className="text-muted-foreground">Writer</dt>
           <dd className="min-w-0">
             <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
@@ -118,22 +123,36 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </dd>
           <dt className="text-muted-foreground">Backup</dt>
           <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
+          {/* D-637: the section it sits in on Library › Facts, shown once the team has made one */}
+          {data.section && data.section.names.length > 0 && (
+            <>
+              <dt className="text-muted-foreground">Section</dt>
+              <dd className="min-w-0">
+                {data.can_edit === false ? data.section.current ?? "Other facts" : <FactSectionPick fact_id={fact.fact_id} label={fact.label} current={data.section.current} names={data.section.names} after={clearEvidenceCache} />}
+              </dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Checked</dt>
           {/* L-34: the row's Last checked picker, here too, so a past check can be recorded while the column is not drawn. */}
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1">
             <CheckedPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
             {steward.checked_at && steward.checked_by && <span className="text-muted-foreground">by {actorName(steward.checked_by)}</span>}
           </dd>
+          <dt className="text-muted-foreground">{VALID_THROUGH}</dt>
+          <dd className="min-w-0">
+            <ValidThroughPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
+          </dd>
           <dt className="text-muted-foreground">Next check</dt>
           <dd className={cn(overdue && steward.owner && "font-semibold")}>
             {/* D-576: a fact on Never that was checked has no next check. */}
-            {steward.review_every_days === null && steward.checked_at ? (
+            {noNextCheck(steward) ? (
               <>
                 Never
                 {data.never_set && <span className="text-muted-foreground"> · set by {actorName(data.never_set.by)}, {monthDayYear(data.never_set.at, zone)}</span>}
               </>
             ) : overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
-            {steward.review_every_days !== null && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
+            {/* D-640: a valid-through day is the next check; the cycle waits until the day is cleared. */}
+            {steward.review_every_days !== null && !steward.valid_through && <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>}
           </dd>
         </dl>
       )}
@@ -147,23 +166,42 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           onSave={(v) => run(() => setFactDetailsAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))}
         />
       ) : editing === "value" ? (
-        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
+        <ValueForm value={fact.value_text} source={fact.note ?? ""} pending={pending} onCancel={() => setEditing(null)} onSave={changeValue} />
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
-            <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
-              Confirm still true
-            </Button></Tip>
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
-              Change value
-            </Button>
-            {/* D-213: the name and unit change on any fact; a KB re-import keeps them. */}
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
-              Rename or change unit
-            </Button>
+            {/* D-640: a fact past its valid-through day stays due until the day changes, so Confirm is hidden there. */}
+            {!(overdue && steward.valid_through) && (
+              <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
+                Confirm still true
+              </Button></Tip>
+            )}
+            {/* D-602: a certification changes in its set, under "By set" above (TSI U.S. too), never as free words. */}
+            {!data.standard && (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+                Change value
+              </Button>
+            )}
+            {/* D-213: the name and unit change on any fact; a KB re-import keeps them. A certification's name is its standard's. */}
+            {!cert && !data.standard && (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
+                Rename or change unit
+              </Button>
+            )}
           </div>
         )
       )}
+      {/* D-553, Design MUST 5: the last change keeps its Undo after the toast has gone. */}
+      {editing === null && cert && lastChange && (
+        <p className="text-meta text-muted-foreground">
+          Changed by {actorName(lastChange.by)}, {monthDayYear(lastChange.at, zone)}. It read: {lastChange.from}{" "}
+          <button type="button" disabled={pending} className={LINK} onClick={() => run(() => undoFactValueAction(lastChange.batch))}>
+            Undo
+          </button>
+        </p>
+      )}
+      {/* D-553: what the compliance check does once this certification is gone, said before Delete, not after. */}
+      {editing === null && !data.delete.refused && data.check_after && <p className="text-meta text-muted-foreground">{data.check_after}</p>}
       {/* D-539: a fact that cannot go shows why, never a dead button. D-574: answers that state it never stop it; they are flagged. */}
       {editing === null &&
         (data.delete.refused ? (
@@ -233,27 +271,33 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
   );
 }
 
-function ValueForm({ value, pending, onSave, onCancel }: { value: string; pending: boolean; onSave: (v: { value_text: string; where: string }) => void; onCancel: () => void }) {
+/** D-579: the source is optional; the same value with other words changes only where it comes from. */
+function ValueForm({ value, source, pending, onSave, onCancel }: { value: string; source: string; pending: boolean; onSave: (v: { value_text: string; where: string }) => void; onCancel: () => void }) {
   const [next, setNext] = useState(value);
   const [where, setWhere] = useState("");
+  // The same value saves only with new source words; it never clears a source.
+  const same = next.trim() === value && (!where.trim() || where.trim() === source.trim());
+  // Design: the act never looks disabled; pressing with nothing to save says what, under the button.
+  const missing = !next.trim() ? "Give the new value." : same ? "Change the value or the source to save." : null;
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
+        if (pending || missing) return;
         onSave({ value_text: next, where });
       }}
     >
       <FormField label="New value" hint="Every library answer that states this fact is read again against it.">
         <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus />
       </FormField>
-      <FormField label="Where it comes from" hint="A document or a person.">
+      <FormField label="Where it comes from" optional hint="A document or a person.">
         <Input value={where} onChange={(e) => setWhere(e.target.value)} />
       </FormField>
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={pending || !next.trim() || next.trim() === value || !where.trim()}>
+      <div className="flex flex-wrap items-center gap-2">
+        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save value
-        </Button>
+        </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>

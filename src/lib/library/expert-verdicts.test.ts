@@ -5,6 +5,7 @@ import { openActs } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openVerdict, suggestionFor, verdictsFor, verdictsToConfirm } from "./expert-verdicts";
 import { RECHECK_ASK } from "./recheck-packets";
+import { teamViewer } from "@/lib/today/viewer";
 
 function seed() {
   const db = openDb(":memory:");
@@ -44,6 +45,15 @@ describe("expert verdicts from review links", () => {
     expect(verdictsToConfirm(db)).toEqual([]);
   });
 
+  it("stays open when only Signet moved the entry after it (D-613: an import's ledger row is not a decision)", () => {
+    const { db, item, verdict } = seed();
+    const a = item("Disaster recovery plan", "imported_unreviewed");
+    verdict(a.content_item_id, "approve_accurate", "2026-09-20T00:00:00Z");
+    db.insert(verification_ledger).values({ content_item_id: a.content_item_id, from_trust_status: "imported_unreviewed", to_trust_status: "stale", actor_id: "retrieve.importDocuments", at: "2026-09-21T00:00:00Z" }).run();
+    expect(openVerdict(verdictsFor(db, a.content_item_id))).toMatchObject({ reviewer: "Maya Chen", settled: false });
+    expect(verdictsToConfirm(db).map((v) => v.title)).toEqual(["Disaster recovery plan"]);
+  });
+
   it("leaves out recheck approvals, retired entries, and older verdicts on the same entry", () => {
     const { db, item, verdict } = seed();
     const rechecked = item("Rechecked", "approved_trusted");
@@ -64,7 +74,7 @@ describe("expert verdicts from review links", () => {
     const b = item("Newer");
     verdict(a.content_item_id, "approve_accurate", "2026-09-19T00:00:00Z");
     verdict(b.content_item_id, "mark_unsupported", "2026-09-21T00:00:00Z");
-    const act = openActs(db, DEMO_ACTOR_ID).find((x) => x.kind === "expert_verdicts");
+    const act = openActs(db, teamViewer()).find((x) => x.kind === "expert_verdicts");
     expect(act).toMatchObject({ title: "Confirm 2 expert reviews", href: `/content/${a.content_item_id}?decide=1`, objectLabel: "Library · from Maya Chen", group: "anytime" });
   });
 });

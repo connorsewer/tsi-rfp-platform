@@ -24,11 +24,19 @@ const passageId = new Map([
 ]);
 const fileName = new Map([["F1", "RFP.pdf"]]);
 
-const readOf = (items: Item[], file: string | null = "F1", said_in: string[] = ["P1"]): Read => ({
-  deliverables: [{ id: "d1", kind: "narrative_word", name: "Technical proposal", file, said_in, items }],
+const readOf = (items: Item[], file: string | null = "F1", said_in: string[] = ["P1"], format: Read["deliverables"][number]["format"] = null): Read => ({
+  deliverables: [{ id: "d1", kind: "narrative_word", name: "Technical proposal", file, said_in, format, items }],
 });
 
 describe("mapBack", () => {
+  it("carries the format rule the RFP states, its passages mapped back (D-575)", () => {
+    const rule = { font: " Arial ", min_size_pt: 12, line_spacing: null, margins_in: 1, all_text: false, unsure: true, said_in: ["P2", "P9"] };
+    const { deliverables, refused } = mapBack(readOf([], "F1", ["P1"], rule), passageId, fileName);
+    expect(deliverables[0].format).toEqual({ font: "Arial", min_size_pt: 12, line_spacing: null, margins_in: 1, all_text: false, unsure: true, said_in: ["p-b"] });
+    expect(refused.ids).toBe(1);
+    expect(mapBack(readOf([]), passageId, fileName).deliverables[0].format).toBeNull();
+  });
+
   it("maps the model's ids back to the caller's, without repeats", () => {
     const { deliverables, refused } = mapBack(readOf([item({ covers: ["P1", " p2 ", "P1"] })]), passageId, fileName);
     expect(deliverables[0].file).toBe("RFP.pdf");

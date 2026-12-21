@@ -1,0 +1,88 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "8fc880f56ea65d60648cc6f07ce9649a3881570b99607107384e72faf360ef71",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:10:34.909Z",
+  "cost_usd": 0.029136000000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will accept consumer payments by mail, phone and online, keep an auditable history of each communication with a debtor, and maintain a disaster recovery plan that stores redundant data.\n\n# Consumer Payments\n\nTSI accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6] TSI will provide these payment options for your consumers.\n\n# Auditable Communication History\n\nTSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI maintains records of payment transactions for three years. [993272ea-1d07-4022-9ba1-a603e8142e79] For Saskatchewan Government Insurance, TSI will keep an auditable history of each communication with a debtor, including communications by anyone acting on TSI’s behalf.\n\n# Disaster Recovery And Redundant Data\n\nTSI maintains a disaster recovery plan with proactive protection and post-event actions to minimize an incident’s impact. [530cce52-595e-4ef9-aa76-5a785ed650b7] Its recovery procedures address system backups, supervised restoration from backup tapes, restoration in priority order and continuity verification. [ed5278ab-0e3b-427f-bb4a-6999f7beed39] TSI will maintain that plan for your program and store redundant data to support recovery.",
+      "claims": [
+        {
+          "claim_text": "TSI will accept consumer payments by mail, phone and online, keep an auditable history of each communication with a debtor, and maintain a disaster recovery plan that stores redundant data.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will provide these payment options for your consumers.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI maintains records of payment transactions for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For Saskatchewan Government Insurance, TSI will keep an auditable history of each communication with a debtor, including communications by anyone acting on TSI’s behalf.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI maintains a disaster recovery plan with proactive protection and post-event actions to minimize an incident’s impact.",
+          "source_ids": [
+            "530cce52-595e-4ef9-aa76-5a785ed650b7"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Its recovery procedures address system backups, supervised restoration from backup tapes, restoration in priority order and continuity verification.",
+          "source_ids": [
+            "ed5278ab-0e3b-427f-bb4a-6999f7beed39"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will maintain that plan for your program and store redundant data to support recovery.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.81,
+        "requirement_coverage": 0.94,
+        "freshness": 0.55,
+        "promise_risk": 0.32,
+        "overall": 0.76
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Records operations",
+        "Disaster recovery"
+      ],
+      "open_questions": [
+        "Confirm how TSI captures and preserves each debtor communication, including phone communications and those by anyone acting on TSI’s behalf, for an auditable history.",
+        "Confirm how and where TSI stores redundant data under its disaster recovery plan."
+      ]
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,77 @@
+{
+ "key": "1032f00d42c7bda665cdf5203aa38ff2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_057bde47702039b3006b248ee5c1b887d1b21758b790b8878f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057bde47702039b3006b248ee5c1b887d1b21758b790b8878f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_057bde47702039b3006b248ee5c1b887d1b21758b790b8878f",
+   "delta": "I added the **Contact center** section on Facts and moved **Average speed to answer** into it. [[/content/facts]] Undo this turn reverses both changes."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_057bde47702039b3006b248ee5c1b887d1b21758b790b8878f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057bde47702039b3006b248ee5c1b887d1b21758b790b8878f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15775,
+     "noCache": 3,
+     "cacheRead": 15628,
+     "cacheWrite": 144
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15775,
+     "input_tokens_details": {
+      "cache_write_tokens": 144,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 144
+      },
+      "cached_tokens": 15628
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15814
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_057bde47702039b3006b248ee50eb487d18be0f7127f25cc5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

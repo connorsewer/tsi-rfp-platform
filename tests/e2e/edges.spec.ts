@@ -97,6 +97,15 @@ async function open(browser: Browser, viewport: { width: number; height: number 
 async function go(page: Page, path: string) {
   const response = await page.goto(path, { waitUntil: "load" });
   expect(response?.status(), `${path} answered`).toBeLessThan(400);
+  // A redirect() under loading.tsx arrives after the shell as a refresh tag (/content/inbox to its first bid): wait for it to land.
+  const target = await page
+    .evaluate(() => {
+      const to = document.querySelector("meta#__next-page-redirect")?.getAttribute("content")?.split("url=")[1];
+      return to ? new URL(to, location.href).href : null;
+    })
+    .catch(() => null);
+  if (target) await page.waitForURL(target);
+  await page.waitForLoadState("load");
   await expect(page.locator("#main")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }

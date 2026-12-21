@@ -5,7 +5,7 @@ import { useId } from "react";
 import { FormError } from "@/components/tsi/form-error";
 import { ActFooter, ReasonField } from "@/components/tsi/human-act";
 import { Textarea } from "@/components/ui/textarea";
-import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
+import { REASON_ASKED, type TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
 import { InBenchFoot } from "@/components/tsi/bench-foot";
 
@@ -28,10 +28,9 @@ function consequenceOf<C extends string>(c: TrustChoiceRow<C>): string {
 }
 
 /** What the decision still needs, in words, or null when it can record. */
-export function trustMissing(spec: ChoiceWords | null, { conditions, note, noteNeeded }: { conditions: string; note: string; noteNeeded: boolean }): string | null {
+export function trustMissing(spec: ChoiceWords | null, { conditions }: { conditions: string }): string | null {
   if (!spec) return "Choose a decision.";
   if (spec.needs === "conditions" && !conditions.trim()) return "Write the conditions.";
-  if (noteNeeded && !note.trim()) return "Write why.";
   return null;
 }
 
@@ -43,7 +42,7 @@ type FieldsProps<C extends string> = {
   onConditions: (v: string) => void;
   note: string;
   onNote: (v: string) => void;
-  noteNeeded: boolean;
+  reasonAsked: boolean;
   error: string | null;
   /** The queue picks by number: the key shows on hover. */
   keyHints?: boolean;
@@ -57,7 +56,7 @@ type FieldsProps<C extends string> = {
 };
 
 /** The decision's fields without its footer, for a host whose act bar carries "Records as" and the button (Today). */
-export function TrustDecisionFields<C extends string>({ choices, choice, onChoice, conditions, onConditions, note, onNote, noteNeeded, error, keyHints = false, lead, extra, columns = 1, className }: FieldsProps<C>) {
+export function TrustDecisionFields<C extends string>({ choices, choice, onChoice, conditions, onConditions, note, onNote, reasonAsked, error, keyHints = false, lead, extra, columns = 1, className }: FieldsProps<C>) {
   const id = useId();
   const picked = choices.find((c) => c.value === choice) ?? null;
   return (
@@ -98,8 +97,8 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
 
       {extra}
 
-      {/* The label never says "required" (DESIGN.md: no marker means needed); "(optional)" only once a choice that allows a blank is picked. */}
-      <ReasonField id={`${id}-note`} optional={!!picked && !noteNeeded} help={noteNeeded ? "A note is required." : undefined} value={note} onChange={onNote} placeholder="Why you chose this" textareaClassName="min-h-20" />
+      {/* D-632: a reason is never required, so the label always says "(optional)". */}
+      <ReasonField id={`${id}-note`} optional help={reasonAsked ? REASON_ASKED : undefined} value={note} onChange={onNote} placeholder="Why you chose this" textareaClassName="min-h-20" />
 
       {error && <FormError>{error}</FormError>}
     </div>
@@ -109,8 +108,8 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
 /**
  * DESIGN.md "One decision has one form": the trust decision on the entry's sheet,
  * the review queue and the Library's bulk bar. A vertical list, each choice with the line that says
- * what it does; never preselected; conditions when the choice takes them; why, required when the
- * choice or the checks need it (promoting to trusted always does); then "Records as" above the one
+ * what it does; never preselected; conditions when the choice takes them; why, asked for when the
+ * choice or the checks call for it but never required (D-632); then "Records as" above the one
  * button that names the act. The host owns the state, the surrounding frame and what happens after.
  */
 export function TrustDecisionForm<C extends string>({
@@ -121,7 +120,7 @@ export function TrustDecisionForm<C extends string>({
   onConditions,
   note,
   onNote,
-  noteNeeded,
+  reasonAsked,
   missing,
   pending,
   error,
@@ -144,7 +143,7 @@ export function TrustDecisionForm<C extends string>({
   onConditions: (v: string) => void;
   note: string;
   onNote: (v: string) => void;
-  noteNeeded: boolean;
+  reasonAsked: boolean;
   missing: string | null;
   pending: boolean;
   error: string | null;
@@ -178,7 +177,7 @@ export function TrustDecisionForm<C extends string>({
         onConditions={onConditions}
         note={note}
         onNote={onNote}
-        noteNeeded={noteNeeded}
+        reasonAsked={reasonAsked}
         error={error}
         keyHints={keyHints}
         lead={lead}

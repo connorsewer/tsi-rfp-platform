@@ -136,6 +136,16 @@ describe("clean answers (D-530)", () => {
     expect(cleanAnswerIds(db, rfp_id)).not.toContain(id);
   });
 
+  it("D-595 (review M1): keeps out an answer whose every sentence the drafter wrote as application, with no source", () => {
+    const { db, rfp_id, answer } = setup();
+    const id = answer("How will you support our patients?", "TSI will support every patient the client refers.", { flags: [amber("citation_check")] });
+    db.update(response_items).set({ claims: [{ claim_text: "TSI will support every patient the client refers.", source_ids: [], support_class: "application" }] }).where(eq(response_items.response_item_id, id)).run();
+    expect(cleanAnswerIds(db, rfp_id)).not.toContain(id);
+    // One cited sentence beside the application lets it in.
+    db.update(response_items).set({ claims: [{ claim_text: "TSI will support every patient the client refers.", source_ids: [], support_class: "application" }, { claim_text: "TSI answers calls.", source_ids: ["lib-1"], support_class: "direct_source" }] }).where(eq(response_items.response_item_id, id)).run();
+    expect(cleanAnswerIds(db, rfp_id)).toContain(id);
+  });
+
   it("notes the claims not yet matched to a source on each answer it approves", () => {
     expect(cleanNote(0)).toBe("Approved with the clean answers: no blocked or contradicted claim, no blank, nothing that commits TSI.");
     expect(cleanNote(2)).toMatch(/ 2 claims are not yet matched to a source\.$/);

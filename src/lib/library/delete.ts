@@ -102,7 +102,7 @@ export function erase(db: Db, ids: string[]): Array<{ stored: string }> {
     });
   db.transaction((tx) => {
     const t = txDb(tx);
-    for (const table of ["content_item_versions", "verification_ledger", "content_embeddings", "fact_links"]) t.run(sql`delete from ${sql.identifier(table)} where content_item_id in (${list})`);
+    for (const table of ["content_item_versions", "verification_ledger", "content_embeddings", "fact_links", "library_company_reads"]) t.run(sql`delete from ${sql.identifier(table)} where content_item_id in (${list})`);
     t.run(sql`delete from review_requests where target_type = 'content_item' and target_id in (${list})`);
     for (const table of ["proposed_changes", "document_import_changes"]) t.run(sql`delete from ${sql.identifier(table)} where target_type = 'content_item' and target_id in (${list})`);
     t.run(sql`update required_artifacts set content_item_id = null, provided = 0, provided_by = null, provided_at = null where content_item_id in (${list})`);

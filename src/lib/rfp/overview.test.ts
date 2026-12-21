@@ -76,6 +76,15 @@ describe("rfpOverview", () => {
     expect(rfpOverview(openDb(":memory:"), "nope")).toBeNull();
   });
 
+  it("reads no one's own acts for an RFP with no lead, owner or writer, and still lists the team's", () => {
+    const { db, rfp } = setup("drafting");
+    const ov = rfpOverview(db, rfp.rfp_id, { yours: [] })!;
+    expect(ov).not.toBeNull();
+    // An empty list of people reads as no one, not as everyone: only the RFP's own team act is here.
+    expect(ov.next.items.map((i) => i.id.split(":")[0])).toEqual(["confirm_sent"]);
+    expect(ov.next.items.filter((i) => i.yours)).toEqual([]);
+  });
+
   it("C1: with nobody decided the figure is 'Not yet recorded' and the system's suggestion sits beside it, undecided", () => {
     const { db, rfp } = setup();
     pkg(db, rfp.rfp_id);
@@ -212,7 +221,7 @@ describe("the run chart", () => {
     expect(r.due).toEqual({ at: 29, when: "Oct 30", late: 0 });
     expect(r.pace).toMatchObject({ from: 3, to: 19, when: "Oct 20" });
     expect(r.ticks.map((t) => [t.label, t.when, t.ahead])).toEqual([["First draft complete", "Oct 10", false], ["Final review", "Oct 20", true]]);
-    expect(r.sentence).toBe("3 questions behind the plan’s pace. Draft, day 12. 0 of 4 done, 15 days to the due date.");
+    expect(r.sentence).toBe("3 questions behind the plan’s pace. Day 12 in Draft. 0 of 4 done, 15 days to the due date.");
   });
 
   it("counts the days past the due date while it is open, and says when there is no due date yet", () => {

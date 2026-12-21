@@ -4,7 +4,7 @@
 
 ## Design language as built
 
-- Sources: `.impeccable.md`, `src/app/globals.css`, `docs/work-orders/WO-app-shell.md`.
+- Sources: `.impeccable.md`, `src/app/globals.css`.
 - Documented decisions: TSI brand tokens (Dark Blue sidebar, page `#ECEFF4`, white cards at 14 px radius), Poppins 400–700 with body at 500, governance tokens `gov-green/amber/red/blocked`, "confidence always shows its band".
 - Shared owners: `components/rfp/chips.tsx` (StateChip, TrustChip, GovernanceChip, PendingApprovalChip), `components/rfp/confidence-band.tsx`, `components/rfp/workspace-header.tsx`, `components/ui/*` (12 shadcn primitives).
 - Exceptions documented: none.

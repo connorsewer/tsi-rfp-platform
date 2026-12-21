@@ -7,7 +7,7 @@ import ExcelJS from "exceljs";
  * - a tab whose question header names a section ("A - Setup"), with a hidden column, and a second
  *   section ("B - Reports") that repeats the header row inside the sheet;
  * - a tab whose question column has no header words at all;
- * - a pricing tab with a "Fee Structure & Rate" column beside the comment.
+ * - a pricing tab with a "Fee Structure & Rate" column beside the comment, where the buyer already filled one row's fee.
  */
 export const REQUIREMENT_TABS = {
   criteria: "TAB 2 - CRITERIA",
@@ -16,6 +16,9 @@ export const REQUIREMENT_TABS = {
   technology: "TAB 6 - SYSTEMS",
   pricing: "TAB 8 - PRICES",
 } as const;
+
+/** The buyer's own words in the Filing fees row's Fee Structure & Rate cell (C6). */
+export const PRICING_SET_BY_BUYER = "Set by the court; do not change";
 
 const NOTE = "Note: mark one column per row and explain in the comment.";
 
@@ -62,7 +65,7 @@ export async function requirementTabsWorkbook(): Promise<Buffer> {
   pricing.addRow(["", "SERVICE", "Fee Structure & Rate", "COMMENT"]);
   pricing.addRow(["1.0", "Collecting small balances", "", ""]);
   pricing.addRow(["2.0", "Collecting large balances", "", ""]);
-  pricing.addRow(["3.0", "Filing fees", "", ""]);
+  pricing.addRow(["3.0", "Filing fees", PRICING_SET_BY_BUYER, ""]);
 
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

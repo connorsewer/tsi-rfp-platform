@@ -1,4 +1,5 @@
 import { readinessLead, stillOpen } from "@/lib/rfp/open-work-cards";
+import { shownNow } from "@/lib/shell/team-features-on";
 import { mayEdit } from "@/lib/auth/may";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -23,7 +24,8 @@ import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
-import { confirmInstructionAction, markReminderAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
+import { confirmInstructionAction, markReminderAction, putBackReceiptAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt, takeBackReceiptAction } from "./actions";
+import { PutBackReceipt, TakeBackReceipt } from "@/components/submission/take-back-receipt";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -35,6 +37,8 @@ import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { crmSays, crmSentence } from "@/lib/rfp/crm-says";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { OpenOnHash } from "@/components/submission/open-on-hash";
+import { AddFinal } from "@/components/submission/add-final";
+import { addProposal, skipSentBid } from "@/app/content/actions";
 import { settlePastDeadlineAction } from "@/app/work/actions";
 
 export const metadata = { title: "Checklist · Signet" };
@@ -107,7 +111,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added } = page;
+  const { rfp, roster, checklist, lineWords, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added, finalSkipped, copyOut, takeBack, takenBack } = page;
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
@@ -126,8 +130,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const methodWords = valueOf(fieldRow(db, rfp_id, "submission_method"));
   const suggestedMethod = rfp.submission_method[0] ?? submissionMethodsIn(methodWords)[0];
 
-  const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;
-  const debriefHref = `/rfps/${rfp_id}/submission/debrief`;
+  const finalQaHref = shownNow(`/rfps/${rfp_id}/review/final-qa`);
+  const debriefHref = shownNow(`/rfps/${rfp_id}/submission/debrief`);
   const ev = (type: E.WorkflowEventType) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
@@ -136,15 +140,17 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const packageList = contents.map((c) => ({ name: c.name, exportedAt: c.exported_at ? formatDateTime(c.exported_at) : null }));
 
   // While "Did this go out?" leads the page, the rail adds no link: the card is the next act. "See what blocks it" is the blocker count's own link.
-  const next: { label: string; href: string } | null = overdue || !page.next || page.next === "clear_blocking"
+  const nextAct: { label: string; href: string | null } | null = overdue || !page.next || page.next === "clear_blocking"
     ? null
     : {
         start_final_qa: { label: "Start final QA", href: finalQaHref },
         sign_off_final_qa: { label: "Sign off final QA", href: finalQaHref },
         authorize: { label: "Authorize submission", href: "#s-authorize" },
         record_receipt: { label: "Record receipt", href: "#s-receipt" },
+        add_final: { label: "Add the final you submitted", href: "#s-final" },
         record_outcome: { label: "Record outcome", href: debriefHref },
       }[page.next];
+  const next = nextAct?.href ? { label: nextAct.label, href: nextAct.href } : null;
 
   // Rule 7: a met row is folded into the count; an open row says its own state only when it is not a blocker.
   const open = (item: (typeof checklist)[number]) => !item.ok || !!item.vacuous;
@@ -219,7 +225,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               )}
             </span>
           )}
-          {!record && item.key === "final_qa" && !item.ok && (
+          {!record && item.key === "final_qa" && !item.ok && finalQaHref && (
             <span className="mt-1 block">
               <TextLink href={finalQaHref}>Review › Final QA</TextLink>
             </span>
@@ -293,7 +299,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
-        {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
+        {next && canWrite && (!pastSubmission || page.next === "add_final" || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
         <p className="text-meta text-pretty text-muted-foreground">Signet never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -401,6 +407,21 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ]}
             />
           )}
+          {/* D-572: one press takes it back, with Undo in the toast. */}
+          {receipt && canWrite && takeBack?.ok && (
+            <TakeBackReceipt rfpId={rfp_id} receiptId={receipt.submission_receipt_id} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
+          )}
+          {takenBack?.withdrawn_at && (
+            <Quiet>
+              Receipt taken back by {who(takenBack.withdrawn_by ?? "")}, {formatDateTime(takenBack.withdrawn_at)}.
+              {canWrite && (
+                <>
+                  {" "}
+                  <PutBackReceipt rfpId={rfp_id} receiptId={takenBack.submission_receipt_id} takeBack={takeBackReceiptAction} putBack={putBackReceiptAction} />
+                </>
+              )}
+            </Quiet>
+          )}
           {/* A bid sent outside Signet has no authorization; the final proposal added from the Library is its record of what went. */}
           {added.map((x) => (
             <Quiet key={`${x.sent_on}:${x.file}`}>
@@ -408,22 +429,35 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". */}
+          {/* Zoom-out step 5: after the receipt, the final the team submitted, so the Library learns the Word edits. */}
+          {receipt && canWrite && <AddFinal rfpId={rfp_id} added={added.length > 0} skipped={finalSkipped} add={addProposal} skip={skipSentBid} />}
+          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". D-572: after a take back the form stays folded. */}
           {canWrite ? (
-            <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
-              <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
+            <Later open={!receipt && !takenBack} summary={receipt ? "Record another receipt" : "Record receipt"}>
+              {/* D-566: the library takes the words in Signet when the receipt is recorded. A note only: the receipt always records. */}
+              {copyOut && (
+                <Quiet className="mb-3">
+                  The Library gets the words in Signet. If you changed the Word copy,{" "}
+                  <TextLink inline href={`/rfps/${rfp_id}/export#s-word`}>
+                    bring it back
+                  </TextLink>{" "}
+                  to Signet first.
+                </Quiet>
+              )}
+              <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} undo={takeBackReceiptAction} />
             </Later>
           ) : (
             !receipt && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitReceipt" act="record the receipt" />
           )}
         </Section>
 
-        {receipt && (
+        {receipt && debriefHref && (
           <Quiet>
             {outcome ? `Outcome: ${label(outcome.final_outcome).toLowerCase()}. ` : ""}The outcome is recorded on <TextLink inline href={debriefHref}>Debrief</TextLink>
             {outcome ? ", with the CRM's final status beside it." : "."}
           </Quiet>
         )}
+        {receipt && !debriefHref && outcome && <Quiet>Outcome: {label(outcome.final_outcome).toLowerCase()}.</Quiet>}
         </Rest>
         </div>
       </StageColumns>

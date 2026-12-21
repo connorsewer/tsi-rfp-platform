@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { expert_documents, expert_file_reads, people, required_artifacts, sme_questions } from "@/lib/domain/schema";
 import { stepLateWords } from "@/lib/rfp/deadline-state";
 import { copiesInBid } from "@/lib/review/expert-copy";
-import { pagesWords, placeBase, placeChoices, placeGone, type FormPlace, type PlaceBase, type PlaceChoice } from "./form-place";
+import { pagesWords, placeChoices, placeGone, placeSite, type FormPlace, type PlaceChoice, type PlaceSite } from "./form-place";
+import type { RowsRead } from "@/lib/extract/list-confirm";
 
 /**
  * D-412. Where each form stands, read in one place and never stored: the Forms and exhibits list, the
@@ -42,7 +43,7 @@ export interface FormWork {
   place: (FormPlace & { title: string; pages: string; gone: boolean }) | null;
 }
 
-export function formWork(db: Db, rfp_id: string, now: Date = new Date(), placesOnRfp: () => PlaceBase = () => placeBase(db, rfp_id)): Map<string, FormWork> {
+export function formWork(db: Db, rfp_id: string, now: Date = new Date(), site: PlaceSite = placeSite(db, rfp_id)): Map<string, FormWork> {
   const forms = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into && a.kind !== "requirement");
   const out = new Map<string, FormWork>();
   if (!forms.length) return out;
@@ -64,7 +65,6 @@ export function formWork(db: Db, rfp_id: string, now: Date = new Date(), placesO
         .sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at))
     : [];
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
-  let base: PlaceBase | null = null;
   const inBid = files.length ? copiesInBid(db, rfp_id) : new Set<string>();
   for (const a of forms) {
     const mine = sends.filter((d) => d.required_artifact_id === a.required_artifact_id);
@@ -83,9 +83,8 @@ export function formWork(db: Db, rfp_id: string, now: Date = new Date(), placesO
     let place: FormWork["place"] = null;
     if (a.form_place) {
       const p = a.form_place;
-      base ??= placesOnRfp();
-      const title = base.find((c) => c.package_item_id === p.package_item_id && c.requirement_id === p.requirement_id)?.title;
-      place = { ...p, title: title ?? "its place in the RFP", pages: pagesWords(p), gone: !title || placeGone(db, rfp_id, p) };
+      const title = site.base().find((c) => c.package_item_id === p.package_item_id && c.requirement_id === p.requirement_id)?.title;
+      place = { ...p, title: title ?? "its place in the RFP", pages: pagesWords(p), gone: !title || placeGone(db, rfp_id, p, site.rows()) };
     }
     out.set(a.required_artifact_id, {
       required_artifact_id: a.required_artifact_id,
@@ -127,12 +126,10 @@ export interface FormWorkView {
   places: PlaceChoice[];
 }
 
-/** The work list's view of every form on the RFP, by id. */
-export function formWorkViews(db: Db, rfp_id: string, now: Date = new Date()): Map<string, FormWorkView> {
-  // The places on the RFP, read once at most: for the forms placed already and for Link to the RFP's choices.
-  let held: PlaceBase | null = null;
-  const places = () => (held ??= placeBase(db, rfp_id));
-  const work = formWork(db, rfp_id, now, places);
+/** The work list's view of every form on the RFP, by id. `read` is the RFP's rows when the caller has read them. */
+export function formWorkViews(db: Db, rfp_id: string, now: Date = new Date(), read?: RowsRead): Map<string, FormWorkView> {
+  const site = placeSite(db, rfp_id, read);
+  const work = formWork(db, rfp_id, now, site);
   const out = new Map<string, FormWorkView>();
   for (const [id, w] of work) {
     const linkable = w.state !== "in_bid" && !w.with;
@@ -143,7 +140,7 @@ export function formWorkViews(db: Db, rfp_id: string, now: Date = new Date()): M
       copies: w.copies.map((c) => ({ id: c.expert_file_read_id, file_name: c.file_name, person: c.person, sent_at: c.sent_at })),
       place: w.place ? { title: w.place.title, pages: w.place.pages, gone: w.place.gone, package_item_id: w.place.package_item_id, requirement_id: w.place.requirement_id, from_page: w.place.from_page, to_page: w.place.to_page } : null,
       declined: w.declined,
-      places: linkable && places().length ? placeChoices(db, rfp_id, id, places()).slice(0, 12) : [],
+      places: linkable && site.base().length ? placeChoices(db, rfp_id, id, site.base(), 12) : [],
     });
   }
   return out;

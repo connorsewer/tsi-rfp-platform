@@ -1,0 +1,77 @@
+{
+ "key": "ea99e372f538e1a7b2770aa923dd53f5",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08bfb05e607c662c006b256ad07c6887d1a287efb43d0a2ff4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08bfb05e607c662c006b256ad07c6887d1a287efb43d0a2ff4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08bfb05e607c662c006b256ad07c6887d1a287efb43d0a2ff4",
+   "delta": "I drafted a fresh answer from the library for #12, “Describe your experience with health system patient accounts,” as version 2. The checks are running now. [[⟨id:5⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08bfb05e607c662c006b256ad07c6887d1a287efb43d0a2ff4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08bfb05e607c662c006b256ad07c6887d1a287efb43d0a2ff4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22087,
+     "noCache": 3,
+     "cacheRead": 21832,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22087,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 252
+      },
+      "cached_tokens": 21832
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22161
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08bfb05e607c662c006b256acf3c6087d194cadd1c981da9e1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -27,6 +27,7 @@ import { asClause } from "./clause";
 import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
+import { solicitationWord } from "@/lib/rfp/rfx-type";
 
 /**
  * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
@@ -95,7 +96,7 @@ export type BodyItem =
   | { kind: "lead_in"; label: string | null; text: string }
   /**
    * `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints.
-   * `joined`: a person joined rows into this one (D-452), so each line of its words prints as its own paragraph.
+   * `joined`: a person set its lines, by joining rows into it (D-452) or typing a line break (D-594), so each line of its words prints as its own paragraph.
    */
   | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
@@ -208,12 +209,6 @@ function fills(f: ProposalFields): Array<[string | RegExp, string, WordField?]> 
     [/\[One closing line[^\]]*\]/, f.closing_line, "closing_line"],
     ["[Closing headline]", f.closing_headline, "closing_headline"],
   ];
-}
-
-/** D-241. What the template's "RFP No." says for the RFP's type: "RFQ No.", "ITB No."; "Solicitation No." for a type with no short form. */
-export function solicitationWord(rfx: string | null | undefined): string {
-  if (!rfx || rfx === "rfp") return "RFP";
-  return ["rfi", "rfq", "ifb", "itb", "itn"].includes(rfx) ? rfx.toUpperCase() : "Solicitation";
 }
 
 /** D-277. The body's lines a person writes, each put in a tagged control the first time the body prints it. */
@@ -674,13 +669,13 @@ const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
 
 /**
  * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
- * in TSI Question Bullet when the RFP bulleted it. D-452: a question a person joined from several rows prints
+ * in TSI Question Bullet when the RFP bulleted it. D-452, D-594: a question whose lines a person set (joined rows, a typed line break) prints
  * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
  * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
  */
 function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
   const look = item.bullet ? protos.questionBullet : protos.question;
-  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
+  // Such a row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
   if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.map((line, i) => {

@@ -20,23 +20,15 @@ import { LANES } from "./form-words";
 import { authorizePreDecisionWork } from "./predecision";
 import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 
-/**
- * The bid decision, defined once. The page's buttons serve these through
- * `serverAction` in `app/rfps/[rfp_id]/decision/actions.ts`. The pursue decision, its revision and
- * pre-decision work are rule 12's, so they are confirm acts: Ask offers the always-human card, with
- * the person's own fields empty, and only the person's press fills them. Writing the
- * decision package and suggesting a tier run a model in the background, so they go on a card the
- * person presses, charged to them.
- */
+/** The pursue decision, its revision and pre-decision work are rule 12's, so they are confirm acts. Model runs go on a card, charged to the person. */
 type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-// The header, stage bar and every Decide page read these rows, and Today lists the decision waiting.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
-/** Wraps a write so a guard's message reaches the form instead of a stack trace. */
+/** A guard's message reaches the form instead of a stack trace. */
 function attempt(run: () => string): Said {
   try {
     return { ok: true, message: run() };
@@ -71,28 +63,21 @@ const decisionInput = z.object({
   rfp_id,
   decision: z.enum(PURSUIT_DECISION, { error: "Choose a decision." }),
   decision_source: z.enum(DECISION_SOURCE, { error: "Choose the lane: standard, owner pre-decided or executive override." }),
-  // D-545 (NB-4): the rationale and the next action are optional; the record says "No reason given." or the decision's usual next step.
+  // D-545 (NB-4): optional; the record fills a default.
   rationale: z.string().trim().default(""),
   next_action: z.string().trim().default(""),
   conditions: z.array(z.string()),
   decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a decision is recorded without one)."),
   override_reason: z.string(),
   evidence_reference_ids: z.array(z.string()),
-  /**
-   * The executive who overrode, named on the form; otherwise the decider is the person acting. The card asks for one only on
-   * an executive override, so it may come without one.
-   */
+  /** The executive who overrode; otherwise the person acting. */
   decision_owner_id: z.string().default(""),
 });
 
-/**
- * Rule 12: the pursue decision's fields only the person fills, in the order the Decision page's form asks for them. The card
- * draws that form (`form: "pursue"`), which sends the rationale as the override reason when the pick differs from the package's
- * suggestion, and the decision's usual next step when the next action is left empty.
- */
+/** Rule 12: only the person fills these, in the Decision form's order (`form: "pursue"`). */
 const decisionPerson: PersonField<keyof z.output<typeof decisionInput> & string>[] = [
   { name: "decision", label: "Decision", kind: "choice", required: true, options: PURSUIT_DECISION.map((d) => ({ value: d, label: label(d) })) },
-  // `committee_decision` stays in the enum for older rows, but the form names the vault's three lanes.
+  // `committee_decision` stays in the enum for older rows.
   { name: "decision_source", label: "Who decided", kind: "choice", required: true, options: LANES.map((l) => ({ value: l.value, label: l.label, hint: l.help })) },
   { name: "decision_owner_id", label: "Executive who decided", kind: "choice", required: true, when: { field: "decision_source", is: ["executive_override"] } },
   { name: "rationale", label: "Rationale" },
@@ -124,11 +109,10 @@ function decide(act: DecisionAct) {
       return { ok: false, message: plainError(err) };
     }
     const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP is now ${rfpIs(result.new_state)}.`;
-    // A pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
     const pursued = result.new_state === "pursue_approved";
     const gw = pursued ? await gatewayOf(gateway) : null;
     const next = gw && startStep(db, gw, i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
-    // D-506 step 2: pursuing allows drafting, so first drafts start now, with the plan or without it.
+    // D-506 step 2
     if (gw) await startFirstDraftsAfter(db, gw, i.rfp_id, "pursue");
     return { ok: true, message: `Decision ${act === "revise" ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
   };
@@ -141,7 +125,7 @@ const note = z
   .max(TEAM_NOTE_MAX, { error: `Keep the note under ${TEAM_NOTE_MAX.toLocaleString("en-US")} characters.` });
 
 export const DECISION_ACTIONS = {
-  /** D-194: what a person knows that the RFP doesn't say, for the package to weigh. Undo appends its withdrawal. */
+  /** D-194. Undo appends its withdrawal. */
   decision_note_add: defineAction({
     name: "decision_note_add",
     title: "Add a note for the decision package",
@@ -164,8 +148,7 @@ export const DECISION_ACTIONS = {
       }),
   }),
 
-
-  /** D-067: the package runs as a background job; the stage bar carries its progress. */
+  /** D-067: a background job; the stage bar carries its progress. */
   decision_package_run: defineAction({
     name: "decision_package_run",
     title: "Write the decision package",
@@ -192,7 +175,6 @@ export const DECISION_ACTIONS = {
     run: runStep("tier_recommendation"),
   }),
 
-  /** The pursue decision (rule 12). A person, a rationale, and an override reason when it differs. */
   bid_decision_record: defineAction({
     name: "bid_decision_record",
     title: "Decide whether to pursue an RFP",
@@ -208,7 +190,7 @@ export const DECISION_ACTIONS = {
     run: decide("record"),
   }),
 
-  /** D-091. A super admin revises the decision in force: a new row, the old one kept. */
+  /** D-091: a new row, the old one kept. */
   bid_decision_revise: defineAction({
     name: "bid_decision_revise",
     title: "Change a pursue decision already recorded",
@@ -225,7 +207,7 @@ export const DECISION_ACTIONS = {
     run: decide("revise"),
   }),
 
-  /** Rule 12 "pre-decision work authorization": work starts before the decision, under a cap in hours. */
+  /** Rule 12: work starts before the decision, under a cap in hours. */
   pre_decision_authorize: defineAction({
     name: "pre_decision_authorize",
     title: "Authorize work before the decision",
@@ -236,11 +218,10 @@ export const DECISION_ACTIONS = {
     input: z.object({
       rfp_id,
       effort_cap_hours: z.number({ error: "Enter a cap in hours, above zero." }).positive({ error: "Enter a cap in hours, above zero." }),
-      // The page's form names no one, so the run takes the RFP's opportunity owner, else the person authorizing.
+      // Unnamed: the opportunity owner, else the person authorizing.
       escalation_owner_id: z.string().default(""),
       rationale: z.string().trim().default("").describe("Why the work starts before the decision, in the person's words, or an empty string (D-545: optional)."),
     }),
-    // Rule 12: the cap and the rationale are the person's, in the form's order. The page asks for no escalation owner, so the card doesn't.
     person: [
       { name: "effort_cap_hours", label: "Hours allowed before the decision", kind: "number", required: true },
       { name: "escalation_owner_id", label: "Escalation owner", kind: "choice" },

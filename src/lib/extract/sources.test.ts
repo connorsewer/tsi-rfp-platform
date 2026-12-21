@@ -5,7 +5,6 @@ import { recordEvent } from "@/lib/domain/events";
 import { document_chunks, jobs, package_items, portal_checklists, requirements, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { correctPackageItem } from "@/lib/ingest/corrections";
 import { addendumAdditions, readAddendumRequirements } from "@/lib/ingest/addendum-requirements";
-import { readForRequirementsByDefault } from "@/lib/ingest/requirements-choice";
 import { decomposeRequirements } from "./requirements";
 import { markedSinceLastRead, NONE_MARKED, requirementFiles, requirementFilesOf, rowsFromUnreadFiles } from "./sources";
 import { createExtractStubGateway } from "./stub-gateway";
@@ -216,16 +215,3 @@ describe("the choice on a file", () => {
   });
 });
 
-describe("readForRequirementsByDefault", () => {
-  it("ticks the RFP and leaves Q&A, addenda, exhibits and pricing unticked on an RFP with nothing read yet", () => {
-    expect(readForRequirementsByDefault("FAU RFP 26-14.pdf", false)).toBe(true);
-    for (const name of ["FAU Q&A.pdf", "Questions and Answers.docx", "Q and A responses.pdf", "Addendum 1.pdf", "Amendment 2.pdf", "Exhibit B.pdf", "Attachment C.xlsx", "Pricing form.xlsx"]) {
-      expect(readForRequirementsByDefault(name, false), name).toBe(false);
-    }
-    expect(readForRequirementsByDefault("Quality and Assurance.pdf", false)).toBe(true);
-  });
-
-  it("leaves every file unticked once requirements are read", () => {
-    expect(readForRequirementsByDefault("FAU RFP.pdf", true)).toBe(false);
-  });
-});

@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "de68e31c41b088eb1a91619faf480852ba705a38fb03432afcab4d610d6b4e0f",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:08:41.744Z",
+  "cost_usd": 0.0155657,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will meet Saskatchewan Government Insurance’s requirement to host its data in Canada: [To confirm: that all Saskatchewan Government Insurance data will be hosted in Canada and the Canadian hosting location]. TSI limits access to client information to personnel who need it to perform their duties. [cbe78870-e8a0-451e-b266-82ff6ee3e31b] TSI will apply this access practice to Saskatchewan Government Insurance’s hosted data.",
+      "claims": [
+        {
+          "claim_text": "TSI will meet Saskatchewan Government Insurance’s requirement to host its data in Canada, subject to confirmation of the hosting arrangement.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI limits access to client information to personnel who need it to perform their duties.",
+          "source_ids": [
+            "cbe78870-e8a0-451e-b266-82ff6ee3e31b"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply this access practice to Saskatchewan Government Insurance’s hosted data.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.2,
+        "requirement_coverage": 0.5,
+        "freshness": 0.3,
+        "promise_risk": 0.8,
+        "overall": 0.3
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm Canadian data residency and the hosting location before submission."
+      ],
+      "open_questions": [
+        "Will all Saskatchewan Government Insurance data be hosted in Canada, and what is the Canadian hosting location?"
+      ]
+    },
+    "failure": null
+  }
+}

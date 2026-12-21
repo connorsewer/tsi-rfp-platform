@@ -9,7 +9,7 @@ import { generate } from "@/lib/ai-gateway/gateway";
 import { judge } from "@/lib/ai-gateway/judge";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
 import { CHARS_PER_TOKEN, estimateCostUsd } from "@/lib/ai-gateway/spend";
-import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks";
+import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks/library-item-summarizer";
 import { isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { enrichLibrary, type EnrichDeps } from "@/lib/retrieve/enrich";

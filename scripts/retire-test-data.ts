@@ -23,9 +23,6 @@
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
@@ -36,6 +33,8 @@ import { bulkTrustDecision } from "@/lib/library/bulk";
 import { rawClient } from "@/lib/retrieve/fts";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import { writeFactRows } from "@/lib/retrieve/import";
+import { registerEmailKey } from "@/lib/people/email-sql";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 const TEST_REF = /^row \d+$/;
 const TEST_PEOPLE = ["Danielle (Dani) Smathers", "Joanna Budish", "Neil Carter"];
@@ -55,7 +54,7 @@ if (rootOnLiveDb(file, process.getuid?.())) {
 const sqlite = new Database(file, { fileMustExist: true });
 sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("busy_timeout = 10000");
-const db = drizzle(sqlite, { schema }) as unknown as Db;
+const db = drizzle(registerEmailKey(sqlite), { schema }) as unknown as Db;
 const raw = rawClient(db);
 const apply = process.argv.includes("--apply");
 const actor = flag("actor");
@@ -117,25 +116,11 @@ if (!keeper) {
 }
 
 async function backUp() {
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-retire-test-data-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const size = fs.statSync(path.resolve(file)).size;
-  const disk = fs.statfsSync(path.dirname(copy));
-  const free = disk.bavail * disk.bsize;
-  if (free < size * 2) {
-    console.error(`The volume has ${Math.round(free / 1e6)} MB free and the database is ${Math.round(size / 1e6)} MB, too little room for a safe copy. Nothing was written.`);
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "retire-test-data", { actor_type: "user", actor_id: actor! }))) console.log(line);
+  } catch (error) {
+    console.error(error instanceof SafetyCopyRefused ? error.message : String(error));
     process.exit(1);
-  }
-  await sqlite.backup(copy);
-  console.log(`\nCopied the database to ${copy} (${Math.round(fs.statSync(copy).size / 1e6)} MB).`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    }
   }
 }
 

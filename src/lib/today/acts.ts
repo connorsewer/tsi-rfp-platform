@@ -1,4 +1,7 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
+import { latestLiveReceipt } from "@/lib/export/receipts";
 import { currentTierAssignment } from "@/lib/decide/tier";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
@@ -26,11 +29,11 @@ import {
   rfp_opportunities,
   sme_questions,
   submission_authorizations,
-  submission_receipts,
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
 import type { Role } from "@/lib/auth/accounts";
+import { isViewerId, type Viewer } from "./viewer";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
 import { departmentReminders, openItems } from "@/lib/people/department-asks";
@@ -47,7 +50,9 @@ import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
+import { rfpsWithFinal } from "@/lib/library/final-pairs";
 import { inboxCount } from "@/lib/library/inbox";
+import { addBy, LIBRARY_SEEDED_ON, sentDay, skippedBids } from "@/lib/library/sent-bids";
 import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
@@ -67,7 +72,6 @@ import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { documentStatuses } from "@/lib/review/expert-document-view";
 import { askedByGate, verdictState } from "@/lib/review/gate-verdicts";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
 import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
@@ -87,6 +91,7 @@ import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { DAY_MS } from "@/lib/time/day";
+import { rowNamer, rowNamesFor } from "@/lib/extract/row-name";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -98,7 +103,7 @@ import { DAY_MS } from "@/lib/time/day";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "open_line", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "add_final", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "remind_expert",
   "remind_department", "waiting_department", "record_outcome",
 ] as const;
@@ -337,24 +342,13 @@ export function compareActs(a: Act, b: Act): number {
 
 type Draft = Omit<Act, "group" | "dueText" | "dueNow" | "late"> & { group?: ActGroup };
 
-/**
- * D-089. Whose queue this is: the ids a person goes by (their `first.last` actor id and their
- * People row), and whether they keep the library and directory (a super admin). A bare actor id
- * reads as before: the team queue keeps, anyone else doesn't.
- */
-export interface Viewer {
-  ids: string[];
-  keeper: boolean;
-  /** The person's role, signed in. Acts the role can't complete don't show; none when unset. */
-  role?: Role;
-}
-
 /** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
 const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered", "waiting_department"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
-export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
+
+export type { Viewer } from "./viewer";
 
 /** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
 export interface OpenRfps {
@@ -372,11 +366,10 @@ export function openRfps(db: Db, viewer: Viewer): OpenRfps {
   return { rfps, hidden };
 }
 
-const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && isViewerId(viewer, id);
 
 /** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these; the rail passes `held` (openWorkHeld). */
-export function openActs(db: Db, who: string | Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
-  const viewer = asViewer(who);
+export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
   const open = openRfps(db, viewer);
   return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now, opts.held), ...teamDrafts(db, viewer, open.rfps, now)], now);
 }
@@ -386,8 +379,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date(), o
  * Of the team-wide acts it reads only the parts that can name an RFP (teamDrafts with whole false), because
  * some belong to an RFP and the Remind rows take the place of acts across RFPs.
  */
-export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
-  const viewer = asViewer(who);
+export function rfpActs(db: Db, viewer: Viewer, rfp_id: string, now: Date = new Date()): Act[] {
   const open = openRfps(db, viewer);
   const one = open.rfps.filter((r) => r.rfp_id === rfp_id);
   const team = teamDrafts(db, viewer, open.rfps, now, false).filter((d) => d.rfpId === rfp_id);
@@ -442,6 +434,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
 
 
   const crm = crmSays(db, rfps);
+  // Zoom-out step 5: the finals already in, and the bids whose final someone skipped, read once for all of them.
+  const finals = { in: rfpsWithFinal(db, rfpIds), skipped: skippedBids(db) };
   // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
   const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now, held });
   const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
@@ -459,6 +453,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      const final = finalAct(db, rfp, base, short, root, finals);
+      if (final) drafts.push(final);
       if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
     }
@@ -567,14 +563,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (cannot.length) {
       const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, cannot.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
       const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
-      const fix = labelFixer(db, rfp.rfp_id);
       const said = open
         .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: cannot.find((c) => c.gate_id === g.gate_id)!.said }))
         .filter((x) => x.row)
         .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
       if (said.length) {
         const first = said[0];
-        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const named = rowNamer(db, rfp.rfp_id);
+        const label = (x: (typeof said)[number]) => named(x.gate.requirement_id);
         const names = [...new Set(said.flatMap((x) => x.who.map((w) => w.name)))];
         const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
         drafts.push({
@@ -601,14 +597,14 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     if (redirected.length) {
       const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, redirected.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
       const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
-      const fix = labelFixer(db, rfp.rfp_id);
       const said = open
         .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: redirected.find((c) => c.gate_id === g.gate_id)!.said }))
         .filter((x) => x.row)
         .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
       if (said.length) {
         const first = said[0];
-        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const named = rowNamer(db, rfp.rfp_id);
+        const label = (x: (typeof said)[number]) => named(x.gate.requirement_id);
         const last = first.who.at(-1)!;
         const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
         drafts.push({
@@ -786,7 +782,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
     // D-481 step 3: the viewer's questions that `questionStates` calls not drafted, the part of their open-work line this act carries.
     if (!PAST_DRAFTING.has(rfp.lifecycle_state)) {
-      const notDrafted = new Set(questionStates(db, rfp.rfp_id).filter((q) => !q.drafted && q.owner !== null && viewer.ids.includes(q.owner)).map((q) => q.requirement_id));
+      const notDrafted = new Set(questionStates(db, rfp.rfp_id).filter((q) => !q.drafted && q.owner !== null && isViewerId(viewer, q.owner)).map((q) => q.requirement_id));
       const mine = notDrafted.size
         ? db
             .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
@@ -797,7 +793,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
             .filter((q) => notDrafted.has(q.id))
         : [];
       if (mine.length > 0) {
-        const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
+        const named = rowNamer(db, rfp.rfp_id);
+        const labels = mine.map((q) => named(q.id));
         const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
         const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
         drafts.push({
@@ -827,7 +824,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     const seenReq = new Set<string>();
     // D-481 step 3 (Code, 18 Nov): the answers a recheck row names; open work's not-checked line for them is that row's.
     const rechecked = new Set<string>();
-    let fixLabel: ReturnType<typeof labelFixer> | null = null;
+    let named: ReturnType<typeof rowNamer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
       const item = versions.find((v) => v.response_item_id === ev.related_object_id);
@@ -838,10 +835,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       if (!current || current.response_item_id !== item.response_item_id || !isApprovedStatus(item.status)) continue;
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
-      const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
-      // The label as open work and every page print it (a "1.60" the file's text lost to "1.6").
-      fixLabel ??= labelFixer(db, rfp.rfp_id);
-      const ref = fixLabel(req?.source_label ?? null) ?? "an answer";
+      // D-585: the row's name as open work names it, so the two match.
+      named ??= rowNamer(db, rfp.rfp_id);
+      const ref = named(item.requirement_id);
       const counts = hard.length ? countVerdicts(hard) : null;
       const what = hard.length ? hard.map((f) => flagPhrase(f)).join(", ") : overridden.map(String).join(", ");
       const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : count(overridden.length, "flag");
@@ -1065,7 +1061,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     const ow = openFor.get(rfp.rfp_id);
     const lines = ow?.lines ?? [];
     const qa = ow ? ow.work.facts.qa : null;
-    const leadsIt = viewer.ids.includes(TEAM_QUEUE) || isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id);
+    const leadsIt = isViewerId(viewer, TEAM_QUEUE) || isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id);
     const notChecked = ow?.work.items.find((i) => i.check === "answers_checked")?.refs ?? [];
     const kept: Kept = {
       isPursued: lines.length > 0 && pursued(db, rfp.rfp_id),
@@ -1189,6 +1185,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     }
     const receipt = receiptAct(db, rfp, base, short, root);
     if (receipt) drafts.push(receipt);
+    const final = finalAct(db, rfp, base, short, root, finals);
+    if (final) drafts.push(final);
 
     // approve_dispatch, waiting_sme
     const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
@@ -1258,14 +1256,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
   const working = new Map(rfps.filter((r) => !AWAITING_STATES.has(r.lifecycle_state)).map((r) => [r.rfp_id, r] as const));
   const asked = threadsForYou(db, viewer.ids, { rfp_ids: [...working.keys()] });
   if (asked.length) {
-    const reqLabels = new Map(
-      db
-        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
-        .from(requirements)
-        .where(inArray(requirements.requirement_id, [...new Set(asked.map((t) => t.requirement_id))]))
-        .all()
-        .map((q) => [q.id, q.label ?? `#${q.ordinal + 1}`] as const),
-    );
+    const reqLabels = rowNamesFor(db, asked.map((t) => t.requirement_id));
     for (const t of asked) {
       const rfp = working.get(t.rfp_id)!;
       const short = rfpShortName(rfp);
@@ -1393,7 +1384,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, w
       dueLabel: null,
       // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
       evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
-      href: r.href,
+      href: r.kind === "approve_answers" || r.act?.pressable ? `/today?act=agent_request:${r.request_id}` : r.href,
       stage: REQUEST_STAGE[r.kind],
       formKind: "agent_request",
       priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
@@ -1679,11 +1670,12 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
   // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
-  const team = viewer.ids.includes(TEAM_QUEUE);
+  const team = isViewerId(viewer, TEAM_QUEUE);
   const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
+  const teamOn = teamFeaturesOn();
   return drafts
-    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null)
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
@@ -1698,7 +1690,7 @@ export const REMIND_ROWS = 5;
 
 /** D-304. The Remind rows for this person, and the "Waiting on others" rows they take the place of. */
 function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; covered: Set<string> } {
-  const all = viewer.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
+  const all = isViewerId(viewer, TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
   const covered = new Set(all.flatMap((r) => r.asks.map((a) => (a.expert_document_id ? `waiting_sme:doc:${a.expert_document_id}` : `waiting_sme:${a.sme_question_id}`))));
   const row = (r: ExpertReminder): Draft => {
     const rfps = new Set(r.asks.map((a) => a.rfp_id));
@@ -1765,10 +1757,10 @@ function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; cover
  * others, which everyone who can see its RFPs sees; an item in a person's Remind line is not also in their Waiting line.
  */
 function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
-  const team = viewer.ids.includes(TEAM_QUEUE);
+  const team = isViewerId(viewer, TEAM_QUEUE);
   const hiddenFor = team ? null : viewer.ids[viewer.ids.length - 1];
   // The team queue (sign-in off) holds every sender's line, so it keeps one line per department, the earliest due.
-  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : viewer.ids.includes(r.remind)));
+  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : isViewerId(viewer, r.remind)));
   const covered = new Set(mine.flatMap((r) => r.items.map((i) => i.department_ask_id)));
   const out: Draft[] = mine.map((r) => {
     const late = r.items.filter((i) => i.late);
@@ -1875,12 +1867,12 @@ function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId
 /** record_receipt: marked submitted, and no receipt on the record yet. */
 function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
   if (rfp.lifecycle_state !== "submitted" && rfp.submission_state !== "submitted_unconfirmed") return null;
-  if (db.select({ id: submission_receipts.submission_receipt_id }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).get()) return null;
+  if (latestLiveReceipt(db, rfp.rfp_id)) return null;
   return {
     ...base,
     id: `record_receipt:${rfp.rfp_id}`,
     kind: "record_receipt",
-    title: "Record the submission receipt",
+    title: "Record the receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
     dueAt: oneDayPast(rfp.submission_deadline, rfp.submission_timezone),
     dueLabel: null,
@@ -1889,6 +1881,33 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     stage: "Submit › Checklist",
     formKind: "stage_form",
     priority: "authorization",
+  };
+}
+
+/**
+ * add_final (zoom-out step 5): the receipt is on the record and the final the team submitted is not, so the Library
+ * would learn only the words in Signet, not the last edits made in Word. It leaves when the final is added or skipped.
+ */
+function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
+  if (finals.in.has(rfp.rfp_id) || finals.skipped.has(rfp.rfp_id)) return null;
+  const receipt = latestLiveReceipt(db, rfp.rfp_id);
+  // A bid sent before the Library was seeded is in it already: the same floor as Sent bids to add.
+  const sent_on = receipt && sentDay(receipt.submitted_at);
+  if (!sent_on || sent_on < LIBRARY_SEEDED_ON) return null;
+  const due = addBy(sent_on);
+  return {
+    ...base,
+    id: `add_final:${rfp.rfp_id}`,
+    kind: "add_final",
+    title: "Add the final you submitted",
+    objectLabel: `${short} · receipt recorded, no final yet`,
+    dueAt: due.due_at,
+    dueLabel: null,
+    evidenceSummary: `${short} was submitted ${shortDate(sent_on)}. Add the file that went out by ${shortDate(due.day)}, so the Library learns what changed in Word. Skip it if it does not belong in the Library.`,
+    href: `${root}/submission#s-final`,
+    stage: "Submit › Checklist",
+    formKind: "stage_form",
+    priority: "informational",
   };
 }
 
@@ -1932,7 +1951,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): TeamDraft[] {
     .from(library_views)
     .where(and(inArray(library_views.assignee_id, viewer.ids), isNull(library_views.archived_at), gte(library_views.updated_at, since)))
     .all()
-    .filter((v) => !viewer.ids.includes(v.created_by))
+    .filter((v) => !isViewerId(viewer, v.created_by))
     .map((v): TeamDraft => {
       const params = readParams(v.filters);
       const by = actorName(v.created_by);
@@ -2039,7 +2058,7 @@ function libraryReview(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
  */
 function recheckLibrary(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = rechecksDue(db, now);
-  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && viewer.ids.includes(i.owner_id));
+  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && isViewerId(viewer, i.owner_id));
   if (items.length === 0) return null;
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
@@ -2076,7 +2095,7 @@ function shortNameOf(db: Db, rfp_id: string): string | null {
 
 function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
   const all = sourceChanges(db);
-  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && viewer.ids.includes(c.owner_id));
+  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && isViewerId(viewer, c.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const rfps = new Set(items.map((c) => c.rfp_id)).size;
@@ -2109,7 +2128,7 @@ function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
  */
 function expertVerdictsAct(db: Db, viewer: Viewer): TeamDraft | null {
   const all = verdictsToConfirm(db);
-  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && viewer.ids.includes(v.owner_id));
+  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && isViewerId(viewer, v.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const people = [...new Set(items.map((v) => v.reviewer))];
@@ -2138,7 +2157,7 @@ function expertVerdictsAct(db: Db, viewer: Viewer): TeamDraft | null {
  */
 function renewDocuments(db: Db, viewer: Viewer, now: Date): TeamDraft | null {
   const all = documentsToRenew(db, now);
-  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && viewer.ids.includes(d.owner_id));
+  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && isViewerId(viewer, d.owner_id));
   if (docs.length === 0) return null;
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];

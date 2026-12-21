@@ -56,7 +56,4 @@ export function settleRole(row: { document_type: string; version_status: string 
   if (isBackground(row) && version !== "reference" && given.document_type == null && (isKind(type) || type === "reference" || type === "tsi_prior_response")) return { document_type: "unknown", version_status: version };
   return { document_type: type, version_status: version };
 }
-
-/** Add files: one kind per picked file, in the order the files are sent ("" for a file that is part of the RFP), and one year for the batch. */
-export const KIND_FIELD = "file_kind";
 export const ROUND_FIELD = "file_round";

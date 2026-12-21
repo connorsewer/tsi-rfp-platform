@@ -98,7 +98,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
 /** Library pages whose segment means something else under an RFP ("review" is expert questions there). */
 export const CONTENT_SEGMENT_LABELS: Record<string, string> = {
   review: "To review",
-  owners: "Suggested owners",
+  owners: "Experts",
   search: "Draft an answer",
   facts: "Facts",
   changes: "Changes from Word",

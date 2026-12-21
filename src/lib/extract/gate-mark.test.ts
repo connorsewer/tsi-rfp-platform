@@ -124,7 +124,7 @@ describe("Make a gate on a row recorded Not a gate (D-240)", () => {
     const { db, rfp_id, instruction } = setup();
     const g = systemGate(db, rfp_id, instruction.requirement_id);
     decideGate(db, { gate_id: g.gate_id, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "Doesn't require SME input" });
-    expect(says(gateMarkPreview(db, { rfp_id, requirement_id: instruction.requirement_id }))).toMatch(/a gate again in submission/);
+    expect(says(gateMarkPreview(db, { rfp_id, requirement_id: instruction.requirement_id }))).toMatch(/a gate again: it was recorded Not a gate/);
 
     const r = markGate(db, { rfp_id, requirement_id: instruction.requirement_id, actor_id: NIKKI });
     expect(r).toMatchObject({ ok: true, gate_id: g.gate_id, reopened: true });

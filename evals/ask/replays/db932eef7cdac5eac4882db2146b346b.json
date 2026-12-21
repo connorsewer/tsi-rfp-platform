@@ -1,0 +1,77 @@
+{
+ "key": "db932eef7cdac5eac4882db2146b346b",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047810317ffa603b006b2560cc242087d1bfdcc32e4b47946b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047810317ffa603b006b2560cc242087d1bfdcc32e4b47946b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047810317ffa603b006b2560cc242087d1bfdcc32e4b47946b",
+   "delta": "No recheck link was made or sent. The Library currently lists no entries owned by Neil, so there is no due packet to make for him. [[/content]] Check the entries in Library and assign the right owner before requesting a recheck link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047810317ffa603b006b2560cc242087d1bfdcc32e4b47946b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047810317ffa603b006b2560cc242087d1bfdcc32e4b47946b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 38159,
+     "noCache": 3,
+     "cacheRead": 37894,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 38159,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 262
+      },
+      "cached_tokens": 37894
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 38214
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047810317ffa603b006b2560cb45dc87d194cf706af3c18613",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

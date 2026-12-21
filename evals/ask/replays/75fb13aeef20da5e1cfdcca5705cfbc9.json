@@ -1,0 +1,172 @@
+{
+ "key": "75fb13aeef20da5e1cfdcca5705cfbc9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0177fb014b0fe85d006b2431a6e40c87d1a2890ba089b12923:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0177fb014b0fe85d006b2431a6e40c87d1a2890ba089b12923",
+     "reasoningEncryptedContent": "gAAAAABrJDGmCsjBhQfqWwMwDn4hzFx4ctavs_DFTt8j4HmDKdJzWtOfT_5Mer9Z92OHSFm33gW-9s_CNMFVX5Tzs5_93tl-sRCcT25DCEqci4923ilBkru0SQmJl4YjVGSLrYioCQqX11beov2FwYYNGYrx5XUjEth6ERcc6bK1bvHQYVdzNOPVfUVOrW_KFFyP0-JPXSoEv3gkKCJFforfqqxxK0PJ4Z2hqnLKWdxdWo3EYnuaNkgRHqojyW1MWuneaqjXkiDBHF9_SxVHZb4IlrhydjjHyjmMNr1DKh3h9WyZEua6bvjvfKcnilAi2DxpX8pAk89t6Z-BGg648_0-m_OUHKIbNfWJhq9kytkMezOnodIInRwSWc8kc4zcAfjT4rwJLKTIfjuSwiBzPu77MNj8faT1XJbOr8Jk-HAt5Bt-5ReYGFFYFcOipcZCFG_E03AdbViBQVKXEI5KzBmoMjX-ekq6q2PA8da-GqYCkA0JBpef6bAouHZmMep5n9__9oxkjYEfKvQ4PqyYSX9IdKVyGnqVwpELVdulqLIOJTXiuT3IPevjGg2n5Y1AVchu0-Mprn21dlC5aDGb00Ra-r7JSFFkmkqDbs-dqIQGyyjXt9ydRNXzuQ_17FijN6bFdUR_0u9P_QwVz2zxVWd3Mp0UX_Ey1usblbran0X8dUIEj-2vTtLsAz14Nox-FTYVsdykmoZaQ9vwbKiXrdUD-e09z4mX9fnSrDE082oR_cZWrePCxYRS1M7y8bv3Y6FaxGmolgRpzA4mcW4IxTmcyquurYzO5hkSN3Nrk8fO9orfq74-RwXhafky3VL5d10dU-gWgGUKEAEaWABvptlc0HqVsuobuinsVlD1UBOzV7I1gifBZhEEdwAF_pYgX-ZzdsKhYGgEpeh-iLpyvckSI8G5Pa6XT1RXa3J_MVtdSNCkOw1IwCNURTpTAko2GvTrBdxpzhtk6B4BbQVhEJEQpVqxLKGgEkHLT1W-hxIZArCUgmlALId1qtSx5VOSNzcNPf_eznyUcBXCG1Qey1w2VPeJcwt3U31hGSySuuPX5C4OES_4CdlSDTJ9Dxi2P8Gw8aNiqHepaKg4b4k0ewhVipGc-V34XmRki6tL2Gsey5-76tmrv3E7ZpX0NzQcZbcEoImAU1kAbcTQPD1v5n44_TJ4FQhW9Y1obUlxX0dFmEAf7nhVd7MIcP6BKFI0j9ZnSsP80g5dDzVy-mY8gosWXtAKYJ-6u7QOqGwTnAGqFkNoKRsB6eAs2Z8BCgWUoHjIgTX1G55f3Qfvzmm-9VR6W4qdwkSfNfAY0JOY2E9yJu3r_3ckFgt3EKF0KC9L5ekc68Dz0AtVOMVNs2Yt2Mk9EjuGdUP8xEmo3XoBVzgh5kvfRM87XJw="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0177fb014b0fe85d006b2431a6e40c87d1a2890ba089b12923:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0177fb014b0fe85d006b2431a6e40c87d1a2890ba089b12923",
+     "reasoningEncryptedContent": "gAAAAABrJDGoJ8S6KmKMrIYa76_yzHRNLj84qwEYx6Y1-VZmiUX7g08D13N3cN94bTlhDEiY9EArC_IsmaGAK0KOJO6aubM6zFWsfizPcoqmLrNs4_0aTxgwrGuofjnMIlW6gUalhkuK3uWeGk_bUr37sYhmVKKKop4CHDMsgC0qNlHaak2Lf2mQnr9kkSyZTU7AkYmDjTk0pj9AAojQeTSxt-x1QJM7T0JRZP2YKqAEpsLXS-2o_-ruRzD5f6WCqz_73h4Ai0Dab2BXSXNBIAkDz2w6nCQTcJM5pq9qMmspX-R1h9y9ae0um8UHNbj8NeHfF_6pzwg9_Z-QkSsypZJTDNJKGe-3TMnmZ2h1feGNHdLEoc1HbMj-J6CEbcaH76gd3TK8xKFR9f2A9D7vPfqN-j6vpG2QJxs0lJ-HKYKb1d1UuDiVQJEiDI9oFxPZJjFWSHrHpErDILTtTR1t9yKw3Q2353bIwQBcWRwse2xLf5iVIpZADGBFEaO0gAzEPvh6g1SyCGQOuqlwvoVEP7y79F3itbea2yq5DA2xExV33_2onEfDp2C6AP2vAAhQl3LvBz-_4BHoEmnBscRNt9wW-yhJBj9P-a3V1doqPUSjavYQlz9mWbTpkLHhSfcC12GOJcESap8_eoTqXdpa74eHrY4jXSQyenA-CCwlZsFkDI8pKocj-f6nbQHxE7I9DLY-Zsj2gLsj8wOyCWxlfZgNrw5-d3efT6QTthoppXiR7C2SN_uOMIVY5PV0WUJU72b9_rZNQ-Ik_aaUkbbZcfp8kUOcMZ6XFWGTOvuVNVm8LeSIZ_8X7nfw9VKPYVExECGkYCqmTyKFAs3e2fEZXgKgfPX370Nn_ZPDxiRGu1uLDID0RNQfpH1_AGh4DbBsH2h6B2dHUahw7uKj0D7bS8D_kPNYtWa4FVpFwaModpIBEtl1O9XanWihHNdjEecKpY9Jxe5q5E0zWvyOo3YFESMIZC1RbJT7ejqJMYih6-xKVnL7-ScqXeEgGQU0cD6qfmQf_LC6jU9wILD6xeVKcsCggGOupuxNqfHQuufhHIvkSuAUFukIuFSC7b_Du8tIkRw3KeOP2mxVORS6opmO1upZs6CXXw30W1e6XmQnne0OZIXXx8A32VA36ypAuaSQD53Z0Vki-H0krkvVT2RBOgKh8S9_Hnp0d8WCtMGak8Qs6NBRBy-HfW6-GXzbveW3tikCf9u4EbuMrY96XjKza5SCLLRP_D2WpG1L1vtnrIsVxFq0z02Wj4RV4wyyn0l1dPTG7wSarCbJWTPk-No9pTT_am6solvq1TwS1XsJmTkiYYZjmsEkayUYxc50Qj3UAWESir5vFkITQdPTYIHALxVkLZR-gkdZqGsJlPVGwkCxPRQY2f0jKvjt95ffS7sTSEb6ohowgKGUNUQaw3lRvf8Mk2prXDJZOQ7nThKztrSR-9RTeudzH_6IKhdSDkRkdJu7k9prU9sjYTroPrwA9Ev2Eb8J6-2Qlgr-CSXrllgY1LXoSwtE2JsPn8kqGZyIZG0slwtDj-Y9o8YBLPaNAMdkT3BVQMXLjAkJlfOG8IeT448asPZA58KdooflTTVEa4uKtfMAoSD2JP9h6bHdJ9oUk-kyAVc3nZe6ecyS_-t8QnoLQ-u0L370xm5mN5Ypw-l6LKbezszuH5_2g3LfXKU2G6Yl7yBUXtO-XBzAtQleMR652KrnTn0YCi3OcnDOkt_6M6GVpC2U7TLRP_uZbA-7yVVdFi9O6OaHsIx5kMYJWgSabQ0tTB4HVFgRS6ExfsAA3fBtlQBQYldQmkJt75W2Q88u5LKpn_oCir5qqDDncQpIYy7E5-3xFTFt6KKannupAC-ZXb2rnwEwgxh2-sVUkN2dQg6E5_Voftlsk81paYTf_WHfn0d49t1KeZs_XfajI1vGx7Bfpl6yspB2w-f1ZRnitwor0mxKu4S_ARpz5ufDJ7653z3v1sebbS29SXVycZD2U7Tb_6VCfUIHhdSgfDlxVwwNHWmCIhXEfVRe3dNeVEavfhTZB9PrU5KowYHH1NwDhz9CjjOHMfTokKK_0EzfHTG_BHieWGbfDDSfLaE7ft7gKJDnwlQfxGWrZ64_wkd5ptmmypWsI3UDvmRFEvIaCHVGAwlxbMhpojNJJ24xH9UyZ8nwXtu1GjRD97yr384NkpH6ZizPEOU_JHoIdeJUv-iY2V-zkhCMIppiQqzz9AvEX33TJCl_tbL9zNs01OhCNRbSok9hncsdjwrXNJfveSexoKZfhi4_w79h31alL68tbai40CptttN6YEuwl2EbR9_3wRuKP6dKSW8VH-SZ6q78tyPXvdWZZ_pLRh6VVPAnJKinRpR25t0UDhKUfdvTXn-lLVKXYoEkqQ4oCDx06nfE05CV6GPv21j2sbWAqQKMqClHxePM9pJGoor83J6p60uQQ3HZ6ffLhdssecHiT4DFo199ULjjPuajhcSoByt6L_3l7Z2b_jnY49zA4MzAPJV4p5qxjMx2G92uymiXU2gmOmMIUqJK1u6u1bPzy24CObOVmDBSIQflVa0EzpLYySNXiBLZXzr5N9Z-n41Gyp77_0UVhEQMJXi2X7E9cMMADt-PfIXr-84pYq_F4IiwMghUNFovIGu5oQ11k3awhe_VKqqCvTdP5lMsgAIE6w5I8pZB4U49UIMTbiwE2OVghqd6OVgKgErD3AX2b7tYOHQGlGzHesR5eAu-Ro91IykFxE6gOOznEk-t-x5VZVGfOTlmsTPMVb_RXm_S0Y9-6UoJol9EThq96EdhTSLIOGuCIehX7s9AvIMHMfYsQsRzu6xxVUJuGcPw0-GhoCH2u3K2qAz9RGIndOKifMcvL8Wc9I9uDgwhJdy_foc14CuGmXiD3PFOMmd_18ROYcHs1oAVvMXorIQ_o-lOb30RpHuLocPoFCVl9nSNShYdaqATzHcXD91l4fnPrjgbrpiAuR9aGtqUVx20t52J3LlTb73xyosxDrIPA1-l6TBP2tvYWA1wIfaa_st99EHutvYIwjj98YGhfrUzD7FgkKyq6wgCpZLRKmDcye1ZOXuBOn06S_uCFKIVdvP_pEl4Q2km-gM1iIdB9tvGgQMum5Y1sLyjJ8aJyQPa6GOsdrVRMjkJ7BgagwRyffJUg5Mlss7IJ6J7XZxJgw4pPZh25X4NNMmOVkOCg6cErU0hjEp_D89WaN184GdyBQ3UMqx3aCv6BY7IFMJyH3JWGzc3nAgQD48XB5hFu2D0rN3iC8a6NT3aUSNuMa9-iop_LlSBQuoTECS-2g4FqlCypznRlKkbGV2gjLDTz8MtQUNJLIQlihY58oUFO7YfxaE1F-vBQF_rssxzPM93Elk1yOjc6wLWwzxuWQfTEkdbinJszuGgZ8dQGr2gFy4DqHyjqa5ZiGVZANnR8AX0COf9KK3h-EwKZaH6dGJHQA8oWGjDL1OT6orwLssahhaKrht3D5GSVuNB-sEn4Zv-Q__SpBjD9pyIUDco_-qSOSQxUWvPM4LNUVwEqsbDF0PuWtXbDERWRhNS-jd2ZFFY71DuYYuw2ziXiqEM83TMqVSnZB-u6Y-IkvsjIulc"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dea7561f38dc4fc3ba1f3b2864f9281d",
+   "toolName": "act_find"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dea7561f38dc4fc3ba1f3b2864f9281d",
+   "delta": "{\"query\": \"attach resume to key personnel form\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dea7561f38dc4fc3ba1f3b2864f9281d"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dea7561f38dc4fc3ba1f3b2864f9281d",
+   "toolName": "act_find",
+   "input": "{\"query\": \"attach resume to key personnel form\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0177fb014b0fe85d006b2431a7b2a487d184181b735b9a99a7"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_508d020b5ee64a0e89e3cdf8c9d6bbd2",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_508d020b5ee64a0e89e3cdf8c9d6bbd2",
+   "delta": "{\"path\": \"/rfps/⟨id:1⟩/requirements?filter=artifacts\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_508d020b5ee64a0e89e3cdf8c9d6bbd2"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_508d020b5ee64a0e89e3cdf8c9d6bbd2",
+   "toolName": "page_read",
+   "input": "{\"path\": \"/rfps/⟨id:1⟩/requirements?filter=artifacts\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0177fb014b0fe85d006b2431a875a887d1bf1ec54db1bab2a8"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_16449b236f114d5c93327cfbcaac0a3e",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_16449b236f114d5c93327cfbcaac0a3e",
+   "delta": "{\"path\": \"/rfps/⟨id:1⟩/exhibits\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_16449b236f114d5c93327cfbcaac0a3e"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_16449b236f114d5c93327cfbcaac0a3e",
+   "toolName": "page_read",
+   "input": "{\"path\": \"/rfps/⟨id:1⟩/exhibits\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0177fb014b0fe85d006b2431a875a887d1a45280353c18038c"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_7ab4e4c8a3d742b0be8f3a5d3b38bca6",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_7ab4e4c8a3d742b0be8f3a5d3b38bca6",
+   "delta": "{\"query\": \"Xena Patel resume\", \"limit\": 10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_7ab4e4c8a3d742b0be8f3a5d3b38bca6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_7ab4e4c8a3d742b0be8f3a5d3b38bca6",
+   "toolName": "library_search",
+   "input": "{\"query\": \"Xena Patel resume\", \"limit\": 10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0177fb014b0fe85d006b2431a875a887d1a1e155b02ed03a95"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20114,
+     "noCache": 3,
+     "cacheRead": 19119,
+     "cacheWrite": 992
+    },
+    "outputTokens": {
+     "total": 225,
+     "text": 156,
+     "reasoning": 69
+    },
+    "raw": {
+     "input_tokens": 20114,
+     "input_tokens_details": {
+      "cached_tokens": 19119,
+      "cache_write_tokens": 992,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 992,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 225,
+     "output_tokens_details": {
+      "reasoning_tokens": 69
+     },
+     "total_tokens": 20339
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0177fb014b0fe85d006b2431a55ed487d18805e8254455cceb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

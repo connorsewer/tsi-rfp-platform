@@ -8,24 +8,25 @@ import { refusal } from "@/lib/actions/refusals";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { mentionedIn } from "@/lib/ask/mentions";
 import type { Db } from "@/lib/domain/db";
-import { accounts, domain_owners, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { domain_owners, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
-import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
+import { coverFor, notAskable, rfpLob, shortDay } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { expertState } from "@/lib/write/expert-undo";
 import { dayInZone, endOfDayOrNull, instantMs, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
-import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, rowArea, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { answerRefusal, approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, passRefusal, recordAnswer, recipientFor, rowArea, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { expertEmailWords, sendToExpert } from "./send-to-expert";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
 import { filesForRecord, markRecorded, WRITER_FILE_LIMIT } from "./writer-files";
 import { draftFor, makeStatements, NO_DRAFT, setStatements, statementListProblem, statementQuestion, statementsFor, STATEMENT_LIMIT } from "./statements";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * Drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -66,8 +67,7 @@ const Input = z.object({
 type Input = z.output<typeof Input>;
 
 const today = () => dayInZone(new Date(), teamZone());
-/** "Oct 14": a day as People shows who is away. */
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const day = shortDay;
 const area = (domain: string) => label(domain).toLowerCase();
 
 function requirementOn(db: Db, i: Pick<Input, "rfp_id" | "requirement_id">) {
@@ -127,15 +127,15 @@ function routed(db: Db, i: Input, requirement: NonNullable<ReturnType<typeof req
     const c = coverFor(db, domain, { lob }).ask;
     return c && c.person_id !== who ? c.name : null;
   };
-  const person = db.select().from(people).where(eq(people.person_id, i.to)).get();
-  const off = person && db.select({ at: accounts.turned_off_at }).from(accounts).where(eq(accounts.person_id, person.person_id)).get()?.at;
-  if (!person || off) return refusal("sme_to_gone", { who: picked.name, area: area(domain), cover: cover(i.to) });
-  if (isAway(person, today())) return refusal("sme_to_away", { who: person.name, until: day(person.away_until!), area: area(domain), cover: cover(i.to) });
-  return { domain, to: person.person_id, name: person.name };
+  const not = notAskable(db, i.to);
+  if (not?.why === "gone") return refusal("sme_to_gone", { who: picked.name, area: area(domain), cover: cover(i.to) });
+  if (not?.why === "away") return refusal("sme_to_away", { who: picked.name, until: day(not.until), area: area(domain), cover: cover(i.to) });
+  const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.to)).get()!;
+  return { domain, to: i.to, name: person.name };
 }
 
-/** The question as Undo names it ("4.2", or "#34" by place where the RFP numbers nothing). */
-const nameOf = (r: { source_label: string | null; ordinal: number }) => r.source_label ?? `#${r.ordinal + 1}`;
+/** The question as every page names it (D-585): "4.2", or "#34" by place where the RFP numbers nothing. */
+const nameOf = (db: Db, r: { requirement_id: string }) => rowName(db, r.requirement_id) ?? "the question";
 
 export const SME_ACTIONS = {
   sme_question_draft: defineAction({
@@ -157,8 +157,8 @@ export const SME_ACTIONS = {
       if ("ok" in r) return r;
       return {
         says: r.name
-          ? `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`
-          : `Draft a question about ${nameOf(requirement)}. It waits on Review for a person to pick who to ask and approve sending it.`,
+          ? `Draft a question to ${r.name} about ${nameOf(db, requirement)}. It waits on Review for a person to approve sending it.`
+          : `Draft a question about ${nameOf(db, requirement)}. It waits on Review for a person to pick who to ask and approve sending it.`,
         // The row's expert decides who is asked (D-537), so a change of expert since the card makes it stale.
         versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null, expertState(requirement)) },
       };
@@ -199,7 +199,7 @@ export const SME_ACTIONS = {
       const q = drafted.question;
       return {
         ok: true as const,
-        message: `Drafted a question ${to}about ${nameOf(requirement)}. It waits on Review for a person to ${who}.`,
+        message: `Drafted a question ${to}about ${nameOf(db, requirement)}. It waits on Review for a person to ${who}.`,
         question: { id: q.sme_question_id, subject: q.subject, body: q.body, to: drafted.recipient.person_id ? drafted.recipient.name : null },
       };
     },
@@ -383,9 +383,11 @@ export const SME_ACTIONS = {
       const q = questionOn(db, i);
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
       if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it cannot be passed to someone else.`);
-      const to = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get();
+      const to = db.select({ person_id: people.person_id, name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get();
       if (!to) return refuse("invalid_input", "Choose someone on People.");
       if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They are already the one asked.");
+      const not = passRefusal(db, to);
+      if (not) return refuse("not_allowed", not);
       const stops = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.sme_question_id, q.sme_question_id), eq(review_requests.status, "open"))).get();
       return {
         says: `Pass the expert question ${aboutOf(db, q, null)} to ${to.name}${stops ? ". Their earlier link for it stops working" : ""}`,
@@ -683,7 +685,8 @@ export const SME_ACTIONS = {
     preview: (i, { db }) => {
       const q = questionOn(db, i);
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
-      if (q.status === "withdrawn") return refuse("invalid_input", "This question is withdrawn, so it takes no answer.");
+      const notAsked = answerRefusal(q.status);
+      if (notAsked) return refuse("invalid_input", notAsked);
       if (!i.answer_text.trim()) return refuse("invalid_input", "Paste what the expert said.");
       const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: q.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
       if ("ok" in files) return refuse("invalid_input", files.message);
@@ -734,8 +737,8 @@ const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
  */
 function aboutOf(db: Db, q: typeof sme_questions.$inferSelect, person_id: string | null = q.sme_person_id): string {
   const who = person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.name : null;
-  const r = q.requirement_id ? db.select({ source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
-  return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
+  const r = q.requirement_id ? { requirement_id: q.requirement_id } : null;
+  return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(db, r)}` : null].filter(Boolean).join(" ");
 }
 
 const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", already_asked: "already out to them", not_a_gate: "not a gate", not_suggested: "not the gate's suggested expert, so a person picks on Requirements" };

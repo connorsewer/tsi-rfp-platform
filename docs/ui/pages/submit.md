@@ -44,7 +44,7 @@ Checklist with the authorization form:
 ## Elements
 | Region | Element | Component | Source | Data | Notes |
 |---|---|---|---|---|---|
-| Export | Export the Word document | `Button` + `JobStatus` | `ActionButton` | `runDocxExport` | "Export again" after the first; every answer with words, approved or not, each marked; questions with no answer listed under "No answer yet" (D-565) |
+| Export | Download the review copy | `Button` + `JobStatus` | `ActionButton` | `runDocxExport` | In the "For the team" card, never "For the buyer" (D-581): every answer with words, approved or not, each marked; questions with no answer listed under "No answer yet" (D-565). The buyer's file is the branded proposal |
 | Export | Last file line | definition list, mono path | `FileLine` | `lastEvent(db, rfp_id, "export.docx_created").metadata`: path, approved_count, not_yet_approved_count | "Open event" opens `?ev=event:<id>` |
 | Export | Fill the questionnaire | `Select` + `Button` | `components/export/fill-form.tsx` | `runQuestionnaireFill`: package_item_id; options from `package_items` (questionnaire or .xlsx) | SGI: "RFP-26-26 Appendix E - Response Form Final.xlsx" |
 | Export | Cells written, unslotted answers | two lists, mono | `CellList` | `export.xlsx_filled` metadata: cells, unslotted | |
@@ -76,7 +76,7 @@ Checklist with the authorization form:
 | Key | Does |
 |---|---|
 | J / K | Next or previous section |
-| X | Export the Word document |
+| X | Download the review copy |
 | A | Focus Authorize the submission |
 | ⌘↵ | Submit the open form |
 | ⌘\ | Toggle evidence panel |
@@ -86,7 +86,7 @@ Checklist with the authorization form:
 Final submission authorization and outcome mismatch resolution (rule 12). Both use `HumanActForm`: evidence summary on top (unmet checklist items, package checksum; or the two disagreeing values), nothing preselected, required rationale (authorization gains a rationale field; today only conditions exist), "Records as Nikki Parker", buttons "Authorize submission" and "Resolve outcome mismatch". Authorizing over unmet blocking items requires conditions, and the conditions stay on the record.
 
 ## Copy
-- Buttons: "Export the Word document", "Fill the questionnaire", "Write the CSV", "Authorize submission", "Record receipt", "Record outcome", "Resolve outcome mismatch".
+- Buttons: "Download the review copy", "Fill the questionnaire", "Write the CSV", "Authorize submission", "Record receipt", "Record outcome", "Resolve outcome mismatch".
 - Authorization help: "Nothing is sent. This records who said go, for this exact package."
 - Receipt help: "Capture the proof from wherever the person actually submitted."
 - Mismatch help: "Zoho says <deal_status>. This record says <rfp_disposition>. Pick the final outcome and say why."

@@ -323,7 +323,7 @@ async function fixtures(dir: string, address = "500 Virginia Drive", nextReview 
 }
 
 describe("importAll", () => {
-  it("imports an entry whose Next Review Date names no real day, with no recheck date, instead of stopping (primitive obsession PR 3)", { timeout: 30_000 }, async () => {
+  it("imports an entry whose Next Review Date names no real day, with no recheck date, instead of stopping", { timeout: 30_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
     try {
       const db = openDb(":memory:");

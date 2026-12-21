@@ -11,7 +11,7 @@ import { smeView } from "@/lib/review/sme-view";
 import { asksLive, deadlineState } from "@/lib/rfp/deadline-state";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { closedHow } from "@/lib/rfp/state-words";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { teamViewer } from "@/lib/today/viewer";
 import { answerMarks, type AnswerMark } from "@/lib/write/answer-marks";
 import { count, plural } from "@/lib/format/count";
 import { isBackground } from "@/lib/ingest/file-roles";
@@ -25,7 +25,7 @@ import { fileReturns } from "./file-returns";
  * The page renders this; Ask reads the same function. A read: no writes, no model call.
  */
 
-export type LeadState = "closed" | "taken_back" | "running" | "reading" | "waiting_decision" | "ready" | "no_files" | "not_drafted";
+export type LeadState = "closed" | "taken_back" | "running" | "reading" | "waiting_decision" | "ready" | "no_files" | "not_drafted" | "your_move";
 
 export interface StartLead {
   state: LeadState;
@@ -95,6 +95,14 @@ export function startLead(rfp_id: string, f: LeadFacts): StartLead {
   return { state: "not_drafted", title: "No answers are drafted yet.", line: null, primary: open, second: null };
 }
 
+/** D-636 (E-50): the person's next step, the header chip's, leads Start as it leads the Overview; the page's own lead link stays second. */
+export function leadWithMove(lead: StartLead, move: { title: string; href: string; where: string | null } | null): StartLead {
+  if (!move || lead.state === "closed" || lead.state === "taken_back") return lead;
+  const second = lead.primary && "href" in lead.primary ? lead.primary : lead.second;
+  const label = move.where ? `Open ${move.where}` : move.href.startsWith("/today") ? "Open on Today" : "Open it";
+  return { state: "your_move", title: move.title, line: lead.state === "running" || lead.state === "reading" ? lead.line : null, primary: { label, href: move.href }, second };
+}
+
 /** "Read twice, agrees" only when the second read reached every row and the two reads agree. */
 export function readWords(s: FileListState | undefined, reading: boolean): string {
   if (!s) return reading ? "Reading" : "Not read for questions";
@@ -128,10 +136,11 @@ export function answerLine(t: Record<AnswerMark, number>): string | null {
     t.proposed_change > 0 && `${t.proposed_change} ${has(t.proposed_change)} a change waiting`,
     t.question_changed > 0 && `${t.question_changed} ${has(t.question_changed)} a changed question`,
   ].filter((p): p is string => !!p);
-  if (!answered) return all === 1 ? "The one question has no answer yet." : `None of the ${all} questions has an answer yet.`;
-  const head = `${answered} of ${count(all, "question")} ${has(answered)} an answer.`;
+  if (!answered) return all === 1 ? "The one question is not drafted yet." : `None of the ${all} questions is drafted yet.`;
+  const left = all - answered;
+  const head = left ? `${count(left, "question")} ${is(left)} not drafted yet.` : "Every question is drafted.";
   if (!parts.length) return head;
-  return `${head} ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.`;
+  return `${head} ${left ? "Of those drafted, " : ""}${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.`;
 }
 
 export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): StartPage {
@@ -139,7 +148,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
   const rfp_id = rfp.rfp_id;
   const roster = new Map(frame.roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? (roster.get(rfp.opportunity_owner_id) ?? null) : null;
-  const status = chainStatus(db, rfp_id, TEAM_QUEUE, now);
+  const status = chainStatus(db, rfp_id, teamViewer(), now);
   const reading = status.running && ["inventory", "extraction", "reread"].includes(status.running.kind) ? status.running.message : null;
   // The buyer's current copy of each file: a replaced file is not listed (D-524).
   const all = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();

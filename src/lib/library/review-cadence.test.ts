@@ -7,6 +7,8 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { libraryReviewQueue } from "@/lib/today/detail";
 import { openActs } from "@/lib/today/acts";
 import { cadenceMonths, cadenceWords, recheckDue, rechecksDue } from "./review-cadence";
+import { teamViewer } from "@/lib/today/viewer";
+import { peopleViewer } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 
@@ -62,13 +64,13 @@ describe("rechecks due", () => {
     item(db, "Rates", { domain_tags: ["pricing"], last_reviewed_at: "2026-03-01T00:00:00.000Z" });
     item(db, "Owned", { domain_tags: ["pricing"], last_reviewed_at: "2026-03-01T00:00:00.000Z", owner_id: "writer.one" });
     expect(rechecksDue(db, NOW).map((i) => [i.title, i.owner_id])).toEqual([["Owned", "writer.one"], ["Rates", shivam.person_id]]);
-    expect(openActs(db, shivam.person_id, NOW).find((a) => a.kind === "recheck_library")?.title).toBe("Recheck 1 library answer");
+    expect(openActs(db, peopleViewer([shivam.person_id]), NOW).find((a) => a.kind === "recheck_library")?.title).toBe("Recheck 1 library answer");
   });
 
   it("puts every due answer in one act, and approving again restamps the date and closes it", () => {
     const db = openDb(":memory:");
     const rates = item(db, "Rates", { domain_tags: ["pricing"], last_reviewed_at: "2026-03-01T00:00:00.000Z" });
-    const [act] = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "recheck_library");
+    const [act] = openActs(db, teamViewer(), NOW).filter((a) => a.kind === "recheck_library");
     expect(act).toMatchObject({ title: "Recheck 1 library answer", objectLabel: "Library · 1 late", formKind: "library_review" });
     expect(libraryReviewQueue(db, act.id, DEMO_ACTOR_ID).items.map((i) => i.title)).toEqual(["Rates"]);
 
@@ -93,7 +95,7 @@ describe("rechecks due", () => {
       ["Office count", "The fact checker reads it as out of date"],
       ["SOC 2 report", "Marked for rework on SGI collections: The report date was a year old"],
     ]);
-    const [act] = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "recheck_library");
+    const [act] = openActs(db, teamViewer(), NOW).filter((a) => a.kind === "recheck_library");
     expect(act.objectLabel).toBe("Library · 2 flagged");
     expect(libraryReviewQueue(db, act.id, DEMO_ACTOR_ID).items[1].facts[0]).toEqual(["Why now", "Marked for rework on SGI collections: The report date was a year old"]);
 

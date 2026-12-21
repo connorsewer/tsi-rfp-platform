@@ -1,16 +1,21 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, content_item_versions, content_items, people, practice_rfps, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, content_item_versions, content_items, people, practice_rfps, requirements, response_items, rfp_opportunities, sme_questions, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvalsAwaitingReceipt, approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
 import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
+import { teamViewer } from "@/lib/today/viewer";
+import { DEFAULT_CERTIFICATIONS } from "@/lib/governance/certifications";
+
+/** The shipped Facts set: HITRUST not held, ISO 27001 aligned. */
+const D = DEFAULT_CERTIFICATIONS;
 
 /** A Jev stand-in that stores its read the way the real adapter does, so the Inbox finds it. */
 function storingJudge(db: Db, p: number, calls: { n: number }): InboxJudge {
@@ -63,7 +68,13 @@ function seed(db: Db) {
     .get();
   // An expert answer whose question already has an approved answer is not offered twice.
   db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: qDr.requirement_id, domain: "information_security", subject: "DR", body: "How often?", status: "answered", answer_text: "Twice a year." }).run();
+  // D-566: approved answers are offered once the package they went out in is recorded.
+  ship(db, rfp.rfp_id, [copy.response_item_id, newer.response_item_id, dr.response_item_id]);
   return { entry, rfp, copy, newer, dr, smeQ };
+}
+
+function ship(db: Db, rfp_id: string, ids: string[]) {
+  db.insert(submission_receipts).values({ rfp_id, submitted_at: "2026-09-22T12:00:00.000Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: ids, delivery_status: "submitted" }).run();
 }
 
 describe("issuerNamedIn", () => {
@@ -96,7 +107,63 @@ describe("libraryInbox", () => {
 
     const sme = byId.get(`sme_question:${s.smeQ.sme_question_id}`)!;
     expect(sme).toMatchObject({ source: "sme_answer", by: "Dana Whitfield", label: "3.5", kind: "create" });
-    expect(railCounts(db, "nikki.parker").inbox).toBe(3);
+    expect(railCounts(db, teamViewer()).inbox).toBe(3);
+  });
+
+  it("D-566: an answer approved while the bid is drafted waits for the receipt, and the page says so", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Pima County collections", issuer_name: "Pima County", line_of_business: "ARM" }).returning().get();
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your call center hours.", normalized_requirement: "describe your call center hours.", category: "service" }).returning().get();
+    const hours = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).returning().get();
+    const id = `response_item:${hours.response_item_id}`;
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(false);
+    expect(approvalsAwaitingReceipt(db)).toMatchObject([{ rfp_id: rfp.rfp_id, approved: 1, receipt_next: false }]);
+    // D-613: only the current version's approval counts. A newer draft over it leaves nothing approved to wait.
+    const redraft = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, version: 2, response_text: "Agents answer calls all day.", status: "drafted" }).returning().get();
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
+    db.delete(response_items).where(eq(response_items.response_item_id, redraft.response_item_id)).run();
+    ship(db, rfp.rfp_id, [hours.response_item_id]);
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
+    expect(approvalsAwaitingReceipt(db)).toEqual([]);
+    // An expert's answer is not a drafting approval: it is still offered without a receipt.
+    expect(libraryInbox(db).open.some((c) => c.id === `sme_question:${s.smeQ.sme_question_id}`)).toBe(true);
+  });
+
+  it("D-581: names the bid whose receipt is Today's next step, latest due first, and keeps every waiting bid for the line", () => {
+    const db = openDb(":memory:");
+    seed(db);
+    const now = new Date("2026-10-10T12:00:00Z");
+    const bid = (name: string, due: string | null, approved: boolean, lifecycle_state = "drafting") => {
+      const rfp = db.insert(rfp_opportunities).values({ rfp_name: `${name} RFP 7-01`, issuer_name: name, line_of_business: "ARM", submission_deadline: due, lifecycle_state } as never).returning().get();
+      const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your hours.", normalized_requirement: "describe your hours.", category: "service" }).returning().get();
+      const a = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls six days a week.", status: approved ? "approved" : "drafted" }).returning().get();
+      return { rfp, a };
+    };
+    const later = bid("Brookfield Water", "2026-10-01T17:00:00Z", true);
+    const sooner = bid("Ashgrove Transit", "2026-09-28T17:00:00Z", true);
+    const ahead = bid("Cedar Ridge Power", "2026-11-20T17:00:00Z", true);
+    bid("Dunmore Library", "2026-09-01T17:00:00Z", false);
+    // Passed on, and with no deadline: neither went out, so neither is ever named.
+    const passed = bid("Elmhurst Gas", "2026-09-15T17:00:00Z", true, "no_pursue_closed");
+    const undated = bid("Fairview Rail", null, true);
+    const waiting = approvalsAwaitingReceipt(db, now);
+    const next = (w: typeof waiting) => w.filter((b) => b.receipt_next).map((b) => b.rfp_id);
+    expect(next(waiting)).toEqual([later.rfp.rfp_id, sooner.rfp.rfp_id]);
+    // The line over a list still counts a bid before its deadline, and the others.
+    expect(waiting.map((w) => w.rfp_id)).toEqual(expect.arrayContaining([ahead.rfp.rfp_id, passed.rfp.rfp_id, undated.rfp.rfp_id]));
+    ship(db, later.rfp.rfp_id, [later.a.response_item_id]);
+    expect(next(approvalsAwaitingReceipt(db, now))).toEqual([sooner.rfp.rfp_id]);
+  });
+
+  it("D-566: a version made after the receipt does not hide the version that was sent", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const id = `response_item:${s.dr.response_item_id}`;
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
+    db.insert(response_items).values({ rfp_id: s.rfp.rfp_id, requirement_id: s.dr.requirement_id, response_text: "A newer draft for the debrief.", status: "drafted", version: 2 }).run();
+    expect(libraryInbox(db).open.some((c) => c.id === id)).toBe(true);
   });
 
   it("D-233: offers an answer's words without the graphics placed in it", () => {
@@ -116,7 +183,8 @@ describe("libraryInbox", () => {
     db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "nikki.parker" }).run();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your call center hours.", normalized_requirement: "describe your call center hours.", category: "service" }).returning().get();
     const req2 = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, requirement_text: "Which languages do agents speak?", normalized_requirement: "which languages do agents speak?", category: "service" }).returning().get();
-    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).run();
+    const practiced = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).returning().get();
+    ship(db, rfp.rfp_id, [practiced.response_item_id]);
     db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: req2.requirement_id, domain: "operations", subject: "Languages", body: "Which?", status: "answered", answer_text: "Our agents speak English, Spanish and Vietnamese across every shift.", answered_at: "2026-09-24T10:00:00Z" }).run();
     const inbox = libraryInbox(db);
     expect(inbox.open).toHaveLength(3);
@@ -183,7 +251,7 @@ describe("libraryInbox", () => {
     expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.newer.response_item_id}`)).toMatchObject({ kind: "revise", match: { same: 0.95 } });
   });
 
-  it("shows the claims an answer was approved over and keeps them out of the library", () => {
+  it("shows the claims an answer was approved over, and one press adds it with the claims on the record (D-621)", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const text = "TSI has 10,000 employees and is HITRUST certified across every site we operate in the United States.";
@@ -192,12 +260,15 @@ describe("libraryInbox", () => {
     const c = libraryInbox(db).open.find((x) => x.id === `response_item:${s.dr.response_item_id}`)!;
     expect(c.flags.map((f) => f.verdict).sort()).toEqual(["blocked", "red"]);
 
-    const refused = decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker" });
-    expect(refused.ok).toBe(false);
-    expect(refused.message).toContain("10,000");
+    // D-545: a flag never stops the add. The person read it on the card; the event records what they added over.
+    const added = decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker" });
+    expect(added.ok).toBe(true);
+    const made = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.created")).all().find((e) => (e.metadata as { candidate?: string }).candidate === c.id);
+    expect((made?.metadata as { vouched?: string[] }).vouched).toEqual(expect.arrayContaining(['"10,000"', expect.stringContaining("HITRUST")]));
+
+    // Edited words that drop the claims carry none on the record.
     const fixed = "TSI has 4,900 employees across every site we operate in the United States.";
-    expect(openClaimFlags(fixed, [red])).toEqual([]);
-    expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker", text: fixed }).ok).toBe(true);
+    expect(openClaimFlags(fixed, [red], D)).toEqual([]);
   });
 
   it("a library change leaves a page the matches it holds and the pass catches them up; a recheck is no change", () => {
@@ -218,7 +289,7 @@ describe("libraryInbox", () => {
       db.update(content_items).set({ content_text_or_reference: MFA_NEWER, version: 2 }).where(eq(content_items.content_item_id, s.entry.content_item_id)).run();
       expect(libraryStamp(db)).not.toBe(stamp);
       expect(libraryInbox(db).open.find((c) => c.id === newerId)?.match?.version).toBe(1);
-      expect(railCounts(db, "nikki.parker").inbox).toBe(3);
+      expect(railCounts(db, teamViewer()).inbox).toBe(3);
       expect(steps).toHaveLength(1);
       // The carry into the library acts with no person looking, so it reads the entry as it is now.
       expect(approvedCandidate(db, s.newer.response_item_id)?.match?.version).toBe(2);
@@ -227,7 +298,7 @@ describe("libraryInbox", () => {
       // same as the page without waiting for another event.
       const page = libraryInbox(db);
       expect(page.open.find((c) => c.id === newerId)).toBeUndefined();
-      expect(railCounts(db, "nikki.parker").inbox).toBe(page.open.length);
+      expect(railCounts(db, teamViewer()).inbox).toBe(page.open.length);
 
       // An expert's hold keeps the entry out of a search, so it moves the stamp.
       const before = libraryStamp(db);

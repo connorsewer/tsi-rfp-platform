@@ -11,6 +11,7 @@ import { txDb } from "@/lib/domain/tx";
 import { DRAFTING_KIND, drafterLive } from "@/lib/extract/jobs";
 import { answerName } from "@/lib/write/answer-name";
 import { restoreVersion, type KeptDraft } from "./draft-undo";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-506: Take back this run. A drafting run that started on its own (first drafts) wrote its drafts
@@ -33,10 +34,10 @@ const refused = (message: string): TakeBack => ({ ok: false, message, reversed: 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 /** A change of the run, as the list names it. */
-function whatOf(db: Db, events: readonly WorkflowEventRow[]): string {
+function whatOf(db: Db, events: readonly WorkflowEventRow[], named: (id: string) => string): string {
   const e = events[0];
   const m = (e.metadata ?? {}) as { requirement_id?: unknown };
-  const q = typeof m.requirement_id === "string" ? answerName(db, m.requirement_id) : "an answer";
+  const q = typeof m.requirement_id === "string" ? answerName(db, m.requirement_id, named) : "an answer";
   return e.event_type === "sme_question.drafted" ? `The expert question about ${q}` : `The draft of ${q}`;
 }
 
@@ -143,12 +144,14 @@ export function takeBackRun(db: Db, principal: Principal, input: { rfp_id: strin
   const { correlation_id, changes } = run;
 
   const by = { principal: { ...principal, correlation_id: `take-back.${correlation_id}` }, undoes_run: correlation_id, reason: TAKEN_BACK };
+  // D-585: the RFP's rows read once for every name the list says; taking drafts back moves no row.
+  const named = rowNamer(db, input.rfp_id);
   const { reversed, kept, refresh } = db.transaction((tx) => {
-    const done = reverseChanges(tx, changes.values(), by, { what: (events) => whatOf(txDb(tx), events), independent: true });
+    const done = reverseChanges(tx, changes.values(), by, { what: (events) => whatOf(txDb(tx), events, named), independent: true });
     // A best guess waiting for a person is removed as that person's own removal, so first drafts never guess it again.
     for (const g of waitingGuesses(txDb(tx), input.rfp_id, correlation_id)) {
       if (!removeGuess(txDb(tx), g, { actor_id: principal.actor_id, correlation_id: by.principal.correlation_id, undoes_run: correlation_id })) continue;
-      done.reversed.push(`The best guess for ${answerName(txDb(tx), g.target_id)}`);
+      done.reversed.push(`The best guess for ${answerName(txDb(tx), g.target_id, named)}`);
     }
     return done;
   });
@@ -226,6 +229,7 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
   if (!run.ok) return refused(run.message);
   const correlation_id = run.correlation_id;
   const by: Principal = { ...principal, correlation_id: `put-back.${correlation_id}` };
+  const named = rowNamer(db, input.rfp_id);
   // A version at or past the one withdrawn means someone answered the question since; an older one is what the draft was written over.
   const answered = (tx: Db, requirement_id: string, version = 1) =>
     !!tx.select({ id: response_items.response_item_id }).from(response_items).where(and(eq(response_items.requirement_id, requirement_id), gte(response_items.version, version))).get();
@@ -235,7 +239,7 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
     const reversed: string[] = [];
     const kept: Kept[] = [];
     for (const w of withdrawnDrafts(tx, input.rfp_id, correlation_id)) {
-      const what = `The draft of ${answerName(tx, w.kept.row.requirement_id)}`;
+      const what = `The draft of ${answerName(tx, w.kept.row.requirement_id, named)}`;
       if (answered(tx, w.kept.row.requirement_id, w.kept.row.version ?? 1)) {
         kept.push({ what, why: "The question has an answer now, so the draft stays out." });
         continue;
@@ -245,7 +249,7 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
     }
     for (const e of withdrawnQuestions(tx, input.rfp_id, correlation_id)) {
       const q = e.related_object_id ? tx.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
-      const what = `The expert question about ${q?.requirement_id ? answerName(tx, q.requirement_id) : "an answer"}`;
+      const what = `The expert question about ${q?.requirement_id ? answerName(tx, q.requirement_id, named) : "an answer"}`;
       if (!q || q.status !== "withdrawn") {
         kept.push({ what, why: "It changed since, so it stays as it is." });
         continue;
@@ -264,7 +268,7 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
       reversed.push(what);
     }
     for (const g of removedGuesses(tx, input.rfp_id, correlation_id)) {
-      const what = `The best guess for ${answerName(tx, g.target_id)}`;
+      const what = `The best guess for ${answerName(tx, g.target_id, named)}`;
       const waiting = tx
         .select({ id: proposed_changes.proposed_change_id })
         .from(proposed_changes)

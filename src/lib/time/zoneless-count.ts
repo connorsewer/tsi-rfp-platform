@@ -2,7 +2,7 @@ import type BetterSqlite3 from "better-sqlite3";
 import { INSTANT_TEXT, readInstant, TSI_ZONE, zonedWallToUtc } from "./zone";
 
 /**
- * Before deadline reads go through `readInstant` (primitive obsession PR 3), a read-only count of the stored due times
+ * Before deadline reads go through `readInstant`, a read-only count of the stored due times
  * that reading would move: a bare day ("2026-11-17", read today as midnight UTC, after as noon on the RFP's clock) and a
  * wall clock with no offset ("2026-11-17T14:00", read today on the server's clock, after on the RFP's). An instant with
  * an offset or Z reads the same both ways, so it is only counted.

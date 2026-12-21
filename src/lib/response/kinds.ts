@@ -16,10 +16,11 @@ export type OutlineItemKind = (typeof OUTLINE_ITEM_KINDS)[number];
 
 /**
  * What a fixed part holds. A matrix is the compliance matrix; an attachment is a buyer's file sent back
- * as it is, such as a signed addendum acknowledgement; other is a part no type here names, such as a
- * claim of confidentiality.
+ * as it is, such as a signed addendum acknowledgement; a lead-in is the buyer's own paragraph printed
+ * above the answers it introduces; other is a part no type here names, such as a claim of
+ * confidentiality. A form, in a narrative, is the line that says an answer is on the buyer's form.
  */
-export const FIXED_PART_TYPES = ["cover_letter", "title_page", "table_of_contents", "executive_summary", "form", "exhibit", "matrix", "attachment", "page_break", "other"] as const;
+export const FIXED_PART_TYPES = ["cover_letter", "title_page", "table_of_contents", "executive_summary", "form", "exhibit", "matrix", "attachment", "lead_in", "page_break", "other"] as const;
 export type FixedPartType = (typeof FIXED_PART_TYPES)[number];
 
 /**
@@ -33,3 +34,6 @@ export type FixedPartType = (typeof FIXED_PART_TYPES)[number];
  */
 export const DELIVERABLE_KINDS = ["narrative_word", "buyer_spreadsheet", "supporting_document", "buyer_form", "portal", "library_file"] as const;
 export type DeliverableKind = (typeof DELIVERABLE_KINDS)[number];
+
+/** D-575: the documents TSI writes as Word files, so they print in a document format. A buyer's file keeps its own. */
+export const FORMATTED_KINDS: readonly DeliverableKind[] = ["narrative_word", "supporting_document"];

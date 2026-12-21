@@ -76,10 +76,7 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
   "src/components/rfp/record-frame.test.ts": [
     "src/app/rfps/[rfp_id]/submission/debrief/page.tsx",
   ],
-  "src/components/shell/away.test.ts": [
-    "src/components/ask/agent-mark.tsx",
-    "src/components/ask/ask-button.tsx",
-    "src/components/ask/ask-panel.tsx",
+  "src/components/shell/away.test.tsx": [
     "src/components/shell/app-shell.tsx",
     "src/components/shell/away.tsx",
     "src/components/shell/shell-state.tsx",
@@ -94,14 +91,7 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
     "src/components/today/today-keys.tsx",
   ],
   "src/lib/actions/registry.test.ts": ["src/lib/actions/registry.ts"],
-  "src/lib/ask/find.test.ts": ["src/lib/ask/manual.ts", "src/lib/ask/tools.ts"],
-  "src/lib/ask/items.test.ts": ["src/lib/ask/turn.ts"],
-  "src/lib/ask/next-move.test.ts": [
-    "src/app/api/ask/next/route.ts",
-    "src/components/ask/ask-panel.tsx",
-    "src/components/ask/composer.tsx",
-    "src/components/ask/ghost.ts",
-  ],
+  "src/lib/ask/next-move.test.ts": ["src/components/ask/ask-panel.tsx"],
   "src/lib/library/review-progress.test.ts": [
     "src/components/library/health-strip.tsx",
   ],
@@ -139,6 +129,10 @@ export const RULE_GUARDS: Record<
   "src/lib/design/v2-coverage.test.ts": {
     rule: "D-206",
     reads: ["src/app/globals.css"],
+  },
+  "src/lib/library/link-rules-guard.test.ts": {
+    rule: "D-085",
+    reads: ["src/lib/library/fact-link-rules.ts", "src/lib/governance/certifications.ts", "src/lib/governance/standards.ts", "src/lib/governance/certification-set.ts", "src/lib/governance/certifications-fact.ts", "src/lib/facts/resolve.ts"],
   },
   "src/lib/text/ligature-fix.test.ts": {
     rule: "D-281",
