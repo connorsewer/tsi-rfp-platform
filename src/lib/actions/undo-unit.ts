@@ -7,6 +7,7 @@ import { DRAFTING_KIND, drafterLive } from "@/lib/extract/jobs";
 import { answerName } from "@/lib/write/answer-name";
 import { reverserOf } from "./reversers";
 import { changeOf, CLOSED, type Kept } from "./undo-core";
+import { rowNamers } from "@/lib/extract/row-name";
 
 /**
  * D-568. What one unit of work changed, for its Undo: an Ask turn (Undo this turn) or an agent's
@@ -68,8 +69,9 @@ export function unitProposals(db: Db, actor_id: string, unit_ids: readonly strin
  */
 export function withdrawProposals(db: Db, actor_id: string, unit_id: string, kept: Kept[], note: string): number {
   let withdrawn = 0;
+  const named = rowNamers(db);
   for (const p of unitProposals(db, actor_id, [unit_id])) {
-    const what = `New words for ${answerName(db, p.target_id)}`;
+    const what = `New words for ${answerName(db, p.target_id, named)}`;
     if (p.decision === "accepted") kept.push({ what, why: `They were accepted${p.result_version ? ` as version ${p.result_version}` : ""}, so they stay; the earlier words are in the answer's history.` });
     if (p.decision !== "pending") continue;
     const r = decideProposed(db, { change_id: p.proposed_change_id, decision: "rejected", actor_id, note, undoes_turn: unit_id });

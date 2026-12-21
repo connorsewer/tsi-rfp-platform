@@ -330,7 +330,7 @@ const LIBRARY: TourStep[] = [
   {
     path: "/content/inbox",
     title: "From RFPs",
-    body: "Answers approved on a bid that the library does not have yet, and edits people keep making. Approve the good ones, so the next RFP starts from them.",
+    body: "Answers the Library does not have yet: from sent bids, once the receipt is recorded, and from experts. Add the good ones, so the next RFP starts from them.",
     anchor: "nav[aria-label='Library views'] a[href='/content/inbox']",
   },
   {

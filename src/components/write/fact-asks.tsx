@@ -88,8 +88,8 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
         </section>
       )}
       {values.length > 0 && (
-        <section aria-label="Values for one RFP or line of business" className="flex flex-col gap-1.5">
-          <p className="text-table font-semibold">Values for one RFP or line of business</p>
+        <section aria-label="Values for one RFP, line of business or company" className="flex flex-col gap-1.5">
+          <p className="text-table font-semibold">Values for one RFP, line of business or company</p>
           <ul className="flex flex-col gap-1">
             {values.map((v) => {
               const key = `${v.fact_id}:${v.scope}:${v.scope_id}`;

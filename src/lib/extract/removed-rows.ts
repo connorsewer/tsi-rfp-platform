@@ -8,6 +8,7 @@ import { actorName } from "@/lib/shell/people";
 import { fileOfRows } from "./list-confirm";
 import { REMOVED_STATUS } from "./outline";
 import { SET_ASIDE_WORDS, TERMS_SCOPE } from "./read-scope";
+import { rowNamer } from "./row-name";
 
 /** D-352: a row a person or Ask took off the list, as the page lists it under its file to put back. */
 export interface RemovedRowView {
@@ -48,7 +49,7 @@ export function removedRows(db: Db, rfp_id: string, roster = peopleNames(db)): R
     const kept = last.get(id);
     if (!kept || (undid(kept) && !undid(e))) last.set(id, e);
   }
-  const labelOf = new Map(db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.id, r.label ?? `#${r.ordinal + 1}`] as const));
+  const named = rowNamer(db, rfp_id);
   const files = fileOfRows(db, rfp_id, rows);
   return rows.flatMap((r) => {
     const e = last.get(r.requirement_id);
@@ -61,7 +62,7 @@ export function removedRows(db: Db, rfp_id: string, roster = peopleNames(db)): R
     return [
       {
         id: r.requirement_id,
-        label: labelOf.get(r.requirement_id)!,
+        label: named(r),
         text: r.requirement_text,
         was: m.kind === "heading" ? `Heading ${m.heading_level ?? 1}` : label(m.kind),
         by: rule ? "Signet" : actorName(e.actor_id, roster),

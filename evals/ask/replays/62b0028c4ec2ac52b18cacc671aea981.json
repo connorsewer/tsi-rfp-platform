@@ -1,0 +1,77 @@
+{
+ "key": "62b0028c4ec2ac52b18cacc671aea981",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0014af7b5099a568006b242459245887d188ac315f94cd1595",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0014af7b5099a568006b242459245887d188ac315f94cd1595",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0014af7b5099a568006b242459245887d188ac315f94cd1595",
+   "delta": "I changed the library answer that called TSI “SOC 2 certified.” It now describes a **SOC 2 Type II report**, consistent with the Facts list and the approved report entry. Undo this turn reverses the edit. [[⟨id:3⟩]][[/content/facts]][[⟨id:5⟩]]\n\nThat was the entry I found with this wording. I have not changed other library answers."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0014af7b5099a568006b242459245887d188ac315f94cd1595",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0014af7b5099a568006b242459245887d188ac315f94cd1595",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20235,
+     "noCache": 3,
+     "cacheRead": 19956,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20235,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 276
+      },
+      "cached_tokens": 19956
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20353
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0014af7b5099a568006b2424583e7c87d1910951af16082660",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

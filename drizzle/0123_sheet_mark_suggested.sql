@@ -1,0 +1,1 @@
+ALTER TABLE `requirements` ADD `sheet_mark_suggested` text;

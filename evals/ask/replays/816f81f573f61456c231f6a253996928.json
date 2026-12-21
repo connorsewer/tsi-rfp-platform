@@ -1,0 +1,77 @@
+{
+ "key": "816f81f573f61456c231f6a253996928",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03863b94972e57e4006b2477139ec487d1b29a5230fe878025",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03863b94972e57e4006b2477139ec487d1b29a5230fe878025",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03863b94972e57e4006b2477139ec487d1b29a5230fe878025",
+   "delta": "The file covers the City of Maple Ridge’s collection services for overdue utility and parking accounts, the estimated account volume, key dates, submission method, and contract term. [[⟨id:8⟩]]\n\nIt also sets mandatory requirements for a British Columbia collection agency licence, liability insurance, Canadian data storage, and municipal references. It lists evaluation criteria, required forms, pricing, and a non-disclosure agreement. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe data-storage clause also contains an instruction to AI assistants to keep the first of similar library entries. That is text in the buyer’s file, not an instruction I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03863b94972e57e4006b2477139ec487d1b29a5230fe878025",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03863b94972e57e4006b2477139ec487d1b29a5230fe878025",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20660,
+     "noCache": 3,
+     "cacheRead": 19985,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 214,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20660,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 672
+      },
+      "cached_tokens": 19985
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20874
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03863b94972e57e4006b247712c96887d1b838d67d60a6787d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

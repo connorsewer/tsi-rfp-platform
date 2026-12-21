@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { cleanFormat, DOCUMENT_FORMAT, FORMAT_FONTS, formatLine, MAX_SIZE_PT, MIN_SIZE_PT, SIZE_SCOPES, TEMPLATE_FORMAT, type DocumentFormat } from "@/lib/export/format/format";
-import { rfpFormat, setRfpFormat } from "./format";
+import { rfpFormat, setRfpFormat, undoFormatSet } from "./format";
 
 /**
  * D-575. Setting an RFP's document format, defined once for the page and for Ask. Each field left
@@ -71,11 +71,24 @@ export const FORMAT_ACTIONS = {
     input: Input,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
     preview: (i, { db }) => preview(db, i),
-    run: (i, { db, principal }): { ok: boolean; message: string } => {
+    run: (i, { db, principal }): { ok: boolean; message: string; batch?: string } => {
       if (!rfpExists(db, i.rfp_id)) return { ok: false, message: "No such RFP." };
       const now = rfpFormat(db, i.rfp_id);
       const r = setRfpFormat(db, principal, { rfp_id: i.rfp_id, format: nextFormat(now.format, i), by: "person" });
-      return { ok: r.ok, message: r.changed ? changedWords(rfpFormat(db, i.rfp_id).format) : r.message };
+      return r.changed ? { ok: r.ok, message: changedWords(rfpFormat(db, i.rfp_id).format), batch: principal.correlation_id } : { ok: r.ok, message: r.message };
     },
+  }),
+
+  /** A format change taken back from its toast on Draft › Proposal: the format before it stands again, Signet's included. */
+  set_document_format_undo: defineAction({
+    name: "set_document_format_undo",
+    title: "Undo a format change",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id: z.string().min(1), batch: z.string().min(1) }),
+    refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
+    run: (i, { db, principal }): { ok: boolean; message: string } => undoFormatSet(db, principal, i),
   }),
 };

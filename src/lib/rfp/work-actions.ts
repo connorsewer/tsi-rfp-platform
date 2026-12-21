@@ -13,9 +13,10 @@ import { CLOSE_REASONS, closeRfp, crmRecordGone, duplicateCandidates, closedFrom
 import { createRfpRow, newRfpProblem, sameRfp } from "./create";
 import { entityForLine } from "./entity";
 import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
+import { undoDetailsSave } from "./details-undo";
 import { label } from "./labels";
 import { isClosed, isDone } from "./lifecycle";
-import { assignRfpOwners, ownersAfter } from "./owner";
+import { assignRfpOwners, ownersAfter, writerRefusal } from "./owner";
 import { planNextStep, setNextStep } from "./next-step";
 import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } from "./past-deadline-choices";
 import { pastDeadline, settlePastDeadline } from "./past-deadline";
@@ -50,6 +51,8 @@ function ownerPreview(db: Db, i: { rfp_id: string; owner_id?: string | null; lea
   const c = { owner: i.owner_id?.trim() ?? "", lead: i.lead_id?.trim() ?? "", writer: i.writer_id?.trim() ?? "" };
   if (!c.owner && !c.lead && !c.writer) return nope("Name an owner, a lead or a writer.");
   for (const id of [c.owner, c.lead, c.writer]) if (id && id !== "none" && personName(db, id) === "someone not on People") return refusal("person_missing");
+  const notWriter = c.writer !== rfp.proposal_writer_ids[0] ? writerRefusal(db, c.writer) : null;
+  if (notWriter) return refuse("not_allowed", notWriter);
   const after = ownersAfter(rfp, c);
   const parts = [
     after.opportunity_owner_id !== rfp.opportunity_owner_id && (after.opportunity_owner_id ? `make ${personName(db, after.opportunity_owner_id)} the owner` : "clear the owner"),
@@ -268,7 +271,7 @@ export const WORK_ACTIONS = {
     input: DetailsInput,
     refresh: everywhere,
     preview: (i, { db }) => detailsPreview(db, i),
-    run: (i, { db, principal }): Said | ActionRefusal => {
+    run: (i, { db, principal }): (Said & { undo_id?: string }) | ActionRefusal => {
       const rfp = rfpRow(db, i.rfp_id);
       if (!rfp) return refusal("act_rfp_missing");
       const input = detailsOver(rfp, i);
@@ -278,8 +281,23 @@ export const WORK_ACTIONS = {
         if (plan.ok && !Object.keys(plan.after).length) return nope(`${rfp.rfp_name}'s details already say that. Nothing was changed.`);
       }
       const r = updateRfpDetails(db, { ...input, actor_id: principal.actor_id });
-      return { ok: r.ok, message: r.message };
+      // D-583: a press gets the save's event for its toast's Undo. Ask and an agent keep the result they had; Undo this turn covers them.
+      const undo_id = principal.via === "button" && r.ok ? r.event_id : undefined;
+      return { ok: r.ok, message: r.message, ...(undo_id ? { undo_id } : {}) };
     },
+  }),
+
+  /** D-583. A details save taken back from its toast on the page (the Cover's type on Draft › Proposal). */
+  rfp_save_details_undo: defineAction({
+    name: "rfp_save_details_undo",
+    title: "Undo a change to an RFP's details",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, undo_id: z.string().min(1) }),
+    refresh: everywhere,
+    run: (i, { db, principal }): Said => undoDetailsSave(db, principal, { rfp_id: i.rfp_id, event_id: i.undo_id }),
   }),
 
   /**

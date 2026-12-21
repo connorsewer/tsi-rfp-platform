@@ -65,6 +65,17 @@ describe("Sent before (D-378)", () => {
     expect(sentBefore(db, { now: NOW }).get(item)).toMatchObject({ bids: 2, last: "2026-10-20" });
   });
 
+  it("D-613: an approved version replaced by a newer draft does not count", () => {
+    const db = openDb(":memory:");
+    const item = entry(db, "redrafted");
+    shipped(db, item, "Denver", "2026-03-01");
+    sentRfp(db, item, "2026-10-20", LICENSES);
+    expect(sentBefore(db, { now: NOW }).has(item)).toBe(true);
+    const v1 = db.select().from(S.response_items).get()!;
+    db.insert(S.response_items).values({ rfp_id: v1.rfp_id, requirement_id: v1.requirement_id, version: 2, response_text: "Different words.", status: "drafted", source_content_item_ids: [item] }).run();
+    expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);
+  });
+
   it("never counts a practice RFP, nor a bid on the day a person changed the words", () => {
     const db = openDb(":memory:");
     const item = entry(db, "practice");

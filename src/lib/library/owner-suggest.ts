@@ -174,10 +174,24 @@ export interface OwnerSuggestions {
   uncovered: Record<string, number>;
 }
 
-export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
+/** One unowned entry the map matched, with the expert and how the match was made (D-510 downloads read these). */
+export interface SuggestedOwnerRow {
+  id: string;
+  title: string;
+  trust_status: string;
+  person_id: string;
+  name: string;
+  department: string | null;
+  backup: string | null;
+  subject: string;
+  /** How the match was made, in words: the subject area, the topic, or the RFP the person answered or approved it on. */
+  how: string;
+}
+
+/** Every unowned entry in one pass: the ones the map matches, the topics nobody covers, and the entries with no topic yet. */
+export function suggestedOwnerRows(db: Db, now = new Date()): { entries: SuggestedOwnerRow[]; uncovered: Record<string, number>; no_topic: number } {
   const suggest = suggester(db, now);
-  const byPerson = new Map<string, SuggestedOwnerGroup>();
-  const out: OwnerSuggestions = { groups: [], suggested: 0, no_topic: 0, uncovered: {} };
+  const out = { entries: [] as SuggestedOwnerRow[], uncovered: {} as Record<string, number>, no_topic: 0 };
   for (const item of unowned(db)) {
     if (!item.domains.length && !item.subject) {
       out.no_topic++;
@@ -188,16 +202,25 @@ export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
       for (const d of item.domains) out.uncovered[d] = (out.uncovered[d] ?? 0) + 1;
       continue;
     }
-    out.suggested++;
-    const g = byPerson.get(s.person_id) ?? { person_id: s.person_id, name: s.name, department: s.department, backups: [], subjects: [], count: 0, examples: [] };
-    g.count++;
-    if (s.backup && !g.backups.includes(s.backup)) g.backups.push(s.backup);
-    if (!g.subjects.includes(s.subject)) g.subjects.push(s.subject);
-    if (g.examples.length < 3) g.examples.push({ title: item.title, trust_status: item.trust_status });
-    byPerson.set(s.person_id, g);
+    const how = s.basis === "rfp" && s.rfp ? `${s.rfp.how === "answered" ? "Answered it" : "Approved it"} on ${s.rfp.name}` : s.basis === "subject" ? "Subject area" : "Topic";
+    out.entries.push({ id: item.id, title: item.title, trust_status: item.trust_status, person_id: s.person_id, name: s.name, department: s.department, backup: s.backup, subject: s.subject, how });
   }
-  out.groups = [...byPerson.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   return out;
+}
+
+export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
+  const { entries, uncovered, no_topic } = suggestedOwnerRows(db, now);
+  const byPerson = new Map<string, SuggestedOwnerGroup>();
+  for (const e of entries) {
+    const g = byPerson.get(e.person_id) ?? { person_id: e.person_id, name: e.name, department: e.department, backups: [], subjects: [], count: 0, examples: [] };
+    g.count++;
+    if (e.backup && !g.backups.includes(e.backup)) g.backups.push(e.backup);
+    if (!g.subjects.includes(e.subject)) g.subjects.push(e.subject);
+    if (g.examples.length < 3) g.examples.push({ title: e.title, trust_status: e.trust_status });
+    byPerson.set(e.person_id, g);
+  }
+  const groups = [...byPerson.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return { groups, suggested: entries.length, no_topic, uncovered };
 }
 
 export interface SuggestedEntry {

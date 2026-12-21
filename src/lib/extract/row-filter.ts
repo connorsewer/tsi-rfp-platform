@@ -30,6 +30,8 @@ export const isGate = (r: Pick<RequirementView, "gate">) => listedGate(r.gate?.d
 /** The Writer and File filters' value for the rows with none. */
 export const NO_OWNER = "none";
 export const NO_FILE = "none";
+/** The File menus' name for rows that came from no one file: added by hand, or citing several (`row-file.ts`). */
+export const NO_FILE_WORDS = "Added by hand";
 
 /** D-509: an expert as a filter value: "person:<id>", "department:<id>" or "none". */
 export const expertValue = (e: QuestionExpert | null): string => (!e ? "" : e.kind === "none" ? "none" : `${e.kind}:${e.id}`);

@@ -13,13 +13,14 @@ import { appendixLines } from "@/lib/exhibits/separate-files";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
-import { personMatcher } from "@/lib/rfp/zoho-import";
+import { matchRoster, personMatcher } from "@/lib/rfp/zoho-import";
 import { readInstant, zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { normalizeText, textForMode, type FieldTag } from "../word-tags";
 import { formatDocx } from "../format/apply";
 import { documentFormat } from "@/lib/response/format";
-import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
+import { solicitationWord } from "@/lib/rfp/rfx-type";
+import { fillProposal, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
@@ -220,7 +221,7 @@ export function tsiContact(db: Db, rfp: Pick<Rfp, "rfp_id" | "rfp_lead_id">): Co
   const of = (p: { name: string; title: string | null; email: string | null; phone: string | null }): Contact => ({ name: p.name, title: p.title ?? "", email: p.email ?? "", phone: p.phone ?? "" });
   const owner = crmDealOwner(db, rfp.rfp_id);
   if (owner) {
-    const roster = db.select({ person_id: people.person_id, name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).all();
+    const roster = matchRoster(db);
     const id = personMatcher(roster)(owner);
     const p = id ? roster.find((r) => r.person_id === id) : undefined;
     return p ? of(p) : { name: owner, title: "", email: "", phone: "" };

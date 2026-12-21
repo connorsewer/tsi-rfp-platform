@@ -42,7 +42,7 @@ function setup() {
   const qB2 = row("question", "Payments and records", { source_label: "B.2.3", question_print: false });
   const tabC = row("heading", "Tab C: Forms", { source_label: "C" });
   const qForm = row("question", "Sign the bid affidavit.", { source_label: "C.1" });
-  const qSheet = row("question", "Fill in the price sheet.", { source_label: "C.2" });
+  const qSheet = row("question", "Fill in the price sheet.", { source_label: "C.2", answer_slot: { sheet: "Price", cell: "B2" } });
   const tabD = row("heading", "Tab D: Other", { source_label: "D" });
   const qD = row("question", "Anything else?", { source_label: "D.1" });
   setDestination(db, NIKKI, { rfp_id, requirement_id: qForm.requirement_id, destination: "buyer_form" });
@@ -169,6 +169,33 @@ describe("changing the outline (D-573)", () => {
     applyOutlineOps(s.db, NIKKI, { rfp_id: s.rfp_id, ops: [{ op: "set", item: { id: rowIds.section(s.tabD.requirement_id) }, words: "D Last words" }] });
     expect(REVERSERS["outline.changed"]!(s.db, first, { principal: NIKKI, undoes_turn: "turn-1" })).toMatchObject({ ok: false });
     expect(outline(s.db, s.rfp_id).deliverables[0].items.find((i) => i.id === rowIds.section(s.tabD.requirement_id))!.words).toBe("D Last words");
+  });
+
+  it("keeps a removal when the question has another answer since, so the answer never prints twice (D-613)", () => {
+    const s = setup();
+    const tabD = { id: rowIds.section(s.tabD.requirement_id) };
+    applyOutlineOps(s.db, SIGNET, { rfp_id: s.rfp_id, ops: [{ op: "set", item: tabD, words: "D Other" }] });
+    applyOutlineOps(s.db, SIGNET, { rfp_id: s.rfp_id, ops: [{ op: "remove", item: { id: rowIds.answer(s.qD.requirement_id) } }] });
+    const removal = lastEvent(s.db);
+    const again = applyOutlineOps(s.db, SIGNET, {
+      rfp_id: s.rfp_id,
+      ops: [{ op: "add", key: "again", deliverable: { id: rowIds.deliverable(s.rfp_id) }, parent: { id: rowIds.section(s.tabA.requirement_id) }, position: 0, kind: "answer", words: "Anything else?", requirement_id: s.qD.requirement_id }],
+    });
+    expect(again.ok).toBe(true);
+    expect(REVERSERS["outline.changed"]!(s.db, removal, { principal: SIGNET, undoes_turn: "turn-1" })).toMatchObject({ ok: false });
+    expect(shape(proposalBody(s.db, s.rfp_id, "latest")).filter((l) => l === "Q D.1")).toHaveLength(1);
+  });
+
+  it("keeps a removal when an item took its place since, so no two items share a place (D-613)", () => {
+    const s = setup();
+    const tabD = { id: rowIds.section(s.tabD.requirement_id) };
+    applyOutlineOps(s.db, SIGNET, { rfp_id: s.rfp_id, ops: [{ op: "set", item: tabD, words: "D Other" }] });
+    applyOutlineOps(s.db, SIGNET, { rfp_id: s.rfp_id, ops: [{ op: "remove", item: { id: rowIds.answer(s.qD.requirement_id) } }] });
+    const removal = lastEvent(s.db);
+    applyOutlineOps(s.db, SIGNET, { rfp_id: s.rfp_id, ops: [{ op: "add", key: "note", deliverable: { id: rowIds.deliverable(s.rfp_id) }, parent: tabD, position: 0, kind: "section", words: "A note" }] });
+    expect(REVERSERS["outline.changed"]!(s.db, removal, { principal: SIGNET, undoes_turn: "turn-1" })).toMatchObject({ ok: false });
+    const under = outline(s.db, s.rfp_id).deliverables[0].items.filter((i) => i.parent_id === tabD.id);
+    expect(new Set(under.map((i) => i.position)).size).toBe(under.length);
   });
 
   it("refuses a step that breaks the outline, and changes nothing", () => {

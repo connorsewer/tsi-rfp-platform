@@ -193,7 +193,7 @@ describe("drafting a DebtNext bid", () => {
   });
 
   it("tells the drafter to answer as the bidder only on a branded bid", () => {
-    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null };
+    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null, drafting_rule: [] };
     const branded = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, bidder: "DebtNext", branded_bidder: true });
     const tsi = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, bidder: "TSI (Transworld Systems Inc.)" });
     expect(branded.system).toContain("every one of the bidder's customers gets it");
@@ -202,7 +202,7 @@ describe("drafting a DebtNext bid", () => {
   });
 
   it("asks for the buyer's name only where the client would repeat, and only on an RFP (D-219)", () => {
-    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null };
+    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null, drafting_rule: [] };
     const short = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "Florida Atlantic University", short_name: "FAU" } });
     const full = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "Florida Atlantic University" } });
     const library = contentRetrievalAndResponseDraftTask.buildPrompt(base);
@@ -214,7 +214,7 @@ describe("drafting a DebtNext bid", () => {
   });
 
   it("tells the drafter the solicitation's name, the relationship and the line of business only when the RFP has them (D-247)", () => {
-    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null };
+    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null, drafting_rule: [] };
     const known = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "FAU", solicitation: "Invitation to Negotiate (ITN)", relationship: "existing_client", segment: "healthcare revenue cycle management" } });
     const fresh = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "FAU", relationship: "new_client" } });
     const bare = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "FAU" } });

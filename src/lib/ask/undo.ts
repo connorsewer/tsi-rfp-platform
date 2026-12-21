@@ -16,6 +16,7 @@ import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { ask_turns, proposed_changes, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
+import { rowNamers } from "@/lib/extract/row-name";
 
 /**
  * Undo this turn. Ask runs an act itself only when this can reverse it
@@ -158,7 +159,8 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
   return chargeTo(chargeOf(by), () =>
     db.transaction((tx): Undone => {
       const t = txDb(tx);
-      const { reversed, kept, stop, older, refresh: pages } = reverseChanges(tx, openChanges(t, principal.actor_id, turn_id).values(), { principal: by, undoes_turn: turn_id }, { what: (events) => whatOfChange(events, (id) => answerName(t, id)) });
+      const named = rowNamers(t);
+      const { reversed, kept, stop, older, refresh: pages } = reverseChanges(tx, openChanges(t, principal.actor_id, turn_id).values(), { principal: by, undoes_turn: turn_id }, { what: (events) => whatOfChange(events, (id) => answerName(t, id, named)) });
       const refresh = new Set(pages);
 
       // Acts pressed on the turn's cards that can't be undone stay, and say so; they don't stop Undo.

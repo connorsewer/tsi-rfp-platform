@@ -1,4 +1,3 @@
-import type { Reverser } from "@/lib/actions/reverse";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
@@ -8,6 +7,8 @@ import { CHECKED_REVERSERS } from "@/lib/extract/checked";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { FORMAT_REVERSERS } from "@/lib/response/format";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
+import { FACT_SECTION_REVERSERS } from "@/lib/facts/sections";
+import { COMPANY_VALUE_REVERSERS } from "@/lib/facts/company-value";
 import { FACT_DELETE_REVERSERS } from "@/lib/facts/delete";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
@@ -20,9 +21,13 @@ import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { EXPERT_DOCUMENT_REVERSERS } from "@/lib/review/expert-document-view";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
+import { SENT_BID_REVERSERS } from "@/lib/library/sent-bids";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
+import { INBOX_REVERSERS, unaddFromRfps } from "@/lib/library/inbox-undo";
+import { unaddDocument } from "@/lib/library/document-undo";
+import { firstTaking, type Reverser } from "@/lib/actions/reverse";
 import { RECEIPT_REVERSERS } from "@/lib/export/receipt-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
@@ -41,6 +46,7 @@ import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
 import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/withdrawn-questions";
 import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
+import { WRITER_WORD_REVERSERS } from "@/lib/write/writer-word-actions";
 
 /**
  * The reversers, by the event each takes back: one registry, so every way back that reverses
@@ -51,6 +57,7 @@ import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
 /** Every event Undo this turn can reverse, by type: what the acts with `undo: "reversed"` write. */
 export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
+  ...WRITER_WORD_REVERSERS,
   ...REQUIREMENT_REVERSERS,
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,
@@ -67,13 +74,21 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PROPOSAL_REVERSERS,
   ...FORMAT_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...FACT_SECTION_REVERSERS,
+  // D-547: a fact's own value for one TSI company, set or taken back.
+  ...COMPANY_VALUE_REVERSERS,
   ...FACT_DELETE_REVERSERS,
   ...REVIEW_REVERSERS,
   ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
+  ...SENT_BID_REVERSERS,
   "rfp.details_edited": reverseDetailsEdited,
   "rfp.next_step_set": reverseNextStep,
   ...LIBRARY_REVERSERS,
+  // D-566: a From RFPs decision, a rejection or an add (an update is a Save above).
+  ...INBOX_REVERSERS,
+  // An entry's add, from From RFPs (D-566) or Add a document (D-639).
+  "content.created": firstTaking(unaddFromRfps, unaddDocument),
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,

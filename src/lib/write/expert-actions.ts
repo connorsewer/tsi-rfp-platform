@@ -10,6 +10,7 @@ import { closedRefusal } from "@/lib/draft/draft";
 import { count } from "@/lib/format/count";
 import { expertState, setExpert, type ExpertState } from "./expert-undo";
 import { OWNABLE_KINDS } from "./ownable";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * D-509. A row's expert, as a person chooses it on Triage: a person, a department, or no expert (the RFP's writer
@@ -55,7 +56,6 @@ function targetWords(db: Db, i: Input): { words: string } | { refusal: string } 
   return { words: "no expert" };
 }
 
-const label = (r: { source_label: string | null; ordinal: number }) => r.source_label ?? `#${r.ordinal + 1}`;
 
 export const EXPERT_ACTIONS = {
   requirement_expert_set: defineAction({
@@ -75,8 +75,8 @@ export const EXPERT_ACTIONS = {
       if ("refusal" in to) return refuse("invalid_input", to.refusal);
       const target = targetOf(i);
       const changing = rows.filter((r) => expertState(r) !== target);
-      if (!changing.length) return refuse("invalid_input", rows.length === 1 ? `${label(rows[0])} already has ${to.words}.` : "Those rows already have that expert.");
-      const what = changing.length === 1 ? label(changing[0]) : count(changing.length, "requirement");
+      if (!changing.length) return refuse("invalid_input", rows.length === 1 ? `${rowName(db, rows[0].requirement_id)} already has ${to.words}.` : "Those rows already have that expert.");
+      const what = changing.length === 1 ? rowName(db, changing[0].requirement_id) : count(changing.length, "requirement");
       return {
         says: target === "none" ? `Say ${what} needs no expert; the writer drafts it` : `Make ${to.words} the expert for ${what}`,
         shows: { expert: to.words, requirements: changing.length, already: rows.length - changing.length },

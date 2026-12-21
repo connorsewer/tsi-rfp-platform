@@ -18,6 +18,8 @@ import { sha256Hex } from "@/lib/text/hash";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { once } from "./calls";
 import { ACT_PAGE, fillRoute } from "./act-page";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type PersonForm, type PersonKind, type PersonOffer, type PersonOption, type Who } from "./define";
 import { appendEvent } from "./events";
 import { rfpPageTaking } from "./page-acts";
@@ -26,6 +28,8 @@ import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
+import { bidHref } from "@/lib/library/inbox-bids";
+import { addedBidKey } from "@/lib/library/proposal-upload";
 import { MESSAGE, resolveSource, sameQuote, theirWords, type SourceQuote } from "./wording";
 
 /**
@@ -650,7 +654,7 @@ function reopen(db: Db, card_id: string) {
  * refresh the whole RFP), so each act Ask puts on a card names its page here, and `acts.test.ts`
  * holds every one to a page with a view. Any other act lands on its first refresh path.
  */
-const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
+const LANDS_ON: Record<string, (rfp_id: string | null, input: Record<string, unknown> | null) => string | null> = {
   plan_draw: (r) => r && `/rfps/${r}/plan`,
   plan_sort_forms: (r) => r && `/rfps/${r}/plan`,
   plan_move_form: (r) => r && `/rfps/${r}/plan`,
@@ -676,8 +680,13 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
   matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
+  // D-593 PR C: a suggested mark shows under its mark on the Draft row; nothing is marked.
+  sheet_mark_suggest: (r) => r && `/rfps/${r}/drafting`,
+  sheet_marks_suggest: (r) => r && `/rfps/${r}/drafting`,
   take_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
   put_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
+  redraft_untouched_answers: (r) => r && `/rfps/${r}/drafting`,
+  undo_redraft: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
   requirement_unlink_same: (r) => r && `/rfps/${r}/drafting`,
@@ -689,7 +698,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   gates_export: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
   library_add_document: () => "/content",
-  library_add_proposal: () => "/content/inbox",
+  library_add_proposal: (_, i) => (typeof i?.buyer === "string" && typeof i?.sent_on === "string" && i.sent_on.trim() ? bidHref(`bid:${addedBidKey(i.buyer, i.sent_on.trim())}`, false) : "/content/inbox"),
   package_add_files: (r) => r && `/rfps/${r}/package`,
   library_upload_copy: () => "/content",
   rfp_upload_edited_copy: (r) => r && `/rfps/${r}/export`,
@@ -755,7 +764,6 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   library_replace_apply: () => "/content",
   library_cleanup_run: () => "/content",
   library_compare_edits: () => "/content/inbox",
-  library_inbox_decide: () => "/content/inbox",
   library_carry_confirm: () => "/content/inbox",
   library_carry_undo: () => "/content/inbox",
   library_view_save: () => "/content",
@@ -781,8 +789,12 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
  * names the page the act is taken on, or the RFP page whose button takes it (`rfpPageTaking`).
  */
 export function landsOnPath(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
+  return shownHref(landsOn(def, input, rfp_id), teamFeaturesOn());
+}
+
+function landsOn(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
   const own = LANDS_ON[def.name];
-  if (own) return own(rfp_id);
+  if (own) return own(rfp_id, input);
   const taken = (page: string | null | undefined) => (page ? fillRoute(page, { ...(input ?? {}), rfp_id }) : null);
   const page = confirmable(def) ? taken(ACT_PAGE[def.name]) : null;
   if (page) return page;

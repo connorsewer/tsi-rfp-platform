@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { beforeApprove } from "./before-approve";
-import { APPROVALS, APPROVE_OVER_FLAGS, CONDITIONS_PREFIX, entryChoiceSpec, isEntryChoice, type TrustStatus } from "./trust-decision";
+import { NO_REASON } from "@/lib/domain/reasons";
+import { APPROVALS, CONDITIONS_PREFIX, entryChoiceSpec, isEntryChoice, type TrustStatus } from "./trust-decision";
 
 export interface TrustDecisionInput {
   content_item_id: string;
@@ -19,7 +20,7 @@ export type TrustDecisionResult =
 
 /**
  * Checks the form, then records the act through `promoteContentItem` (ledger row, status,
- * event in one transaction). Refusals write nothing and say what's missing.
+ * event in one transaction). A reason is never required (D-545, D-632): a blank one asked for records "No reason given."
  */
 export function recordTrustDecisionCore(db: Db, input: TrustDecisionInput): TrustDecisionResult {
   const actor = input.actor_id?.trim() ?? "";
@@ -28,17 +29,12 @@ export function recordTrustDecisionCore(db: Db, input: TrustDecisionInput): Trus
   const spec = entryChoiceSpec(input.choice);
   const note = input.note?.trim() ?? "";
   const conditions = input.conditions?.trim() ?? "";
-  if (spec.needs === "note" && !note) return { ok: false, message: `${spec.label} needs a note. ${spec.hint}` };
   if (spec.needs === "conditions" && !conditions) return { ok: false, message: "Approve with conditions needs the conditions." };
 
   const exists = db.select({ id: content_items.content_item_id }).from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!exists) return { ok: false, message: "No library item with this id." };
-  // Approving over a blocked claim or a contradicted figure is allowed, with a reason.
-  if (APPROVALS.has(input.choice) && !note && beforeApprove(db, input.content_item_id)?.blocking) {
-    return { ok: false, message: APPROVE_OVER_FLAGS };
-  }
-
-  const parts = [note, spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
+  const asked = spec.needs === "note" || (APPROVALS.has(input.choice) && !note && !!beforeApprove(db, input.content_item_id)?.blocking);
+  const parts = [note || (asked ? NO_REASON : ""), spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
   try {
     const ledger = promoteContentItem(db, {
       content_item_id: input.content_item_id,

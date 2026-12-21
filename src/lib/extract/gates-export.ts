@@ -29,9 +29,9 @@ const FORMAT_WORDS: Record<ExportFormat, string> = { xlsx: "Excel", docx: "Word"
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
 export function exportGates(db: Db, rfp_id: string, rows: RequirementView[] = requirementsView(db, rfp_id).rows): ExportGate[] {
   // D-407: a buyer's table in the row goes out as its rows' words, one line each, never as stored "| … |" lines.
-  // D-578: a department a person chose as the row's Expert decides the gate's group, by its key.
+  // D-584: the group a person chose for the gate, else Signet's suggestion (a department chosen as the row's Expert, by its key, else the category's).
   const keys = new Map(db.select({ id: departments.department_id, key: departments.key }).from(departments).all().map((d) => [d.id, d.key] as const));
-  return gatesOf(rows, (id) => keys.get(id)).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
+  return gatesOf(rows, (id) => keys.get(id), departmentWords(db)).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
 }
 
 interface Built {
@@ -90,7 +90,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
   const gates = sent ? exportGates(db, rfp_id).filter((g) => sent.ids.has(g.id)) : pickGates(exportGates(db, rfp_id), choice);
   const rfpName = rfpShortName(rfp);
   const words = departmentWords(db);
-  const groupName = (g: ExportGate) => sent?.name ?? words[g.group];
+  const groupName = (g: ExportGate) => sent?.name ?? g.group_words;
   const named = sent?.name ?? (choice.group ? words[choice.group] : null);
   const title = `${rfpName} · ${named ? `${named} gates` : "Gates"}`;
   const day = dayName(dayInZone(new Date(), teamZone()));
@@ -111,7 +111,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     const ws = wb.addWorksheet("Gates", { views: [{ state: "frozen", ySplit: 1 }] });
     ws.columns = [
       { header: "Category", width: 16 },
-      { header: "Group", width: 13 },
+      { header: "Department", width: 16 },
       { header: "Assigned to", width: 18 },
       { header: "RFP reference", width: 14 },
       { header: "File and page", width: 30 },
@@ -135,7 +135,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     ws.eachRow((row) => row.eachCell((c) => (c.alignment = { wrapText: true, vertical: "top" })));
     const about = wb.addWorksheet("About this file");
     about.getColumn(1).width = 110;
-    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Category column is the category chosen on each gate's row. The Group column is the department on People that answers it: the row's expert when one is chosen, else the department its category suggests.";
+    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Department column is the department that answers each gate, as chosen in Signet. \"(suggested)\" means nobody chose one yet, so it shows the department Signet suggests. The Category column is the category of each gate's row.";
     for (const line of [title, from, `${what(choice, gates.length, words, sent?.name)}.`, ASK, SAME, groupLine, "Please send the file back to the person who sent it. That person records the answers in Signet."])
       about.addRow([cellSafe(line)]);
     return { name: `${base}.xlsx`, count: gates.length, ids: gates.map((g) => g.id), buffer: Buffer.from(await wb.xlsx.writeBuffer()) };

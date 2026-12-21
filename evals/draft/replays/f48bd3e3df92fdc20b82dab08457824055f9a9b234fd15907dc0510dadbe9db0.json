@@ -1,0 +1,62 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "f48bd3e3df92fdc20b82dab08457824055f9a9b234fd15907dc0510dadbe9db0",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:08:49.289Z",
+  "cost_usd": 0.0149332,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will locate and collect on accounts referred by SGI, treat all outstanding accounts equally unless SGI specifies otherwise, and apply a debt recovery process tailored to the assigned debt. TSI Canada develops and implements individual client work plans and collection processes based on each client's requirements and portfolio makeup. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI will use that approach for SGI's accounts, including any different treatment SGI specifies. TSI accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6] TSI will make these payment options available during recovery of SGI's referred accounts. The performance level for SGI's assigned debt is [To confirm: performance level for SGI's assigned debt], and the expected recovery rate is [To confirm: expected recovery rate for SGI's assigned debt].",
+      "claims": [
+        {
+          "claim_text": "TSI will locate and collect on accounts referred by SGI, treat all outstanding accounts equally unless SGI specifies otherwise, and apply a debt recovery process tailored to the assigned debt.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada develops and implements individual client work plans and collection processes based on each client's requirements and portfolio makeup.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use that approach for SGI's accounts, including any different treatment SGI specifies.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will make these payment options available during recovery of SGI's referred accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.82,
+        "requirement_coverage": 0.72,
+        "freshness": 0.5,
+        "promise_risk": 0.28,
+        "overall": 0.66
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm SGI-specific performance level and expected recovery rate before submission."
+      ],
+      "open_questions": [
+        "What types of debt will SGI assign, and what performance level applies to them?",
+        "What expected recovery rate should TSI state for SGI's assigned debt?",
+        "What is the remainder of the requirement after the truncated words “Describe ho”?"
+      ]
+    },
+    "failure": null
+  }
+}

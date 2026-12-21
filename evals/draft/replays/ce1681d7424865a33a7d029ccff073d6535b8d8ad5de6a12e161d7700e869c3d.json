@@ -1,0 +1,64 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "ce1681d7424865a33a7d029ccff073d6535b8d8ad5de6a12e161d7700e869c3d",
+  "provider": "openai",
+  "recorded_at": "2026-12-04T01:14:48.494Z",
+  "cost_usd": 0.015984199999999997,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will provide support to customers contacted for debt recovery and will identify the available channels, hours, response times, access to a live representative and languages. TSI Canada limits access to customer information to associates who need it and maintains privacy procedures throughout the debt collection process. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI uses work-at-home associates to continue customer contact during emergencies affecting physical call centers. [feb55e0f-986f-4ab2-b50c-192a7f5d1058] For Saskatchewan Government Insurance customers, TSI will provide support through [To confirm: available channels, including whether toll-free telephone, email and chat are offered], during [To confirm: support hours], with [To confirm: support response times]. Customers will have [To confirm: access to a live representative], and support will be available in [To confirm: languages available].",
+      "claims": [
+        {
+          "claim_text": "TSI will provide support to customers contacted for debt recovery and will identify the available channels, hours, response times, access to a live representative and languages.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need it and maintains privacy procedures throughout the debt collection process.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI uses work-at-home associates to continue customer contact during emergencies affecting physical call centers.",
+          "source_ids": [
+            "feb55e0f-986f-4ab2-b50c-192a7f5d1058"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For Saskatchewan Government Insurance customers, TSI will provide support through [To confirm: available channels, including whether toll-free telephone, email and chat are offered], during [To confirm: support hours], with [To confirm: support response times].",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "Customers will have [To confirm: access to a live representative], and support will be available in [To confirm: languages available].",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.35,
+        "requirement_coverage": 0.4,
+        "freshness": 0.3,
+        "promise_risk": 0.3,
+        "overall": 0.3
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Customer support operations"
+      ],
+      "open_questions": [
+        "Confirm available support channels, including whether toll-free telephone, email and chat are offered.",
+        "Confirm support hours.",
+        "Confirm support response times.",
+        "Confirm whether customers can reach a live representative.",
+        "Confirm languages available for customer support."
+      ]
+    },
+    "failure": null
+  }
+}

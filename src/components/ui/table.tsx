@@ -87,7 +87,8 @@ const STACKED = {
   end: "max-sm:col-start-3 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:-mt-1.5! max-sm:-mr-2! max-sm:pl-2!",
   drop: "max-sm:hidden",
   // A full-width row (a group heading, an opened note, the empty line) keeps the phone's whole width, not a shrunk table's.
-  full: "max-sm:block max-sm:w-full",
+  // A full row (a note, a set's heading) takes the height its words need on a phone: a fixed row height clipped a wrapped line.
+  full: "max-sm:block max-sm:h-auto max-sm:w-full",
 } as const
 
 export type TableStack = "lead" | "body" | "meta" | "pick" | "end"
@@ -434,18 +435,28 @@ function TableGroupRow({
   className,
   colSpan,
   children,
-}: {
-  className?: string
+  ...props
+}: Omit<React.ComponentProps<"tr">, "children"> & {
   colSpan: number
   children: React.ReactNode
 }) {
   const shown = React.useContext(ColumnsShown)
   const stacked = React.useContext(Stacked)
   return (
-    <tr data-slot="table-group-row" className={cn(stacked && STACKED.full)}>
+    <tr data-slot="table-group-row" {...props} className={cn(stacked && STACKED.full)}>
       <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", stacked && STACKED.full, className)}>
         {children}
       </th>
+    </tr>
+  )
+}
+
+/** An empty row of a set height that stands for rows not drawn. */
+function TableGapRow({ height, colSpan }: { height: number; colSpan: number }) {
+  const shown = React.useContext(ColumnsShown)
+  return (
+    <tr aria-hidden data-slot="table-gap-row">
+      <td colSpan={shown ?? colSpan} style={{ height }} className="p-0" />
     </tr>
   )
 }
@@ -529,6 +540,7 @@ export {
   TableCell,
   TableEmpty,
   TableFullRow,
+  TableGapRow,
   TableGroupRow,
   TableCaption,
   TableNorm,

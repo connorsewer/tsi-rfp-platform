@@ -71,7 +71,7 @@ No change anyone sees, except that closed RFPs refuse writes in every area conve
 
 1. `src/lib/actions/principal.ts`:
    - `Principal` holds `person_id`, `actor_id` (what events record), `role`, `via`, `correlation_id` and an optional `turn_id`. A writer lens is added only when an action needs one.
-   - `principalForJob(db, job)` never calls `currentMe()`, because a job has no request. It reads `actor_id` from the job's payload, where `chain/steps.ts` already puts it, then re-reads that person's account and role, and refuses a turned-off account. With sign-in off the person is the demo super admin, as on the page.
+   - (D-629: removed; `jobActor` reads who a job acts for.) `principalForJob(db, job)` never called `currentMe()`, because a job has no request. It reads `actor_id` from the job's payload, where `chain/steps.ts` already puts it, then re-reads that person's account and role, and refuses a turned-off account. With sign-in off the person is the demo super admin, as on the page.
 2. `src/lib/actions/define.ts`:
    - `defineAction({ name, title, class, who, rfp?, closedOk?, undo, input, refresh?, preview?, run })` returns an `ActionDef`. `who` names a rule, `writer` or `super_admin`, so the gate table can read it. `refresh` lists the pages the act changes; it defaults to the RFP's.
    - An input field the model may leave out also takes null (`.nullish()`), and its describe says what null means ("or null for the newest"). Ask's tools reach the Responses API with no `strict` flag, which then lists every field as required, so the model fills an optional field with a guess (`to: "none"`) unless null is allowed. `acts.test.ts` holds every definition to it.

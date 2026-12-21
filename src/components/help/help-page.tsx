@@ -117,7 +117,7 @@ export function HowDoI({ groups }: { groups: Array<{ name: string; topics: HelpT
       <label className="relative block max-w-xl">
         <span className="sr-only">Search the topics</span>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search, for example “late expert”" className={cn("pl-8", TOUCH)} />
+        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search, for example “export”" className={cn("pl-8", TOUCH)} />
       </label>
       {/* Always in the page, so the first count after typing is read out too. */}
       <p role="status" className={cn("text-meta text-muted-foreground", !query && "sr-only")}>

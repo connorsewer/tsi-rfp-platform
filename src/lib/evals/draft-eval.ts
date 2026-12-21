@@ -3,12 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
-import { openDb, type Db } from "@/lib/domain/db";
+import type { Db } from "@/lib/domain/db";
+import { inScratchDb } from "./scratch-db";
 import * as S from "@/lib/domain/schema";
 import { draftResponse } from "@/lib/draft/draft";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { runGovernance } from "@/lib/governance/run";
+import { subjectOfRfp } from "@/lib/facts/resolve";
 import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
@@ -83,8 +85,7 @@ export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
 }
 
 /** The UI fixture with the planted source and its question added. */
-function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
-  const db = openDb(":memory:");
+function seedDraftCase(db: Db, c: DraftCase): string {
   const ui = seedUiFixture(db);
   const rfp = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, ui.sgi_rfp_id)).get()!;
   const p = c.planted;
@@ -147,7 +148,7 @@ function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
     row(cv.requirement_id, at + 1, "question", cv.question, { question_print: false });
     cv.rows.forEach((x, i) => row(x.requirement_id, at + 2 + i, "instruction", x.text, { source_label: x.label }));
   }
-  return { db, rfp_id: rfp.rfp_id };
+  return rfp.rfp_id;
 }
 
 const NO_READ: JudgeResult = { adapter: "typesafe", calibrated: true, answers: [], usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: "draft-eval-no-read" };
@@ -205,8 +206,11 @@ export interface DraftCaseResult {
 
 type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string; part_headings: boolean; covered_sent: number };
 
-export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
-  const { db, rfp_id } = draftEvalDb(c);
+export function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
+  return inScratchDb((db) => draftCases(db, seedDraftCase(db, c), c, gatewayFor));
+}
+
+async function draftCases(db: Db, rfp_id: string, c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
   const seen = new Map<string, unknown>();
   const gateway = draftEvalGateway(gatewayFor(db), seen);
   const results: DraftCaseResult[] = [];
@@ -230,7 +234,7 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
     const claims = s.output.result.claims;
     const cited = claims.filter((cl) => cl.source_ids.length > 0);
     // The row the governance checks read (run.ts), so a fixture change never reads as a miss.
-    const blocked = certificationCheck(proseText(s.output.result.response_text), readCertificationSet(db)).some((f) => f.verdict === "blocked");
+    const blocked = certificationCheck(proseText(s.output.result.response_text), readCertificationSet(db, subjectOfRfp(db, rfp_id))).some((f) => f.verdict === "blocked");
     let uncaught = false;
     if (blocked) {
       const item = res.response_item;

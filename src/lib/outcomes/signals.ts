@@ -1,7 +1,6 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { latestLiveReceipt } from "@/lib/export/receipts";
+import { sentSources } from "@/lib/library/sent-answers";
 import type { Db } from "@/lib/domain/db";
-import { latestResponses } from "@/lib/domain/latest-version";
 import { answer_outcome_marks, outcome_records, response_items, workflow_events } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
@@ -61,20 +60,6 @@ export function countedOutcomes(db: Db): Map<string, CountedRow> {
   return counted;
 }
 
-/**
- * What went out on a bid, as the search prior counts it (gaps review small fix, D-098): the
- * versions the latest receipt names, else, for a receipt from before those were kept, the
- * approved answers. Client-safe, unlike write/last-time's fuller read.
- */
-function shippedSources(db: Db, rfp_id: string): Set<string> {
-  const receipt = latestLiveReceipt(db, rfp_id);
-  if (receipt?.shipped_response_item_ids.length) {
-    const rows = db.select({ sources: response_items.source_content_item_ids }).from(response_items).where(inArray(response_items.response_item_id, receipt.shipped_response_item_ids)).all();
-    return new Set(rows.flatMap((r) => r.sources));
-  }
-  return new Set([...latestResponses(db, rfp_id, { approvedOnly: true }).values()].flatMap((a) => a.source_content_item_ids));
-}
-
 export interface OutcomeSignal {
   /** RFPs TSI won whose shipped answers cited this item. */
   won: number;
@@ -98,7 +83,9 @@ export function outcomeSignals(db: Db): Map<string, OutcomeSignal> {
     signals.set(id, s);
   };
 
-  for (const [rfp_id, o] of countedOutcomes(db)) for (const id of shippedSources(db, rfp_id)) bump(id, o.final_outcome);
+  const counted = countedOutcomes(db);
+  const sources = sentSources(db, [...counted.keys()]);
+  for (const [rfp_id, o] of counted) for (const id of sources.get(rfp_id) ?? []) bump(id, o.final_outcome);
 
   // D-132: practice RFPs stay out; their marks never move real ranking. D-145: nor do a duplicate's.
   const marks = db.select().from(answer_outcome_marks).where(and(notPractice(answer_outcome_marks.rfp_id), notDuplicate(answer_outcome_marks.rfp_id))).orderBy(asc(answer_outcome_marks.marked_at)).all();

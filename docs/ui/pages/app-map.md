@@ -6,6 +6,14 @@ How a person moves through Signet, and which page owns each key fact and act. It
 
 This describes the app as it should be under rule 6 across pages. Where the cross-page review proposes moving something to a different stage or renaming a place, the map keeps today's home and the proposal is under [Open questions for Connor](#open-questions-for-connor) at the end.
 
+## While team features are off (D-619)
+
+The workspace switch `team_features` is off. This map and the charters still describe the full app; while the switch is off, read them with these changes (`src/lib/shell/team-features.ts`):
+
+- **Hidden pages.** Decision, Go/no-go summary, Buyer Q&A, Expert questions, Final QA, Debrief and Insights. Each one opens Draft › Document instead (Insights opens Today). A hidden page owns nothing while it is hidden, so no other page links to it or counts toward it.
+- **Bid steps kept.** Plan & assign and the Submit Checklist still open, because they hold steps of a bid (D-545). Where they sit on the stage bar is D-636.
+- **The stage bar** shows Triage, Draft and Submit (#1319). A stage left with no shown view goes.
+
 ## Facts and acts that appear everywhere
 
 | Fact or act | Owner | Everywhere else |
@@ -68,7 +76,7 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 17. **Plan & assign › Buyer Q&A** (D-251, moved from Review) owns the questions to ask the buyer and the questions deadline.
 18. **Review › Final QA** owns the last whole-response read and its sign-off.
 19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the mandatory-requirements list (x of y met, its Excel file). "Compliance matrix" names only Draft's D-298 table (D-332). While the deadline is behind an open RFP it also leads with "Did this go out?", the same form Today holds, since Overview, the stage bar and RFPs send that move here (cohesion pick D1, 10-26).
-20. **Submit › Export** (Submit's tabs run Export, Exhibits, Checklist) owns the buyer's Word and Excel files, the working copy and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
+20. **Submit › Export** (Submit's tabs run Export, Exhibits, Checklist) owns the files the buyer gets (the branded proposal, separate files, portal answers and the buyer's filled workbooks), the team's review copy and working copy (card "For the team", D-581) and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
 21. **Submit › Exhibits** (D-251) owns TSI's own attachments and forms, each tied to a requirement. The Requirements filter, Plan's card and the Submit checklist point to it.
 22. **Debrief** owns the outcome and the debrief marks. If no receipt is on the record it points to the Submit checklist.
 23. **Activity** owns the full event record, filters and AI runs. Overview shows five lines of it.

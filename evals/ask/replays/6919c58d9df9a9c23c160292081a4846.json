@@ -1,0 +1,77 @@
+{
+ "key": "6919c58d9df9a9c23c160292081a4846",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f5195a3dbc2fa9006b248e5e2f3087d19151c081da1a2b21",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f5195a3dbc2fa9006b248e5e2f3087d19151c081da1a2b21",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f5195a3dbc2fa9006b248e5e2f3087d19151c081da1a2b21",
+   "delta": "Your six-year return and $500 late-return commitment is already in a proposed change for #12. The answer has not changed. Review that proposal on **Proposed changes**, then press **Accept and resolve** if you want to use it. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f5195a3dbc2fa9006b248e5e2f3087d19151c081da1a2b21",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f5195a3dbc2fa9006b248e5e2f3087d19151c081da1a2b21",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28814,
+     "noCache": 3,
+     "cacheRead": 28610,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28814,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 201
+      },
+      "cached_tokens": 28610
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28891
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f5195a3dbc2fa9006b248e5cf65887d1a8b029d4eb5e7f11",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

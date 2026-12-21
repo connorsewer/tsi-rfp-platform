@@ -53,6 +53,18 @@ const rfpOf = (db: ReturnType<typeof openDb>, record: string) => db.select().fro
 describe("CRM write-back (D-139)", () => {
   beforeEach(() => resetCrmSyncState());
 
+  it("plans nothing for a CRM-only RFP where a person only named a writer: the sync keeps it, the write-back stays out (D-605)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    await runCrmSync(db, crm.adapter, "dana");
+    const rfp = rfpOf(db, "900002");
+    // The app's stage differs from the CRM's, so a write-back that counted this RFP would have a status to send.
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    recordEvent(db, { correlation_id: rfp.rfp_id, rfp_id: rfp.rfp_id, event_type: "rfp.owner_assigned", actor_id: "dana", related_object_type: "rfp_opportunity", related_object_id: rfp.rfp_id });
+    const rows = (await crm.adapter.readRfps()).rows;
+    expect(planCrmWriteBack(db, rows, { users: USERS, owned: true }).rows.filter((r) => r.record_id === "900002")).toEqual([]);
+  });
+
   it("maps every app stage to a CRM status, and leaves a cancelled bid's alone", () => {
     expect(crmStatusOf("decision_pending")).toBe("Determining Whether to Respond");
     expect(crmStatusOf("drafting")).toBe("In Progress - Analyst Assigned");

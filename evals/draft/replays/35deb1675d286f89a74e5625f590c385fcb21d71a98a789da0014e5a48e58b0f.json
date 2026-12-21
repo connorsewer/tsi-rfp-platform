@@ -1,0 +1,78 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.0.0",
+  "prompt_hash": "35deb1675d286f89a74e5625f590c385fcb21d71a98a789da0014e5a48e58b0f",
+  "provider": "openai",
+  "recorded_at": "2026-12-03T18:09:32.197Z",
+  "cost_usd": 0.0177532,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will respond promptly to customers’ verbal and written collection practice complaints, notify SGI, and coordinate the transfer of complaints and tickets between our teams. TSI retains debtor correspondence and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI will record each complaint, review the account and relevant correspondence, respond to the customer, and document the action taken and outcome. TSI develops individual client work plans and collection processes around each client’s requirements and portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] For SGI, TSI will use that approach to establish complaint escalation and notification steps, including when a complaint or ticket transfers between our teams and who owns the next action. TSI will provide SGI with the customer and account identifiers, date and channel of receipt, complaint details, actions taken, current status, assigned owner, customer response, and resolution. TSI Canada limits access to customer information to personnel who need it for their duties. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI will apply that control when sharing complaint information and transferring tickets with SGI.",
+      "claims": [
+        {
+          "claim_text": "TSI will respond promptly to customers’ verbal and written collection practice complaints, notify SGI, and coordinate the transfer of complaints and tickets between our teams.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will record each complaint, review the account and relevant correspondence, respond to the customer, and document the action taken and outcome.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI develops individual client work plans and collection processes around each client’s requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "For SGI, TSI will use that approach to establish complaint escalation and notification steps, including when a complaint or ticket transfers between our teams and who owns the next action.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI will provide SGI with the customer and account identifiers, date and channel of receipt, complaint details, actions taken, current status, assigned owner, customer response, and resolution.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to personnel who need it for their duties.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that control when sharing complaint information and transferring tickets with SGI.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.65,
+        "requirement_coverage": 0.95,
+        "freshness": 0.4,
+        "promise_risk": 0.45,
+        "overall": 0.62
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the proposed complaint response, SGI notification, data-sharing, and ticket-transfer workflow with TSI Canada operations and privacy leads."
+      ],
+      "open_questions": [
+        "What response and SGI notification timeframes should apply to verbal and written complaints?",
+        "What transfer channel, ticket fields, escalation triggers, and ownership rules should TSI and SGI use?"
+      ]
+    },
+    "failure": null
+  }
+}

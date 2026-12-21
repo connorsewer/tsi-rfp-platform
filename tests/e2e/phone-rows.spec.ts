@@ -60,7 +60,17 @@ test("on a phone, To review opens on the entry and folds the queue", async ({ br
   await expect(queue).toBeHidden();
 
   // The entry's own page: the Answer band holds the decision, and Edit and Copy answer wait in More.
-  await page.getByRole("link", { name: "Full record" }).click();
+  // To review draws the same Answer card, with its own decision and its own More (without Edit), so every check
+  // below also passes on To review: wait until the entry's page is the one on screen. The entry's page is slowed
+  // here so the test fails every time if that wait goes (on a busy runner it failed now and then).
+  const full = page.getByRole("link", { name: "Full record" });
+  const entry = (await full.getAttribute("href"))!;
+  await page.route((url) => url.pathname === entry, async (route) => {
+    await new Promise((done) => setTimeout(done, 1_500));
+    await route.fallback();
+  });
+  await full.click();
+  await expect.poll(() => new URL(page.url()).pathname, "the entry's own page").toBe(entry);
   await expect(page.getByRole("button", { name: "Record trust decision" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy answer" })).toHaveCount(0);
   await page.getByRole("button", { name: "More for this entry" }).click();

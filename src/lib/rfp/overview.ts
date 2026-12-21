@@ -33,7 +33,9 @@ import { crmLine } from "@/lib/rfp/crm-tracked";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { label } from "@/lib/rfp/labels";
 import { CLOSED_STATES, DONE_STATES } from "@/lib/rfp/lifecycle";
-import { currentStage, STAGES, stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
+import { currentStage, shownStageKey, STAGES, stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
@@ -90,6 +92,7 @@ const TASK_STAGE: Record<string, StageKey> = {
   "AI-TASK-006": "triage",
   "AI-TASK-033": "triage",
   "AI-TASK-039": "triage",
+  "AI-TASK-048": "triage",
   "AI-TASK-007": "plan",
   "AI-TASK-008": "plan",
   "AI-TASK-009": "draft",
@@ -302,6 +305,8 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   const runs = db.select({ task_id: ai_runs.task_id, cost: ai_runs.cost_usd, at: ai_runs.generated_at }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
   const starts = stageStarts(rfp.created_at, events);
   const spend = spendByStage(runs, starts);
+  const team = teamFeaturesOn();
+  const shown = <T extends { href: string }>(xs: T[]) => xs.filter((x) => shownHref(x.href, team) !== null);
 
   return {
     rfp_id,
@@ -310,11 +315,11 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
     stage,
     brief: brief(db, frame),
     verdict: verdict(db, frame, pkg, events, who),
-    measures: measures(db, frame, spend, now),
+    measures: shown(measures(db, frame, spend, now)),
     spend,
     run: runChart(db, frame, events, starts, now),
     analysis: analysis(db, frame, pkg, summary, who),
-    noticed: closed ? [] : noticed(db, frame, now),
+    noticed: closed ? [] : shown(noticed(db, frame, now)),
     next: closed ? { items: [], more: 0, waiting: null } : nextUp(db, frame, opts.yours ?? [], now, roster),
     done: done(events, root, who),
     decidedAt: [...events].reverse().find((e) => e.event_type === "bid_decision.recorded" || e.event_type === "bid_decision.revised")?.event_at ?? frame.decision?.decided_at ?? null,
@@ -685,13 +690,13 @@ function runSentence(i: {
   }
   const started = i.starts.get(i.here) ?? rfp.created_at;
   const dayN = Math.max(1, Math.floor((startOf(i.now.toISOString()) - startOf(started)) / DAY_MS) + 1);
-  if (!i.frame.decision) return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: "The plan is drawn once a pursue decision is recorded." };
+  if (!i.frame.decision) return { lead: `Day ${dayN} in ${stageLabel(shownStageKey(i.here, teamFeaturesOn()))}.`, rest: "The plan is drawn once a pursue decision is recorded." };
   if (i.pace && i.today !== null && i.total > 0) {
     const share = Math.max(0, Math.min(1, (i.today - i.pace.from) / Math.max(1, i.pace.to - i.pace.from)));
     const expected = Math.round(share * i.total);
     const gap = expected - i.done;
     const left = rfp.submission_deadline ? daysLeft(rfp.submission_deadline, i.now, rfp.submission_timezone) : null;
-    const where = `${stageLabel(i.here)}, day ${dayN}.`;
+    const where = `Day ${dayN} in ${stageLabel(shownStageKey(i.here, teamFeaturesOn()))}.`;
     const sent = DONE_STATES.has(rfp.lifecycle_state);
     const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the due date`;
     const tally = `${i.done} of ${i.total} done, ${when}.`;
@@ -699,7 +704,7 @@ function runSentence(i: {
     const lead = gap > 0 ? `${count(gap, "question")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "question")} ahead of the plan’s pace.` : "On the plan’s pace.";
     return { lead, rest: `${where} ${tally}` };
   }
-  return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: null };
+  return { lead: `Day ${dayN} in ${stageLabel(shownStageKey(i.here, teamFeaturesOn()))}.`, rest: null };
 }
 
 type Summary = Record<string, unknown> & { classification?: string; level?: string };

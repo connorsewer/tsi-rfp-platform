@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -13,8 +14,8 @@ import { count } from "@/lib/format/count";
 import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { chargedToStarter } from "@/lib/domain/charge";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-178. The consistency pass in Draft: one read of every answer together, while
@@ -36,7 +37,7 @@ interface Answer {
 
 function answersFor(db: Db, rfp_id: string): Answer[] {
   const latest = latestResponses(db, rfp_id);
-  const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   return db
     .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
     .from(requirements)
@@ -46,7 +47,7 @@ function answersFor(db: Db, rfp_id: string): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       if (!a?.response_text.trim()) return [];
-      return [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text: withoutFigures(a.response_text), settled: isApprovedStatus(a.status) }];
+      return [{ requirement_id: q.id, label: named(q.id), version: a.version, text: withoutFigures(a.response_text), settled: isApprovedStatus(a.status) }];
     });
 }
 
@@ -129,7 +130,7 @@ export function startConsistency(db: Db, gateway: AiGateway, input: { rfp_id: st
 
 defineJobKind(CONSISTENCY_KIND, {
   run: async ({ db, gateway, job }) => {
-    const n = await proposeConsistency(db, gateway, { rfp_id: job.rfp_id!, actor_id: String((job.payload as { actor_id?: string }).actor_id ?? "system"), batch_id: job.correlation_id });
+    const n = await proposeConsistency(db, gateway, { rfp_id: job.rfp_id!, actor_id: jobActor(job) ?? "system", batch_id: job.correlation_id });
     db.update(jobs)
       .set({ status: "succeeded", progress: 1, progress_message: n ? `${count(n, "change")} to review` : "The answers already agree", finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))

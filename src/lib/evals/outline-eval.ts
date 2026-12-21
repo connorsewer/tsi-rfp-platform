@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { openDb, type Db } from "@/lib/domain/db";
+import type { Db } from "@/lib/domain/db";
+import { inScratchDb } from "./scratch-db";
 import { readOutline } from "@/lib/extract/outline-read";
 import {
   DELIVERABLE_KINDS,
@@ -37,6 +38,8 @@ export const OutlineReadSchema = z.strictObject({
       name: z.string(),
       /** The package file it comes from when the buyer supplied it; null when TSI makes it or it is not in the files. */
       file: z.string().nullable(),
+      /** D-575: the format rule the RFP states for it, or null. */
+      format: z.strictObject({ font: z.string().nullable(), min_size_pt: z.number().nullable(), line_spacing: z.number().nullable(), margins_in: z.number().nullable(), all_text: z.boolean().optional(), unsure: z.boolean().optional() }).nullable().optional(),
       items: z.array(
         z.strictObject({
           id: z.string(),
@@ -78,6 +81,8 @@ const ExpectedDeliverable = z.strictObject({
   file: z.string().nullable(),
   /** The passages answered anywhere in this deliverable, whatever the items. */
   covers: z.array(z.string()).optional(),
+  /** D-575: the format rule the RFP states for it, or null where it states none. Left out: not scored. */
+  format: z.strictObject({ font: z.string().nullable(), min_size_pt: z.number().nullable(), line_spacing: z.number().nullable(), margins_in: z.number().nullable(), all_text: z.boolean().optional(), unsure: z.boolean().optional() }).nullable().optional(),
   /** In output order among siblings. */
   items: z.array(ExpectedItem),
 });
@@ -185,6 +190,8 @@ export interface OutlineScore {
   /** Passage ids covered, over labeled items (each with everything under it) and labeled deliverables. */
   covers_recall: Ratio;
   covers_precision: Ratio;
+  /** D-575: on matched deliverables whose label states a format (or none): each field read right, font in any case. */
+  format: Ratio;
   misses: string[];
 }
 
@@ -251,6 +258,26 @@ function scoreCovers(s: OutlineScore, want: string[], got: Set<string>) {
 }
 
 /** Scores one case's read against its labels, adding into `s`. */
+type Format = NonNullable<OutlineRead["deliverables"][number]["format"]>;
+const FORMAT_FIELDS = ["font", "min_size_pt", "line_spacing", "margins_in"] as const;
+/** Each format field counts once: a rule read where none is stated, or missed where one is, counts every field wrong. */
+function scoreFormat(s: OutlineScore, where: string, want: Format | null, got: Format | null) {
+  for (const f of FORMAT_FIELDS) {
+    const w = want?.[f] ?? null;
+    const g = got?.[f] ?? null;
+    const ok = typeof w === "string" && typeof g === "string" ? w.trim().toLowerCase() === g.trim().toLowerCase() : w === g;
+    add(s.format, ok);
+    if (!ok) s.misses.push(`${where}: format ${f} ${g ?? "none"}, expected ${w ?? "none"}`);
+  }
+  // Whether the RFP leaves the rule open counts only where the label says.
+  for (const f of ["all_text", "unsure"] as const) {
+    if (want?.[f] === undefined) continue;
+    const ok = (got?.[f] ?? false) === want[f];
+    add(s.format, ok);
+    if (!ok) s.misses.push(`${where}: format ${f} ${got?.[f] ?? false}, expected ${want[f]}`);
+  }
+}
+
 export function scoreCase(
   s: OutlineScore,
   c: OutlineCase,
@@ -283,6 +310,8 @@ export function scoreCase(
       s.misses.push(
         `${c.slug} ${want.key}: file ${got.file ?? "none"}, expected ${want.file ?? "none"}`,
       );
+
+    if (want.format !== undefined) scoreFormat(s, `${c.slug} ${want.key}`, want.format, got.format ?? null);
 
     const covers = subtreeCovers(got.items);
     if (want.covers) {
@@ -409,6 +438,7 @@ export function runOutlineEval(
     fixed_type: ratio(),
     covers_recall: ratio(),
     covers_precision: ratio(),
+    format: ratio(),
     misses: [],
   };
   for (const c of cases) {
@@ -435,6 +465,7 @@ export function labelsAsRead(c: OutlineCase): OutlineRead {
       kind: d.kind[0],
       name: d.match.join(" "),
       file: d.file,
+      format: d.format ?? null,
       items: d.items.map((i) => ({
         id: i.key,
         kind: i.kind[0],
@@ -466,13 +497,8 @@ export async function readCases(
 ): Promise<Map<string, CaseRead>> {
   const out = new Map<string, CaseRead>();
   for (const c of cases) {
-    const db = openDb(":memory:");
     const t0 = Date.now();
-    const r = await readOutline(
-      gatewayFor(db),
-      { files: c.files, passages: c.passages },
-      { rfp_id: null, correlation_id: `outline-eval-${c.slug}` },
-    );
+    const r = await inScratchDb((db) => readOutline(gatewayFor(db), { files: c.files, passages: c.passages }, { rfp_id: null, correlation_id: `outline-eval-${c.slug}` }));
     const ms = Date.now() - t0;
     if (r.status !== "read") {
       out.set(c.slug, { read: null, refused: { ids: 0, parents: 0 }, ms });
@@ -485,6 +511,7 @@ export async function readCases(
           kind: d.kind,
           name: d.name,
           file: d.file,
+          format: d.format ? { font: d.format.font, min_size_pt: d.format.min_size_pt, line_spacing: d.format.line_spacing, margins_in: d.format.margins_in, all_text: d.format.all_text, unsure: d.format.unsure } : null,
           items: d.items,
         })),
       },

@@ -4,7 +4,7 @@ import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openWork, stopping } from "@/lib/rfp/open-work";
 import { finalQaCards } from "./final-qa-start";
-import { sendPage } from "./send-page";
+import { exportPrimary, sendPage } from "./send-page";
 import { submissionChecklist } from "./submission";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -96,5 +96,17 @@ describe("S-34: the Send list says each fact once, and the Checklist keeps each 
     // A done RFP takes no sign-off, so its line does not offer one.
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
     expect(sendPage(db, rfp_id, NOW).stops.find((s) => s.key === "final_qa")?.problem ?? "").not.toContain("went past");
+  });
+});
+
+describe("D-636 (E-48): Export's one ink button is the next step", () => {
+  it("is the download until a file is exported, then Authorize, then It went out, and none after the receipt", () => {
+    const s = (exported: boolean, authorized: boolean, received: boolean) => exportPrimary({ exported, authorized, received });
+    expect(s(false, false, false)).toBe("download");
+    expect(s(true, false, false)).toBe("authorize");
+    expect(s(true, true, false)).toBe("went_out");
+    expect(s(false, true, false)).toBe("went_out");
+    expect(s(true, true, true)).toBeNull();
+    expect(exportPrimary(null)).toBeNull();
   });
 });

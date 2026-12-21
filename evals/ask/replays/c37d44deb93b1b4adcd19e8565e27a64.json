@@ -1,0 +1,77 @@
+{
+ "key": "c37d44deb93b1b4adcd19e8565e27a64",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05163537e06a9e9a006b241bd4366087d1871fd73d5511d7a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05163537e06a9e9a006b241bd4366087d1871fd73d5511d7a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05163537e06a9e9a006b241bd4366087d1871fd73d5511d7a6",
+   "delta": "Xena’s recovery-plan question is awaiting her reply and is due October 8. [[/rfps/⟨id:6⟩/review]][[/today]] The app has no reminder to copy for her yet. You can check the question on **Expert questions**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05163537e06a9e9a006b241bd4366087d1871fd73d5511d7a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05163537e06a9e9a006b241bd4366087d1871fd73d5511d7a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18940,
+     "noCache": 3,
+     "cacheRead": 18625,
+     "cacheWrite": 312
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18940,
+     "input_tokens_details": {
+      "cache_write_tokens": 312,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 312
+      },
+      "cached_tokens": 18625
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19020
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05163537e06a9e9a006b241bd351d487d18e6d470a70be34ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

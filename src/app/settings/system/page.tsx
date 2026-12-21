@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { aiReaderSwitch } from "@/lib/library/ai-reader-switch";
 import { actorName } from "@/lib/shell/people";
 import { teamZone } from "@/lib/time/zone";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { AiReaderForm } from "./ai-reader-form";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -157,7 +158,7 @@ export default async function SystemSettingsPage() {
               </>
             )}
           </span>
-          {demo && <span className="text-meta">Demo data: the numbers on Insights are not TSI&rsquo;s.</span>}
+          {demo && teamFeaturesOn() && <span className="text-meta">Demo data: the numbers on Insights are not TSI&rsquo;s.</span>}
           </span>
         }
       />

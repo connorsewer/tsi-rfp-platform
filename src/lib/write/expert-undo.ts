@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
 import { requirements } from "@/lib/domain/schema";
 import { gateFollowsOwner } from "@/lib/extract/gate-mark";
+import { rowName } from "@/lib/extract/row-name";
 
 /**
  * D-509. A row's expert choice as one event records it, and its way back for Undo this turn and a page's Undo: each
@@ -79,9 +80,8 @@ export function writeExpertFor(db: Db, r: typeof requirements.$inferSelect, stat
 /** A row's expert goes back to what it was, while nobody has changed it since. */
 const reverseExpert: Reverser = (db, e: WorkflowEventRow, by) => {
   const r = e.related_object_id ? db.select().from(requirements).where(eq(requirements.requirement_id, e.related_object_id)).get() : undefined;
-  const name = r ? (r.source_label ?? `#${r.ordinal + 1}`) : String((e.metadata as { source_label?: unknown } | null)?.source_label ?? "That requirement");
-  if (!r) return { ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` };
-  if (expertState(r) !== (e.new_state ?? null)) return { ok: false, why: `${name} has a different expert since, so it stays as it is now.` };
+  if (!r) return { ok: false, why: `${String((e.metadata as { source_label?: unknown } | null)?.source_label ?? "That requirement")} is no longer on the list, so there is nothing to put back.` };
+  if (expertState(r) !== (e.new_state ?? null)) return { ok: false, why: `${rowName(db, r.requirement_id)} has a different expert since, so it stays as it is now.` };
   setExpert(db, by.principal, r, e.previous_state ?? null, new Date().toISOString(), reverses(e, by));
   return { ok: true };
 };

@@ -68,15 +68,3 @@ describe("one routing rule for a gate (D-578)", () => {
     }
   });
 });
-
-describe("gateRouteWords (D-578)", () => {
-  const dept = (g: string) => ({ it: "IT", finance: "Finance" })[g as "it"];
-  it("names who a gate goes to and what decided it, with names and no pronouns", async () => {
-    const { gateRouteWords } = await import("./expert-groups");
-    expect(gateRouteWords({ category: "security", expert: { kind: "person", id: "p", name: "Alex Rivera", area: "Information security", suggested: true } }, dept)).toBe("Goes to Alex Rivera because the row is about Information security.");
-    expect(gateRouteWords({ category: "security", expert: { kind: "person", id: "p", name: "Alex Rivera", area: null, suggested: false } }, dept)).toBe("Goes to Alex Rivera, the expert chosen for this row.");
-    expect(gateRouteWords({ category: "pricing", expert: { kind: "department", id: "d", name: "Finance", area: null, suggested: false } }, dept)).toBe("Goes to Finance department, the expert chosen for this row.");
-    expect(gateRouteWords({ category: "security", expert: null }, dept)).toBe("Goes to IT department because the row's category is Security.");
-    expect(gateRouteWords({ category: "general", expert: null }, dept)).toBeNull();
-  });
-});

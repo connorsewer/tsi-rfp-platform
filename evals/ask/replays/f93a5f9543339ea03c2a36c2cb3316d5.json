@@ -1,0 +1,77 @@
+{
+ "key": "f93a5f9543339ea03c2a36c2cb3316d5",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c0250886f137d46006b241d97cd1487d1b34d0784b65a12fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c0250886f137d46006b241d97cd1487d1b34d0784b65a12fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c0250886f137d46006b241d97cd1487d1b34d0784b65a12fc",
+   "delta": "On **Requirements**, select **Gates → Download gates**, choose **All** as the group, then press **Download Excel**. This downloads the gates for the SGI RFP; it does not send them. [[/rfps/⟨id:1⟩/requirements]]\n\nUse the **Requirements** button below to go to that view."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c0250886f137d46006b241d97cd1487d1b34d0784b65a12fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c0250886f137d46006b241d97cd1487d1b34d0784b65a12fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25068,
+     "noCache": 3,
+     "cacheRead": 24809,
+     "cacheWrite": 256
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25068,
+     "input_tokens_details": {
+      "cache_write_tokens": 256,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 256
+      },
+      "cached_tokens": 24809
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25157
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c0250886f137d46006b241d96c63087d1b72c88e883a03b13",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

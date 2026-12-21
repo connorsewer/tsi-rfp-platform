@@ -1,0 +1,77 @@
+{
+ "key": "80889900b43dc1681b19bb8d49d73d2c",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d162023a8aacf54006b248f4593c887d1b1f21a3754bed31d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d162023a8aacf54006b248f4593c887d1b1f21a3754bed31d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d162023a8aacf54006b248f4593c887d1b1f21a3754bed31d",
+   "delta": "Press the card to write the decision package from this RFP’s requirements, gates, and library read. It has not run yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d162023a8aacf54006b248f4593c887d1b1f21a3754bed31d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d162023a8aacf54006b248f4593c887d1b1f21a3754bed31d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10376,
+     "noCache": 3,
+     "cacheRead": 10187,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10376,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 186
+      },
+      "cached_tokens": 10187
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10407
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d162023a8aacf54006b248f44f35087d1aee4a2df76ef8650",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

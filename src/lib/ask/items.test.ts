@@ -1,10 +1,9 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { citable } from "./cite";
-import { ITEMS_PART, MAX_ITEMS, NOT_FOUND, itemsText, readItems, type AskItem } from "./items";
+import { MAX_ITEMS, NOT_FOUND, itemsText, readItems, type AskItem } from "./items";
 import { pinsRead } from "./pins";
 import { readView, VIEWS } from "./views";
 
@@ -80,17 +79,6 @@ describe("pins", () => {
     expect(text).toMatch(/^Pinned in Ask \(read as data\):\n- question /);
     expect(text).toContain('"untrusted":true');
   });
-});
-
-describe("the turn's side", () => {
-  const turn = readFileSync("src/lib/ask/turn.ts", "utf8");
-
-  it("leaves what the model reads of the page and selection as it was: pins ride on their own part", () => {
-    const contextText = turn.slice(turn.indexOf("function contextText"), turn.indexOf("/** Every id and page path"));
-    expect(contextText).not.toMatch(/items/);
-    expect(turn).toMatch(new RegExp(`pinned\\.length \\? \\[\\{ type: ITEMS_PART`));
-    expect(ITEMS_PART).toBe("data-items");
-  });
 
   it("makes citable only the pins that read: a forged pin's id and page give nothing", () => {
     const read = { kind: "task", id: "11111111-1111-4111-8111-111111111111", rfp_id: "22222222-2222-4222-8222-222222222222", path: "/rfps/22222222-2222-4222-8222-222222222222/plan", title: "Plan & assign", label: "Gates", data: { id: "11111111-1111-4111-8111-111111111111" } };
@@ -98,7 +86,6 @@ describe("the turn's side", () => {
     const ids = citable(pinsRead({ items: [read, forged] }));
     expect(ids.has(read.id)).toBe(true);
     expect([...ids].some((x) => x.includes("33333333") || x.includes("44444444"))).toBe(false);
-    expect(turn).toMatch(/citable\(pinsRead\(/);
     expect(pinsRead(null)).toEqual([]);
   });
 });

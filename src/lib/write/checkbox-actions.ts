@@ -7,7 +7,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
-import { named } from "@/lib/extract/requirement-previews";
+import { rowNamer } from "@/lib/extract/row-name";
 import { checkboxOptions } from "./checkbox-options";
 
 /**
@@ -21,6 +21,7 @@ type Requirement = typeof requirements.$inferSelect;
 const listed = (options: readonly string[]) => (options.length ? options.map(quoted).join(", ") : "no box");
 
 function question(db: Db, rfp_id: string, requirement_id: string): Requirement | { refusal: string } {
+  const named = rowNamer(db, rfp_id);
   const r = db.select().from(requirements).where(and(eq(requirements.requirement_id, requirement_id), eq(requirements.rfp_id, rfp_id))).get();
   if (!r || r.kind !== "question") return { refusal: "That question is gone. Reload and try again." };
   if (r.response_type !== "checkbox") return { refusal: `${named(r)}'s Answer type is not Checkbox. Set it on Requirements first.` };
@@ -32,12 +33,12 @@ function question(db: Db, rfp_id: string, requirement_id: string): Requirement |
  * don't have. A mark already saved whose box has left the words may stay, after the rest, until a person
  * leaves it out.
  */
-function wanted(r: Requirement, options: readonly string[]): string[] | { refusal: string } {
+function wanted(r: Requirement, options: readonly string[], name: string): string[] | { refusal: string } {
   const all = checkboxOptions(r.requirement_text);
   const want = new Set(options.map((o) => o.trim().toLowerCase()));
   const kept = (r.options_chosen ?? []).filter((c) => want.has(c.toLowerCase()) && !all.some((a) => a.toLowerCase() === c.toLowerCase()));
   const missing = options.filter((o) => ![...all, ...kept].some((a) => a.toLowerCase() === o.trim().toLowerCase()));
-  if (missing.length) return { refusal: all.length ? `${named(r)} has no box for ${listed(missing)}. Its boxes are ${listed(all)}.` : `${named(r)}'s words have no boxes to mark. Write the answer in words instead.` };
+  if (missing.length) return { refusal: all.length ? `${name} has no box for ${listed(missing)}. Its boxes are ${listed(all)}.` : `${name}'s words have no boxes to mark. Write the answer in words instead.` };
   return [...all.filter((a) => want.has(a.toLowerCase())), ...kept];
 }
 
@@ -45,9 +46,10 @@ const same = (a: readonly string[] | null, b: readonly string[]) => (a ?? []).le
 
 /** A person's word on which boxes TSI marks: the whole set, so a press, its Undo and Ask's card are one act. */
 export function markOptions(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; options: string[] }): Said {
+  const named = rowNamer(db, input.rfp_id);
   const r = question(db, input.rfp_id, input.requirement_id);
   if ("refusal" in r) return { ok: false, message: r.refusal };
-  const next = wanted(r, input.options);
+  const next = wanted(r, input.options, named(r));
   if ("refusal" in next) return { ok: false, message: next.refusal };
   if (same(r.options_chosen, next)) return { ok: true, message: `${named(r)} already marks ${listed(next)}.` };
   db.transaction((tx) => {
@@ -66,9 +68,10 @@ export function markOptions(db: Db, principal: Principal, input: { rfp_id: strin
 }
 
 function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; options: string[] }): ActionPreview | ActionRefusal {
+  const named = rowNamer(db, i.rfp_id);
   const r = question(db, i.rfp_id, i.requirement_id);
   if ("refusal" in r) return refuse("invalid_input", r.refusal);
-  const next = wanted(r, i.options);
+  const next = wanted(r, i.options, named(r));
   if ("refusal" in next) return refuse("invalid_input", next.refusal);
   if (same(r.options_chosen, next)) return refuse("invalid_input", `${named(r)} already marks ${listed(next)}.`);
   return {

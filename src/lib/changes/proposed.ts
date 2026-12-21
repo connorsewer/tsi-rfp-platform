@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { questionName } from "@/lib/rfp/source-label";
+import { rowName } from "@/lib/extract/row-name";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
@@ -17,6 +17,8 @@ import { keepFigures } from "@/lib/exhibits/figures";
 import { acceptLineWords } from "@/lib/export/proposal/build";
 import { fieldOfTarget } from "@/lib/export/proposal/word-fields";
 import { headingOf, unreadableHeading } from "@/lib/text/rich";
+import { certificationsForRfp } from "@/lib/governance/certifications-fact";
+import type { CertificationSet } from "@/lib/governance/certification-set";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -219,14 +221,13 @@ export const GUESS_MOVED_ON = "The answer changed since this best guess was writ
 const claimKey = (claim: string) => claim.replace(/[.\s]+$/, "").toLowerCase();
 
 /**
- * D-086: a change never brings in a claim TSI may not make. The blocked claims (the certification
- * check, D3) that `words` carry and `base` does not, each once, as written. A claim the answer
- * already held is the approve gate's to stop, not the change's.
+ * The blocked claims (the certification check, D3, read against the RFP's Facts) that `words` carry and
+ * `base` does not, each once, as written. Accepting records them as vouched, never refuses (D-632).
  */
-export function addedBlockedClaims(base: string, words: string): string[] {
-  const before = new Set(certificationCheck(base).filter((f) => f.verdict === "blocked").map((f) => claimKey(f.claim_text)));
+export function addedBlockedClaims(base: string, words: string, held: CertificationSet): string[] {
+  const before = new Set(certificationCheck(base, held).filter((f) => f.verdict === "blocked").map((f) => claimKey(f.claim_text)));
   const out = new Map<string, string>();
-  for (const f of certificationCheck(words)) if (f.verdict === "blocked" && !before.has(claimKey(f.claim_text)) && !out.has(claimKey(f.claim_text))) out.set(claimKey(f.claim_text), f.claim_text.replace(/[.\s]+$/, ""));
+  for (const f of certificationCheck(words, held)) if (f.verdict === "blocked" && !before.has(claimKey(f.claim_text)) && !out.has(claimKey(f.claim_text))) out.set(claimKey(f.claim_text), f.claim_text.replace(/[.\s]+$/, ""));
   return [...out.values()];
 }
 
@@ -318,13 +319,12 @@ export function decideProposed(
   const typed = input.edited_text?.trim() ? unnumberedMarkers(input.edited_text.trim(), changeOrder(change.base_text, change.proposed_text)) : null;
   const edited = typed && typed !== change.proposed_text.trim() ? typed : null;
   const words = edited ?? change.proposed_text;
+  const blocked = input.decision === "accepted" ? addedBlockedClaims(change.base_text, words, certificationsForRfp(db, change.rfp_id)) : [];
   if (input.decision === "accepted") {
     // An answer that already reads these words takes the accept without a new version, below.
     const moved = movedOnRewrite(db, change);
     const now = moved === null ? null : currentWords(db, change.target_id);
     if (moved !== null && now?.trim() !== words.trim()) return { ok: false, message: redoFrom(moved), code: "moved_on" };
-    const blocked = addedBlockedClaims(change.base_text, words);
-    if (blocked.length) return { ok: false, message: blockedClaimMessage(blocked), code: "blocked_claim" };
     const heading = addedUnreadableHeading(change.base_text, words);
     if (heading) return { ok: false, message: heading, code: "invalid_input" };
   }
@@ -416,7 +416,7 @@ export function decideProposed(
         reason: input.note?.trim() || change.reason,
         related_object_type: change.target_type,
         related_object_id: change.target_id,
-        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}), ...(input.undoes_turn ? { undoes_turn: input.undoes_turn } : {}) },
+        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}), ...(blocked.length ? { vouched: blocked } : {}), ...(input.undoes_turn ? { undoes_turn: input.undoes_turn } : {}) },
       });
       return { version, already };
     });
@@ -436,7 +436,7 @@ export function decideProposed(
           ? `The ${what} already reads this way, so nothing was saved.`
           : line
             ? `Saved on Draft › Proposal${edited ? " with your edits" : ""}.`
-            : `Saved ${change.target_type === "response_item" ? `${questionName(db, change.target_id) ?? "the answer"} ` : ""}as version ${version}${edited ? " with your edits" : ""}.`,
+            : `Saved ${change.target_type === "response_item" ? `${rowName(db, change.target_id) ?? "the answer"} ` : ""}as version ${version}${edited ? " with your edits" : ""}.`,
     version,
     target: { target_type, target_id: change.target_id },
   };

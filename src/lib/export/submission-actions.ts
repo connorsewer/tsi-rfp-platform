@@ -11,7 +11,7 @@ import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { CONFIRMATION_TYPE, FINAL_OUTCOME, SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { named } from "@/lib/extract/requirement-previews";
+import { rowNamer } from "@/lib/extract/row-name";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
@@ -65,6 +65,9 @@ const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 /** D-572: the receipt named, else the RFP's newest live one. */
 const receiptOf = (db: Db, i: { rfp_id: string; receipt_id?: string | null }) => i.receipt_id ?? latestLiveReceipt(db, i.rfp_id)?.submission_receipt_id;
 
+/** D-613: an outcome on an RFP TSI passed on is recorded, and the RFP stays passed on. */
+const passedOn = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s === "no_pursue_closed";
+const PASSED_STAYS = " TSI did not pursue this RFP, so it stays closed as not pursued.";
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 const nope = (message: string) => refuse("invalid_input", message);
 const said = <T>(r: Result<T>, message: (value: T) => string): Said => (r.ok ? { ok: true, message: message(r.value) } : { ok: false, message: r.error });
@@ -154,9 +157,10 @@ const NO_INSTRUCTION = "That instruction is not on this RFP's list of mandatory 
  * app's suggestion, as the matrix shows it beside Use. An instruction a gate settles, or one already met, has nothing to confirm.
  */
 function instructionPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const named = rowNamer(db, i.rfp_id);
   const r = db.select({ rfp_id: requirements.rfp_id, kind: requirements.kind, source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, i.requirement_id)).get();
   if (!r || r.rfp_id !== i.rfp_id) return nope(NO_INSTRUCTION);
-  if (r.kind === "question") return nope(`${named(r)} is a question: its approved answer meets it, so there is nothing to confirm.`);
+  if (r.kind === "question") return nope(`${named(i.requirement_id)} is a question: its approved answer meets it, so there is nothing to confirm.`);
   const row = complianceMatrix(db, i.rfp_id).rows.find((m) => m.id === i.requirement_id && m.type === "Instruction");
   if (!row) return nope(r.kind === "instruction" ? "That instruction is not mandatory, so the list of mandatory requirements does not have it and there is nothing to confirm." : NO_INSTRUCTION);
   if (row.state === "met") return nope(`${row.ref} is already met: ${row.where}, ${row.note.charAt(0).toLowerCase()}${row.note.slice(1)}.`);
@@ -468,7 +472,7 @@ export const SUBMISSION_ACTIONS = {
             ? "Recorded as a mismatch: the CRM and this record disagree. Resolve it below."
             : row.reconciliation_status === "pending_confirmation"
               ? `Outcome recorded: ${label(row.final_outcome ?? "unknown")}. The RFP closes once the CRM's final status is recorded and matches.`
-              : `Outcome recorded: ${label(row.final_outcome ?? "unknown")}.`,
+              : `Outcome recorded: ${label(row.final_outcome ?? "unknown")}.${passedOn(db, i.rfp_id) ? PASSED_STAYS : ""}`,
       };
     },
   }),
@@ -494,7 +498,7 @@ export const SUBMISSION_ACTIONS = {
       const r = resolveOutcomeMismatch(db, { rfp_id: i.rfp_id, final_outcome: i.final_outcome, reason: i.rationale, resolved_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
       void readLossOnRecord(db, await gatewayOf(gateway), i.rfp_id);
-      return { ok: true, message: `Mismatch resolved: ${label(r.value.final_outcome ?? "unknown")}. Both sources stay on the record.` };
+      return { ok: true, message: `Mismatch resolved: ${label(r.value.final_outcome ?? "unknown")}. Both sources stay on the record.${passedOn(db, i.rfp_id) ? PASSED_STAYS : ""}` };
     },
   }),
 };

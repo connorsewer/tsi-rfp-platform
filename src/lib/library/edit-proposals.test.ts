@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { inboxCount } from "./inbox";
+import { inboxCount, inboxCountHeld } from "./inbox";
 import {
   applyChange,
   changeParts,
@@ -180,5 +180,39 @@ describe("the sweep and the Inbox", () => {
     // A later sweep finds the same edit again; it stays dismissed.
     await runEditProposalSweep(db, now);
     expect(editProposals(db, now).proposals).toEqual([]);
+  });
+});
+
+describe("the rail's Inbox count after an act", () => {
+  it("hands back the held count after an act, then counts again after the response", async () => {
+    const db = openDb(":memory:");
+    seed(db);
+    const now = new Date("2026-09-25T12:00:00Z");
+    await runEditProposalSweep(db, now);
+    const later: Array<() => void> = [];
+    const defer = (work: () => void) => later.push(work);
+    const before = inboxCountHeld(db, now, defer);
+    expect(before).toMatchObject({ held: false });
+    expect(before.n).toBeGreaterThanOrEqual(1);
+    const [p] = editProposals(db, now).proposals;
+    expect(decideEditProposal(db, { proposal_id: p.id, decision: { as: "dismiss" }, actor_id: "former.writer", now }).ok).toBe(true);
+    expect(inboxCountHeld(db, now, defer)).toEqual({ n: before.n, held: true });
+    expect(inboxCountHeld(db, now, defer)).toEqual({ n: before.n, held: true });
+    expect(later).toHaveLength(1);
+    later[0]!();
+    expect(inboxCountHeld(db, now, defer)).toEqual({ n: before.n - 1, held: false });
+  });
+
+  it("counts at once without defer, and on a new day", async () => {
+    const db = openDb(":memory:");
+    seed(db);
+    const now = new Date("2026-09-25T12:00:00Z");
+    await runEditProposalSweep(db, now);
+    const n = inboxCount(db, now);
+    const [p] = editProposals(db, now).proposals;
+    decideEditProposal(db, { proposal_id: p.id, decision: { as: "dismiss" }, actor_id: "former.writer", now });
+    expect(inboxCount(db, now)).toBe(n - 1);
+    const never = () => expect.unreachable("a new day counts at once");
+    expect(inboxCountHeld(db, new Date("2026-09-26T12:00:00Z"), never).held).toBe(false);
   });
 });

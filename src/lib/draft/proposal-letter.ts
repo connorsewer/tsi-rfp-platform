@@ -7,7 +7,7 @@ import type { Db } from "@/lib/domain/db";
 import { jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { letterCovers } from "@/lib/export/proposal/asks";
 import { letterHeld, letterQuestion, proposalSettings, saveDraftedLetter } from "@/lib/export/proposal/build";
-import { solicitationWord } from "@/lib/export/proposal/fill";
+import { solicitationWord } from "@/lib/rfp/rfx-type";
 import { introduceCompany, letterTitle, startLetter } from "@/lib/export/proposal/letter";
 import { TEMPLATES } from "@/lib/export/proposal/templates";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";

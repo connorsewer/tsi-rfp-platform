@@ -78,8 +78,8 @@ describe("splitRow", () => {
     db.update(requirements).set({ second_read_kind: "instruction" }).where(eq(requirements.requirement_id, overview.requirement_id)).run();
     const before = order(db, rfp_id);
     const r = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
-    expect(r.message).toBe("A split in two: a Heading 2, then a question.");
-    expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! })).toEqual({ ok: true, message: "A is one row again." });
+    expect(r.message).toBe("A split in two: a Heading 2, then a question. 1 other row now has a new # name.");
+    expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! })).toEqual({ ok: true, message: "A is one row again. 1 row has its # name back." });
     expect(order(db, rfp_id)).toEqual(before);
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, overview.requirement_id)).get()?.second_read_kind).toBe("instruction");
     expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! }).message).toBe("That split is already undone.");
@@ -87,7 +87,7 @@ describe("splitRow", () => {
     const again = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
     const heading = inDocumentOrder(db, rfp_id)[1];
     db.update(requirements).set({ requirement_text: "Organizational Overview." }).where(eq(requirements.requirement_id, heading.requirement_id)).run();
-    expect(unsplitRow(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "A has changed since, so it stays as it is now." });
+    expect(unsplitRow(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "A Organizational Overview. has changed since, so it stays as it is now." });
     expect(inDocumentOrder(db, rfp_id)).toHaveLength(4);
   });
 });

@@ -1,12 +1,13 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { actorKinds, kindOf } from "@/lib/domain/actor-kind";
-import { bid_decisions, requirements, response_items, rfp_opportunities, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
+import { bid_decisions, requirements, response_items, rfp_opportunities, shipped_answers, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { DAY_MS } from "@/lib/time/day";
+import { pairByQuestion, words } from "@/lib/text/question-pairs";
 
 /**
  * D-450. The Phase 0 measures: how long a bid took, how much hand work its question list needed, how much of
@@ -36,13 +37,6 @@ export const TOUCH_WINDOW_MINUTES = 5;
  * person, whatever its actor_type says. Read once for all RFPs.
  */
 export const personIds = (db: Db): ReadonlySet<string> => actorKinds(db);
-
-/** Words as a multiset: lowercase runs of letters and digits. */
-export function words(text: string): Map<string, number> {
-  const bag = new Map<string, number>();
-  for (const w of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) bag.set(w, (bag.get(w) ?? 0) + 1);
-  return bag;
-}
 
 /**
  * Draft survival (D-450): the share of the first AI version's words still in the approved text, counted as a
@@ -92,6 +86,39 @@ export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
   return out;
 }
 
+
+export interface FinalSurvival {
+  requirement_id: string;
+  /** Share of the first AI version's words that are in the final the team sent. */
+  kept: number | null;
+  /** Share of the sent final's words the first AI version already had: how close to final the first draft came. */
+  covered: number | null;
+}
+
+/**
+ * D-595 baseline: each question's first AI version against the answer the team actually sent, read from the final
+ * proposal uploaded for this RFP (`shipped_answers`). Work in Word counts here, where D-450's survival sees only
+ * answers approved in Signet. Each sent piece pairs with at most one question: the one whose words it shares most,
+ * at SAME_QUESTION_SHARE or more. A removed question, one with no AI version, or one with no sent piece is left out.
+ */
+export function finalSurvival(db: Db, rfp_id: string): FinalSurvival[] {
+  const sent = db.select({ id: shipped_answers.shipped_answer_id, question: shipped_answers.question, section: shipped_answers.section, answer: shipped_answers.answer_text }).from(shipped_answers).where(eq(shipped_answers.rfp_id, rfp_id)).all();
+  if (!sent.length) return [];
+  const asked = new Map(db.select({ id: requirements.requirement_id, text: requirements.requirement_text }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS))).all().map((r) => [r.id, r.text] as const));
+  const firstAi = new Map<string, string>();
+  for (const v of db.select({ req: response_items.requirement_id, text: response_items.response_text, ai: response_items.ai_run_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).orderBy(asc(response_items.version)).all()) {
+    if (v.ai && asked.has(v.req) && !firstAi.has(v.req)) firstAi.set(v.req, v.text);
+  }
+  const out: FinalSurvival[] = [];
+  const pieces = new Map(sent.map((p) => [p.id, p]));
+  const questions = [...firstAi.keys()].map((id) => ({ id, text: asked.get(id) ?? "" }));
+  for (const { question, piece } of pairByQuestion(questions, sent.map((p) => ({ id: p.id, text: p.question || p.section })))) {
+    const first = firstAi.get(question)!;
+    out.push({ requirement_id: question, kept: survival(first, pieces.get(piece)!.answer), covered: survival(pieces.get(piece)!.answer, first) });
+  }
+  return out;
+}
+
 export interface RfpMeasures {
   rfp_id: string;
   rfp_name: string;
@@ -114,6 +141,8 @@ export interface RfpMeasures {
   touch_minutes: number;
   people: number;
   survival: { ai_first: number; hand_first: number; ai_first_mean: number | null };
+  /** D-595 baseline: questions paired with the uploaded final, and the mean shares (`finalSurvival`). */
+  final: { paired: number; kept_mean: number | null; covered_mean: number | null };
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
@@ -143,6 +172,7 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
     .filter((r) => r.status !== REMOVED_STATUS).length;
   const answers = draftSurvival(db, rfp.rfp_id);
   const ai = answers.filter((a) => a.origin === "ai_first");
+  const final = finalSurvival(db, rfp.rfp_id);
 
   return {
     ...rfp,
@@ -164,6 +194,11 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
       ai_first: ai.length,
       hand_first: answers.length - ai.length,
       ai_first_mean: mean(ai.flatMap((a) => (a.share === null ? [] : [a.share]))),
+    },
+    final: {
+      paired: final.length,
+      kept_mean: mean(final.flatMap((f) => (f.kept === null ? [] : [f.kept]))),
+      covered_mean: mean(final.flatMap((f) => (f.covered === null ? [] : [f.covered]))),
     },
   };
 }

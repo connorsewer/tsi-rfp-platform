@@ -1,3 +1,4 @@
+import { jobActor } from "@/lib/actions/principal";
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs, type workflow_events } from "@/lib/domain/schema";
@@ -24,7 +25,7 @@ export function pressedProposals(db: Db, events: readonly Ev[], persons: Readonl
       .from(jobs)
       .where(inArray(jobs.correlation_id, batches))
       .all()
-      .map((j) => [j.c, (j.payload as { actor_id?: unknown }).actor_id] as const),
+      .map((j) => [j.c, jobActor({ payload: j.payload as Record<string, unknown> })] as const),
   );
   const ownActs = new Map<string, number>();
   for (const e of events) if (e.event_type !== "proposed_change.proposed" && kindOf(e.actor_id, persons) === "person") ownActs.set(`${e.correlation_id}|${e.actor_id}`, Math.min(ownActs.get(`${e.correlation_id}|${e.actor_id}`) ?? Infinity, e.sequence));

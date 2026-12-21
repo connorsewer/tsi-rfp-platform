@@ -1,0 +1,77 @@
+{
+ "key": "a389b0913804b6f9cedaaeb041175534",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_077643b492465937006b255ebbeae087d18cb5f80565d10dfd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077643b492465937006b255ebbeae087d18cb5f80565d10dfd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_077643b492465937006b255ebbeae087d18cb5f80565d10dfd",
+   "delta": "Yes. **From RFPs** has four answers waiting to be considered for the library: two expert replies and two approved answers from the Lakeview bid. None is marked as held by you. [[/content/inbox]]\n\nYou can review each one on **From RFPs** and choose **Add to library** or **Update the entry it matches**. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_077643b492465937006b255ebbeae087d18cb5f80565d10dfd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077643b492465937006b255ebbeae087d18cb5f80565d10dfd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11900,
+     "noCache": 3,
+     "cacheRead": 11676,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11900,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 11676
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11984
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077643b492465937006b255ebb14a087d1b2e8dc1d4d55b66d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

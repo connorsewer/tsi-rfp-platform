@@ -5,7 +5,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { deliverables, outline_items, requirement_links, requirements } from "@/lib/domain/schema";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { joinedRows } from "@/lib/extract/joined";
+import { linedRows } from "@/lib/extract/lined";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, printedHeading, printedOutline } from "@/lib/extract/outline";
 import type { DocumentFormat } from "@/lib/export/format/format";
 import { printedMatrix } from "@/lib/export/matrix";
@@ -19,6 +19,7 @@ import { printable } from "@/lib/text/printable";
 import { questionWords } from "@/lib/write/checkbox-options";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import type { DeliverableKind, FixedPartType, OutlineItemKind } from "./kinds";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-573. A response outline: the deliverables the buyer asks TSI to send, each a tree of sections,
@@ -46,6 +47,7 @@ export interface OutlineItem {
   level: number | null;
   inside: number | null;
   bullet: boolean;
+  /** A person set its lines (joined rows, D-452, or a typed line break, D-594), so it prints line by line. */
   joined: boolean;
   /** The RFP rows it covers, as stated: its row's compliance matrix links, or, with no row, its own list. */
   covers: string[];
@@ -116,7 +118,7 @@ export function rowOutline(db: Db, rfp_id: string, matrix = printedMatrix(db, rf
   const printed = printedLabels(db, rfp_id);
   const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
-  const joined = joinedRows(db, rfp_id);
+  const joined = linedRows(db, rfp_id);
   const leads = leadIns(rows, fix);
   const places = destinations(db, rfp_id);
   const written = new Set<string>();
@@ -269,7 +271,7 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
   const rows = new Map<string, typeof requirements.$inferSelect>();
   for (let i = 0; i < ids.length; i += 500) for (const r of db.select().from(requirements).where(inArray(requirements.requirement_id, ids.slice(i, i + 500))).all()) rows.set(r.requirement_id, r);
   const latest = latestResponses(db, rfp_id);
-  const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const byId = new Map(ordered.map((i) => [i.id, i] as const));
   const levelOfItem = (i: Pick<OutlineItem, "level" | "parent_id">): number => {
     if (i.level !== null) return i.level;
@@ -285,7 +287,6 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
       if (!q) return null;
       const found = latest.get(q.requirement_id);
       const answer = found && (answers === "latest" || isApprovedStatus(found.status)) ? found : undefined;
-      const label = fix(q.source_label);
       return {
         kind: "question",
         id: q.requirement_id,
@@ -294,7 +295,7 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
         ...look,
         answer: {
           tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
-          alias: `Answer ${label ?? `#${q.ordinal + 1}`}`,
+          alias: `Answer ${named(q)}`,
           text: answer ? textForMode(answer.response_text, "s") : "",
         },
       };

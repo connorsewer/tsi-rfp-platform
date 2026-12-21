@@ -3,11 +3,11 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses, currentResponse } from "@/lib/domain/latest-version";
 import { requirements, workflow_events } from "@/lib/domain/schema";
 import { changeFigures, type EventActor, type FigureChange } from "@/lib/review/states";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { figureAfter, figureIds, insertFigure, moveFigure, removeFigure, canMove } from "./figures";
 import { pictureRefusal } from "./figure-rules";
 import { exhibitRow } from "./read";
 import { exhibitName, requirementOf } from "./work";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-233. A graphic inside an answer: put in after a paragraph, taken out, or moved one block. Each
@@ -20,13 +20,13 @@ export type FigureResult = { ok: true; message: string; exhibit_id: string; afte
 
 /** Where a graphic sits: each answer on the RFP whose latest version shows it, and after how many paragraphs. */
 export function answersUsing(db: Db, rfp_id: string, exhibit_id: string): Array<{ requirement_id: string; label: string; response_item_id: string; after: number }> {
-  const fix = labelFixer(db, rfp_id);
+  const named = rowNamer(db, rfp_id);
   const out: Array<{ requirement_id: string; label: string; response_item_id: string; after: number; ordinal: number }> = [];
   for (const row of latestResponses(db, rfp_id).values()) {
     const after = row.response_text.includes(exhibit_id) ? figureAfter(row.response_text, exhibit_id) : null;
     if (after === null) continue;
-    const r = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get();
-    out.push({ requirement_id: row.requirement_id, label: fix(r?.label ?? null) ?? `#${(r?.ordinal ?? 0) + 1}`, response_item_id: row.response_item_id, after, ordinal: r?.ordinal ?? 0 });
+    const r = db.select({ ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get();
+    out.push({ requirement_id: row.requirement_id, label: named(row.requirement_id), response_item_id: row.response_item_id, after, ordinal: r?.ordinal ?? 0 });
   }
   return out.sort((a, b) => a.ordinal - b.ordinal).map(({ ordinal: _, ...a }) => a);
 }

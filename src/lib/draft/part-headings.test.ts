@@ -73,7 +73,7 @@ describe("D-424 which answers get headings", () => {
   });
 
   it("tells the drafter only when it applies", () => {
-    const input = { requirement_id: "r", requirement_text: "Describe A and B.", parent_context: null, retrieved_sources: [], format_constraints: null };
+    const input = { requirement_id: "r", requirement_text: "Describe A and B.", parent_context: null, retrieved_sources: [], format_constraints: null, drafting_rule: [] };
     expect(contentRetrievalAndResponseDraftTask.buildPrompt({ ...input, part_headings: true }).user).toContain('"part_headings": true');
     expect(contentRetrievalAndResponseDraftTask.buildPrompt(input).user).not.toContain("part_headings");
     expect(contentRetrievalAndResponseDraftTask.buildPrompt(input).system).toContain("Never open a paragraph with a bold phrase as its title.");
@@ -95,7 +95,7 @@ describe("D-514 a short answer has no headings", () => {
   });
 
   it("tells the drafter to open with a lead-in and to keep headings out of short answers", () => {
-    const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ requirement_id: "r", requirement_text: "q", retrieved_sources: [], format_constraints: {} } as never);
+    const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ requirement_id: "r", requirement_text: "q", retrieved_sources: [], format_constraints: {}, drafting_rule: [] } as never);
     expect(system).toContain("Open with a lead-in sentence");
     expect(system).toContain("Put no heading in a short answer");
     expect(system).toContain("the parts after the lead-in each still take their own heading");

@@ -49,7 +49,11 @@ export const ACT_PAGE: Record<string, string> = {
   // Upload-to-draft P2b-2: Undo of marking the suggested gates, on Start, Today or the Gates filter.
   gate_record_suggested: "/rfps/[rfp_id]/requirements",
   gate_record_suggested_undo: "/rfps/[rfp_id]/requirements",
+  gate_set_group_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
+  // D-575: Undo on the toast after a format change, on Draft › Proposal (Ask has no view of that page, so Draft's).
+  set_document_format_undo: "/rfps/[rfp_id]/drafting",
+  rfp_save_details_undo: "/rfps/[rfp_id]/drafting",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   destination_set_rows_undo: "/rfps/[rfp_id]/requirements",
   // D-524: Undo on the toast after Take off the list, on Files and checks.
@@ -67,6 +71,12 @@ export const ACT_PAGE: Record<string, string> = {
   fact_set_owner: "/content/facts",
   fact_change_value: "/content/facts",
   fact_delete: "/content/facts",
+  fact_section_add: "/content/facts",
+  fact_section_rename: "/content/facts",
+  fact_section_reorder: "/content/facts",
+  fact_section_remove: "/content/facts",
+  fact_section_place: "/content/facts",
+  fact_section_undo: "/content/facts",
   fact_wording_apply: "/content/facts",
   fact_wording_undo: "/content/facts",
   fact_adopt_proposal: "/content/facts",
@@ -87,6 +97,10 @@ export const ACT_PAGE: Record<string, string> = {
   sheet_mark: "/rfps/[rfp_id]/drafting",
   sheet_mark_clear: "/rfps/[rfp_id]/drafting",
   sheet_cost: "/rfps/[rfp_id]/drafting",
+  // D-593 PR C: Signet's suggested mark, under the mark on the Draft row.
+  sheet_mark_use_suggested: "/rfps/[rfp_id]/drafting",
+  sheet_mark_suggest: "/rfps/[rfp_id]/drafting",
+  sheet_marks_suggest: "/rfps/[rfp_id]/drafting",
   // D-563: the row's other cells in the buyer's spreadsheet, under the answer on the Draft row.
   answer_field_set: "/rfps/[rfp_id]/drafting",
   answer_field_off: "/rfps/[rfp_id]/drafting",
@@ -165,6 +179,10 @@ export const ACT_PAGE: Record<string, string> = {
   library_review_packet_send: "/content",
   library_change_decide: "/content",
   library_bulk_undo: "/content",
+  // D-566: a From RFPs decision's Undo is a line on From RFPs.
+  library_inbox_undo: "/content/inbox",
+  // D-639: a press of Add a document taken back, from its line on the Library.
+  library_document_batch_undo: "/content",
 };
 
 /**
@@ -196,6 +214,7 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/submission/debrief": "Debrief",
   "/rfps/[rfp_id]/extraction": "Fields",
   "/content": "Library",
+  "/content/inbox": "From RFPs",
   "/content/review": "To review",
   "/content/[id]": "Library entry",
   "/rfps/[rfp_id]/export/changes/[import_id]": "Changes from Word",

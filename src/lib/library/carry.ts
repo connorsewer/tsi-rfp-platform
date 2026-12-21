@@ -19,6 +19,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { createContentItem, editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
 import { approvedCandidate, decidedIds } from "./inbox";
+import { undoneDecisionIds } from "./inbox-undo";
 import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
@@ -26,6 +27,8 @@ import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
 import { sentAnswerIds } from "./sent-answers";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { rowNamesFor } from "@/lib/extract/row-name";
+import { entryBody, entryTitle } from "./new-entry";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -108,16 +111,17 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
     ids = ids.filter((id) => wanted.has(id));
   }
   if (!ids.length) return [];
-  return db
-    .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
+  const found = db
+    .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
     // D-132, D-145: a practice RFP's or a duplicate's approvals never reach the library.
     .where(and(inArray(response_items.response_item_id, [...new Set(ids)]), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .all()
-    .filter(({ r }) => isApprovedStatus(r.status) && !!r.owner_approved_by && !!r.owner_approved_at)
-    .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, label: source_label ?? `#${ordinal + 1}` }));
+    .filter(({ r }) => isApprovedStatus(r.status) && !!r.owner_approved_by && !!r.owner_approved_at);
+  const names = rowNamesFor(db, found.map(({ r }) => r.requirement_id));
+  return found.map(({ r, rfp_name }) => ({ r, rfp_name, label: names.get(r.requirement_id)! }));
 }
 
 /** An approved entry a person hasn't put on hold: the only kind an approval on an RFP can carry to. */
@@ -282,9 +286,6 @@ function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<s
   return split.kind === "split" ? { c, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, text: c.text, client: null };
 }
 
-/** The question as an entry's title, without the RFP's own numbering ("3.2.1 Describe…" reads "Describe…"). */
-export const entryTitle = (question: string) => question.replace(/^\s*(?:\d+(?:\.\d+)+\.?|\(?\d+[.)]|\(?[A-Za-z][.)])\s+(?=\S)/, "").trim() || question.trim();
-
 function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): void {
   const { r, rfp_name, label } = a;
   const { actor_id } = by;
@@ -293,7 +294,7 @@ function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: B
   const { c, text, client } = target;
   const created = createContentItem(db, {
     title: entryTitle(c.question),
-    body: text,
+    body: entryBody(text),
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
     actor_id,
@@ -533,7 +534,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       rfp_id: answer.r.rfp_id,
       rfp_name: answer.rfp_name,
       requirement_id: answer.r.requirement_id,
-      label: answer.source_label ?? `#${answer.ordinal + 1}`,
+      label: "",
       // Step 5: someone else's approval, confirmed by the person the library took it under.
       by: answer.r.owner_approved_by && answer.r.owner_approved_by !== actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(actor_id, roster)}` : actorName(actor_id, roster),
       at: e.event_at,
@@ -545,6 +546,9 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       unowned: e.event_type === "content.created" && !entry.owner_id && !isRetired(entry.trust_status) ? { suggestion: suggestOwner(db, entry, now) } : null,
     });
   }
+  // D-585: each row named as its page names it, in one read for all of them.
+  const names = rowNamesFor(db, out.map((o) => o.requirement_id));
+  for (const o of out) o.label = names.get(o.requirement_id) ?? o.label;
   return out;
 }
 
@@ -602,12 +606,15 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
   const r = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!r || !isApprovedStatus(r.status)) return null;
   const candidate_id = `response_item:${response_item_id}`;
+  const undone = undoneDecisionIds(db);
   const decision = db
     .select()
     .from(workflow_events)
     .where(and(inArray(workflow_events.event_type, ["content.created", "content.edited", "content.candidate_dismissed"]), sql`json_extract(${workflow_events.metadata}, '$.candidate') = ${candidate_id}`))
     .orderBy(desc(workflow_events.sequence))
-    .get();
+    .all()
+    // D-566: a decision an Undo took back is no decision.
+    .find((d) => !undone.has(d.event_id));
   if (decision?.event_type === "content.candidate_dismissed") return { state: "kept", candidate_id };
   if (decision) {
     const e = decision.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, decision.related_object_id)).get() : undefined;

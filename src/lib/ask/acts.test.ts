@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { addedBidKey } from "@/lib/library/proposal-upload";
 import type { ToolSet } from "ai";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -210,6 +211,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   sme_question_draft: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_due_set: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_edit: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  // D-591: Take back and Put back sit under the words in the answer's evidence.
+  writer_word_set_standing: { row: "the writer's words", file: "src/components/evidence/writer-word-standing.tsx", mark: "data-row={wordId}" },
   // D-210: a form corrected or separated lands on its row on Plan & assign.
   plan_edit_form: { row: "the form", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   plan_unmerge_form: { row: "the form listed on its own", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
@@ -249,6 +252,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_expert_set: { row: "the first requirement given an expert", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-584: a group chosen lands on the first gate's row.
+  gate_set_group: { row: "the first gate given a group", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -279,6 +284,12 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-580: a deleted fact leaves its row; Undo brings the row back where it was.
   fact_delete: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // D-637: a section is a heading, not a row, so nothing lights; Facts shows it in its place. Moved facts land on their rows.
+  fact_section_add: null,
+  fact_section_rename: null,
+  fact_section_reorder: null,
+  fact_section_remove: null,
+  fact_section_place: { row: "the first fact moved", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -320,6 +331,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_take_off_dropped: null,
   // People lists areas without a row mark; the rename shows in the area's own name.
   area_rename: null,
+  // D-566 PR B: a skipped bid leaves Sent bids to add, so no row is left to light.
+  library_sent_bid_skip: null,
   // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_writer: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
@@ -336,6 +349,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   library_bulk_set_review_date: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_owners_accept_suggestions: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_owners_accept_every_suggestion: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  // D-566: a From RFPs decision is a batch with an Undo, so Ask takes it; the answer it decided leaves From RFPs.
+  library_inbox_decide: { row: "the answer", file: "src/components/library/inbox-review.tsx", mark: "data-candidate={c.id}" },
+  library_inbox_decide_many: { row: "the first answer decided", file: "src/components/library/inbox-review.tsx", mark: "data-candidate={c.id}" },
 };
 
 describe("where an act Ask runs lands", () => {
@@ -357,6 +373,13 @@ describe("where a card's act lands", () => {
       // An RFP's act lands on one of its pages, never the RFP's whole layout; a library or registry act lands there.
       expect(path, def.name).not.toBe("/rfps/r1");
     }
+  });
+
+  // D-627: a proposal added through Ask lands on its own bid, not the bid sent last.
+  it("lands an added proposal on its bid in From RFPs", () => {
+    const def = definitions().find((d) => d.name === "library_add_proposal")!;
+    expect(landsOnPath(def, { buyer: "Lakeview Water District", sent_on: "2026-10-22" }, null)).toBe(`/content/inbox?bid=${encodeURIComponent("bid:" + addedBidKey("Lakeview Water District", "2026-10-22"))}`);
+    expect(landsOnPath(def, { buyer: "Lakeview Water District", sent_on: null }, null)).toBe("/content/inbox");
   });
 
   // Design's note on the Ask wave: a card adding a task named "The RFP" when the task lands on Plan & assign.
@@ -438,7 +461,7 @@ describe("an act on a card", () => {
   it("makes a card saying what pressing does, and runs nothing", async () => {
     const { call, db, rfp_id } = setup();
     const r = await call("test_retitle", { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
-    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; do not say it is done." });
+    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do once they press it. You are not told when they press it, so never say it is done or sent, and never offer to confirm it later: the card shows what happened." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joana.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost.

@@ -87,15 +87,16 @@ describe("attaching from the library", () => {
     expect(submissionChecklist(db, rfp.rfp_id, NOW).find((i) => i.key === "required_artifacts")!.ok).toBe(true);
   });
 
-  it("refuses an expired or replaced file", () => {
+  it("attaches an expired or replaced file, saying so and recording it (D-632)", () => {
     const { db, rfp, coiReq } = seed();
     const expired = doc(db, "COI - TSI - exp 2026-09-01", { doc_type: "insurance_certificate", valid_through: "2026-09-01" }, "stale");
     const replaced = doc(db, "COI - TSI - 2025", { doc_type: "insurance_certificate", year: 2025 }, "superseded");
     const r1 = attachLibraryDocument(db, { rfp_id: rfp.rfp_id, required_artifact_id: coiReq.required_artifact_id, content_item_id: expired.content_item_id, actor_id: NIKKI }, NOW);
     const r2 = attachLibraryDocument(db, { rfp_id: rfp.rfp_id, required_artifact_id: coiReq.required_artifact_id, content_item_id: replaced.content_item_id, actor_id: NIKKI }, NOW);
-    expect(r1).toEqual({ ok: false, message: "COI - TSI - exp 2026-09-01 expired on 2026-09-01. Load the renewed file into the library first." });
-    expect(r2.ok).toBe(false);
-    expect(db.select().from(S.workflow_events).all()).toHaveLength(0);
+    expect(r1).toEqual({ ok: true, message: "COI - TSI - exp 2026-09-01 attached. It expired on 2026-09-01. Attach the renewed file when you have it." });
+    expect(r2).toEqual({ ok: true, message: "COI - TSI - 2025 attached. It has a newer version in the Library." });
+    const states = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "required_artifact.provided").map((e) => e.metadata.state);
+    expect(states).toEqual(["expired", "replaced"]);
   });
 
   it("flags a file that expired after it was attached, and suggests the renewal once loaded", () => {

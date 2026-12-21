@@ -25,12 +25,27 @@ export interface OutlineItem {
   fixed_type: FixedPartType | null;
 }
 
+/** D-575: a format rule as the RFP states it, with the caller's passage ids. `format.ts` turns it into a format. */
+export interface FormatRule {
+  font: string | null;
+  min_size_pt: number | null;
+  line_spacing: number | null;
+  margins_in: number | null;
+  /** The size holds for every word, headers and footers too. */
+  all_text: boolean;
+  /** The RFP leaves the rule open (a choice, "or similar"), or two passages disagree, so a person should check it. */
+  unsure: boolean;
+  said_in: string[];
+}
+
 export interface OutlineDeliverable {
   id: string;
   kind: DeliverableKind;
   name: string;
   file: string | null;
   said_in: string[];
+  /** Null or left out: the RFP states no format rule for it. */
+  format?: FormatRule | null;
   items: OutlineItem[];
 }
 
@@ -116,6 +131,8 @@ export function mapBack(read: NonNullable<OutlineReadOutputT["result"]>, passage
       name: d.name,
       file,
       said_in: passages(d.said_in),
+      // A read recorded before the rule existed has no format: it states none.
+      format: d.format ? { font: d.format.font?.trim() || null, min_size_pt: d.format.min_size_pt, line_spacing: d.format.line_spacing, margins_in: d.format.margins_in, all_text: d.format.all_text === true, unsure: d.format.unsure === true, said_in: passages(d.format.said_in) } : null,
       items: d.items.map((i) => ({
         id: i.id,
         kind: i.kind,

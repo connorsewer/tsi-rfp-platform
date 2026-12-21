@@ -10,6 +10,7 @@ import { withoutTrailingColon } from "@/lib/extract/heading-words";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { rowsAsWords } from "@/lib/text/rich";
 import { latestNotes } from "./matrix-notes";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-298. The compliance matrix a buyer reads: whether the response carries one, which rows print,
@@ -103,8 +104,8 @@ function matrixRow(db: Db, rfp_id: string, requirement_id: string): Requirement 
 }
 
 const refOf = (db: Db, rfp_id: string) => {
-  const fix = labelFixer(db, rfp_id);
-  return (r: Requirement) => fix(r.source_label) ?? `#${r.ordinal + 1}`;
+  const named = rowNamer(db, rfp_id);
+  return (r: Requirement) => named(r);
 };
 
 /** A person ticks a row in or out of the printed matrix. */

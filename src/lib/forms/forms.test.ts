@@ -12,7 +12,9 @@ import { documentPage, saveDocumentAnswer } from "@/lib/review/expert-document-v
 import { sendDocument } from "@/lib/review/expert-document";
 import { openFormSend, placeChoices, placeForm } from "./form-place";
 import { sendForm, takeBackForm } from "./form-send";
-import { formWork, stateWords } from "./form-work";
+import { formWork, formWorkViews, stateWords } from "./form-work";
+import { fileOfRows } from "@/lib/extract/list-confirm";
+import { inDocumentOrder } from "@/lib/extract/outline";
 
 // D-412: forms on Forms and exhibits as a work list: linked to their pages, sent to one expert, sent back, used.
 
@@ -60,7 +62,7 @@ function seed() {
     placeForm(db, { rfp_id: rfp.rfp_id, required_artifact_id: id, requirement_id: heading, package_item_id: file.package_item_id, from_page: from, to_page: to, actor_id: "nikki.parker" }, name, NOW);
   const send = (person_id = kelsey.person_id, id = form.required_artifact_id) => sendForm(db, { rfp_id: rfp.rfp_id, required_artifact_id: id, person_id, actor_id: "nikki.parker", due: "2026-11-12", now: NOW });
   const work = (at = NOW) => formWork(db, rfp.rfp_id, at).get(form.required_artifact_id)!;
-  return { db, rfp, kelsey, sam, file, scope, attC, attD, form, other, link, send, work, name };
+  return { db, rfp, kelsey, sam, file, scope, attC, attD, form, other, link, send, work, name, row };
 }
 
 const tokenOf = (path: string | null) => path!.replace(/^\/r\//, "");
@@ -74,6 +76,24 @@ describe("linking a form to its pages (D-412)", () => {
     expect([attC.from_page, attC.to_page, attC.best]).toEqual([41, 44, false]);
     // The whole file is a place too, for a form that is a file of its own.
     expect(choices.some((c) => c.requirement_id === null && c.from_page === 1 && c.to_page === 60)).toBe(true);
+  });
+
+  it("runs a heading's pages to the next heading at its level or above, past the headings under it", () => {
+    const { db, rfp, form, attD, row } = seed();
+    const d1 = row("heading", "D.1 Instructions", 47, 2);
+    const d2 = row("heading", "D.2 Signature", 50, 2);
+    row("heading", "ATTACHMENT E: References", 55, 1);
+    const pages = (id: string) => placeChoices(db, rfp.rfp_id, form.required_artifact_id).find((c) => c.requirement_id === id)!;
+    expect([pages(attD.requirement_id).from_page, pages(attD.requirement_id).to_page]).toEqual([45, 54]);
+    expect([pages(d1.requirement_id).from_page, pages(d1.requirement_id).to_page]).toEqual([47, 49]);
+    expect([pages(d2.requirement_id).from_page, pages(d2.requirement_id).to_page]).toEqual([50, 54]);
+  });
+
+  it("gives the Requirements list the same forms from the rows it read as from its own read", () => {
+    const { db, rfp, link } = seed();
+    link();
+    const rows = inDocumentOrder(db, rfp.rfp_id);
+    expect(formWorkViews(db, rfp.rfp_id, NOW, { rows, fileOf: fileOfRows(db, rfp.rfp_id, rows) })).toEqual(formWorkViews(db, rfp.rfp_id, NOW));
   });
 
   it("stores the pages the person chose, records it, and keeps the heading through Read again", () => {

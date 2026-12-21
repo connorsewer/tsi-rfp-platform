@@ -16,10 +16,11 @@ import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementCategories, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
-import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
+import { MOVE_MOST, MOVE_PLACES, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, unmarkGate } from "./gate-mark";
+import { setGateGroups, undoGateGroups } from "./gate-group-set";
 import { makeOneGate, separateGates } from "./gate-group";
 import { decideGate, type GateFinalDisposition } from "./gates";
 import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
@@ -113,10 +114,29 @@ export const REQUIREMENT_ACTIONS = {
     input: z.object({
       rfp_id,
       requirement_id,
+      department_id: z.string().nullish().describe("D-584: the department that answers the gate, a department id from People, as the person chose it. Null when the person did not name one: the gate then shows Signet's suggested department. Never guess a department for the person."),
     }),
     preview: (i, { db }) => P.gateMarkPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => markGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-584: the group that answers one or many gates, as a person chose it; null puts Signet's suggestion back. */
+  gate_set_group: defineAction({
+    name: "gate_set_group",
+    title: "Set the department that answers gates",
+    describe: "Sets the department on People that answers one or many gates, as the person chose it.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      gate_ids: z.array(z.string().min(1)).min(1).describe("Each gate's id, from the RFP's Requirements page."),
+      department_id: z.string().nullable().describe("The department id from People that the person named, or null to go back to Signet's suggestion."),
+    }),
+    preview: (i, { db }) => P.gateGroupPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => setGateGroups(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-209: a gate a person made, taken off while nobody has decided it. A gate the system suggested is recorded as not a gate instead. */
@@ -225,6 +245,18 @@ export const REQUIREMENT_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id, batch: z.string().min(1) }),
     run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
+  }),
+
+  /** D-584: the page's Undo on Change department's toast, the whole press at once; Ask's Undo this turn reverses each gate through its event. */
+  gate_set_group_undo: defineAction({
+    name: "gate_set_group_undo",
+    title: "Undo a Change department on several gates",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    run: (i, { db, principal }) => undoGateGroups(db, principal, i),
   }),
 
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
@@ -539,6 +571,7 @@ export const REQUIREMENT_ACTIONS = {
       requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
       kind: fields.kind,
       heading_level: fields.heading_level,
+      level_chosen: z.boolean().nullish().describe("True only when the person chose this heading level themselves; a chosen level is the level the Word files use. Null when nobody chose it."),
     }),
     preview: (i, { db }) => P.kindsPreview(db, i),
     refresh: rfpAndToday,
@@ -848,19 +881,21 @@ export const REQUIREMENT_ACTIONS = {
   /** D-313: picked rows moved under a heading, earlier or later in the list, keeping their words, page link and gates. D-349: or to the top of the list. */
   requirement_move: defineAction({
     name: "requirement_move",
-    title: "Move rows under a heading",
-    describe: "Moves rows under a heading earlier or later in the list, or to the top of the list; each keeps its words, number, page link, gates and work.",
+    title: "Move rows or sections",
+    describe: "Moves rows or a whole section under a heading, after a heading's section, or to the top of the list; each row keeps its words and gates.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
       requirement_ids: z.array(z.string().min(1)).min(1).max(MOVE_MOST).describe("Each row's id, from the RFP's Requirements page: the rows to move, in any order; they keep the order they read in."),
-      under: z.string().min(1).describe(`The id of the heading to move them under, from the RFP's Requirements page, or "${TOP_OF_LIST}" to put them at the top of the list, before the first row.`),
+      under: z.string().min(1).describe(`The id of the heading to move them under or after, from the RFP's Requirements page, or "${TOP_OF_LIST}" to put them at the top of the list, before the first row.`),
+      place: z.enum(MOVE_PLACES).nullish().describe("under, or null for under: to the end of the heading's section, one level under it. after: right after the heading's whole section, the first moved heading taking that heading's level."),
+      with_rows: z.boolean().nullish().describe("true, or null for true: a picked heading brings the rows of its section. false moves the heading alone."),
     }),
-    preview: (i, { db }) => P.movePreview(db, i),
+    preview: (i, { db }) => P.movePreview(db, { ...i, place: i.place ?? undefined, with_rows: i.with_rows ?? undefined }),
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => moveRequirements(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => moveRequirements(db, { ...i, place: i.place ?? undefined, with_rows: i.with_rows ?? undefined, actor_id: principal.actor_id }),
   }),
 
   /** D-313: a move taken back from its toast on the page: the rows read where they did. */

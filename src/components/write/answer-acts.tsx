@@ -40,6 +40,7 @@ import { ReviewLinkForm } from "./review-link-form";
 import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Recorder } from "@/components/shell/signed-in";
+import { useTeamFeatures } from "@/components/policy/policy-provider";
 import { Morph } from "@/components/tsi/morph";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
@@ -103,7 +104,8 @@ interface ActsState {
   original: string;
   /** The open Ask an expert sheet's prefill, or null while it's closed. */
   asking: AskPrefill | null;
-  ask: (p?: AskPrefill) => void;
+  /** Opens the Ask an expert sheet; null while expert work is hidden with the team features (D-636), so nothing offers it. */
+  ask: ((p?: AskPrefill) => void) | null;
   closeAsk: () => void;
   /** Words to start from: added under the answer in the editor, or the first version's text. */
   seed: string | null;
@@ -158,6 +160,7 @@ export function ActsProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const team = useTeamFeatures();
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState(text);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
@@ -218,7 +221,7 @@ export function ActsProvider({
       headingProblem,
       original: text,
       asking,
-      ask: (p) => setAsking({ domain, ...p }),
+      ask: team ? (p) => setAsking({ domain, ...p }) : null,
       closeAsk: () => setAsking(null),
       seed,
       startFrom: (words) => {
@@ -234,7 +237,7 @@ export function ActsProvider({
       setSavedFirst,
       savingRef,
     }),
-    [mode, changeMode, draft, headingProblem, text, asking, seed, domain, base, savedFirst],
+    [mode, changeMode, draft, headingProblem, text, asking, seed, domain, base, savedFirst, team],
   );
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
@@ -430,11 +433,8 @@ export function ActionBar(props: ActionBarProps) {
   // An older version is read, not edited. Its one act is to come back as the next version.
   const canRestore = !isLatest && !!props.restorable && !!props.restore;
   const dirty = text !== original;
-  // A blocked claim can't be approved over. It comes out of the text first.
-  const blocked = overrides.filter((f) => f.verdict === "blocked");
-  const contradicted = overrides.filter((f) => f.verdict === "red");
-  const mustEdit = canApprove && blocked.length > 0;
-  const blockedLine = `${blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`).join(", ")} cannot go to the buyer. Edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
+  // D-632: a blocked claim, like a contradicted one, is approved over with a second press; the approval records it.
+  const doubted = overrides;
 
   const twice = usePressTwice();
   const runChecks = useCallback(() => {
@@ -449,18 +449,13 @@ export function ActionBar(props: ActionBarProps) {
 
   const approve = useCallback(() => {
     if (!canApprove) return;
-    if (blocked.length > 0) {
-      toast.error(blockedLine);
-      return;
-    }
-    if (contradicted.length > 0 && mode !== "approve") {
+    if (doubted.length > 0 && mode !== "approve") {
       act.setError(null);
       setMode("approve");
       return;
     }
     // D-100: with a next answer to read, the approval is held for Undo and
-    // the next answer opens at once. The server still reads the text for blocked claims; a refusal
-    // comes back as a toast whose Open returns here.
+    // the next answer opens at once. A refusal comes back as a toast whose Open returns here.
     if (nextHref) {
       const fd = new FormData();
       fd.set("response_item_id", responseItemId);
@@ -482,8 +477,8 @@ export function ActionBar(props: ActionBarProps) {
       return;
     }
     // The last answer to read: approving stays here, so it is written now and the bar shows the result.
-    act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
-  }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.checked, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
+    act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, () => false);
+  }, [canApprove, doubted.length, mode, reason, act, props.approve, props.label, props.checked, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
   // Signet Lite B5: approve, and close the questions sent for it, with the person's reason. Held 6 s with Undo (D-522),
   // as Approve is: nothing reaches the expert's link until it is written. Send back is the way back after that.
@@ -592,18 +587,18 @@ export function ActionBar(props: ActionBarProps) {
   );
 
   const nextVersion = (savedFirst?.version ?? latestVersion) + 1;
-  const overrideCount = contradicted.length;
+  const overrideCount = doubted.length;
 
   usePaletteActs(
     mode !== "idle"
       ? []
       : [
-          ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
+          ...(canApprove ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
           ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved && isLatest ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
-          { id: "ask", label: "Ask an expert", run: () => ask() },
+          ...(ask ? [{ id: "ask", label: "Ask an expert", run: () => ask() }] : []),
         ],
   );
 
@@ -627,9 +622,9 @@ export function ActionBar(props: ActionBarProps) {
               : `Approving version ${version} overrides what the checks found in its text.`}
           </p>
           <ul className="mt-1.5 flex flex-col gap-1 text-table text-muted-foreground">
-            {contradicted.map((f, i) => (
+            {doubted.map((f, i) => (
               <li key={i} className="flex gap-2">
-                <span className="shrink-0 text-gov-contradicts">{f.label}</span>
+                <span className={f.verdict === "blocked" ? "shrink-0 text-gov-blocked" : "shrink-0 text-gov-contradicts"}>{f.label}</span>
                 <span className="min-w-0 truncate" title={f.claim_text}>
                   &ldquo;{f.claim_text}&rdquo;
                 </span>
@@ -686,8 +681,8 @@ export function ActionBar(props: ActionBarProps) {
                       {extras.questionWords.print ? QUESTION_PRINT_ACTS.off : QUESTION_PRINT_ACTS.on}
                     </DropdownMenuItem>
                   )}
-                  {extras && Object.keys(extras).length > 0 && <DropdownMenuSeparator />}
-                  <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
+                  {extras && Object.keys(extras).length > 0 && ask && <DropdownMenuSeparator />}
+                  {ask && <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>}
                   {narrow && !approved && isLatest && (
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
                   )}
@@ -709,20 +704,14 @@ export function ActionBar(props: ActionBarProps) {
                 {act.error}
               </FormError>
             )}
-            {mustEdit && (
-              <p id="blocked-line" className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">
-                {blockedLine}
-              </p>
-            )}
-            {canApprove && !mustEdit && props.drafterWords && (
+            {canApprove && props.drafterWords && (
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
             {isLatest && (
               <Tip text={approved ? `Edit · E. Change the words yourself. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Change the words yourself. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
-                variant={canApprove && !mustEdit ? "outline" : "default"}
+                variant={canApprove ? "outline" : "default"}
                 onClick={() => setMode("edit")}
-                aria-describedby={mustEdit ? "blocked-line" : undefined}
               >
                 <Pencil aria-hidden />
                 Edit answer
@@ -737,7 +726,7 @@ export function ActionBar(props: ActionBarProps) {
                 Restore this version
               </Button></Tip>
             )}
-            {canApprove && !mustEdit && (
+            {canApprove && (
               <Tip text={notRead ? (checking ? "The checks are still reading this version. Approving now records that." : "The checks have not read this version. Approving now records that.") : undefined}><Button
                 onClick={approve}
                 pending={act.pending}
@@ -746,7 +735,7 @@ export function ActionBar(props: ActionBarProps) {
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button></Tip>
             )}
-            {canApprove && !mustEdit && !!withoutExpert?.asks.length && (
+            {canApprove && !!withoutExpert?.asks.length && (
               // Signet Lite B5 (Design): a quiet link beside the one primary, only while a sent question waits.
               <Button variant="link" className="w-full justify-end px-0 @max-xl/acts:justify-start" onClick={() => (act.setError(null), setMode("without"))}>
                 Approve without expert input
@@ -1195,7 +1184,7 @@ export function DraftThisAnswer({
       router.refresh();
     });
   }, [run, rfpId, requirementId, router]);
-  const askNow = useCallback(() => ask(declined ? { question: DECLINED_ASK } : undefined), [ask, declined]);
+  const askNow = useMemo(() => (ask ? () => ask(declined ? { question: DECLINED_ASK } : undefined) : null), [ask, declined]);
 
   usePaletteActs(
     pending || writing
@@ -1203,7 +1192,7 @@ export function DraftThisAnswer({
       : [
           ...(held ? [] : [{ id: "draft", label: declined ? "Draft this answer again" : "Draft this answer", shortcut: "D", run: draft }]),
           { id: "write", label: "Write it yourself", shortcut: "W", run: () => setWriting(true) },
-          { id: "ask", label: "Ask an expert", run: askNow },
+          ...(askNow ? [{ id: "ask", label: "Ask an expert", run: askNow }] : []),
         ],
   );
 
@@ -1258,7 +1247,7 @@ export function DraftThisAnswer({
           variant="panel"
           className="py-6"
           title={heldWords ? (heldList ? "Drafting waits until this row\u2019s words are checked and its list is confirmed" : "Drafting waits until this row\u2019s words are checked against the scan") : "Drafting waits on the requirements list"}
-          body={heldWords ? `This question was read from a scanned page of ${held}. It is drafted once someone checks its words against the page${heldList ? " and confirms that file's list" : ""}. You can still write it yourself or ask an expert.` : `This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself or ask an expert.`}
+          body={heldWords ? `This question was read from a scanned page of ${held}. It is drafted once someone checks its words against the page${heldList ? " and confirms that file's list" : ""}. You can still write it yourself${ask ? " or ask an expert" : ""}.` : `This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself${ask ? " or ask an expert" : ""}.`}
           // Drafting is held, so there is no primary: the way to the blocker, then writing it yourself. Ask an expert is the acts row's link.
           action={
             <Button variant="outline" render={<Link href={heldWords ? `/rfps/${rfpId}/requirements?req=${encodeURIComponent(requirementId)}` : `/rfps/${rfpId}/requirements`} />} nativeButton={false}>
@@ -1287,12 +1276,14 @@ export function DraftThisAnswer({
           busy
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button onClick={askNow}>
-              <MessageCircleQuestion aria-hidden />
-              Ask an expert
-            </Button>
+            {askNow && (
+              <Button onClick={askNow}>
+                <MessageCircleQuestion aria-hidden />
+                Ask an expert
+              </Button>
+            )}
             <Tip text="Write it yourself · W">
-              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
+              <Button variant={askNow ? "outline" : "default"} data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
@@ -1354,6 +1345,7 @@ export function DraftThisAnswer({
  */
 export function AskExpertLink() {
   const { ask } = useActs();
+  if (!ask) return null;
   return (
     <button type="button" onClick={() => ask()} className={LINK_ALONE}>
       Ask an expert

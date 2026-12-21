@@ -10,7 +10,7 @@ import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
-import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner, setFactWriter } from "./stewardship";
+import { changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, isDay, setFactOwner, setFactWriter, VALID_THROUGH_WORDS } from "./stewardship";
 import { monthDayYear } from "@/lib/format/date";
 import { NEVER_VALUE, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { deleteFact, factDeletePreview, statedWords, whyFactStays } from "./delete";
@@ -48,17 +48,20 @@ const proposalOf = (db: Db, key: string) => factProposals(db).find((p) => p.key 
 type EveryIn = number | typeof NEVER_VALUE | null | undefined;
 
 /** The fact's owner, backup and interval after the act: each field the input names, over the row as it stands. Null days: Never. */
-function keeperOf(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn }) {
+type KeeperIn = { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn; valid_through?: string | null };
+
+function keeperOf(db: Db, i: KeeperIn) {
   const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get();
   const pick = (named: string | null | undefined, now: string | null) => (named == null ? now : named === NOBODY ? null : named);
   return {
     owner_id: pick(i.owner_id, row?.owner_id ?? null),
     backup_id: pick(i.backup_id, row?.backup_id ?? null),
     review_every_days: i.review_every_days === NEVER_VALUE ? null : (i.review_every_days ?? (row ? row.review_every_days : DEFAULT_REVIEW_DAYS)),
+    valid_through: pick(i.valid_through, row?.valid_through ?? null),
   };
 }
 
-function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; backup_id?: string | null; review_every_days?: EveryIn }): Preview {
+function ownerPreview(db: Db, i: KeeperIn): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
   const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, i.fact_id)).get();
@@ -69,12 +72,15 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
   if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the expert.");
   if (next.review_every_days !== null && (next.review_every_days < REVIEW_DAYS_MIN || next.review_every_days > REVIEW_DAYS_MAX)) return nope(REVIEW_RANGE_WORDS);
-  const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row ? row.review_every_days : DEFAULT_REVIEW_DAYS };
-  if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days) return nope(`That is who keeps ${fact.label} now.`);
+  if (next.valid_through !== null && !isDay(next.valid_through)) return nope(VALID_THROUGH_WORDS);
+  const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row ? row.review_every_days : DEFAULT_REVIEW_DAYS, valid_through: row?.valid_through ?? null };
+  if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days && now.valid_through === next.valid_through) return nope(`That is who keeps ${fact.label} now.`);
+  // D-640: a valid-through day sets the next check, so the cycle is not said beside it.
+  const when = next.valid_through ? `valid through ${monthDayYear(`${next.valid_through}T12:00:00.000Z`)} and checked that day` : next.review_every_days === null ? "never checked again by date" : `checked every ${next.review_every_days} days`;
   return {
-    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, ${next.review_every_days === null ? "never checked again by date" : `checked every ${next.review_every_days} days`}`,
-    shows: { fact: fact.label, owner, backup, review_every_days: next.review_every_days },
-    versions: { [`fact_stewardship:${fact.fact_id}`]: digest(now.owner_id, now.backup_id, now.review_every_days) },
+    says: `${owner ? `Make ${owner} the expert on ${fact.label}` : `Leave ${fact.label} with no expert`}${backup ? `, with ${backup} as backup` : ", with no backup"}, ${when}`,
+    shows: { fact: fact.label, owner, backup, review_every_days: next.review_every_days, valid_through: next.valid_through },
+    versions: { [`fact_stewardship:${fact.fact_id}`]: digest(now.owner_id, now.backup_id, now.review_every_days, now.valid_through) },
   };
 }
 
@@ -138,8 +144,12 @@ function changePreview(db: Db, i: { fact_id: string; value_text: string; where?:
   if (!fact) return nope("No registry fact with this id.");
   const to = i.value_text.trim();
   if (!to) return nope("Give the new value.");
-  if (to === fact.value_text) return nope("That is the value it already has.");
-  if (i.where !== undefined && !i.where.trim()) return nope("Say where the new value comes from.");
+  // D-579: the same value with other words changes only where it comes from.
+  if (to === fact.value_text) {
+    const note = i.where?.trim() || null;
+    if (i.where !== undefined && (!note || note === (fact.note?.trim() || null))) return nope("Change the value or the source to save.");
+    return { says: fact.note?.trim() ? `Change where ${fact.label} comes from, to the words on this card` : `Add where ${fact.label} comes from, in the words on this card`, shows: { fact: fact.label, value: fact.value_text }, versions: factVersion(fact) };
+  }
   return {
     says: `Change ${fact.label} from ${fact.value_text} to the new value on this card, and read every library answer that states it again`,
     shows: { fact: fact.label, from: fact.value_text },
@@ -162,7 +172,6 @@ function adoptPreview(db: Db, i: { key: string; label: string; value_text: strin
   const label = i.label.trim();
   const value = i.value_text.trim();
   if (!label || !value) return nope("A fact needs a name and a value.");
-  if (i.where !== undefined && !i.where.trim()) return nope("Say where the value comes from, so the next person can check it.");
   const owner = nameOf(db, i.owner_id);
   return {
     says: `Add the figure that ${count(p.answers, "library answer")} ${p.answers === 1 ? "states" : "state"} as a verified fact, named and valued as on this card${owner ? `, kept by ${owner}` : ""}, and link the answers that state it`,
@@ -251,11 +260,11 @@ export const REGISTRY_ACTIONS = {
     run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, on: i.on, actor_id: principal.actor_id }),
   }),
 
-  /** The fact's owner, their backup, and how often it is checked. Each field left out keeps what it is now. */
+  /** The fact's owner, their backup, how often it is checked, and the day it runs out (D-640). Each field left out keeps what it is now. */
   fact_set_owner: defineAction({
     name: "fact_set_owner",
     title: "Set a fact's expert",
-    describe: "Sets the expert on a registry fact, their backup, and how often it is checked.",
+    describe: "Sets a registry fact's expert, backup, how often it is checked, and the last day its value holds, which is then its next check.",
     class: "do",
     who: "keeper",
     undo: "reversed",
@@ -267,6 +276,7 @@ export const REGISTRY_ACTIONS = {
         .union([z.number().int(), z.literal(NEVER_VALUE)])
         .nullish()
         .describe(`How many days between checks, ${REVIEW_DAYS_MIN} to ${REVIEW_DAYS_MAX}; "${NEVER_VALUE}" for a fact that does not change and is not checked again by date; or null to keep how often it is checked now.`),
+      valid_through: z.string().min(1).nullish().describe(`The last day the value holds, yyyy-mm-dd, such as a license's end date; the fact's next check is that day. "${NOBODY}" for no such day, or null to keep the day it has now.`),
     }),
     refresh: everywhere,
     preview: (i, { db }) => ownerPreview(db, i),
@@ -291,13 +301,13 @@ export const REGISTRY_ACTIONS = {
   fact_change_value: defineAction({
     name: "fact_change_value",
     title: "Change a fact's value",
-    describe: "Gives any registry fact a new value and its source; it stays through registry file imports, and library answers that state it are read again.",
+    describe: "Gives any registry fact a new value, or new words on its source; it stays through registry file imports, and answers that state a new value are read again.",
     class: "confirm",
     who: "writer",
     undo: "reversed",
-    input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person.") }),
+    input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person. Empty when nobody knows yet.") }),
     // The value is TSI's record. Ask words it from a record it read; where it comes from is the person's.
-    person: [{ name: "where", label: "Where the new value comes from", kind: "line", required: true, fromSource: true }],
+    person: [{ name: "where", label: "Where the new value comes from", kind: "line", fromSource: true }],
     wording: [{ name: "value_text", label: "New value", kind: "line" }],
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
@@ -326,7 +336,7 @@ export const REGISTRY_ACTIONS = {
   fact_adopt_proposal: defineAction({
     name: "fact_adopt_proposal",
     title: "Add a proposed figure as a fact",
-    describe: "Adds a figure the library states often as a verified registry fact, with its name, value and source, and links the answers that state it.",
+    describe: "Adds a figure the library states often as a registry fact, with its name, value and any source, and links the answers that state it.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -334,11 +344,11 @@ export const REGISTRY_ACTIONS = {
       key: z.string().min(1).describe("The proposed figure's key, from Facts (library_proposes[].key)."),
       label: z.string().describe("The fact's name."),
       value_text: z.string().describe("The value the person vouches for."),
-      where: z.string().describe("Where the value comes from: a document or a person."),
+      where: z.string().describe("Where the value comes from: a document or a person. Empty when nobody knows yet."),
       owner_id: z.string().min(1).nullable().describe("Who keeps it, from the People list, or null for nobody yet."),
     }),
     // The name and value are TSI's record, worded beside the answers the proposal read; where is the person's.
-    person: [{ name: "where", label: "Where the value comes from", kind: "line", required: true, fromSource: true }],
+    person: [{ name: "where", label: "Where the value comes from", kind: "line", fromSource: true }],
     wording: [
       { name: "label", label: "Name", kind: "line" },
       { name: "value_text", label: "Value", kind: "line" },
@@ -346,7 +356,7 @@ export const REGISTRY_ACTIONS = {
     ownSource: true,
     refresh: everywhere,
     preview: (i, { db }) => adoptPreview(db, i),
-    lasting: "The figure is a verified fact, and the library answers that state it are linked to it; those links are not put back.",
+    lasting: "The figure is a fact, and the library answers that state it are linked to it; those links are not put back.",
     run: (i, { db, principal }): Said => adoptProposal(db, { ...i, actor_id: principal.actor_id }),
   }),
 

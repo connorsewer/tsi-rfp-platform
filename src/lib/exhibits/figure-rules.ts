@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { exhibit_versions, requirements } from "@/lib/domain/schema";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { figureIds } from "./figures";
 import { exhibitRow, kindOf } from "./read";
+import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-459. The one rule set for a picture in an answer, held wherever an answer's text is saved: an
@@ -36,7 +36,7 @@ export function figuresRefusal(db: Db, input: { requirement_id: string; before: 
   if (ids.every((id) => had.has(id))) return null;
   const r = db.select({ rfp_id: requirements.rfp_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   if (!r) return "That requirement is not on this RFP. Reload and try again.";
-  const req = { requirement_id: input.requirement_id, label: labelFixer(db, r.rfp_id)(r.label) ?? `#${r.ordinal + 1}` };
+  const req = { requirement_id: input.requirement_id, label: rowNamer(db, r.rfp_id)(input.requirement_id) };
   for (const id of ids) {
     if (had.has(id)) continue;
     const refused = pictureRefusal(db, r.rfp_id, req, id);

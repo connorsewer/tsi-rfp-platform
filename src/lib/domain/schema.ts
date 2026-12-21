@@ -594,6 +594,12 @@ export const requirements = sqliteTable(
     kind: text({ enum: ["question", "instruction", "lead_in", "boilerplate", "heading"] }).notNull().default("question"),
     /** D-174: for kind "heading", its level in the RFP's outline, 1 to 3. Null on every other kind. */
     heading_level: integer(),
+    /**
+     * D-587: the person who last set or confirmed the heading's level, and when. A level a person set beats
+     * every guess the outline walk makes (`lib/extract/outline.ts`). Only a person's act writes it, never a read.
+     */
+    heading_level_by: text(),
+    heading_level_at: text(),
     mandatory_level: text({ enum: E.MANDATORY_LEVEL }).notNull().default("unknown"),
     response_type: text({ enum: E.RESPONSE_TYPE }).notNull().default("narrative"),
     character_limit: integer(),
@@ -606,8 +612,11 @@ export const requirements = sqliteTable(
       cell: string;
       /** D-451: the workbook's checksum when the reader set the slot. */
       checksum?: string;
-      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers. */
-      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { fully: string; no: string } };
+      /**
+       * D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. A two-mark sheet (Meets / Does Not Meet) has no partial cell, and `words` holds its headers.
+       * D-593: `one_cell` when every mark is one cell that takes the chosen word from the buyer's dropdown list; `words` holds the list's words, in its order.
+       */
+      marks?: { partial?: string; fully: string; no: string; cost?: string; cost_label?: string; words?: { partial?: string; fully: string; no: string }; one_cell?: true };
       /** D-563: the answer cell's header, in the buyer's words ("REFERENCE #1"). */
       label?: string;
       /** D-563: the row's other cells to fill, each with its header in the buyer's words ("REFERENCE #2", "Fee Structure & Rate"). */
@@ -676,6 +685,11 @@ export const requirements = sqliteTable(
     sheet_mark: text({ enum: E.SHEET_MARK }),
     sheet_mark_by: text(),
     sheet_mark_at: text(),
+    /**
+     * D-593. Signet's suggested mark (AI-TASK-055), never the mark itself: a person presses Use this. `hash` is the answer's
+     * words and the row's mark choices it was read for (`lib/write/suggested-mark.ts`); a different hash is an old suggestion.
+     */
+    sheet_mark_suggested: json<{ mark: (typeof E.SHEET_MARK)[number] | null; reason: string; quote: string; hash: string; ai_run_id: string; at: string }>(),
     /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
     sheet_cost: integer({ mode: "boolean" }),
     sheet_cost_by: text(),
@@ -896,7 +910,7 @@ export const answer_comments = sqliteTable(
     document_import_id: text(),
     word_key: text(),
   },
-  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), index("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
+  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), uniqueIndex("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
 );
 
 /**
@@ -962,6 +976,13 @@ export const requirement_gates = sqliteTable(
      * gate with no choices. The other rows' gates are recorded Not a gate. The expert names which choice is true.
      */
     choice_requirement_ids: json<string[]>(),
+    /**
+     * D-584: the gate's group, a department on People, as a person chose it. Only a person's choice is stored; with
+     * none, every screen shows Signet's suggestion (`suggestedGroup`), marked suggested. Signet never writes it.
+     */
+    department_id: text().references(() => departments.department_id),
+    department_set_by: text(),
+    department_set_at: text(),
   },
   // D-555: Today and the RFP pages join gates to their requirement; without this SQLite built a throwaway index on every read.
   (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id), index("requirement_gates_requirement_idx").on(t.requirement_id)],
@@ -1242,6 +1263,8 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
   writer_id: text().references(() => people.person_id),
   /** Days between checks. A fact nobody has confirmed within this is due. Null: never checked again by date (D-576). */
   review_every_days: integer().default(365),
+  /** D-640. The last day the value holds (a license's end date), YYYY-MM-DD. When set, the next check is this day, not the cycle's. */
+  valid_through: text(),
   confirmed_at: text(),
   confirmed_by: text(),
   updated_at: now().notNull(),
@@ -1256,7 +1279,9 @@ export const fact_stewardship = sqliteTable("fact_stewardship", {
 export const fact_certifications = sqliteTable(
   "fact_certifications",
   {
-    fact_id: text().primaryKey(),
+    fact_id: text().notNull(),
+    /** D-602. Which company this position is for: "TSI" (U.S.) or one that keeps its own set (TSI Canada). */
+    company: text({ enum: E.ENTITY }).notNull().default("TSI"),
     /** The catalogue key (`governance/standards.ts`), e.g. "pci_dss". One fact per standard. */
     standard: text().notNull(),
     status: text({ enum: E.CERTIFICATION_STATUS }).notNull(),
@@ -1266,8 +1291,33 @@ export const fact_certifications = sqliteTable(
     valid_through: text(),
     updated_at: now().notNull(),
   },
-  (t) => [uniqueIndex("fact_certifications_standard").on(t.standard)],
+  (t) => [primaryKey({ columns: [t.fact_id, t.company] }), uniqueIndex("fact_certifications_standard").on(t.standard, t.company)],
 );
+
+/**
+ * D-637. A heading on Library › Facts the team makes ("Headcount", "DebtNext"), in its order. Kept apart from
+ * `facts_registry` like `fact_stewardship`, so the KB import cannot wipe it; who made or changed it is on the record.
+ */
+export const fact_sections = sqliteTable(
+  "fact_sections",
+  {
+    section_id: uuid().primaryKey(),
+    name: text().notNull(),
+    /** 1 is first, under Certifications. */
+    position: integer().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("fact_sections_name").on(sql`${t.name} COLLATE NOCASE`)],
+);
+
+/** D-637. The section a fact sits in: at most one (the key), and a fact in none reads under Other facts. */
+export const fact_section_facts = sqliteTable("fact_section_facts", {
+  fact_id: text().primaryKey(),
+  section_id: text()
+    .notNull()
+    .references(() => fact_sections.section_id),
+  placed_at: now().notNull(),
+});
 
 /**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
@@ -1351,6 +1401,8 @@ export type GovernanceFlag = {
   source_id?: string;
   probability?: number;
   calibrated?: boolean;
+  /** D-547: a number check read against TSI's value for this company, which keeps no value of its own for the fact. */
+  borrowed_for?: string;
 };
 
 export const response_items = sqliteTable(
@@ -1750,8 +1802,14 @@ export interface ExcelBackCounts {
   comments: number;
   /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
   brought_before?: number;
+  too_different?: true;
   /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
-  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
+  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before" | "mark_unreadable" | "mark_cleared"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
+  /**
+   * D-593: marks a person changed in the copy, each offered for a person to use: the mark in the file, the mark the copy
+   * carried (`base`) and the row's mark when the file came back (`now`; it differs from `base` when someone chose one in Signet since).
+   */
+  marks?: Array<{ requirement_id: string; sheet: string; cell: string; mark: "partial" | "fully" | "no"; base: "partial" | "fully" | "no" | null; now: "partial" | "fully" | "no" | null }>;
 }
 
 export const document_imports = sqliteTable(
@@ -1810,7 +1868,7 @@ export interface ProposalProvenance {
   retrieval_snapshot_id: string | null;
   source_content_item_ids: string[];
   /** The source_references rows to write when it is accepted. */
-  sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
+  sources: Array<{ source_object_type: "content_item" | "sme_question" | "writer_word"; source_object_id: string; locator_value: string; checksum: string | null }>;
   claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
   unsupported_inferences: string[];
   /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
@@ -2496,7 +2554,7 @@ export const exhibit_versions = sqliteTable(
     added_by: text().notNull(),
     added_at: now().notNull(),
   },
-  (t) => [index("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
+  (t) => [uniqueIndex("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
 );
 
 /** D-222. An exhibit tied to a requirement it answers. Untying keeps the row, with who untied it and when. */
@@ -2676,4 +2734,24 @@ export const held_matches = sqliteTable(
     put_at: integer().notNull(),
   },
   (t) => [primaryKey({ columns: [t.name, t.key] }), index("held_matches_put_idx").on(t.name, t.put_at)],
+);
+
+/** D-591. A writer's own words for one question, cited as a source outside the library (retrieve/writer-words.ts). */
+export const writer_words = sqliteTable(
+  "writer_words",
+  {
+    writer_word_id: uuid().primaryKey(),
+    rfp_id: text()
+      .notNull()
+      .references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull(),
+    actor_id: text().notNull(),
+    words: text().notNull(),
+    via: text({ enum: ["ask", "page"] }).notNull(),
+    proposed_change_id: text(),
+    created_at: now().notNull(),
+    taken_back_at: text(),
+    taken_back_by: text(),
+  },
+  (t) => [index("writer_words_question_idx").on(t.rfp_id, t.requirement_id)],
 );

@@ -1,5 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { shownHref } from "@/lib/shell/team-features";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { ACT_PAGE, actPagePath } from "@/lib/actions/act-page";
 import { once } from "@/lib/actions/calls";
 import { cardable, mintCard, press, pressGate } from "@/lib/actions/cards";
@@ -17,6 +19,8 @@ import { practiceIds } from "@/lib/tour/practice-scope";
 import { untrusted, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { closeActRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT } from "./requests";
 import { ensureAgentBudget } from "./spend";
+import { ensureAgentChangeRate } from "./change-rate";
+import { MAX_AGENT_CHANGES_PER_HOUR } from "./key-limits";
 import { FILE_ACTS } from "@/lib/ask/file-part";
 import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { agentActsOn } from "./switch";
@@ -167,7 +171,7 @@ const why = z.string().max(2000).optional().describe("One or two lines on why th
 /** The names an act tool adds to the act's own input; no definition may use them. */
 export const ACT_TOOL_FIELDS = ["dry_run", "idempotency_key", "why"] as const;
 
-const RUNS = "It runs as soon as you call it, recorded as you, for the person you work for. It returns a call_id: undo_call with it takes the change back, unless someone has changed the record since. Call it with dry_run first when unsure.";
+const RUNS = `It runs as soon as you call it, recorded as you, for the person you work for. It returns a call_id: undo_call with it takes the change back, unless someone has changed the record since. At most ${MAX_AGENT_CHANGES_PER_HOUR} calls that change records an hour. Call it with dry_run first when unsure.`;
 const PROPOSES = "It changes nothing: the new words wait as a proposed change on Draft › Changes, where a writer accepts or rejects them. The drafter's call counts toward your daily cap.";
 const CARD = (def: Pick<ActionDef, "undo">) =>
   `It doesn't run: it puts a card on the Today of the person you work for, saying what it will do, and it runs only if they press it, as them${def.undo === "none" ? ". The card says it can't be undone" : ""}. Give your reason in why. Say it waits for them, never that it is done.`;
@@ -227,6 +231,8 @@ async function runAct(ctx: OpContext, def: ActionDef, door: AgentDoor, args: Rec
   if (door === "runs") {
     // runOp checks the cap before a work-lane run; words proposed spend the drafter's call inside the same cap.
     if (def.proposes) ensureAgentBudget(db, agent.name, agent.daily_cap_usd);
+    // D-568 step B: at most so many changing calls an hour. Only here: undo_call and every read stay open.
+    ensureAgentChangeRate(db, agent.name);
     const ran = await runAction(def, principal, raw, { db, gateway: ctx.gateway, ...(idem ? { idempotency_key: idem } : {}) });
     return withCallId(db, ran, idem, ctx.correlation_id);
   }
@@ -392,7 +398,7 @@ async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?
   const filed = fileRequest(db, { agent_name: agent.name, on_behalf_of: agent.on_behalf_of, kind: "act", rfp_id, summary: says, rationale: words || null, act: def.name, act_input });
   if (!filed.ok) return { error: filed.error };
   // The sentence, the request and its page: nothing the act shows, links to or would make. The page opens as it always does, with nothing filled in from the input.
-  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, { ...act_input, rfp_id }) ?? filed.open_in_app };
+  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: shownHref(actPagePath(def.name, { ...act_input, rfp_id }), teamFeaturesOn()) ?? filed.open_in_app };
 }
 
 /** An open request for the same act with the same input, for the same person, by any agent. */

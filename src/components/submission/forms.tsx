@@ -51,6 +51,12 @@ function Text({ id, name, title, help, value, onChange, onFocus, placeholder, ro
   );
 }
 
+/** Final QA's line over its start: the verb follows the done count ("1 of 83 questions is done"). */
+export function doneLine(questions: number, notDone: number): string {
+  const done = questions - notDone;
+  if (notDone === 0) return `All ${questions} questions are approved.`;
+  return `${done} of ${questions} questions ${done === 1 ? "is" : "are"} done. You can start now: the record keeps what is still open.`;
+}
 
 /**
  * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
@@ -474,7 +480,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        {notDone === 0 ? `All ${questions} questions are approved.` : `${questions - notDone} of ${questions} questions are done. You can start now: the record keeps what is still open.`}
+        {doneLine(questions, notDone)}
       </p>
       <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
       <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>

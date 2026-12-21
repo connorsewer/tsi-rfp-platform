@@ -1,24 +1,17 @@
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import { askActsOn } from "@/lib/ask/flag";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getDb, type Db } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
-import { isClosed } from "@/lib/rfp/lifecycle";
-import { hiddenRfp } from "@/lib/shell/missing";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
 import type { SourceQuote } from "./wording";
 import type { Principal } from "./principal";
 import { once } from "./calls";
 import type { ActionRefusal } from "./refusal";
-import { closedRefusal, refusal } from "./refusals";
+import { refusal } from "./refusals";
+import { rfpRefusal } from "./rfp-gate";
 
-/**
- * Every act in the app is defined once, here, and the page's button, Ask and an
- * outside agent all run that one definition through `runAction`. Callers see `defineAction`,
- * `runAction` and `serverAction` (`./server`); the gate and the closed check live behind them.
- */
+/** Every act is defined once here; the button, Ask and an outside agent all run it through `runAction`. */
 
 /** D-181: `do` runs; `show` is a proposal the person accepts; `confirm` is an always-human act on a card the person presses; `line` has no tool. */
 export type ActionClass = "do" | "show" | "confirm" | "line";
@@ -157,7 +150,7 @@ export interface ActionPreview {
   quotes?: readonly SourceQuote[];
 }
 
-export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
+interface ActBase<S extends z.ZodType, R> {
   /** The registry key, and the tool's name later: letters, digits and underscores. */
   readonly name: string;
   /** What the act is called, for cards and the record. */
@@ -168,16 +161,9 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * line, has one (`define.test.ts`). The input's own `.describe()`s say where each id is found.
    */
   readonly describe?: string;
-  readonly class: ActionClass;
   readonly who: Who;
   /** Only reopen, debrief and outcome work on a closed RFP (D-181). */
   readonly closedOk?: true;
-  /**
-   * A line act that is only the Undo on one press's toast (D-262): Ask's "Who does it" leaves it out,
-   * since nobody asks for it by name and Ask's own Undo this turn covers the act it takes back.
-   */
-  readonly toastOnly?: true;
-  readonly undo: UndoKind;
   readonly input: S;
   /**
    * The RFP the act changes, for the closed check and the practice check (D-181, D-132). An input with an `rfp_id`
@@ -194,26 +180,6 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   preview?(input: z.output<S>, ctx: ActionContext): ActionPreview | ActionRefusal | Promise<ActionPreview | ActionRefusal>;
   /**
-   * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
-   * be undone": "The plan's tasks and milestones are replaced." Every such act has one
-   * (`define.test.ts`); an act Undo this turn reverses has none. A confirm act may say one too, for its
-   * always-human card (step 3), when its run changes more than the record a person vouches for.
-   */
-  readonly lasting?: string;
-  /**
-   * D-451: a confirm act whose record a person can change again on its own page (a row's spreadsheet mark), though no
-   * Undo takes it back. Its always-human card says this in place of "Cannot be undone", which would be untrue.
-   */
-  readonly changeable?: string;
-  /**
-   * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
-   * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
-   * itself where recording again replaces the record), which anyone who may run this act may run too;
-   * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
-   * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
-   */
-  readonly back?: WayBack;
-  /**
    * D-398: a press that records nothing itself for this input (the file it hands over records when it downloads), so the
    * decided card's line names no one as having recorded it.
    */
@@ -227,19 +193,15 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   /** The input fields a person may change on the card before pressing; every other field is fixed. */
   readonly editable?: readonly (keyof z.output<S> & string)[];
   /**
-   * A show act whose run changes nothing but proposes words, a proposed change
-   * a person reads, can edit, and accepts or rejects in the one review (D-178). Ask calls it as it
-   * calls a read, through the same door as every act; it never goes on a card, because the proposal
-   * is already the thing a person decides. Only a show act with no reverse, no lasting consequence
-   * and no preview may say so (`defineAction`), and its run returns a `ProposeResult`.
-   */
-  readonly proposes?: true;
-  /**
    * Keys of the result only the person at the act's own button gets, beside the token keys
    * (`TOKEN_KEYS`): the drafter's question an expert sheet goes on with is the button's, so
    * Ask and an outside agent never read the drafter's body. `runAction` strips them for every other caller.
    */
   readonly buttonResult?: readonly string[];
+  run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
+}
+
+interface ConfirmFields<S extends z.ZodType> {
   /**
    * A confirm act's person fields, in the order its card asks for them; an empty list when the press alone is
    * the person's word. A confirm act that declares them goes on Ask's always-human card (`confirmable`, `./cards`).
@@ -273,8 +235,78 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * words must be theirs as they wrote them, trimmed at most. Such an act is never filed for a person by an outside agent.
    */
   readonly messageOnly?: true;
-  run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
+  /**
+   * D-451: a confirm act whose record a person can change again on its own page (a row's spreadsheet mark), though no
+   * Undo takes it back. Its always-human card says this in place of "Cannot be undone", which would be untrue.
+   */
+  readonly changeable?: string;
 }
+
+type Without<T> = { readonly [K in keyof T]?: never };
+
+/** An act Undo this turn reverses has no way back and no lasting consequence; one it cannot reverse may name both. */
+type UndoShape =
+  | { readonly undo: "reversed"; readonly back?: never; readonly lasting?: never }
+  | {
+  readonly undo: "none";
+  /**
+   * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
+   * be undone": "The plan's tasks and milestones are replaced." Every such act has one
+   * (`define.test.ts`); an act Undo this turn reverses has none. A confirm act may say one too, for its
+   * always-human card (step 3), when its run changes more than the record a person vouches for.
+   */
+  readonly lasting?: string;
+  /**
+   * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
+   * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
+   * itself where recording again replaces the record), which anyone who may run this act may run too;
+   * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
+   * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
+   */
+  readonly back?: WayBack;
+    };
+
+/** D-617: an act is one of four classes, and each carries only the fields its class may (`define.types.test.ts`). */
+export type DoAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R> &
+  Without<ConfirmFields<S>> &
+  UndoShape & { readonly class: "do"; readonly proposes?: never; readonly toastOnly?: never };
+
+export type ConfirmAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R> &
+  ConfirmFields<S> &
+  UndoShape & { readonly class: "confirm"; readonly proposes?: never; readonly toastOnly?: never };
+
+export type ShowAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R> &
+  Without<ConfirmFields<S>> & { readonly class: "show"; readonly toastOnly?: never; readonly back?: never; readonly lasting?: never } & (
+    | {
+  /**
+   * A show act whose run changes nothing but proposes words, a proposed change
+   * a person reads, can edit, and accepts or rejects in the one review (D-178). Ask calls it as it
+   * calls a read, through the same door as every act; it never goes on a card, because the proposal
+   * is already the thing a person decides. Only a show act with no reverse, no lasting consequence
+   * and no preview may say so (`defineAction`), and its run returns a `ProposeResult`.
+   */
+  readonly proposes?: true;
+        readonly undo: "none";
+        readonly preview?: never;
+      }
+    | { readonly proposes?: never; readonly undo: UndoKind }
+  );
+
+export type LineAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R> &
+  Without<ConfirmFields<S>> & {
+    readonly class: "line";
+  /**
+   * A line act that is only the Undo on one press's toast (D-262): Ask's "Who does it" leaves it out,
+   * since nobody asks for it by name and Ask's own Undo this turn covers the act it takes back.
+   */
+  readonly toastOnly?: true;
+    readonly undo: UndoKind;
+    readonly proposes?: never;
+    readonly back?: never;
+    readonly lasting?: never;
+  };
+
+export type ActionDef<S extends z.ZodType = z.ZodType, R = unknown> = DoAct<S, R> | ConfirmAct<S, R> | ShowAct<S, R> | LineAct<S, R>;
 
 /** One field of an always-human card whose words are the record, as its card labels Ask's wording of it. */
 export interface WordingField<K extends string = string> {
@@ -301,35 +333,37 @@ export type PersonForm = (typeof PERSON_FORMS)[number];
 export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "submission_receipt_take_back" || name === "submission_receipt_put_back" || name === "library_carry_confirm" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
-  if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
-  if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} cannot set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
+  // The types already forbid what these checks refuse; they stay for a def built by spread, helper or cast.
+  const { name } = def;
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Error(`An action's name is lower case, digits and underscores: "${name}".`);
+  if (def.closedOk && !closedOkAllowed(name)) throw new Error(`${name} cannot set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
   if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
-    throw new Error(`${def.name} cannot set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
+    throw new Error(`${name} cannot set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
   if (def.back && (def.undo !== "none" || (def.class !== "do" && def.class !== "confirm")))
-    throw new Error(`${def.name} cannot name a way back: only a do or confirm act Undo cannot reverse needs one (D-488).`);
+    throw new Error(`${name} cannot name a way back: only a do or confirm act Undo cannot reverse needs one (D-488).`);
   if (def.person || def.items) {
-    if (def.class !== "confirm") throw new Error(`${def.name} cannot name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
+    if (def.class !== "confirm") throw new Error(`${name} cannot name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])].filter((name) => !shape || !Object.hasOwn(shape, name));
-    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")}, which its input does not have.`);
+    if (missing.length) throw new Error(`${name} names ${missing.join(", ")}, which its input does not have.`);
     for (const f of def.person ?? []) {
       if (f.when && (f.when.field === f.name || !def.person!.some((g) => g.name === f.when!.field && g.kind === "choice")))
-        throw new Error(`${def.name}.${f.name} is asked when ${f.when.field} is picked, which is not another of its person fields' choices.`);
-      if (f.options && f.kind !== "choice" && f.kind !== "picks") throw new Error(`${def.name}.${f.name} has options, so it is a choice or picks.`);
+        throw new Error(`${name}.${f.name} is asked when ${f.when.field} is picked, which is not another of its person fields' choices.`);
+      if (f.options && f.kind !== "choice" && f.kind !== "picks") throw new Error(`${name}.${f.name} has options, so it is a choice or picks.`);
     }
   }
   if (def.wording) {
-    if (def.class !== "confirm" || !def.person) throw new Error(`${def.name} cannot name wording: only a confirm act with person fields has an always-human card (WO-ask step 3, 2c).`);
+    if (def.class !== "confirm" || !def.person) throw new Error(`${name} cannot name wording: only a confirm act with person fields has an always-human card (WO-ask step 3, 2c).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = def.wording.map((f) => f.name).filter((name) => !shape || !Object.hasOwn(shape, name));
-    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")} as wording, which its input does not have.`);
+    if (missing.length) throw new Error(`${name} names ${missing.join(", ")} as wording, which its input does not have.`);
     const both = def.wording.filter((f) => def.person!.some((g) => g.name === f.name));
-    if (both.length) throw new Error(`${def.name}.${both[0].name} is wording and a person field: Ask may word the record, never the person's own field.`);
+    if (both.length) throw new Error(`${name}.${both[0].name} is wording and a person field: Ask may word the record, never the person's own field.`);
   }
-  if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${def.name} suggests a field from its wording's source, so it names wording.`);
-  if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
-  if (def.messageOnly && (!def.wording || def.ownSource)) throw new Error(`${def.name} takes its wording from the person's message, so it names wording and holds no source of its own.`);
-  if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
+  if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${name} suggests a field from its wording's source, so it names wording.`);
+  if (def.ownSource && !def.wording) throw new Error(`${name} holds its wording's source, so it names wording.`);
+  if (def.messageOnly && (!def.wording || def.ownSource)) throw new Error(`${name} takes its wording from the person's message, so it names wording and holds no source of its own.`);
+  if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
   const hasRfpId = def.input instanceof z.ZodObject && Object.hasOwn(def.input.shape as Record<string, unknown>, "rfp_id");
   if (!def.rfp && hasRfpId) return Object.freeze({ ...def, rfp: (input: z.output<S>) => (input as { rfp_id: string }).rfp_id });
   return Object.freeze(def);
@@ -381,12 +415,9 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
   if (!mayRun(def.who, principal.role)) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
 
   const rfp_id = def.rfp?.(input);
-  if (rfp_id) {
-    const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-    // D-132: an RFP no row has, and someone else's practice RFP, are refused alike, before the act reads anything.
-    if (!rfp || hiddenRfp(db, rfp_id, principal.actor_id)) return refusal("act_rfp_missing");
-    if (!def.closedOk && isClosed(rfp.s)) return closedRefusal(rfp.s);
-  }
+  // Before the act reads anything: the one RFP check every write shares (`rfpRefusal`).
+  const refused = rfp_id ? rfpRefusal(db, rfp_id, principal.actor_id, { closedOk: def.closedOk }) : null;
+  if (refused) return refused;
   const theirs = principal.via === "button" ? undefined : def.buttonOnly?.(input);
   if (theirs) return theirs;
   return { ok: true, input };

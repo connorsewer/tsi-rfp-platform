@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { TrustDecisionForm, trustMissing } from "@/components/library/trust-decision-form";
 import type { BeforeApprove } from "@/lib/library/before-approve";
-import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, trustNoteNeeded, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
+import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, trustReasonAsked, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
 
 /** What a trust decision's preview gives its card: the checks on the entry's current text and an expert's verdict, as its page shows them. */
 export interface TrustDrawn {
@@ -24,9 +24,9 @@ export function TrustCardForm({ checks, suggested, recordsAs, press }: TrustDraw
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const spec = choice ? entryChoiceSpec(choice) : null;
-  // Approving over a blocked claim or a contradicted figure needs a reason, as on the entry's page.
-  const noteNeeded = trustNoteNeeded(spec, choice, !!checks?.blocking);
-  const missing = trustMissing(spec, { conditions, note, noteNeeded });
+  // Approving over a blocked claim or a contradicted figure asks for a reason, as on the entry's page.
+  const reasonAsked = trustReasonAsked(spec, choice, !!checks?.blocking);
+  const missing = trustMissing(spec, { conditions });
 
   return (
     <form
@@ -54,7 +54,7 @@ export function TrustCardForm({ checks, suggested, recordsAs, press }: TrustDraw
         onConditions={setConditions}
         note={note}
         onNote={setNote}
-        noteNeeded={noteNeeded}
+        reasonAsked={reasonAsked}
         missing={missing}
         pending={pending}
         error={error}

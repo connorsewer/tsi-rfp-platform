@@ -10,6 +10,7 @@ import { useZone } from "@/components/shell/zone";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToolbarAct } from "@/components/tsi/list-toolbar";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { DESTINATION_WORDS, placeShows, type Shown } from "@/lib/extract/destination-words";
 import type { RequirementView } from "@/lib/extract/requirements-view";
@@ -78,7 +79,12 @@ export function PlaceMark({ goes, usual = "word" }: { goes: RequirementView["goe
 
 /** Who placed it, or why the app suggests it, in one sentence under the place. */
 function placedLine(row: RequirementView, goes: Goes, zone: string): string {
-  if (goes.from === "file") return "It takes a file. Its answer type decides that.";
+  if (goes.from === "file") {
+    // D-587: the buyer's spreadsheet asks for it, so our Word leaves it out, unless a person put it in.
+    if (goes.inSheet && goes.inWord) return `It takes a file. Our Word response also includes it. Set by ${goes.by ?? "a person"}${goes.at ? `, ${monthDay(goes.at, zone)}` : ""}.`;
+    if (goes.inSheet) return "It takes a file. The buyer\u2019s spreadsheet asks for it, so our Word response leaves it out.";
+    return "It takes a file. Its answer type decides that.";
+  }
   if (goes.from === "suggested") return `${goes.said ? "Suggested because" : "Suggested:"} ${goes.reason.replace(/^./, (c) => c.toLowerCase())}`;
   const when = goes.at ? `, ${monthDay(goes.at, zone)}` : "";
   if (goes.from === "section") return `From its heading, ${clipAtWord(goes.heading?.text ?? "", 60)}. Set by ${goes.by ?? "a person"}${when}.`;
@@ -131,6 +137,11 @@ export function PlaceLine({ rfpId, row, place, confirm, picked = 0 }: { rfpId: s
         {placedLine(row, goes, zone)}
         {changeable && picked > 0 && ` This row only. To set ${picked === 1 ? "the selected row" : `the ${picked} selected rows`}, use Goes in on the bar.`}
       </p>
+      {place && goes.from === "file" && goes.inSheet && (
+        <button type="button" aria-busy={pending || undefined} onClick={() => pick(goes.inWord ? "" : "word")} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
+          {goes.inWord ? "Leave it out of our Word response" : "Include it in our Word response"}
+        </button>
+      )}
     </div>
   );
 }

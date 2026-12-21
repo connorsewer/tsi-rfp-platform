@@ -120,34 +120,34 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <NuqsAdapter>
               <PolicyProvider values={clientPolicy()}>
                 <EmailProvider on={emailOn(getDb())}>
-                  <InsightsAddProvider on={signInOn() && askBlocksOn()}>
-                  <SignedInProvider name={name}>
-                    <AddressProvider path={path}>
-                    <TooltipProvider>
-                      <Suspense>
-                        <AppShell
-                          rail={{ actorName: name, account }}
-                          initialState={shell}
-                          initialCollapsed={collapsed}
-                          initialDensity={density}
-                          initialEvidenceWidth={evidenceWidth}
-                          initialScreen={screen}
-                          ask={askOn()}
-                          banner={
-                            <>
-                              {viewAs && <ViewAsBanner />}
-                              <UpdateNotice build={currentBuild()} />
-                            </>
-                          }
-                          topBar={<TopBar staging={isStagingCopy()} />}
-                        >
-                          {children}
-                        </AppShell>
-                      </Suspense>
-                    </TooltipProvider>
-                    </AddressProvider>
-                  </SignedInProvider>
-                  </InsightsAddProvider>
+                <InsightsAddProvider on={signInOn() && askBlocksOn()}>
+                <SignedInProvider name={name}>
+                  <AddressProvider path={path}>
+                  <TooltipProvider>
+                    <Suspense>
+                      <AppShell
+                        rail={{ actorName: name, account }}
+                        initialState={shell}
+                        initialCollapsed={collapsed}
+                        initialDensity={density}
+                        initialEvidenceWidth={evidenceWidth}
+                        initialScreen={screen}
+                        ask={askOn()}
+                        banner={
+                          <>
+                            {viewAs && <ViewAsBanner />}
+                            <UpdateNotice build={currentBuild()} />
+                          </>
+                        }
+                        topBar={<TopBar staging={isStagingCopy()} />}
+                      >
+                        {children}
+                      </AppShell>
+                    </Suspense>
+                  </TooltipProvider>
+                  </AddressProvider>
+                </SignedInProvider>
+                </InsightsAddProvider>
                 </EmailProvider>
               </PolicyProvider>
             </NuqsAdapter>

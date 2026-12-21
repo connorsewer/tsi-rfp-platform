@@ -19,15 +19,13 @@
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
-import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
 import { people } from "@/lib/domain/schema";
 import { seedCertifications } from "@/lib/facts/certification-acts";
 import { refreshFactLinks } from "@/lib/library/fact-links";
+import { backedUpLines, backUpBeforeWriting, SafetyCopyRefused } from "@/lib/backup/safety-copy";
 
 function flag(name: string): string | null {
   const i = process.argv.indexOf(`--${name}`);
@@ -77,26 +75,11 @@ if (!apply) {
 
 // tsx runs scripts as CommonJS, which has no top-level await, so the writing half runs in one async function.
 async function main() {
-  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-seed-certification-facts-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-  fs.mkdirSync(path.dirname(copy), { recursive: true });
-  const size = fs.statSync(path.resolve(file)).size;
-  const disk = fs.statfsSync(path.dirname(copy));
-  if (disk.bavail * disk.bsize < size * 2) {
-    console.error("The volume has too little room for a safe copy of the database. Nothing was written.");
+  try {
+    for (const line of backedUpLines(await backUpBeforeWriting(sqlite, db, file, "seed-certification-facts", { actor_type: "user", actor_id: actor! }))) console.log(line);
+  } catch (error) {
+    console.error(error instanceof SafetyCopyRefused ? error.message : String(error));
     process.exit(1);
-  }
-  await sqlite.backup(copy);
-  console.log(`Copied the database to ${copy}.`);
-  if (backupOn()) {
-    try {
-      const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
-      console.log(`Bucket backup taken: ${b.key}.`);
-    } catch (error) {
-      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    }
-  } else {
-    console.log("Bucket backups are off here, so the copy above is the only backup.");
   }
 
   class Refused extends Error {}
