@@ -61,8 +61,32 @@ test("Keep on a best guess waits with Undo, and Undo keeps the guess waiting", a
   await expect(page.getByRole("button", { name: "Keep", exact: true })).toHaveCount(1);
 });
 
+/**
+ * A press held down for a moment, as a person presses. The held act is written on click, not on pointerdown: a write
+ * on pointerdown refreshes the page while the button is down, the next card moves up under the pointer, and the
+ * press is lost. The mouse stays down until
+ * the card would have moved.
+ */
+async function slowPress(page: Page, name: string) {
+  // The last one: for a moment after a write the card above can show its old button again.
+  const button = page.getByRole("button", { name, exact: true }).last();
+  const box = await button.boundingBox();
+  if (!box) throw new Error(`No ${name} button to press.`);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // Hold until the button moves out from under the pointer, or 1.5 seconds pass. With the write on click, it stays.
+  const underPointer = async () => {
+    const now = await button.boundingBox();
+    return !!now && Math.abs(now.y + now.height / 2 - (box.y + box.height / 2)) < now.height / 2;
+  };
+  await expect.poll(underPointer, { timeout: 1_500 }).toBe(false).catch(() => undefined);
+  await page.mouse.up();
+}
+
 // An Accept queues the answer's checks, which no browser check may do (teardown.ts), so the order is shown with two Rejects.
+// The window is tall so the page does not scroll: a scrolled page holds the card under the pointer and hides a lost press.
 test("Reject, then Reject another change at once: the first is written now, and Undo still takes back the second", async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
   await document(page);
   await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(2);
   const first = page.getByRole("button", { name: "Reject", exact: true }).first();
@@ -71,8 +95,9 @@ test("Reject, then Reject another change at once: the first is written now, and 
   await first.click();
   await expect(toast(page)).toContainText("Change rejected");
   // A press that writes writes the held Reject now: the clock is stopped, so its six seconds never end.
-  await page.getByRole("button", { name: "Reject", exact: true }).first().click();
+  await slowPress(page, "Reject");
   await expect(page.getByText("Rejecting. Undo keeps the change waiting.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(0);
   // One second on, well inside the six: the first Reject's toast finishes leaving, so the toast in front is the second's.
   await page.clock.runFor(1_000);
   // Read on another device, so this page's held Reject stays held: the first is already on the record.
