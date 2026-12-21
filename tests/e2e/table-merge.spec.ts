@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { pasteBarb } from "./answer-table";
+import { pasteTraining } from "./answer-table";
 
 /**
  * D-463. A table pasted with merged cells keeps them, and the table bar merges the selected cells or
@@ -19,7 +19,7 @@ async function shot(page: Page, name: string) {
 }
 
 test("a pasted table keeps its merged cells, and the table bar merges and splits cells", async ({ page }) => {
-  const table = await pasteBarb(page);
+  const table = await pasteTraining(page);
   await expect(table.locator("td[rowspan='2']")).toHaveText("Collection Fundamentals");
 
   // In a merged cell the button splits it.

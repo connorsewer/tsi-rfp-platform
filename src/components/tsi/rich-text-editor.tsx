@@ -383,10 +383,6 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
   );
 }
 
-/**
- * A table bar button: words, an icon named by `label`, or (D-463) an icon with a short `name` beside it
- * on a wide screen. On a touch screen each is a 44 px press (DESIGN.md).
- */
 function BarButton({ onRun, pressed, label, name, children }: { onRun: () => void; pressed?: boolean; label?: string; name?: string; children: React.ReactNode }) {
   const button = (
     <button
@@ -413,8 +409,7 @@ function BarButton({ onRun, pressed, label, name, children }: { onRun: () => voi
 /**
  * D-278. What a table takes, shown in the space kept above it while the cursor is in it: rows and
  * columns either side, the header row on or off, and a Delete menu, the whole table last and apart.
- * Deleting the table says so and can be undone. D-463: one button merges the selected cells, or splits
- * the merged cell the cursor is in; a merge never joins the header row to the rows under it.
+ * Deleting the table says so and can be undone. D-463: Merge cells or Split cell; never header into body.
  */
 function TableBar({ editor }: { editor: Editor }) {
   const header = useEditorState({ editor, selector: ({ editor: e }) => {
@@ -454,7 +449,6 @@ function TableBar({ editor }: { editor: Editor }) {
       options={{ placement: "top-start", offset: 6, flip: false, shift: { padding: 8 } }}
       className="z-20"
     >
-      {/* D-463: the bar's groups (rows and columns, cells, header and delete) wrap as groups when it does not fit. */}
       <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-0.5 rounded-sm border border-border bg-surface p-0.5 shadow-overlay pointer-coarse:gap-2">
         <div className="flex items-center gap-0.5 pointer-coarse:gap-2">
           <BarButton label="Add a row above" onRun={() => chain().addRowBefore().run()}>
@@ -640,8 +634,7 @@ export function RichTextEditor({
     onUpdate: ({ editor: e }) => {
       const doc = e.getJSON() as PMNode;
       const md = docToMd(doc);
-      // D-463: a table keeps its merged cells, but one that joins the header row to the rows under it (pasted, or
-      // made by turning Header row on) is redrawn split, as it is stored.
+      // D-463: a header-to-body merge (pasted, or by Header row) is redrawn split, as stored.
       if (!keepsMerges(doc, md)) {
         e.commands.setContent(mdToDoc(md, atoms, !!figure) as never, { emitUpdate: false });
         toast(`${pasted.current ? "Pasted the table. " : ""}A merged cell that joined the header row to the rows under it was split.`);

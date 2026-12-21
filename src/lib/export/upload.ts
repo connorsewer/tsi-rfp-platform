@@ -266,9 +266,8 @@ function gridCount(props: XNode | undefined, name: string): number {
 }
 
 /**
- * D-462, D-463: a row's cells, each with how many grid columns it spans and whether it continues the
- * cell above (w:vMerge), so every cell stays under its own column. A row Word starts or ends short
- * gets empty cells for the columns it leaves out.
+ * D-462, D-463: a row's cells with their grid span and w:vMerge, so each stays under its column; a short
+ * row gets empty cells for the columns it leaves out.
  */
 function rowRuns(tr: XNode, authors: Set<string>): Array<{ text: string; across: number; joinsAbove: boolean }> {
   const trPr = children(tr).find((c) => isW(c, "trPr"));

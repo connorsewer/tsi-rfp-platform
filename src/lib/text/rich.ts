@@ -49,8 +49,7 @@ export interface LeadBlock {
  * makes it the header row; without one the table is labels and values (a client reference), and
  * its first column reads bold. The library's own rows (`a | b`, no outer pipes, as the import
  * writes a Word table) read as a table too when two or more in a row have the same cells.
- * D-463: a cell can be merged with its neighbours (table-spans.ts); `rows` then holds its words in
- * its first place and leaves the places it covers empty.
+ * D-463: a merged cell's words sit in its first place; the places it covers are empty.
  */
 export interface TableBlock {
   type: "table";
@@ -589,10 +588,7 @@ function mergedCount(n: PMNode): number {
   return own + (n.content ?? []).reduce((sum, c) => sum + mergedCount(c), 0);
 }
 
-/**
- * D-463: whether the stored text keeps every merged cell the editor shows. One that joins a table's
- * header row to the rows under it is stored split, so the editor redraws it as stored.
- */
+/** D-463: whether the stored text keeps every merged cell the editor shows (a header-to-body merge is split). */
 export function keepsMerges(doc: PMNode, md: string): boolean {
   const shown = mergedCount(doc);
   return !shown || shown === parseBlocks(md).reduce((sum, b) => sum + (b.type === "table" ? b.merges.length : 0), 0);
@@ -604,7 +600,6 @@ function tableToMd(table: PMNode): string {
   const header = !!rows[0]?.length && rows[0].every((c) => c.type === "tableHeader");
   const span = (n: unknown) => Math.max(1, Number(n ?? 1) || 1);
   const marked = placeCells(rows.map((r) => r.map((cell) => ({ text: cellToMd(cell), across: span(cell.attrs?.colspan), down: span(cell.attrs?.rowspan) }))));
-  // Read the marks back, so a merge that joins the header row to the rows under it is stored split, as it reads.
   return tableMd({ header, ...readSpans(marked, header) });
 }
 

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { open, PAGES, settle, SGI } from "./every-page";
-import { pasteBarb } from "./answer-table";
+import { pasteTraining } from "./answer-table";
 import { findBreaks, type Break } from "./overflow";
 
 /**
@@ -278,7 +278,7 @@ test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async 
 test("the table bar on a phone gives each button a 44 px press area, 8 px apart, and wraps as groups (D-463)", async ({ browser }) => {
   const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
   const page = await context.newPage();
-  const table = await pasteBarb(page);
+  const table = await pasteTraining(page);
   await table.locator("td", { hasText: "Compliance" }).click();
   const bar = page.getByRole("toolbar", { name: "Table" });
   await expect(bar.getByRole("button", { name: "Merge cells" })).toBeVisible();

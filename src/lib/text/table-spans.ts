@@ -1,13 +1,8 @@
 /**
- * D-463. Merged cells in a stored table (D-278 lines). Every row stays as wide as the table: a cell
- * that is exactly `<` joins the cell to its left, and one that is exactly `^` joins the cell above. A
- * writer's own lone `<` or `^` is stored as `\<` or `\^`. A merged cell is always a rectangle, and it
- * never joins the header row to the rows under it; marks that do not make one read as empty cells.
- *
- * `readSpans` is the only reader of the marks. It gives the cells with every covered cell empty, so a
- * reader that ignores `merges` (plain text, Ask, the drafter, search, Excel) reads the table as it did
- * before merges were kept. Readers that draw a table (the editor, the answer view, the Word copy and
- * the branded proposal) take `rowSlots`.
+ * D-463 merged cells in D-278 lines: a cell exactly `<` joins its left neighbour, `^` the cell above;
+ * a writer's lone `<` or `^` is stored `\<` or `\^`. A merge is a rectangle that never joins the
+ * header row to the body. `readSpans` is the only reader; covered cells read empty, so readers that
+ * ignore `merges` see the table as before. Readers that draw a table take `rowSlots`.
  */
 
 /** A merged cell: its first row and column, and how many columns and rows it covers. */
@@ -26,14 +21,10 @@ export function cellWords(raw: string): string {
   return raw === LEFT || raw === UP ? "" : raw === `\\${LEFT}` || raw === `\\${UP}` ? raw.slice(1) : raw;
 }
 
-/**
- * The stored cells (marks and all, every row padded to the widest) as words and merges. `header`
- * keeps a merge from joining the first row to the rows under it.
- */
+/** Stored cells (marks and all, rows padded) as words and merges; `header` keeps row 1 apart. */
 export function readSpans(raw: readonly (readonly string[])[], header: boolean): { rows: string[][]; merges: Merge[] } {
   const width = Math.max(1, ...raw.map((r) => r.length));
   const grid = raw.map((r) => Array.from({ length: width }, (_, c) => r[c] ?? ""));
-  // Each place's owner: the place of the cell it belongs to, or itself.
   const owner: Array<Array<[number, number] | null>> = grid.map((r) => r.map(() => null));
   grid.forEach((r, i) =>
     r.forEach((cell, c) => {
@@ -74,10 +65,7 @@ export function writeSpans(rows: readonly (readonly string[])[], merges: readonl
   return out;
 }
 
-/**
- * One place in a drawn row: a cell, with how far it reaches, or the part of a cell from a row above
- * that this row continues (Word writes one for each row a merged cell reaches down into).
- */
+/** A drawn place: a cell and its reach, or a cell from above that this row continues (Word vMerge). */
 export type Slot = { kind: "cell"; col: number; text: string; across: number; down: number } | { kind: "below"; col: number; across: number };
 
 /** A table's rows as drawn, left to right: the cells that start in each row, and the cells reaching down into it. */
@@ -97,10 +85,7 @@ export function rowSlots(t: { rows: readonly (readonly string[])[]; merges: read
   });
 }
 
-/**
- * Cells placed row by row with how far each reaches (the editor's colspan and rowspan), as stored
- * cells with marks: each cell takes the first free column of its row.
- */
+/** Cells with colspan and rowspan, placed in each row's first free column, as stored cells with marks. */
 export function placeCells(rows: ReadonlyArray<ReadonlyArray<{ text: string; across: number; down: number }>>): string[][] {
   const grid: Array<Array<string | undefined>> = rows.map(() => []);
   rows.forEach((r, i) => {
@@ -116,10 +101,7 @@ export function placeCells(rows: ReadonlyArray<ReadonlyArray<{ text: string; acr
   return grid.map((r) => Array.from({ length: width }, (_, c) => r[c] ?? ""));
 }
 
-/**
- * Rows as a file writes them (Word): each cell with how many columns it spans and whether it continues
- * the cell above it, as words and merges. Marks that do not make rectangles read as empty cells.
- */
+/** Rows as Word writes them (gridSpan, vMerge) as words and merges. */
 export function fromRuns(rows: ReadonlyArray<ReadonlyArray<{ text: string; across: number; joinsAbove: boolean }>>, header: boolean): { rows: string[][]; merges: Merge[] } {
   const escaped = (text: string) => (text === LEFT || text === UP ? `\\${text}` : text);
   const marked = rows.map((r) => r.flatMap((cell) => (cell.joinsAbove ? Array.from({ length: cell.across }, () => UP) : [escaped(cell.text), ...Array.from({ length: cell.across - 1 }, () => LEFT)])));

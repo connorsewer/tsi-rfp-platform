@@ -195,6 +195,7 @@ describe("Word round trip", () => {
 
   it("keeps merged cells through the Word copy and back, and in the branded proposal (D-463)", async () => {
     const { db, rfp_id, q2 } = seed();
+    db.insert(S.people).values({ person_id: "writer.one", name: "Writer One" }).onConflictDoNothing().run();
     const text = "| New Hire Training Modules | < | < |\n|---|---|---|\n| Collection Fundamentals | Collections Overview | Overview of the industry |\n| ^ | Compliance | Federal collection laws |";
     db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: text }).run();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
@@ -203,7 +204,7 @@ describe("Word round trip", () => {
     expect(xml).toMatch(/<w:vMerge w:val="restart"\/>/);
     expect(xml).not.toMatch(/>\s*[<^]\s*</);
     expect((await readTaggedDocx(buffer)).items[1].text).toBe(text);
-    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "writer.one" })).toMatchObject({ ok: true, changed: 0 });
     const branded = answerTable(parseBlocks(text)[0] as TableBlock);
     expect(branded).toContain('<w:gridSpan w:val="3"/>');
     expect(branded.match(/<w:vMerge\/>/g)).toHaveLength(1);

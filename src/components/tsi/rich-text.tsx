@@ -58,7 +58,6 @@ function RichList({ list, leaf }: { list: ListBlock; leaf?: Leaf }) {
 
 /** D-278. A table in an answer: the header row when it has one, otherwise a label column in bold. */
 function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf; className?: string }) {
-  // D-463: a merged cell spans the columns and rows it covers.
   const slots = rowSlots(table).map((r) => r.filter((s) => s.kind === "cell"));
   const head = table.header ? slots[0] : null;
   const rows = table.header ? slots.slice(1) : slots;

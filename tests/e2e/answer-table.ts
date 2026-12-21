@@ -1,8 +1,9 @@
 import { expect, type Page } from "@playwright/test";
-import { SGI } from "./every-page";
 
-/** D-463. Barb's table (Oakland), as a web page or Word puts it on the clipboard: a title across the header row, a module two rows tall. */
-export const BARB = `<table><tr><th colspan="3">New Hire Training Modules</th></tr>
+const RFP = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
+
+/** D-463. A training table, as a web page or Word puts it on the clipboard: a title across the header row, a module two rows tall. */
+export const TRAINING = `<table><tr><th colspan="3">New Hire Training Modules</th></tr>
 <tr><td rowspan="2">Collection Fundamentals</td><td>Collections Overview</td><td>Overview of the industry</td></tr>
 <tr><td>Compliance</td><td>Federal collection laws</td></tr></table>`;
 
@@ -11,7 +12,7 @@ export async function openEditor(page: Page) {
   // The answer list's links read the same at any width only on a wide screen; a phone opens the first answer.
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 1280, height: size.height });
-  await page.goto(`/rfps/${SGI}/drafting`);
+  await page.goto(`/rfps/${RFP}/drafting`);
   const href = (await page.getByRole("link", { name: /^4\.01 / }).getAttribute("href"))!;
   await page.setViewportSize(size);
   await page.goto(href);
@@ -33,13 +34,13 @@ export async function paste(page: Page, html: string) {
   }, html);
 }
 
-/** Opens Edit answer and pastes Barb's table on a new line at the end; gives the table. */
-export async function pasteBarb(page: Page) {
+/** Opens Edit answer and pastes the training table on a new line at the end; gives the table. */
+export async function pasteTraining(page: Page) {
   const editor = await openEditor(page);
   await editor.focus();
   await editor.press("ControlOrMeta+End");
   await page.keyboard.press("Enter");
-  await paste(page, BARB);
+  await paste(page, TRAINING);
   const table = editor.locator("table").last();
   await expect(table.locator("th[colspan='3']")).toHaveText("New Hire Training Modules");
   return table;

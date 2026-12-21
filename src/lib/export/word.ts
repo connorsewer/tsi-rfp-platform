@@ -197,7 +197,6 @@ function tableOf(t: TableBlock): Table {
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: { top: edge, bottom: edge, left: edge, right: edge, insideHorizontal: inside, insideVertical: inside },
-    // D-463: a merged cell spans its columns, and each row it reaches down into continues it.
     rows: rowSlots(t).map((slots, i) => {
       const head = t.header && i === 0;
       const band = t.header && i > 0 && i % 2 === 0;

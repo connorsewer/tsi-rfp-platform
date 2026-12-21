@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { docToMd, mdToDoc, parseBlocks, plainText, rowsAsWords, tableAt, type PMNode } from "./rich";
 import { fromRuns, readSpans, rowSlots, writeSpans } from "./table-spans";
 
-// Barb's table (Oakland): a title across the whole header row, and a module two rows tall.
-const BARB = [
+// A training table: a title across the whole header row, and a module two rows tall.
+const TRAINING = [
   "| New Hire Training Modules | < | < |",
   "|---|---|---|",
   "| Collection Fundamentals | Collections Overview | Overview of the industry |",
@@ -12,7 +12,7 @@ const BARB = [
 
 describe("merged cells in stored tables (D-463)", () => {
   it("reads marks as merges with the covered cells empty, and writes them back the same", () => {
-    const t = tableAt(BARB.split("\n"), 0)!.block;
+    const t = tableAt(TRAINING.split("\n"), 0)!.block;
     expect(t.rows).toEqual([
       ["New Hire Training Modules", "", ""],
       ["Collection Fundamentals", "Collections Overview", "Overview of the industry"],
@@ -22,11 +22,11 @@ describe("merged cells in stored tables (D-463)", () => {
       { row: 0, col: 0, across: 3, down: 1 },
       { row: 1, col: 0, across: 1, down: 2 },
     ]);
-    expect(docToMd(mdToDoc(BARB))).toBe(BARB);
+    expect(docToMd(mdToDoc(TRAINING))).toBe(TRAINING);
   });
 
   it("never lets a mark reach a reader that wants words", () => {
-    for (const words of [plainText(BARB), rowsAsWords(BARB), JSON.stringify(parseBlocks(BARB))]) {
+    for (const words of [plainText(TRAINING), rowsAsWords(TRAINING), JSON.stringify(parseBlocks(TRAINING))]) {
       expect(words).not.toMatch(/(^|\|)\s*[<^]\s*(\||$)/m);
       expect(words).not.toContain('"<"');
       expect(words).not.toContain('"^"');
@@ -64,7 +64,7 @@ describe("merged cells in stored tables (D-463)", () => {
   });
 
   it("draws a row a merged cell reaches into with the part it continues", () => {
-    const t = tableAt(BARB.split("\n"), 0)!.block;
+    const t = tableAt(TRAINING.split("\n"), 0)!.block;
     expect(rowSlots(t)[2]).toEqual([
       { kind: "below", col: 0, across: 1 },
       { kind: "cell", col: 1, text: "Compliance", across: 1, down: 1 },
@@ -95,6 +95,6 @@ describe("merged cells in stored tables (D-463)", () => {
         },
       ],
     };
-    expect(docToMd(doc)).toBe(BARB);
+    expect(docToMd(doc)).toBe(TRAINING);
   });
 });
