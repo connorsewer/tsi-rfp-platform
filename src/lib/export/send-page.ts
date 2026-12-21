@@ -28,15 +28,11 @@ export function sendPage(db: Db, rfp_id: string, now: Date = new Date()) {
     exported: packageFiles(db, rfp_id).length > 0,
     authorized: !!latestAuthorization(db, rfp_id),
     received: !!latestReceipt(db, rfp_id),
-    // D-650 (X-59): past the due day, or marked sent, the bid's next step is its receipt, as Today and the header say.
     receiptNext: !!rfp && receiptIsNext(rfp, now),
   };
 }
 
-/**
- * D-636 (E-48): Export's one ink button is the next step: the download until a file is exported, then Authorize, then It went out; none once
- * the receipt is on record. D-650 (X-59): once the receipt is the bid's next step (past the due day, or marked sent), It went out leads at once.
- */
+/** D-636 (E-48), D-650 (X-59): Export's one ink button is the next step: the download, then Authorize, then It went out (at once when the receipt is next); none after the receipt. */
 export type ExportPrimary = "download" | "authorize" | "went_out" | null;
 export function exportPrimary(send: { exported: boolean; authorized: boolean; received: boolean; receiptNext?: boolean } | null): ExportPrimary {
   if (!send || send.received) return null;

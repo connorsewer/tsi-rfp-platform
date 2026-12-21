@@ -367,7 +367,6 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   The receipt is on record. <TextLink inline href={checklistHref}>Open Checklist</TextLink>
                 </p>
               ) : send.authorized || primary === "went_out" ? (
-                // D-650 (X-59): past the due day the receipt leads; Authorize stays beside it as a record (D-545).
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: primary === "went_out" ? "default" : "outline", size: "sm" }), "w-fit")}>It went out</Link>
                   {!send.authorized && (
