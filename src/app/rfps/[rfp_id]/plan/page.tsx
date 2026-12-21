@@ -1,5 +1,5 @@
 import { instantMs } from "@/lib/time/zone";
-import { shownNow } from "@/lib/shell/team-features-on";
+import { shownNow, teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { ClipboardList } from "lucide-react";
 import { planGoTo } from "@/lib/decide/plan-go-to";
 import Link from "@/components/ui/link";
@@ -146,6 +146,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const canEdit = roleEdits && !closed && (await seesRfpEdits(db, rfp_id));
   // D-113, D-536: anyone who edits the plan changes the kick-off questions here.
   const canEditQuestions = canEdit;
+  const team = teamFeaturesOn();
 
   const kickoffForm = (
     <KickoffAnswers
@@ -206,7 +207,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 taskId={t.task_id}
                 title={t.title}
                 ownerId={t.owner_id}
-                roleText={roleLabel(t.owner_role)}
+                roleText={roleLabel(t.owner_role, team)}
                 people={owners}
                 assign={submitTaskOwner.bind(null, rfp_id)}
               />
@@ -363,7 +364,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)]}
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
-              primary={!(canSetTier && !tier && !closed) && !!(rfp.opportunity_owner_id || rfp.rfp_lead_id)}
+              primary={!(canSetTier && !tier && !closed) && (!!(rfp.opportunity_owner_id || rfp.rfp_lead_id) || (!team && !canConfirm))}
             />
           ) : undefined
         }
@@ -589,7 +590,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     planned_at: m.planned_at,
                     status: m.status,
                     source_deadline: m.source_deadline,
-                    roleText: m.owner_role ? roleLabel(m.owner_role) : null,
+                    roleText: m.owner_role ? roleLabel(m.owner_role, team) : null,
                     afterDeadline: deadlineMs !== null && instantMs(m.planned_at) > deadlineMs,
                     late: allMilestonesLate ? null : (milestoneLate.get(m.milestone_id) ?? null),
                     goTo: planGoTo("milestone", m.milestone_type, rfp_id),

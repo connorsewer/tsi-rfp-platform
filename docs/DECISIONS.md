@@ -491,6 +491,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-640 | 2026-12-17 | A fact can have a valid-through day, which is its next check; one fact per license from the licensing matrix | here | Nikki call 12-17; amends D-101, D-576 |
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
 | D-645 | 2026-12-18 | A script keeps only the newest three safety copies of the database | here | Live volume filled by safety copies 12-18 (Connor chose keep 3) |
+| D-650 | 2026-12-21 | With the team features off, nothing asks for a deal owner, lead or expert; each view has one place and one name | here | Design check-in picks 1-4 (12-21); finishes D-636 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4352,3 +4353,16 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Not touched.** The `*.pre-restore-*` files `start-hosted.sh` sets aside on a restore, `.part` files, folders and any other file in `data/backups`, and the bucket's nightly backups (`rfx-backups/`, their own keep rule in `src/lib/backup/backup.ts`).
 - **Rule picked.** Which copies are newest is read from the time in the file name, not the file's date on disk. `undo-went-out.ts` takes the copy (and now the room check) but no bucket backup, as before.
 - Test: `src/lib/backup/safety-copy.test.ts`.
+
+## D-650 · 2026-12-21 · With the team features off, nothing asks for a deal owner, lead or expert; each view has one place and one name
+
+Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this entry) is pick 1; parts 2 to 4 add their own bullets when they merge.
+
+- **Rule picked.** With the team features off (D-619) an RFP is worked by the writing team. Nothing asks a person to name a deal owner, an RFP lead or an expert, and nothing says one is missing. A value that is set still shows, and every act that sets one stays (More for this RFP › Change deal owner, lead or writer). Writers stay, as D-636 kept them (Connor, 12-03).
+- **Today and the RFPs list.** The "Assign a deal owner and lead" act is not listed (`TEAM_ACT_KINDS` in `lib/today/acts.ts`), so a Triage RFP is no longer sent to Plan to name one.
+- **Plan.** Who works on it shows the deal owner and lead only when set and has no "Assign a deal owner and lead" button; with nobody set it says "No writer yet." and Assign questions is the card's act. A plan task for an expert's role (InfoSec, Pricing and the other `sme_` roles) reads as the Proposal writer's (`roleLabel(role, team)`), on the page and in Ask's plan cards.
+- **Draft › Answers.** An answer with no writer draws no Writer row; Assign questions gives it one, and a writer someone set still shows with the picker.
+- **Overview and The RFP.** On the record leaves out "Deal owner Unassigned" and "Decision Not yet recorded" (`onRecord(frame, at, team)`); a recorded owner or decision still shows.
+- **Help.** "Assign a deal owner, lead or writer" is a team topic. Giving questions to a writer and confirming the plan end the Draft group, so Help has no Who works on it or Plan group.
+- **Left as they are.** The Library's writer and expert (D-554, as in D-636). The practice tour still walks Decision and Take the lead, as before this change; it is not filtered by the switch.
+- Test: `src/lib/today/acts.test.ts`, `src/lib/decide/roles.test.ts`, `src/components/rfp/on-record.test.ts`, `src/lib/tour/help.test.ts` ("D-650").

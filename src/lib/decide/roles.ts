@@ -13,7 +13,9 @@ const ROLE_OVERRIDES: Record<string, string> = {
   executive_sponsor: "Executive sponsor",
 };
 
-export function roleLabel(role: string | null | undefined): string {
+/** D-650: with the team features off (`team` false) experts are off too, so a plan role for an expert is the writer's. */
+export function roleLabel(role: string | null | undefined, team = true): string {
   if (!role) return "Unassigned";
+  if (!team && role.startsWith("sme_")) return ROLE_OVERRIDES.proposal_writer;
   return ROLE_OVERRIDES[role] ?? label(role);
 }

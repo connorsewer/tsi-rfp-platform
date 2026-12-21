@@ -36,10 +36,14 @@ export function WhoIsOnIt({
   /** A viewer, or anyone on a closed RFP, reads who is on it. */
   canChange?: boolean;
 }) {
-  const experts = teamFeaturesOn();
+  const team = teamFeaturesOn();
+  const experts = team;
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);
   const set = !!(ownerId || leadId || writerIds.length);
+  // D-650: with the team features off nothing asks for a deal owner or lead; one that is set still shows.
+  const roleShown = (id: string | null) => team || !!id;
+  const nobody = !!load.questions && load.unowned.questions === load.questions;
   return (
     <Card
         id="who-h"
@@ -47,7 +51,7 @@ export function WhoIsOnIt({
         // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
         attrs={{ "data-tour": "who" }}
         // D-302: said once. With nobody set, one phrase; the count reads only once someone writes.
-        meta={!load.questions ? undefined : load.unowned.questions === load.questions ? "No writers yet" : `${load.questions - load.unowned.questions} of ${load.questions} questions have a writer`}
+        meta={!load.questions || (nobody && !team && !set) ? undefined : nobody ? "No writers yet" : `${load.questions - load.unowned.questions} of ${load.questions} questions have a writer`}
         actions={
           // Once someone is set, changing them is here as well as in the header's More menu.
           set && canChange ? (
@@ -57,9 +61,9 @@ export function WhoIsOnIt({
               </TextLink>
               {load.questions ? assign : null}
             </>
-          ) : move || load.questions ? (
+          ) : (team && move) || load.questions ? (
             <>
-              {move}
+              {team && move}
               {load.questions ? assign : null}
             </>
           ) : undefined
@@ -68,14 +72,18 @@ export function WhoIsOnIt({
       <div className="@container">
       {set ? (
         <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
-          <div>
-            <dt className="text-meta text-muted-foreground">Deal owner</dt>
-            <dd className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</dd>
-          </div>
-          <div>
-            <dt className="text-meta text-muted-foreground">RFP lead</dt>
-            <dd className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</dd>
-          </div>
+          {roleShown(ownerId) && (
+            <div>
+              <dt className="text-meta text-muted-foreground">Deal owner</dt>
+              <dd className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</dd>
+            </div>
+          )}
+          {roleShown(leadId) && (
+            <div>
+              <dt className="text-meta text-muted-foreground">RFP lead</dt>
+              <dd className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-meta text-muted-foreground">Writer</dt>
             <dd className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</dd>
@@ -87,6 +95,8 @@ export function WhoIsOnIt({
             </div>
           )}
         </dl>
+      ) : !team ? (
+        <p className="p-4 text-table text-muted-foreground">No writer yet.</p>
       ) : (
         // Nothing set: one line with the act, not three Unassigned fields.
         <p className="p-4 text-table text-muted-foreground">

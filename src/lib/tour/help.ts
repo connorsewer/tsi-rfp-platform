@@ -211,7 +211,7 @@ export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string; teamOff?:
   { name: "An RFP", first: "add-rfp" },
   { name: "Who works on it", first: "assign" },
   { name: "Triage", first: "package" },
-  { name: "Plan & assign", first: "plan", teamOff: "Plan" },
+  { name: "Plan & assign", first: "plan" },
   { name: "Draft", first: "draft" },
   { name: "Experts and review", first: "expert" },
   { name: "Submit and Debrief", first: "export", teamOff: "Submit" },
@@ -230,10 +230,11 @@ const HELP_GROUP_OF: Readonly<Record<string, string>> = {
   practice: "Every day",
 };
 
-const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief" };
+/** D-650: with the switch off Plan is Draft's last view, so its topics end the Draft group. */
+const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief", "question-owners": "Draft", plan: "Draft" };
 
 const TEAM_TOPICS: ReadonlySet<string> = new Set([
-  "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
+  "assign", "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
   "expert-copy", "send-section", "confirm-section", "row-expert", "send-gates", "department-send", "department-page", "expert-link-copy",
   "insights", "insights-export", "insights-filter", "send-form", "gate-pass", "departments",
 ]);
@@ -260,7 +261,8 @@ export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS, team = tr
     while (g + 1 < starts.length && at >= starts[g + 1]) g++;
     return g;
   };
-  return HELP_GROUPS.map((g, i) => ({ name: (!team && g.teamOff) || g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
+  const moved = (t: HelpTopic) => (!team && TEAM_OFF_GROUP_OF[t.id] ? 1 : 0);
+  return HELP_GROUPS.map((g, i) => ({ name: (!team && g.teamOff) || g.name, topics: topics.filter((t) => groupOf(t) === i).sort((a, b) => moved(a) - moved(b)) })).filter((g) => g.topics.length);
 }
 
 const STOP = new Set(["how", "do", "i", "can", "to", "a", "an", "the", "my", "is", "where", "what", "does", "of", "on", "in", "for", "with", "we", "you", "it", "this", "that", "and", "or", "me", "under", "into", "then", "from", "at", "by", "as", "so", "be", "them", "there"]);

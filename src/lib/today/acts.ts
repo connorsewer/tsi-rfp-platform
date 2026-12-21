@@ -1675,7 +1675,7 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   const teamOn = teamFeaturesOn();
   return drafts
-    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null)
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null && (teamOn || !TEAM_ACT_KINDS.has(d.kind)))
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
@@ -1684,6 +1684,9 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
     }))
     .sort(compareActs);
 }
+
+/** D-650: acts that ask for team work, not shown with the team features off. Nobody is asked to name a deal owner and lead; the CRM brings the deal owner and a writer can still set both. */
+const TEAM_ACT_KINDS: ReadonlySet<ActKind> = new Set(["assign_owner"]);
 
 /** At most this many Remind rows; the rest are one row, "N more experts to remind". */
 export const REMIND_ROWS = 5;
