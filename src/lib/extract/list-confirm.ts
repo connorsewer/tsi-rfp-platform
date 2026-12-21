@@ -56,6 +56,7 @@ export interface RowsRead {
   rows: ReturnType<typeof inDocumentOrder>;
   fileOf: ReadonlyMap<string, string | null>;
   labels?: ReadonlyMap<string, string>;
+  paths?: ReadonlyMap<string, ReturnType<typeof inDocumentOrder>>;
 }
 export function rowsRead(db: Db, rfp_id: string): RowsRead {
   const rows = inDocumentOrder(db, rfp_id);
