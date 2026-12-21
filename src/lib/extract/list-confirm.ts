@@ -55,6 +55,7 @@ export function fileOfRows(db: Db, rfp_id: string, rows: readonly FileRow[] = in
 export interface RowsRead {
   rows: ReturnType<typeof inDocumentOrder>;
   fileOf: ReadonlyMap<string, string | null>;
+  labels?: ReadonlyMap<string, string>;
 }
 export function rowsRead(db: Db, rfp_id: string): RowsRead {
   const rows = inDocumentOrder(db, rfp_id);
