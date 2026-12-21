@@ -491,6 +491,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-640 | 2026-12-17 | A fact can have a valid-through day, which is its next check; one fact per license from the licensing matrix | here | Nikki call 12-17; amends D-101, D-576 |
 | D-639 | 2026-12-17 | Add a document takes several files at once, and one Undo takes back the press | here | Nikki call 12-17; replaces the unbuilt D-390 plan |
 | D-645 | 2026-12-18 | A script keeps only the newest three safety copies of the database | here | Live volume filled by safety copies 12-18 (Connor chose keep 3) |
+| D-646 | 2026-12-21 | check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union | here | Retro 12-21 picks 1-3 (Connor) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4352,3 +4353,12 @@ Connor approved picks 1 to 4 of the 12-17 design check-in. Part 1 (this entry) i
 - **Not touched.** The `*.pre-restore-*` files `start-hosted.sh` sets aside on a restore, `.part` files, folders and any other file in `data/backups`, and the bucket's nightly backups (`rfx-backups/`, their own keep rule in `src/lib/backup/backup.ts`).
 - **Rule picked.** Which copies are newest is read from the time in the file name, not the file's date on disk. `undo-went-out.ts` takes the copy (and now the room check) but no bucket backup, as before.
 - Test: `src/lib/backup/safety-copy.test.ts`.
+
+## D-646 · 2026-12-21 · check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union
+
+- **Why.** In the week to 12-21, Code review stopped five PRs for a missing What is new line (D-345) and two for links to deleted docs, and at least five PRs needed a second review only because two PRs had both added a decision here. Each is mechanical, so a check finds it before review.
+- **What is new.** `npm run check:push` fails when the branch, against its merge base with main, changes a file under `src/app` or `src/components` (not tests, not `src/app/api`) and adds no line to `LINES` in `src/lib/tour/whats-new.ts`. A line another PR brought in by a merge of main does not count, and a line that only moved does not count. When no person sees the change, a commit of the branch says so with the line `Whats-new: none <reason>`; with no reason it does not count.
+- **Links.** Every relative link in a Markdown file in the commit (inline, image or reference link, outside code) names a file or folder the commit has. Web links, `#` anchors and app paths such as `/content` are not read. `check:push` reads the commit being checked, and the pre-push hook reads each commit it sends, so a Markdown-only push, which needs no check:push, is read too (about a second).
+- **Decisions.** `.gitattributes` merges this file as a union, as it does `whats-new.ts`. A PR adds its index row after the last row and its entry at the end of the file, so two PRs that each add one merge with no conflict. A change to an older line (an "Amended by" bullet, a Status cell) stays its own small hunk; two PRs that both reword the same line keep both versions, so look at the merge.
+- **Only for building.** These checks stop a push of code, never a person's work in Signet (D-545).
+- Tests: `src/lib/deps/whats-new-check.test.ts`, `src/lib/deps/markdown-links.test.ts`, `src/lib/deps/change-checks.test.ts`.
