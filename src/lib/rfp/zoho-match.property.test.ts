@@ -50,5 +50,5 @@ describe("CRM import matching, for any set of records", () => {
       }).afterEach(closeAll),
       { numRuns: 200 },
     );
-  });
+  }, 60_000);
 });

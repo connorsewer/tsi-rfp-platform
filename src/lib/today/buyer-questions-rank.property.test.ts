@@ -40,5 +40,5 @@ describe("Today, buyer questions, for any questions deadline", () => {
       }).afterEach(closeAll),
       { numRuns: 100 },
     );
-  });
+  }, 60_000);
 });

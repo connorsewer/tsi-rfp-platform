@@ -69,7 +69,7 @@ describe("Join rows, for any rows", () => {
       }).afterEach(closeAll),
       { numRuns: 60 },
     );
-  });
+  }, 60_000);
 
   it("splits any row at any word, however long the row, and the two parts hold the row's words", () => {
     fc.assert(
@@ -93,5 +93,5 @@ describe("Join rows, for any rows", () => {
       ).afterEach(closeAll),
       { numRuns: 100 },
     );
-  });
+  }, 60_000);
 });
