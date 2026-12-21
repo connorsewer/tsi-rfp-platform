@@ -129,7 +129,7 @@ export const ACTIVITY_PATH = "timeline";
 /** D-193: the Overview sits left of the stages. Like Activity it is a reading of the record, not a step. */
 export const OVERVIEW_PATH = "overview";
 
-/** D-531: Lite's Start page. Like the Overview it sits apart from the stages; Full's bar lights nothing on it. */
+/** D-531: Lite's Start page. Like the Overview it sits apart from the stages; D-650: Full's bar lights the Overview on it. */
 export const START_PATH = "start";
 
 /**
@@ -150,7 +150,7 @@ export function locate(rest: string[], search = "", team = true): { stage: Stage
   return best ? { stage, sub: best } : { stage: STAGES[0], sub: null };
 }
 
-/** The view an RFP link opens, by the stages shown ("Checklist"), or null for a page apart or another RFP's. */
+/** D-650 (X-60): the view an RFP link opens, which names a next step's press (`openWords`) on Start and the Overview alike. */
 export function viewWhere(rfp_id: string, href: string, team: boolean): string | null {
   const root = `/rfps/${rfp_id}/`;
   if (!href.startsWith(root)) return null;
@@ -158,7 +158,6 @@ export function viewWhere(rfp_id: string, href: string, team: boolean): string |
   return locate(path.split("/"), search, team).sub?.label ?? null;
 }
 
-/** D-650 (X-60): the one name of a press that opens a next step, by the view it lands on, so Start and the Overview say the same. */
 export const openWords = (where: string | null, href: string): string => (where ? `Open ${where}` : href.startsWith("/today") ? "Open on Today" : "Open it");
 
 /** The view a path and query open: the longest matching path wins, and a view's own query breaks a tie. */

@@ -59,7 +59,6 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = shownStageIndex(stages, currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
-  // D-650 (E-57): Start sits apart from the stages, as part of the Overview, so it lights the Overview tab.
   const onOverview = rest[0] === OVERVIEW_PATH || rest[0] === START_PATH;
   // How far the bar is folded, for this page: a new page starts unfolded and measures again,
   // before paint, because the stage on screen keeps its label and changes the width.
