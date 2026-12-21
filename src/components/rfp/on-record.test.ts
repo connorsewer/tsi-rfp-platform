@@ -7,7 +7,7 @@ const frame = (owner: string | null) =>
 
 describe("onRecord", () => {
   it("D-650: with the team features off, no row says a deal owner or decision is missing", () => {
-    expect(onRecord(frame(null)).map((r) => r.key)).toEqual(["due", "owner", "decision"]);
+    expect(onRecord(frame(null), null, true).map((r) => r.key)).toEqual(["due", "owner", "decision"]);
     expect(onRecord(frame(null), null, false).map((r) => r.key)).toEqual(["due"]);
     expect(onRecord(frame("p1"), null, false).map((r) => [r.key, r.value])).toEqual([["due", "No deadline yet"], ["owner", "Pat Lee"]]);
   });

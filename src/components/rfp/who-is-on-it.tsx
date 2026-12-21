@@ -37,7 +37,6 @@ export function WhoIsOnIt({
   canChange?: boolean;
 }) {
   const team = teamFeaturesOn();
-  const experts = team;
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);
   const set = !!(ownerId || leadId || writerIds.length);
@@ -125,7 +124,7 @@ export function WhoIsOnIt({
                 </TableHead>
               )}
               {/* At a phone's meta size (14) the name runs past its column, so it wraps there. */}
-              {experts && <TableHead className="max-sm:whitespace-normal">Expert questions waiting</TableHead>}
+              {team && <TableHead className="max-sm:whitespace-normal">Expert questions waiting</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -143,7 +142,7 @@ export function WhoIsOnIt({
                     {p.confirms ? <TextLink href={`/rfps/${rfpId}/requirements?kind=instruction`}>{p.confirms}</TextLink> : <span className="text-muted-foreground">0</span>}
                   </TableCell>
                 )}
-                {experts && (
+                {team && (
                 <TableCell>
                     {p.asked ? (
                       <TextLink href={`/rfps/${rfpId}/review`}>
@@ -167,7 +166,7 @@ export function WhoIsOnIt({
                 <TableCell numeric>{load.unowned.questions}</TableCell>
                 <TableCell hide="xl">{`${load.unowned.done} of ${load.unowned.questions}`}</TableCell>
                 {confirming && <TableCell numeric />}
-                {experts && <TableCell />}
+                {team && <TableCell />}
               </TableRow>
             )}
           </TableBody>

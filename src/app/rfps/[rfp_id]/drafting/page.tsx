@@ -560,7 +560,6 @@ export default async function WriteAnswersPage({
                   {r.boxes && <QuestionBoxes key={`boxes-${r.requirement_id}-${r.boxes.marked.join("|")}`} rfpId={rfp_id} requirementId={r.requirement_id} boxes={r.boxes} canWrite={canWrite} mark={markOptionsAction} />}
                   {/* D-305: on a phone each act on this line (Assign, Ask the buyer, Ask an expert, Comment) is 44 px tall. */}
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table pointer-coarse:items-center pointer-coarse:[&_button]:inline-flex pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:items-center">
-                    {(r.owner_id || teamFeaturesOn()) && (
                     <div className="flex items-baseline gap-2">
                       <span className="shrink-0 text-muted-foreground">Writer</span>
                       <OwnerPicker
@@ -578,7 +577,6 @@ export default async function WriteAnswersPage({
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>
-                    )}
                     {(chosen || cover) && teamFeaturesOn() && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
