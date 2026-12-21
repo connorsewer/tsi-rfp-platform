@@ -230,7 +230,6 @@ const HELP_GROUP_OF: Readonly<Record<string, string>> = {
   practice: "Every day",
 };
 
-/** D-650: with the switch off Plan is Draft's last view, so its topics end the Draft group. */
 const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief", "question-owners": "Draft", plan: "Draft" };
 
 const TEAM_TOPICS: ReadonlySet<string> = new Set([

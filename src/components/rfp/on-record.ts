@@ -15,11 +15,10 @@ export interface RecordRow {
 
 /**
  * D-290: the RFP's facts on the record, which the header leaves out: the exact deadline on both clocks, the deal owner
- * and the decision. The RFP drawer's "On the record" and Overview's properties read the same rows, so they never differ.
+ * and the decision. The RFP drawer's "On the record" and Overview's properties read the same rows, so they never differ. D-650: with the team off a missing owner or decision is not said.
  */
 export function onRecord(frame: RfpFrame, decidedAt?: string | null, team = true): RecordRow[] {
   const rows = recordRows(frame, decidedAt);
-  // D-650: with the team features off, nothing is said to be missing about a deal owner or a pursue decision; one on record still shows.
   return team ? rows : rows.filter((r) => r.key === "due" || !r.muted);
 }
 

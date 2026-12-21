@@ -9,7 +9,7 @@ import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 /**
  * Nikki's assignment stage in one place: the deal owner, lead and writer, then
  * everyone writing or answering on this RFP with where they stand. Task owners stay on the
- * plan's task table below.
+ * plan's task table below. D-650: with the team features off nothing asks for a deal owner or lead.
  */
 export function WhoIsOnIt({
   rfpId,
@@ -41,7 +41,6 @@ export function WhoIsOnIt({
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);
   const set = !!(ownerId || leadId || writerIds.length);
-  // D-650: with the team features off nothing asks for a deal owner or lead; one that is set still shows.
   const roleShown = (id: string | null) => team || !!id;
   const nobody = !!load.questions && load.unowned.questions === load.questions;
   return (

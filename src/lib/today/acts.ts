@@ -1685,7 +1685,6 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
     .sort(compareActs);
 }
 
-/** D-650: acts that ask for team work, not shown with the team features off. Nobody is asked to name a deal owner and lead; the CRM brings the deal owner and a writer can still set both. */
 const TEAM_ACT_KINDS: ReadonlySet<ActKind> = new Set(["assign_owner"]);
 
 /** At most this many Remind rows; the rest are one row, "N more experts to remind". */

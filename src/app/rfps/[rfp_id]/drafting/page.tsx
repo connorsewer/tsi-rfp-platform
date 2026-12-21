@@ -560,7 +560,6 @@ export default async function WriteAnswersPage({
                   {r.boxes && <QuestionBoxes key={`boxes-${r.requirement_id}-${r.boxes.marked.join("|")}`} rfpId={rfp_id} requirementId={r.requirement_id} boxes={r.boxes} canWrite={canWrite} mark={markOptionsAction} />}
                   {/* D-305: on a phone each act on this line (Assign, Ask the buyer, Ask an expert, Comment) is 44 px tall. */}
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table pointer-coarse:items-center pointer-coarse:[&_button]:inline-flex pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:items-center">
-                    {/* D-650: with the team features off an answer with no writer does not ask for one; Assign questions still gives it one. */}
                     {(r.owner_id || teamFeaturesOn()) && (
                     <div className="flex items-baseline gap-2">
                       <span className="shrink-0 text-muted-foreground">Writer</span>
