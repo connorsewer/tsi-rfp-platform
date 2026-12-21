@@ -385,7 +385,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-587: labels are restored file by file.
   const outline = s.part("outline", () => outlineHeld(db, rfp_id, reqs));
   const { fileOf, restored, names } = outline;
-  const listRows: RowsRead = { rows: reqs, fileOf, labels: restored };
+  const byId = new Map(reqs.map((r) => [r.requirement_id, r] as const));
+  const pathOf = (id: string) => (outline.pathIds.get(id) ?? []).map((h) => byId.get(h)!);
+  const listRows: RowsRead = { rows: reqs, fileOf, labels: restored, paths: new Map(reqs.map((r) => [r.requirement_id, pathOf(r.requirement_id)] as const)) };
   const labelOf = (r: (typeof reqs)[number]) => (isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!);
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
@@ -434,11 +436,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
   const changedWords = s.part("words_changed", () => wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster));
   const ticked = s.part("checked", () => checkedRows(db, rfp_id));
-  const goes = s.part("places", () => destinations(db, rfp_id, roster));
-  const prints = s.part("prints", () => headingPrints(db, rfp_id, { roster }));
+  const goes = s.part("places", () => destinations(db, rfp_id, roster, listRows));
+  const prints = s.part("prints", () => headingPrints(db, rfp_id, { rows: reqs, paths: listRows.paths, roster }));
   const wordsSetBy = s.part("question_words", () => reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>());
-  const byId = new Map(reqs.map((r) => [r.requirement_id, r] as const));
-  const pathOf = (id: string) => (outline.pathIds.get(id) ?? []).map((h) => byId.get(h)!);
   const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
     if (r.kind !== "question") return null;
     // A person sent the answer outside the Word response, so the setting has nothing to change there.
