@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-21", place: "Draft › Answers", text: "When a question holds a table to fill in, Draft now fills in that table: every column and row of the RFP stays, and blank rows grow as needed. A cell with no source stays empty, and so does a price.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "A table the RFP asks TSI to fill in is one question now, with its title, every column and its blank rows. It applies to new RFPs, and to a file you read again.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "After Add files, Undo beside Done takes the new files off the RFP, with the questions that came only from them. To put them back, press Undo in the message that follows.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Start now lights the Overview tab, and the top bar reads Overview › Start. The button for your next step has the same name on Start and on the Overview, such as Open Checklist.", href: "/rfps", ...writers },

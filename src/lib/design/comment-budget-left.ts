@@ -62,7 +62,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/actions": 886,
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 550, // D-652: Undo of adding files
-  "lib/ai-gateway": 1031, // D-615: notes on the new invariant
+  "lib/ai-gateway": 1040, // D-651: a draft holds the buyer's table; D-615: notes on the new invariant
   "lib/ask": 2280, // D-637: fact sections
   "lib/ask-notes": 33,
   "lib/attached": 72,
@@ -77,9 +77,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
   "lib/design": 184,
   "lib/domain": 1180, // D-652: removed files and the onPackage rule
-  "lib/draft": 1154,
+  "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
-  "lib/evals": 566,
+  "lib/evals": 580, // D-651: a draft holds the buyer's table
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
   "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
