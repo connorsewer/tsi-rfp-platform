@@ -51,10 +51,10 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/shell": 620, // Held Undo: Sonner dismisses every toast when given no id.
   "components/submission": 91, // zoom-out step 5: the final the team submitted
   "components/today": 228,
-  "components/tsi": 800,
+  "components/tsi": 820, // D-653: the style menu, the paper context and how each offered style reads on screen
   "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
-  "components/write": 1230, // D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
+  "components/write": 1240, // D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
@@ -75,14 +75,14 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
-  "lib/design": 184,
+  "lib/design": 190, // D-653: where the token doc reads the colours and the sizes
   "lib/domain": 1180, // D-652: removed files and the onPackage rule
   "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
   "lib/evals": 580, // D-651: a draft holds the buyer's table
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
-  "lib/export": 2040, // D-653: the Style Template is the one source of TSI styles, and how the templates follow it
+  "lib/export": 2080, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
   "lib/extract": 2910, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows; the list frame keeps no row a view reads
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
@@ -112,7 +112,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
   "lib/shell": 846,
-  "lib/text": 344, // D-463: table-spans.ts, the one reader and writer of merged-cell marks
+  "lib/text": 360, // D-653: the general style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
   "lib/today": 351, // zoom-out step 5: the final the team submitted
   "lib/tour": 161,

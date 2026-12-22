@@ -4,8 +4,8 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { PARAGRAPH_STYLES } from "@/lib/text/rich";
 import { TEMPLATE_IDS, templatePath } from "../proposal/templates";
-import { STYLE_CATALOG } from "./catalog.generated";
-import { readStyles, withOwnSpacing, withTemplateStyles } from "./style-template";
+import { DEFAULT_SIZE, STYLE_CATALOG } from "./catalog.generated";
+import { defaultSize, readStyles, withOwnSpacing, withTemplateStyles } from "./style-template";
 
 const source = fs.readFileSync(path.join(process.cwd(), "assets/style-template/styles.xml"), "utf8");
 const partOf = async (file: string, name: string) => (await JSZip.loadAsync(fs.readFileSync(file))).file(name)!.async("string");
@@ -13,6 +13,7 @@ const partOf = async (file: string, name: string) => (await JSZip.loadAsync(fs.r
 describe("the TSI Style Template (D-653)", () => {
   it("the catalog is current (npm run styles:sync)", () => {
     expect(STYLE_CATALOG).toEqual(readStyles(withOwnSpacing(source)));
+    expect(DEFAULT_SIZE).toBe(defaultSize(source));
   });
 
   it.each(TEMPLATE_IDS)("the %s proposal template has every Style Template style as the Style Template defines it", async (id) => {

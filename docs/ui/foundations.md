@@ -12,8 +12,6 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 
 | Token | Light | Dark |
 |---|---|---|
-| page-gutter | `1rem` |  |
-| gutter | `1rem` |  |
 | gray-0 | `oklch(1 0 0)` | `oklch(0.175 0.014 257)` |
 | gray-25 | `oklch(0.988 0.002 257)` | `oklch(0.16 0.012 257)` |
 | gray-50 | `oklch(0.975 0.003 257)` | `oklch(0.235 0.014 257)` |
@@ -101,7 +99,6 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | border | `oklch(0.905 0.007 257)` | `var(--gray-200)` |
 | input | `oklch(0.62 0.015 257)` | `oklch(0.54 0.016 257)` |
 | ring | `var(--focus)` |  |
-| radius | `12px` |  |
 | chart-1 | `var(--ink)` | `var(--data-1)` |
 | chart-2 | `var(--gray-700)` | `var(--gray-700)` |
 | chart-3 | `var(--blue-600)` | `var(--blue-600)` |
@@ -115,17 +112,9 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | gov-red | `var(--gov-contradicts)` |  |
 | gov-red-tint | `var(--gov-contradicts-bg)` |  |
 | gov-blocked-foreground | `var(--on-gov-blocked)` |  |
-| row-h | `36px` |  |
-| control-h | `32px` |  |
-| cell-px | `12px` |  |
 | shadow-raised | `0 1px 2px oklch(0.2 0.03 257 / 0.06)` | `0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0.1 0.01 257 / 0.5)` |
 | shadow-overlay | `0 1px 2px oklch(0.2 0.03 257 / 0.06), 0 8px 24px -4px oklch(0.2 0.03 257 / 0.14)` | `0 0 0 1px var(--gray-300), 0 8px 24px -4px oklch(0.1 0.01 257 / 0.6)` |
 | tour-dim | `oklch(0.2 0.03 257 / 0.28)` | `oklch(0.05 0.01 257 / 0.55)` |
-| dur-0 | `90ms` |  |
-| dur-1 | `120ms` |  |
-| dur-2 | `180ms` |  |
-| dur-3 | `240ms` |  |
-| dur-4 | `400ms` |  |
 | track | `var(--gray-100)` | `oklch(0.27 0.014 257)` |
 | fill-strong | `var(--gray-700)` | `var(--gray-700)` |
 | tag | `var(--gray-100)` | `oklch(0.27 0.014 257)` |
@@ -140,6 +129,17 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | data-2 | `var(--gray-500)` | `var(--gray-500)` |
 | data-3 | `var(--gray-300)` | `oklch(0.45 0.016 257)` |
 | data-grid | `var(--gray-200)` | `var(--gray-200)` |
+| page-gutter | `1rem` |  |
+| gutter | `1rem` |  |
+| radius | `12px` |  |
+| row-h | `36px` |  |
+| control-h | `32px` |  |
+| cell-px | `12px` |  |
+| dur-0 | `90ms` |  |
+| dur-1 | `120ms` |  |
+| dur-2 | `180ms` |  |
+| dur-3 | `240ms` |  |
+| dur-4 | `400ms` |  |
 
 ### Type scale
 

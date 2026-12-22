@@ -9,6 +9,7 @@
  */
 
 import { figureLine, figureOf, withoutFigures } from "@/lib/exhibits/figures";
+import { OFFERED_STYLES, wordName, type OfferedStyleId } from "@/lib/export/styles/offered";
 import { cellWords, placeCells, readSpans, rowSlots, writeSpans, type Merge } from "./table-spans";
 
 export interface Span {
@@ -38,9 +39,14 @@ export interface HeadingBlock {
   level: HeadingLevel;
   text: string;
 }
-/** D-278: an opening line in TSI Lead, its own line: `[[style:lead]] Words`. */
-export interface LeadBlock {
-  type: "lead";
+/**
+ * D-278, D-653: a paragraph in an offered style that has a mark, its own line: `[[style:lead]] Words`.
+ * Body text has no mark and the headings keep "#" (D-276).
+ */
+export type MarkedStyleId = Exclude<OfferedStyleId, "body" | "h1" | "h2" | "h3">;
+export interface StyledBlock {
+  type: "styled";
+  style: MarkedStyleId;
   text: string;
 }
 /**
@@ -57,7 +63,7 @@ export interface TableBlock {
   rows: string[][];
   merges: Merge[];
 }
-export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock | LeadBlock | TableBlock;
+export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock | StyledBlock | TableBlock;
 
 /** Bold, then italic. Marks never cross a line, need a letter next to them on the inside, and italic can't sit inside a word. */
 const EMPHASIS =
@@ -142,33 +148,38 @@ export function unreadableHeading(text: string): string | null {
 const HEADING_TOO_LONG = `A heading must be a short title of at most ${HEADING_MAX_WORDS} words, with no full stop inside.`;
 
 /**
- * D-276: the paragraph styles the editor's Style menu offers: the stored mark that starts the line,
- * and the Word style each prints in (every proposal template has these; word.ts defines them for the
- * working copy). Body text is a plain paragraph. The templates' table of contents lists only Word's
- * own Heading 1 to 3; the TSI Heading styles have no outline level, so they never show in it.
+ * D-276, D-653: the paragraph styles the editor's Style menu offers (lib/export/styles/offered.ts): the
+ * stored mark that starts the line, and the Word style each prints in. Body text is a plain paragraph.
+ * The templates' table of contents lists only Word's own Heading 1 to 3; the TSI Heading styles have
+ * no outline level, so they never show in it.
  */
-export const PARAGRAPH_STYLES = [
-  { id: "body", label: "Body text", mark: "", word: "TSIBodyText", wordName: "TSI Body Text" },
-  { id: "h1", label: "Heading 1", mark: "# ", word: "TSIHeading1", wordName: "TSI Heading 1" },
-  { id: "h2", label: "Heading 2", mark: "## ", word: "TSIHeading2", wordName: "TSI Heading 2" },
-  { id: "h3", label: "Heading 3", mark: "### ", word: "TSIHeading3", wordName: "TSI Heading 3" },
-  { id: "lead", label: "Lead", mark: "[[style:lead]] ", word: "TSILead", wordName: "TSI Lead" },
-] as const;
-export type ParagraphStyleId = (typeof PARAGRAPH_STYLES)[number]["id"];
+const HEADING_MARKS: Partial<Record<OfferedStyleId, string>> = { body: "", h1: "# ", h2: "## ", h3: "### " };
+export const PARAGRAPH_STYLES = OFFERED_STYLES.map((s) => ({ ...s, mark: HEADING_MARKS[s.id] ?? `[[style:${s.id}]] `, wordName: wordName(s) }));
+export type ParagraphStyle = (typeof PARAGRAPH_STYLES)[number];
+export type ParagraphStyleId = OfferedStyleId;
+export const paragraphStyle = (id: ParagraphStyleId): ParagraphStyle => PARAGRAPH_STYLES.find((p) => p.id === id)!;
 /** The Word style a heading level prints in. */
-export const headingStyle = (level: HeadingLevel) => PARAGRAPH_STYLES[level];
-
-/** D-278: the Lead row of the Style menu. */
-export const leadStyle = PARAGRAPH_STYLES[4];
+export const headingStyle = (level: HeadingLevel) => paragraphStyle(`h${level}`);
+const isMarked = (id: string): id is MarkedStyleId => !(id in HEADING_MARKS) && PARAGRAPH_STYLES.some((p) => p.id === id);
 
 /** A heading level from a count of "#" or a Word Heading number: 1, 2, or 3 for anything deeper. */
 export const headingLevel = (n: number): HeadingLevel => (n <= 1 ? 1 : n === 2 ? 2 : 3);
-const LEAD_LINE = /^\[\[style:lead\]\][ \t]*(\S.*?)[ \t]*$/;
+const STYLE_LINE = /^\[\[style:([a-z0-9-]{1,40})\]\][ \t]*(\S.*?)[ \t]*$/;
 
-/** D-278: the line as a Lead, or null. */
-export function leadOf(line: string): LeadBlock | null {
-  const m = LEAD_LINE.exec(line);
-  return m ? { type: "lead", text: m[1] } : null;
+/**
+ * D-653: a line with a style mark, as its style and its words, or null for a line with no mark. A
+ * mark whose id is not offered (retired, mistyped) gives a null style: the words read as Body text.
+ */
+export function paragraphStyleOf(line: string): { style: MarkedStyleId | null; text: string } | null {
+  if (!line.startsWith("[[style:")) return null;
+  const m = STYLE_LINE.exec(line);
+  return m ? { style: isMarked(m[1]) ? m[1] : null, text: m[2] } : null;
+}
+
+/** D-278: the line as a styled paragraph, or null. */
+function styledOf(line: string): StyledBlock | null {
+  const s = paragraphStyleOf(line);
+  return s?.style ? { type: "styled", style: s.style, text: s.text } : null;
 }
 
 const TABLE_RULE = /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/;
@@ -268,7 +279,7 @@ function unmarkedLines(md: string): string[] {
   return md
     .split("\n")
     .filter((line) => !TABLE_RULE.test(line))
-    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => cellWords(c).replace(/\n/g, " ")).join(" | ") : (leadOf(line)?.text ?? line)));
+    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => cellWords(c).replace(/\n/g, " ")).join(" | ") : (paragraphStyleOf(line)?.text ?? line)));
 }
 
 /** D-276: the line as a heading, or null. */
@@ -348,7 +359,7 @@ export function snippetText(snippet: string): string {
     .trim();
 }
 
-export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || LEAD_LINE.test(l) || isRowLine(l));
+export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || STYLE_LINE.test(l) || isRowLine(l));
 
 /**
  * Blocks for rendering: each line is its own paragraph (D-280); list lines become (nested) lists; a
@@ -382,7 +393,15 @@ export function parseBlocks(md: string): Block[] {
       blocks.push({ type: "figure", id: figure });
       continue;
     }
-    const heading = headingOf(line) ?? leadOf(line);
+    const marked = paragraphStyleOf(line);
+    if (marked && !marked.style) {
+      // D-653: a style that is not offered reads as Body text.
+      stack = [];
+      flush();
+      para.push(marked.text);
+      continue;
+    }
+    const heading = headingOf(line) ?? styledOf(line);
     if (heading) {
       flush();
       stack = [];
@@ -482,7 +501,7 @@ export function mdToDoc(md: string, atoms?: AtomSplit, figures = false): PMNode 
   const content = blocks.map((b): PMNode => {
     if (b.type === "p") return { type: "paragraph", content: inlineNodes(b.text, atoms) };
     if (b.type === "heading") return { type: "heading", attrs: { level: b.level }, content: inlineNodes(b.text, atoms) };
-    if (b.type === "lead") return { type: "lead", content: inlineNodes(b.text, atoms) };
+    if (b.type === "styled") return { type: "styled", attrs: { style: b.style }, content: inlineNodes(b.text, atoms) };
     if (b.type === "table") return tableNode(b, atoms);
     if (b.type === "figure") return figures ? { type: "figure", attrs: { id: b.id } } : { type: "paragraph", content: [{ type: "text", text: figureLine(b.id) }] };
     return listNode(b, atoms);
@@ -545,10 +564,10 @@ function listToMd(list: PMNode, depth: number): string {
     .join("\n");
 }
 
-/** D-278: a Lead as its stored line, on one line; an empty one is an empty paragraph. */
-function leadLine(words: string): string {
+/** D-278: a styled paragraph as its stored line, on one line; an empty one, or one in a style no longer offered, is a plain paragraph. */
+function styledLine(style: string, words: string): string {
   const one = words.replace(/\s*\n\s*/g, " ").trim();
-  return one ? `${leadStyle.mark}${one}` : "";
+  return one && isMarked(style) ? `${paragraphStyle(style).mark}${one}` : words;
 }
 
 /** D-276: a heading as its stored line, on one line; an empty one is an empty paragraph. */
@@ -620,8 +639,8 @@ export function docToMd(doc: PMNode): string {
           ? figureLine(String(b.attrs?.id ?? ""))
           : b.type === "heading"
             ? headingLine(Number(b.attrs?.level), inlineToMd(b.content))
-            : b.type === "lead"
-              ? leadLine(inlineToMd(b.content))
+            : b.type === "styled"
+              ? styledLine(String(b.attrs?.style ?? ""), inlineToMd(b.content))
               : inlineToMd(b.content);
     if (b.type === "figure" && !b.attrs?.id) continue;
     if (b.type === "table" && !s.replace(/[|\s-]/g, "")) continue;

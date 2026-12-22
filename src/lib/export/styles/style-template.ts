@@ -97,6 +97,12 @@ export function readStyles(stylesXml: string): StyleDef[] {
   return out;
 }
 
+/** The text size, in half-points, that a style with none of its own takes from the file's defaults. */
+export function defaultSize(stylesXml: string): number {
+  const run = /<w:rPrDefault>[\s\S]*?<\/w:rPrDefault>/.exec(stylesXml)?.[0] ?? "";
+  return num(attr(run, "sz", "val")) ?? 20;
+}
+
 /**
  * The Style Template's styles part with each TSI paragraph style's space before and after written into
  * the style where it would otherwise come from the file's defaults. Each template has its own defaults
