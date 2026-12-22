@@ -608,7 +608,6 @@ export function AskPanel({
                     ask.turns.map((t, i) =>
                       replaced.has(t.turn_id) ? (
                         // Editing a question never reverses a write: its turn keeps what it changed until it is undone.
-                        // Editing never reverses a write.
                         <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
                           <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
                           <Marker>

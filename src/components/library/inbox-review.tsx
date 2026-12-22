@@ -349,11 +349,10 @@ export function DismissWhy({
   );
 }
 
-/** D-028, grouped by RFP, newest first; updates before new answers. D-206: each RFP is a card. */
-/** D-226 step 5. */
 /** Drawn in pages as the end comes into view: a long list drawn whole made every change on the page slow. */
 const PAGE = 50;
 const NONE: ReadonlySet<string> = new Set();
+/** D-028, grouped by RFP, newest first; updates before new answers. D-206: each RFP is a card. */
 export function InboxReview({
   candidates,
   decide,
@@ -368,6 +367,7 @@ export function InboxReview({
   decideMany: DecideMany;
   undo: UndoDecision;
   lead?: React.ReactNode;
+  /** Ids also in an "Approved by others" batch above (D-226), noted on their rows. */
   batched?: ReadonlySet<string>;
   /** D-627: one open bid. Once its answers are all decided it says so, named while this view still knows it, with the next bid. */
   done?: { name: string | null; next: BidRow | null };
@@ -393,6 +393,7 @@ export function InboxReview({
     const leaving = rows.find((r) => r.dataset.candidate === id);
     if (leaving?.contains(document.activeElement)) {
       const at = rows.indexOf(leaving);
+      // The last drawn answer: the next one is drawn only after it leaves, so focus waits for it.
       if (at === rows.length - 1 && total > shown) focusWhenReady(() => document.querySelectorAll<HTMLElement>("[data-candidate]")[at], { ready: () => !document.querySelector(`[data-candidate="${CSS.escape(id)}"]`) });
       else focusNeighbour(rows, leaving, document.querySelector<HTMLElement>("main h1"));
     }

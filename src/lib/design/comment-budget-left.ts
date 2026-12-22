@@ -25,7 +25,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app/work": 12,
   "components/activity": 23,
   "components/agents": 15,
-  "components/ask": 576, // two whys restored in ask-panel at code review
+  "components/ask": 575, // two whys restored in ask-panel at code review
   "components/auth": 11,
   "components/brand": 5,
   "components/decide": 200,
@@ -39,7 +39,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 477,
+  "components/library": 478,
   "components/matrix": 32,
   "components/package": 170, // D-652: Undo of adding files
   "components/people": 103,
