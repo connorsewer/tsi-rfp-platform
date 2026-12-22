@@ -21,22 +21,14 @@ import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
- * WO-command-center item 1. Intake is the stage before an RFP exists: something
- * arrives, the system classifies it, a person decides, and only a person's
- * decision creates an RFP record. Vault WO-003, state_machine.yaml intake,
- * BR-001 (nothing is closed without a reason), BR-020.
- *
- * Nothing here reads a mailbox or a portal. Events come from a manual upload, a
- * seeded demo row, or the mailbox feed in ./mailbox (which calls createIntakeEvent).
+ * Intake is the stage before an RFP exists: something arrives, it is classified, a person decides,
+ * and only a person's decision creates an RFP (BR-001, BR-020). Nothing here reads a mailbox or
+ * a portal: events come from an upload, a demo row, or ./mailbox.
  */
 
 export type IntakeEventRow = typeof intake_events.$inferSelect;
 
-/**
- * Files staged before conversion live here; conversion copies them into the package store.
- * Read at call time, not import time, so a test or selfcheck that sets INTAKE_STAGE_DIR
- * after importing this module still stages into its scratch directory.
- */
+/** Read at call time, so a test that sets INTAKE_STAGE_DIR after import still stages into its scratch directory. */
 function stageDir(): string {
   return process.env.INTAKE_STAGE_DIR ?? path.join("data", "intake");
 }
@@ -54,27 +46,21 @@ export interface CreateIntakeEventInput {
   source_name?: string | null;
   sender?: { name?: string | null; email?: string | null } | null;
   subject?: string | null;
-  /** Where the original message lives, e.g. an email's Message-ID. The mailbox feed dedupes on it. */
+  /** An email's Message-ID, for example. The mailbox feed dedupes on it. */
   raw_message_reference?: string | null;
   portal?: { name?: string | null; url?: string | null } | null;
-  /** What the person typed about the item. Classification input; kept on the created event. */
   notes?: string | null;
   files?: Array<{ original_filename: string; buffer: Buffer; source_type?: (typeof E.PACKAGE_SOURCE_TYPE)[number] }>;
   received_datetime?: string;
   actor_id?: string;
   actor_type?: (typeof E.ACTOR_TYPE)[number];
   correlation_id?: string;
-  /** Seeded rows carry this so the queue can label them. */
   demo?: boolean;
   /** D-143: a watched portal notice's package (why it came in, why it may fit). */
   portal_package?: PortalPackage;
 }
 
-/**
- * The `intake_events` row plus its `intake_event.created` event. Notes and staged
- * files ride in the event's `metadata` — the schema has no column for either, and
- * an append-only event is the right home for both (AGENTS.md rule 7).
- */
+/** Notes and staged files ride in the created event's metadata: the schema has no column for them (AGENTS.md rule 7). */
 export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): IntakeEventRow {
   const intake_event_id = crypto.randomUUID();
   const correlation_id = input.correlation_id ?? `intake-${intake_event_id}`;
@@ -129,7 +115,6 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
   return row;
 }
 
-/** The created event's metadata, which is where notes and staged files live. */
 export function intakeDetail(db: Db, intake_event_id: string): { notes: string | null; files: StagedFile[]; demo: boolean; portal: PortalPackage | null } {
   const created = db
     .select()
@@ -140,11 +125,7 @@ export function intakeDetail(db: Db, intake_event_id: string): { notes: string |
   return { notes: meta.notes ?? null, files: meta.files ?? [], demo: meta.demo === true, portal: meta.portal ?? null };
 }
 
-/**
- * One staged file, found by its checksum, for reading before anyone converts the item. Only a
- * path the stage directory holds is returned, never one built from the request; null when the
- * item has no such file or it is gone from disk.
- */
+/** Only a path the stage directory holds is returned, never one built from the request. */
 export function stagedFile(db: Db, intake_event_id: string, checksum: string): (StagedFile & { abs: string }) | null {
   const file = intakeDetail(db, intake_event_id).files.find((f) => f.checksum === checksum);
   if (!file) return null;
@@ -155,9 +136,8 @@ export function stagedFile(db: Db, intake_event_id: string, checksum: string): (
 }
 
 /**
- * The documents a watched portal lists with its notice, as links a person can open. The watch
- * never downloads them (D-143), so they stay on the portal. A link's own file name labels it when
- * it has one; SAM.gov's end in "/download", so those read "Document 1", "Document 2".
+ * A watched portal's documents as links: the watch never downloads them (D-143). SAM.gov's links
+ * end in "/download", so those read "Document 1", "Document 2".
  */
 export function portalDocuments(portal: PortalPackage | null): Array<{ url: string; label: string }> {
   return (portal?.documents ?? []).flatMap((raw, i) => {
@@ -188,7 +168,7 @@ export type ClassifyIntakeResult =
 
 export const CLASSIFICATION_UNAVAILABLE = "Classification unavailable, review manually";
 
-/** Plain text only. A PDF or DOCX needs ingest's extractor, which needs an RFP to hang off. */
+/** A PDF or DOCX needs ingest's extractor, which needs an RFP. */
 export function stagedText(files: StagedFile[], limit: number): string {
   let out = "";
   for (const file of files) {
@@ -204,12 +184,8 @@ export function stagedText(files: StagedFile[], limit: number): string {
 }
 
 /**
- * AI-TASK-001 over the subject, the notes and the first 3,000 characters of any
- * attached text. `human_review_required` is forced true whatever the model says:
- * routing is a human decision in the demo (AGENTS.md rule 12).
- *
- * A provider failure is a state, not a crash. The row stays `received` and
- * unclassified, the attempt is recorded, and the UI keeps the review form.
+ * AI-TASK-001. `human_review_required` is forced true whatever the model says (AGENTS.md rule 12).
+ * A provider failure is a state, not a crash: the row stays unclassified and the attempt is recorded.
  */
 export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id: string, correlation_id: string): Promise<ClassifyIntakeResult> {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
@@ -332,11 +308,9 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
 const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
 
 /**
- * The read's evidence, checked against this message. The model also sees the other intake
- * subjects (for duplicates) and has cited one of them as this message's evidence: a citation pointing at another intake is dropped. Evidence the text says
- * word for word is `verbatim` and shows as a quote; the model often paraphrases, and that shows
- * as a paraphrase, never inside quote marks. A quote may skip words with an ellipsis; each piece
- * must be there. Wrapping quote marks are removed, since the page adds its own.
+ * The read's evidence, checked against this message. A citation of another intake's subject is
+ * dropped. Evidence the text says word for word shows as a quote (an ellipsis may skip words);
+ * a paraphrase never shows inside quote marks.
  */
 export function groundCitations<C extends { evidence_text?: string | null; source_object_id?: string | null }>(body: string, citations: C[], intake_event_id?: string): Array<C & { verbatim?: boolean }> {
   const text = squash(body);
@@ -355,7 +329,6 @@ export function groundCitations<C extends { evidence_text?: string | null; sourc
     });
 }
 
-/** The last classification attempt that failed on the provider, per intake event. */
 export function classificationFailures(db: Db): Map<string, string> {
   const rows = db
     .select()
@@ -401,15 +374,12 @@ function issuerKey(row: Pick<IntakeEventRow, "sender_name" | "source_name">): st
 const THIRTY_DAYS_MS = 30 * DAY_MS;
 
 /**
- * Deterministic only — no model. Three ways in: the same normalized subject, the
- * same issuer inside 30 days, or an identical file checksum. A match sets
- * `duplicate_of_intake_event_id` on this event and classifies it
- * `duplicate_candidate`; it never closes anything (BR-001).
+ * No model. The same normalized subject, the same issuer inside 30 days, or the same file checksum
+ * marks a `duplicate_candidate`; it never closes anything (BR-001).
  */
 export function flagDuplicates(db: Db, intake_event_id: string): DuplicateCandidate[] {
   const found = duplicateCandidates(db, intake_event_id);
   if (found.length > 0) {
-    // Point at the earliest match: the original, not another copy.
     const original = [...found].sort((a, b) => a.received_datetime.localeCompare(b.received_datetime))[0];
     db.update(intake_events)
       .set({ duplicate_of_intake_event_id: original.intake_event_id, classification: "duplicate_candidate", human_review_required: true, updated_at: new Date().toISOString() })
@@ -471,15 +441,11 @@ export interface ReviewIntakeInput {
   review_outcome: (typeof E.INTAKE_REVIEW_OUTCOME)[number];
   reviewed_by: string;
   reason?: string | null;
-  /** The person a routed item goes to. The page asks for one; the event keeps it. */
   routed_to?: string | null;
   correlation_id?: string;
 }
 
-/**
- * The only writer of `review_outcome`, and so the only path to `convertToRfp`.
- * Guard `close_reason_present`: closing without a reason is refused.
- */
+/** The only writer of `review_outcome`, and so the only path to `convertToRfp`. Guard `close_reason_present`. */
 export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, input.intake_event_id)).get();
   if (!row) throw new Error(`reviewIntake: no intake event ${input.intake_event_id}`);
@@ -529,10 +495,7 @@ export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
   return updated;
 }
 
-/**
- * Who each routed item went to, by intake id, read from its latest review.
- * An item routed before the page asked for a person has no entry.
- */
+/** By intake id, from its latest review. An item routed before the page asked for a person has none. */
 export function routedOwners(db: Db, intake_event_ids?: string[]): Map<string, { person_id: string; name: string }> {
   const events = db
     .select({ intake_event_id: workflow_events.intake_event_id, metadata: workflow_events.metadata })
@@ -557,7 +520,6 @@ export function routedOwners(db: Db, intake_event_ids?: string[]): Map<string, {
   return out;
 }
 
-/** The RFP type the latest read of an intake item settled on, if it settled on one. */
 export function intakeRfxType(db: Db, intake_event_id: string): E.RfxType | null {
   const ev = db
     .select({ metadata: workflow_events.metadata })
@@ -579,10 +541,9 @@ export interface ConvertToRfpInput {
   line_of_business: (typeof E.LINE_OF_BUSINESS)[number];
   /** D-041. The CRM's Entity; derived from the line when not given. */
   entity?: (typeof E.ENTITY)[number];
-  /** The CRM's RFP Type; the intake read's when not given. */
   rfx_type?: E.RfxType | null;
   solicitation_number?: string | null;
-  /** The due day the person kept from intake's read, "2026-10-14", stored as the end of that day on TSI's clock until extraction reads the exact time. */
+  /** Stored as the end of that day on TSI's clock until extraction reads the exact time. */
   submission_deadline?: string | null;
   correlation_id?: string;
 }
@@ -592,12 +553,7 @@ export interface ConvertToRfpResult {
   package_item_ids: string[];
 }
 
-/**
- * Creates the RFP record, moves the staged files into the package store, and
- * writes both `intake_event.converted` and `rfp.created`. Refuses unless
- * `reviewIntake` has already recorded the conversion outcome — no automatic
- * conversion, ever.
- */
+/** Refuses unless `reviewIntake` recorded the conversion outcome: no automatic conversion, ever. */
 export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<ConvertToRfpResult> {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, input.intake_event_id)).get();
   if (!row) throw new Error(`convertToRfp: no intake event ${input.intake_event_id}`);
@@ -631,7 +587,6 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
     .filter((f) => fs.existsSync(f.path))
     .map((f) => ({ path: f.path, original_filename: f.original_filename, source_type: f.source_type, captured_by: input.converted_by }));
   const items = files.length > 0 ? await addPackageItems(db, rfp.rfp_id, files, { correlation_id }) : [];
-  // The package's text is what inventory and extraction read; adding files on Package reads it the same way.
   for (const item of items) {
     if (!READABLE.test(item.original_filename ?? item.normalized_display_name)) continue;
     try {
@@ -685,7 +640,7 @@ export interface RfpSignalCounts {
   awaiting_sme_count: number;
 }
 
-/** Counts the command-center row needs, by rfp_id, in three grouped queries. */
+/** In three grouped queries. */
 export function rfpSignalCounts(db: Db): Map<string, RfpSignalCounts> {
   const out = new Map<string, RfpSignalCounts>();
   const at = (id: string) => {
@@ -715,7 +670,6 @@ export function rfpSignalCounts(db: Db): Map<string, RfpSignalCounts> {
   return out;
 }
 
-/** Guard used by the intake queue: an event already converted must not convert twice. */
 export function convertedRfpName(db: Db, converted_rfp_id: string | null): string | null {
   if (!converted_rfp_id) return null;
   return db.select({ n: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, converted_rfp_id)).get()?.n ?? null;

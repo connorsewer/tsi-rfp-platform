@@ -23,7 +23,6 @@ export interface IntakeListRow {
   channel: string;
   sender: string | null;
   classification: string;
-  /** The provider refused; the row reads "Not scored". */
   failed: boolean;
   confidence: number | null;
   recommended_action: string | null;
@@ -31,18 +30,12 @@ export interface IntakeListRow {
   converted: { id: string; name: string } | null;
   review_outcome: string | null;
   routed_to: string | null;
-  /** Waiting on a person: human review required and nothing recorded yet. */
   mine: boolean;
-  /** No outcome recorded yet: the To review filter. */
   open: boolean;
-  /** Opportunity radar: how bids like this went, on an open item the system read. */
   fit: FitText | null;
 }
 
-/**
- * Every item still waiting on a decision, then the latest 50 decided ones, newest first within
- * each (I-03). The list page shows the open ones by default.
- */
+/** Every open item, then the latest 50 decided ones, newest first within each (I-03). */
 export function intakeList(db: Db): IntakeListRow[] {
   const open = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(desc(intake_events.received_datetime)).all();
   const openIds = new Set(open.map((r) => r.intake_event_id));
@@ -92,7 +85,7 @@ export function intakeList(db: Db): IntakeListRow[] {
   }));
 }
 
-/** The line and RFP type the latest read of each item settled on, in one query (the list reads them per open row). */
+/** One query, since the list reads them per open row. */
 function latestReads(db: Db, ids: string[]): Map<string, { line: string | null; rfx_type: RfxType | null }> {
   const out = new Map<string, { line: string | null; rfx_type: RfxType | null }>();
   if (!ids.length) return out;
@@ -110,11 +103,10 @@ function latestReads(db: Db, ids: string[]): Map<string, { line: string | null; 
   return out;
 }
 
-/** Someone "Route to an owner" can send an item to. */
 export interface PersonChoice {
   person_id: string;
   name: string;
-  /** Department or title, so two people with close names are told apart. */
+  /** So two people with close names are told apart. */
   hint: string | null;
   /**
    * D-175: whether a routed item reaches them. "decides": it lands on their Today; "invited": it will,
@@ -123,7 +115,6 @@ export interface PersonChoice {
   reach: "decides" | "invited" | "views" | "none";
 }
 
-/** Everyone on the People list who hasn't left, by name. */
 export function routeChoices(db: Db): PersonChoice[] {
   const left = new Set(peopleWhoLeft(db).values());
   const signIns = new Map(
@@ -144,7 +135,7 @@ export function routeChoices(db: Db): PersonChoice[] {
     .map((p) => ({ person_id: p.person_id, name: p.name, hint: p.department || p.title || null, reach: reach(p.person_id) }));
 }
 
-/** What the shared decision form needs about one item (I-02): the same on Today and on Intake. */
+/** I-02: the same on Today and on Intake. */
 export interface IntakeDecisionItem {
   id: string;
   subject: string;
@@ -152,27 +143,23 @@ export interface IntakeDecisionItem {
   suggestedLob: string | null;
   /** Beside a TSI Canada read, the line of business the reads also named, so the form still prefills one. */
   lineBeside: string | null;
-  /** The open RFP this reads as an addendum to, when it does. */
   addendumFor: AddendumTarget | null;
-  /** D-126: the RFP waiting on its result that this reads as the award or regret notice for. */
+  /** D-126. */
   noticeFor: AddendumTarget | null;
-  /** Prefill for Convert to an RFP. Everything intake read, each a suggestion the person keeps or edits. */
+  /** Each a suggestion the person keeps or edits. */
   convert: {
     rfp_name: string;
     issuer_name: string;
     solicitation_number: string;
-    /** The latest read's RFP type, "" when it didn't settle on one. */
     rfx_type: string;
-    /** A bare day, "" when the notice names none. */
     due: string;
-    /** The words the day was read from. */
     due_said: string | null;
   };
-  /** Opportunity radar: how bids like this went. Not on an addendum, which belongs to an RFP already. */
+  /** Not on an addendum, which belongs to an RFP already. */
   fit: FitText | null;
 }
 
-/** `history` lets a queue load the past bids once for every item (fit.ts). */
+/** `history` lets a queue load the past bids once (fit.ts). */
 export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean, history?: FitHistory): IntakeDecisionItem {
   const read = row.classification !== "unclassified" && !failed;
   const addendumFor = addendumTarget(db, row);
@@ -197,7 +184,6 @@ export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean, histo
   };
 }
 
-/** The RFP intake drafts. Words the notice carries, plus the read's type when there is a read. */
 function convertPrefill(db: Db, row: IntakeEventRow, issuer_name: string, rfx_type: RfxType | null): IntakeDecisionItem["convert"] {
   const detail = intakeDetail(db, row.intake_event_id);
   const text = [row.subject_line, detail.notes, stagedText(detail.files, 3000)].filter(Boolean).join("\n");
@@ -213,7 +199,6 @@ function convertPrefill(db: Db, row: IntakeEventRow, issuer_name: string, rfx_ty
   };
 }
 
-/** The title the latest read found in the notice or its files. */
 function readTitle(db: Db, intake_event_id: string): string | null {
   const ev = db
     .select({ metadata: workflow_events.metadata })
@@ -243,10 +228,9 @@ function lineOfRead(m: ClassifiedMeta): string | null {
   return [m?.jev_read?.line_of_business?.label, m?.written_read?.recommended_line_of_business].find((l): l is string => !!l && lines.includes(l)) ?? null;
 }
 
-/** "Purchasing, City of Maple Ridge" names the buyer's office; the issuer is the buyer. */
 export function issuerFromSender(sender: string): string {
   return sender.replace(/^\s*(purchasing|procurement|contracts?|bids?|solicitations?|sourcing|supply chain|finance)(\s+(department|dept\.?|office|services|division|team))?\s*[,:|\u2013\u2014-]\s*/i, "").trim() || sender;
 }
 
-/** A failed classification, in a sentence a person can act on; the provider's words go under Details. */
+/** The provider's words go under Details. */
 export const CLASSIFIER_FAILED = "The classifier could not read this one. Choose an outcome yourself.";
