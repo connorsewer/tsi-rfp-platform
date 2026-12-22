@@ -19,7 +19,7 @@ import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 
 export interface TrustDecisionSheetProps {
-  /** D-258 part 4: the entry is settled off the cleanup list it was opened from, so Next leads and this steps back. */
+  /** D-258 part 4. */
   quiet?: boolean;
   contentItemId: string;
   title: string;
@@ -30,7 +30,7 @@ export interface TrustDecisionSheetProps {
   action: (id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string }>;
   replace?: (input: { replacement_id: string; note?: string }) => Promise<{ ok: boolean; message: string }>;
   find?: (query: string) => Promise<Array<{ id: string; title: string; trust_status: string }>>;
-  /** D-071: an expert's verdict through a review link, as the decision it suggests. */
+  /** D-071. */
   suggested?: { choice: TrustChoice; note: string; conditions: string | null; from: string } | null;
 }
 
@@ -38,15 +38,11 @@ type Choice = EntryChoice | "replace";
 const REPLACE_SPEC = { label: "Replaced by a newer entry", hint: "Retires this one and links the newer entry, so drafting uses that.", act: "Mark replaced", needs: "none" as const };
 
 
-/**
- * DESIGN.md "Always-human act" for content trust: no preselected choice, the note rules
- * from TRUST_CHOICE_SPEC, the actor line above the submit, and a button that names the act.
- * T opens it; ⌘↵ submits; Esc asks before throwing away text.
- */
+/** DESIGN.md "Always-human act": no preselected choice. T opens it; ⌘↵ submits; Esc asks before throwing away text. */
 export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find, suggested, quiet }: TrustDecisionSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  // DESIGN.md Motion: T opens the sheet at once; the button's click slides it in.
+  // DESIGN.md Motion: T opens at once; the button's click slides it in.
   const [byKey, setByKey] = useState(false);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [replacement, setReplacement] = useState<{ id: string; title: string } | null>(null);
@@ -55,7 +51,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
-  // `?decide=1` (the verdict notice's link) opens the sheet with the expert's verdict filled in.
+  // `?decide=1` opens the sheet with the expert's verdict filled in.
   const [decide, setDecide] = useQueryState("decide");
   const applySuggestion = () => {
     if (!suggested) return;
@@ -63,7 +59,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     setNote(suggested.note);
     setConditions(suggested.conditions ?? "");
   };
-  // Filled in once, during render, the first time the page opens with `?decide` (no effect needed).
+  // Filled in once, during render (no effect needed).
   const [prefilled, setPrefilled] = useState(false);
   if (decide && suggested && !prefilled) {
     setPrefilled(true);
@@ -87,7 +83,6 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
       if (!next && (note.trim() || conditions.trim()) && !(await ask("Close and discard what you wrote?"))) return;
       setOpen(next);
       if (!next) {
-        // T opened it at once; the next open by the button slides in again.
         setByKey(false);
         reset();
         void setDecide(null);
@@ -97,7 +92,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   );
 
   const spec = choice === "replace" ? REPLACE_SPEC : choice ? entryChoiceSpec(choice) : null;
-  // Retire sits with the other choices, so the Delete dialog's "retire it instead" has a way.
+  // So the Delete dialog's "retire it instead" has a way.
   const choices: Choice[] = replace && find ? [...ENTRY_CHOICES, "replace"] : [...ENTRY_CHOICES];
   // Approving over a blocked claim or a contradicted figure asks for a reason; none records "No reason given."
   const reasonAsked = trustReasonAsked(spec, choice, !!checks?.blocking);
@@ -187,7 +182,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   );
 }
 
-/** Finds the newer entry by its words. Retired entries and this one aren't offered. */
+/** Retired entries and this one aren't offered. */
 function ReplacementPicker({
   find,
   picked,
