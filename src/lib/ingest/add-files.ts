@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { onPackage } from "@/lib/domain/package-files";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfpRefusal } from "@/lib/actions/rfp-gate";
@@ -59,6 +60,8 @@ export interface AddFilesResult {
   lifecycle_state: string;
   /** The RFP had requirements before these arrived, so a file marked Read waits for Read the RFP again. */
   had_requirements: boolean;
+  /** The act's correlation id: Undo of adding these files names it (remove-files.ts). */
+  batch: string;
 }
 
 /** A refused request, worded for the person who made it. */
@@ -90,9 +93,9 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   // D-524: an earlier file a person names must be one this file may replace, checked before anything is stored.
   for (const f of files) {
     if (!f.replaces) continue;
-    const old = db.select().from(package_items).where(and(eq(package_items.package_item_id, f.replaces), eq(package_items.rfp_id, rfp_id))).get();
+    const old = db.select().from(package_items).where(and(eq(package_items.package_item_id, f.replaces), onPackage(rfp_id))).get();
     if (!old) throw new AddFilesError("The file it replaces is not in this RFP's files.");
-    if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.supersedes_package_item_id, f.replaces)).get()) throw new AddFilesError(`“${old.original_filename ?? old.normalized_display_name}” is already replaced by a later file. Choose the newest copy.`);
+    if (db.select({ id: package_items.package_item_id }).from(package_items).where(and(onPackage(rfp_id), eq(package_items.supersedes_package_item_id, f.replaces))).get()) throw new AddFilesError(`“${old.original_filename ?? old.normalized_display_name}” is already replaced by a later file. Choose the newest copy.`);
     if (!mayReplace(!!f.background, isBackground(old))) throw new AddFilesError(CANNOT_REPLACE_RFP);
     if (files.filter((g) => g.replaces === f.replaces).length > 1) throw new AddFilesError("Two new files cannot replace the same earlier file.");
   }
@@ -194,6 +197,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     attested_before: checklist?.attested_by && checklist.attested_at ? { attested_by: checklist.attested_by, attested_at: checklist.attested_at } : null,
     lifecycle_state: rfp.lifecycle_state,
     had_requirements,
+    batch: correlation_id,
   };
 }
 
@@ -234,7 +238,7 @@ export function packageChanges(db: Db, rfp_id: string): PackageChanges {
   // D-151: files after the Triage attestation, not after a later stage's check.
   const attestedAt = lastTriageEvent(db, rfp_id)?.sequence ?? null;
 
-  const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const items = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const byId = new Map(items.map((i) => [i.package_item_id, i] as const));
   const superseded_by = new Map<string, string>();
   for (const i of items) if (i.supersedes_package_item_id) superseded_by.set(i.supersedes_package_item_id, i.package_item_id);

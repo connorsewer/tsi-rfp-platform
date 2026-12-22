@@ -30,10 +30,12 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-21", place: "RFPs", text: "A table the RFP asks TSI to fill in is one question now, with its title, every column and its blank rows. It applies to new RFPs, and to a file you read again.", href: "/rfps", ...writers },
+  { date: "2026-12-21", place: "RFPs", text: "After Add files, Undo beside Done takes the new files off the RFP, with the questions that came only from them. To put them back, press Undo in the message that follows.", href: "/rfps", ...writers },
+  { date: "2026-12-21", place: "RFPs", text: "Start now lights the Overview tab, and the top bar reads Overview › Start. The button for your next step has the same name on Start and on the Overview, such as Open Checklist.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "Draft › Answers", text: "In Edit answer, drag across table cells and press Merge cells in the table bar, or Split cell to split one. Merged cells stay merged when you paste a table, in the Word copy, and in the branded proposal.", topic: "revise", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Plan, Answers and Help no longer ask you to name a deal owner, a lead or an expert. Writers stay: Assign questions gives questions to a writer, and each answer still has its Writer line.", topic: "question-owners", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "When you press Accept or Reject on two changes quickly, Signet now takes both.", href: "/rfps", ...writers },
-  { date: "2026-12-21", place: "RFPs", text: "A table the RFP asks TSI to fill in is one question now, with its title, every column and its blank rows. It applies to new RFPs, and to a file you read again.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "A long Requirements list opens fast now. Signet draws only the rows on your screen and draws more as you scroll, so a list of thousands of rows no longer stops the page.", href: "/rfps", ...writers },
   { date: "2026-12-18", place: "Library", text: "Filter › Added from bid lists the entries that came into the Library from one bid. Select them all and use Record trust decision. More than 100 at once now approves the first 100 and says how many are left.", href: "/content", ...writers },
   { date: "2026-12-18", place: "Library", text: "In Table view the box that selects every entry shown now always sits at the left of the header row. Select them, then use Record trust decision to approve many at once.", href: "/content", ...writers },

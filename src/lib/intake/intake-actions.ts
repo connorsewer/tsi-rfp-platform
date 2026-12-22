@@ -1,4 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { z } from "zod";
 import { defineAction, seesLink, type ActionContext, type ActionPreview } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
@@ -363,7 +364,7 @@ export const INTAKE_ACTIONS = {
           submission_deadline: i.due?.trim() || null,
         });
         // The files that came with the notice are the package's first files: classify them now, as adding files does.
-        if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, result.rfp_id)).limit(1).get()) {
+        if (db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(result.rfp_id)).limit(1).get()) {
           continueChain(db, gatewayOf(ctx), result.rfp_id, "files_added");
         }
         return { ok: true, intake_event_id: i.intake_event_id, rfp_id: result.rfp_id };

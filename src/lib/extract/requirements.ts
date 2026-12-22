@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { onPackage, removedFile } from "@/lib/domain/package-files";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, required_artifacts, requirement_reads, requirements, workflow_events } from "@/lib/domain/schema";
@@ -263,6 +264,8 @@ export async function decomposeRequirements(
       const wordsOf = (start: string, ids: string[]) => wholeTables.get(start)?.words ?? rowText(ids);
       const sheets = await sheetsFor(db, item.package_item_id, item.name);
       stillHoldsRows(db);
+      // A file taken off the RFP while it was read (Undo of adding it) writes no rows.
+      if (removedFile(db, item.package_item_id)) continue;
       const cellsByPerson = readsSheets(sheets) ? cellsSetByPeople(db, rfp_id) : new Set<string>();
       const rowOf = new Map<string, string>();
       // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
@@ -577,7 +580,7 @@ function checkedAsAddenda(db: Db, rfp_id: string): Set<string> {
 /** The files to read, questionnaire and solicitation first, each with its passages (read now if never read). */
 async function readable(db: Db, rfp_id: string, ids: string[]): Promise<ReadableFile[]> {
   if (!ids.length) return [];
-  const rows = db.select().from(package_items).where(and(eq(package_items.rfp_id, rfp_id), inArray(package_items.package_item_id, ids))).all();
+  const rows = db.select().from(package_items).where(and(onPackage(rfp_id), inArray(package_items.package_item_id, ids))).all();
   rows.sort((a, b) => priorityOf(a.document_type, a.original_filename) - priorityOf(b.document_type, b.original_filename) || a.normalized_display_name.localeCompare(b.normalized_display_name));
   const out: ReadableFile[] = [];
   for (const r of rows) {
