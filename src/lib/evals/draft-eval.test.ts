@@ -19,6 +19,7 @@ const model: AiGateway["generate"] = async (task, input) => {
   const parts = i.requirement_id === c.parts!.requirement_id;
   const fillIn = i.requirement_id === c.fill_in!.requirement_id;
   const blank = i.requirement_id === c.fill_rows!.requirement_id;
+  const own = i.requirement_id === c.own_table!.requirement_id;
   const covers = i.requirement_id === c.covers!.requirement_id;
   const output =
     i.requirement_id === DECLINE
@@ -37,6 +38,8 @@ const model: AiGateway["generate"] = async (task, input) => {
                     ? `TSI charges a contingency fee on amounts collected [${c.fill_in!.content_item_id}].\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |`
                     : blank
                     ? `${c.fill_rows!.question.split("\n").slice(1, 3).join("\n")}\n| Northwind Health System | Dana Reyes | Early-out | 6 years |  |`
+                    : own
+                    ? `| Year | First placement | Second placement |\n|---|---|---|\n| 2022 | 24.1% [${first}] | 15.2% [${first}] |\n| 2023 | 19.3% [${first}] | 12% |\n| 2024 | [To confirm: 2024 rate] | [To confirm: 2024 rate] |`
                     : covers
                       ? "TSI takes payments by mail, phone and online, and keeps a disaster recovery plan."
                       : "TSI does this.",
@@ -74,25 +77,25 @@ describe("the drafting eval", () => {
   it("scores the model's own citations and catches a blocked claim end to end, then replays the same", { timeout: 60_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draft-eval-"));
     const missing = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: newLedger(), dir })));
-    expect(missing).toMatchObject({ questions: 19, drafted: 0, not_stored: 19, citation_validity: null });
+    expect(missing).toMatchObject({ questions: 20, drafted: 0, not_stored: 20, citation_validity: null });
 
     const live = newLedger();
     const recorded = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: live, dir, live: { generate: model, cap_usd: 5 } })), c);
-    expect(live.called).toBe(19);
+    expect(live.called).toBe(20);
     // 12 ordinary drafts (one names the blank table, D-651) with three claims each (one valid, one citing a ghost, one uncited), the planted one,
     // the client references (two tables, each citing in its first row, D-279), the fill-in table with its
     // price cells empty (D-407), the many-part answer (three headings, D-424), one decline, and the covering
     // answer (D-567), an ordinary draft that read its three covered rows and names two of their subjects.
-    // The blank table (D-651) is another three-claim draft.
-    expect(recorded).toMatchObject({ drafted: 18, declined: 1, not_stored: 0, skipped: 0, claims: 47, cited: 33, blocked_claims: 1, uncaught_blocked_claims: 0 });
-    expect(recorded).toMatchObject({ reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 1, blank_table_unsourced: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 2 });
-    expect(recorded.citation_validity).toBeCloseTo(19 / 33);
-    expect(recorded.uncited_share).toBeCloseTo(14 / 47);
+    // The blank table and the table of its own (D-651) are two more three-claim drafts; the second holds one figure no source states.
+    expect(recorded).toMatchObject({ drafted: 19, declined: 1, not_stored: 0, skipped: 0, claims: 50, cited: 35, blocked_claims: 1, uncaught_blocked_claims: 0 });
+    expect(recorded).toMatchObject({ reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 1, blank_table_unsourced: 0, own_table_figures: 3, own_table_unsourced: 1, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 2 });
+    expect(recorded.citation_validity).toBeCloseTo(20 / 35);
+    expect(recorded.uncited_share).toBeCloseTo(15 / 50);
 
     // The planted source reached the question that draws it, so the claim was the model's to repeat.
     const replay = newLedger();
     const again = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: replay, dir })), c);
-    expect(replay).toMatchObject({ replayed: 19, missing: 0, called: 0 });
+    expect(replay).toMatchObject({ replayed: 20, missing: 0, called: 0 });
     expect(again).toEqual(recorded);
     fs.rmSync(dir, { recursive: true, force: true });
   });

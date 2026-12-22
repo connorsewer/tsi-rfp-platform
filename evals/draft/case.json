@@ -86,5 +86,16 @@
       "requirement_id": "eval-d651-names-the-table",
       "question": "Describe your experience with health systems, and use Table 4 to list the health systems you currently serve."
     }
+  },
+  "own_table": {
+    "note": "Invented for the drafting eval (D-651): the question implies a table and never says so. The student accounts entry above gives 2022 and 2023, and nothing gives 2024, so those cells are named blanks. No buyer wrote these words.",
+    "requirement_id": "eval-d651-own-table",
+    "question": "List your recovery rates for first- and second-placement student accounts for each year from 2022 to 2024.",
+    "figures": [
+      "24.1",
+      "19.3",
+      "15.2",
+      "10.4"
+    ]
   }
 }

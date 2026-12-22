@@ -1,0 +1,50 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "3e7208855f4003384f8b596998dd2a72ccfc8fae9911c73e51073be29b01c721",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T06:22:37.823Z",
+  "cost_usd": 0.0147429,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI provides two health-system client references, with the requested contacts, work descriptions and years served.\n\n| Client Name | Northwind Health System [eval-s2-132-client-references] |\n| Contact Name, Title, Phone, and Email | Dana Reyes, Director of Patient Financial Services; 555-0142; dreyes@northwind.example [eval-s2-132-client-references] |\n| Project Description | TSI handles early-out self-pay and bad debt placements across 12 hospitals. [eval-s2-132-client-references] |\n| Number of Years Served | 6 years [eval-s2-132-client-references] |\n\n| Client Name | Lakeside Medical Group [eval-s2-132-client-references] |\n| Contact Name, Title, Phone, and Email | Sam Ortiz, Revenue Cycle Manager; 555-0187; sortiz@lakeside.example [eval-s2-132-client-references] |\n| Project Description | TSI runs secondary placements of delinquent accounts for 40 clinics. [eval-s2-132-client-references] |\n| Number of Years Served | 3 years [eval-s2-132-client-references] |",
+      "claims": [
+        {
+          "claim_text": "TSI provides two health-system client references, with the requested contacts, work descriptions and years served.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "Northwind Health System; Dana Reyes, Director of Patient Financial Services; 555-0142; dreyes@northwind.example; TSI handles early-out self-pay and bad debt placements across 12 hospitals; 6 years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Lakeside Medical Group; Sam Ortiz, Revenue Cycle Manager; 555-0187; sortiz@lakeside.example; TSI runs secondary placements of delinquent accounts for 40 clinics; 3 years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 1,
+        "freshness": 0.5,
+        "promise_risk": 0.15,
+        "overall": 0.82
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Verify that both health-system references are currently served and that their contact details are current before submission."
+      ],
+      "open_questions": [
+        "Are both references currently served, and are the listed contacts and years served current?"
+      ]
+    },
+    "failure": null
+  }
+}
