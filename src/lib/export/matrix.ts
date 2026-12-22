@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -456,6 +456,16 @@ export interface PrintedMatrixRow {
  * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
  * Submit's printed_matrix item blocks Submit until they're settled.
  */
+/** Whether any row prints on the matrix, without building the matrix (printedMatrix rows > 0). */
+export function matrixPrintsAny(db: Db, rfp_id: string): boolean {
+  return db
+    .select({ kind: requirements.kind, mandatory_level: requirements.mandatory_level, matrix_print: requirements.matrix_print })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), inArray(requirements.kind, ["question", "instruction"])))
+    .all()
+    .some(printsRow);
+}
+
 export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: string | null; rows: PrintedMatrixRow[] } | null {
   const m = buyerMatrix(db, rfp_id);
   if (!m.settings.on) return null;
