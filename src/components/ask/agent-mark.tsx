@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { usePulse } from "./pulse";
 import { useStill } from "./shimmer";
 
-// D-228. The geometry is SignetMark's (components/brand/signet-mark.tsx); change both together.
+// D-228, D-227. The geometry is SignetMark's (components/brand/signet-mark.tsx); change both together.
 const QUARTER = "M11.82 31H27.5A3.5 3.5 0 0 0 31 27.5V11.82A3.5 3.5 0 0 0 26.87 8.37A23 23 0 0 0 8.37 26.87A3.5 3.5 0 0 0 11.82 31Z";
 
 /** In mark units. */

@@ -26,13 +26,12 @@ import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
 
 
-/** The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
+/** The review queue moves by `?id=` on one path, so a new id counts as leaving too. */
 const otherEntry = (to: URL) => to.pathname !== window.location.pathname || to.searchParams.get("id") !== new URLSearchParams(window.location.search).get("id");
 export interface VersionLine {
   version: number;
   who: string;
   at: string;
-  /** How the words arrived: "Imported", "Edited", "Review link", "Uploaded document". */
   how: string;
   note: string | null;
   title: string;
@@ -41,14 +40,10 @@ export interface VersionLine {
 
 type Result = { ok: boolean; message: string };
 
-/** Which save a press makes: the next version back to review, or the next version approved under the saver's name. */
 export type SaveMode = "review" | "approve";
 
-/**
- * The Content tab's words, and the editor behind E. Saving writes the next version and
- * keeps the old one in History; an approved entry goes back to review, because the
- * approval covered the old words. Documents from the shelves aren't edited here: the file is the source.
- */
+/** Saving writes the next version; an approved entry goes back to review, because the approval covered the old words.
+ * Shelf documents aren't edited here: the file is the source. */
 export function ContentEditor({
   title,
   body,
@@ -72,23 +67,17 @@ export function ContentEditor({
   editable: boolean;
   history: VersionLine[];
   save: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
-  /** On an approved entry, the new words approved in the same act by the person saving. */
   saveAndApprove?: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
-  /** What the Copy answer toast says the entry may be used for. */
   copy?: { trustStatus: string; conditions: string | null };
   wordHref?: string;
-  /** Send this version to an expert by review link, from More; the sheet is held here so it outlives the menu.
-   * `owner`: the entry's owner when it isn't the person looking, for "Have <owner> confirm" (B6). */
+  /** Held here so the sheet outlives the menu. `owner` is for "Have <owner> confirm" (B6). */
   review?: { people: ReviewPeople; create: CreateReviewLink; owner?: { id: string; name: string } | null };
-  /** The entry's own acts (Record decision) end the same row. */
   actions?: React.ReactNode;
-  /** The Answer card this editor is: its band carries the acts. */
   card: { id: string; title: string; bodyClassName?: string };
   children: React.ReactNode;
 }) {
   const router = useRouter();
   const [reviewing, setReviewing] = useState(false);
-  // Which way the sheet was opened: the plain send for review, or with the owner already chosen.
   const [askOwner, setAskOwner] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
@@ -96,11 +85,10 @@ export function ContentEditor({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
-  // Save stays live; pressed with nothing changed, it says so until there's something to save.
+  // Save stays live; with nothing changed it says so.
   const [early, setEarly] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [pending, start] = useTransition();
-  // Which of the two saves is running, so its button alone shows the Spinner.
   const [approving, setApproving] = useState(false);
   const ids = { title: useId(), body: useId(), note: useId() };
   const dirty = draftTitle !== title || draftBody !== body;
@@ -115,7 +103,7 @@ export function ContentEditor({
     setEditing(true);
   }, [title, body]);
 
-  // An older version comes back as the next version, through the same save (and review) as any edit.
+  // An older version comes back as the next version, through the same save and review.
   const restore = useCallback((l: VersionLine) => {
     setDraftTitle(l.title || title);
     setDraftBody(l.body);
@@ -133,11 +121,11 @@ export function ContentEditor({
     setError(null);
   }, [dirty, ask]);
 
-  // Only the Save and approve button passes "approve": ⌘↵ and the form's own submit save for review (rule 12).
+  // Only the Save and approve button approves: ⌘↵ and the form's own submit save for review (rule 12).
   const saveAs = useCallback((mode: SaveMode) => {
     const approve = mode === "approve";
     if (pending) return;
-    // D-425: a heading that would come back as words is refused before anything else; the edits stay.
+    // D-425: refused before anything else; the edits stay.
     if (headingProblem) return setError(FIX_MARKED_HEADING);
     if (!dirty) return setEarly(true);
     setApproving(approve);
@@ -156,16 +144,13 @@ export function ContentEditor({
   const formRef = useRef<HTMLFormElement>(null);
   useKeys([{ keys: "e", moves: true, label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
   useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => saveAs("review") }], { within: formRef, group: "Library entry" });
-  // Esc leaves editing from anywhere on the page while the editor is open.
   useKeys([{ keys: "escape", moves: true, label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
   useUnsavedGuard(editing && dirty, "Discard your changes to this entry?", otherEntry);
 
   const latest = history.at(-1);
   const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;
 
-  // The acts end the Answer card's band (rule 10: Edit ghost, Copy answer secondary, the decision primary, the rest in More).
-  // On a phone a writer's band holds the title and the decision only: Edit and Copy answer move into More, so the band stays
-  // one row. The band hides them by CSS (no shift on the first paint); More lists them once the page knows it is a phone.
+  // Rule 10. On a phone Edit and Copy answer move into More, hidden by CSS so the first paint doesn't shift.
   const foldable = !!actions && editable;
   const fold = usePhone() && foldable;
   const more = (review || (editable && wordHref) || fold) && (
@@ -259,7 +244,7 @@ export function ContentEditor({
         <form
           ref={formRef}
           className="flex flex-col gap-3"
-          // The rich-text editor claims Esc (it selects the parent node) before the keymap sees it, so Esc typed in it cancels here.
+          // The rich-text editor claims Esc before the keymap sees it, so Esc typed in it cancels here.
           onKeyDown={(e) => {
             if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) void cancel();
           }}
@@ -369,10 +354,8 @@ function History({ lines, current, onRestore }: { lines: VersionLine[]; current:
 type ReviewPeople = Array<{ id: string; name: string; department: string | null }>;
 type CreateReviewLink = (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result & { path?: string; expires_at?: string }>;
 
-/** What the owner is asked, filled in for them to change. */
 const OWNER_ASK = "Confirm this entry is still right, or edit it.";
 
-/** The review-link sheet, opened from the entry's More menu. With `owner`, the owner is chosen and asked to confirm. */
 function ReviewSheet({ open, onOpenChange, version, people, create, owner }: { open: boolean; onOpenChange: (open: boolean) => void; version: number; people: ReviewPeople; create: CreateReviewLink; owner?: { id: string; name: string } | null }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
