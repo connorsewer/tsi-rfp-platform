@@ -26,9 +26,10 @@
     "eval:ci": "tsx scripts/eval-ci.ts",
     "verify:reads": "tsx scripts/verify-reads.ts",
     "after-deploy": "tsx scripts/after-deploy.ts",
-    "check:push": "tsx scripts/push-check.ts begin && npm run db:check && NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate && tsx scripts/push-check.ts stamp",
+    "check:push": "tsx scripts/push-check.ts begin && tsx scripts/push-check.ts changes && npm run db:check && NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate && tsx scripts/push-check.ts stamp",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
-    "walk": "tsx scripts/walk.ts"
+    "walk": "tsx scripts/walk.ts",
+    "styles:sync": "tsx scripts/styles-sync.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.58",

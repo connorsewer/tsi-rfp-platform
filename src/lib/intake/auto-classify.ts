@@ -5,13 +5,9 @@ import { intake_events } from "@/lib/domain/schema";
 import { classifyIntake, flagDuplicates } from "./intake";
 
 /**
- * Mail is read as it arrives: each new intake item is classified in the
- * background (fast tier, one call) so the person opens a suggestion to confirm rather than a
- * button to press. The outcome still waits for a person (AGENTS.md rule 12). A refused provider
- * is recorded on the item as usual and routing carries on by hand.
- *
- * One process serves the site, so an in-memory set is enough to keep two requests from
- * classifying the same item at once. Items run one after another, never in parallel.
+ * Each new intake item is classified in the background, so a person confirms a suggestion. The
+ * outcome still waits for a person (AGENTS.md rule 12). One process serves the site, so an
+ * in-memory set keeps two requests from classifying one item; items run one at a time.
  */
 const inFlight = new Set<string>();
 
@@ -19,7 +15,6 @@ export function isClassifying(intake_event_id: string): boolean {
   return inFlight.has(intake_event_id);
 }
 
-/** Starts classifying these items without waiting. Items already read, decided or running are skipped. */
 export function classifyInBackground(db: Db, gateway: AiGateway, intake_event_ids: readonly string[], onDone?: () => void): void {
   const todo = intake_event_ids.filter((id) => !inFlight.has(id));
   if (todo.length === 0) return;

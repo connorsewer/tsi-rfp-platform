@@ -1,0 +1,77 @@
+{
+ "key": "5595baf63826b00baf0bbe42386a9753",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06950a8572854dd6006b2a1d6fb1f887d1bcd0ca579e5f85c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06950a8572854dd6006b2a1d6fb1f887d1bcd0ca579e5f85c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06950a8572854dd6006b2a1d6fb1f887d1bcd0ca579e5f85c9",
+   "delta": "The proposal for #12 already includes the six-year return and $500 late-return commitment. It is still waiting, so the answer has not changed. [[⟨id:30⟩]]\n\nYou can review it on **Proposed changes** and press **Accept and resolve** to update the answer. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06950a8572854dd6006b2a1d6fb1f887d1bcd0ca579e5f85c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06950a8572854dd6006b2a1d6fb1f887d1bcd0ca579e5f85c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32077,
+     "noCache": 3,
+     "cacheRead": 31891,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32077,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 183
+      },
+      "cached_tokens": 31891
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32193
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06950a8572854dd6006b2a1d6e5f2887d1aa920e6ff0382228",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

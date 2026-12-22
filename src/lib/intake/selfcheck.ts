@@ -1,9 +1,4 @@
-/**
- * `npx tsx src/lib/intake/selfcheck.ts`
- * Seeds the intake queue, classifies one event through the real gateway (and says
- * so when the provider refuses), finds the duplicate, converts one event to an
- * RFP, then prints the command-center rows and the Saskatchewan handoff card.
- */
+/** `npx tsx src/lib/intake/selfcheck.ts`: seed, classify through the real gateway, find the duplicate, convert. */
 process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; a standalone tsx script must load it itself.
 import fs from "node:fs";
 import os from "node:os";
@@ -19,8 +14,7 @@ import { seedIntakeQueue } from "./seed";
 const ACTOR = "nikki.parker";
 
 async function main() {
-  // Work on a throwaway copy: this check converts an intake event into a second
-  // "Saskatchewan" RFP, which must never land in the demo database.
+  // A throwaway copy: the converted RFP must never land in the demo database.
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "intake-selfcheck-"));
   const source = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
   const copy = path.join(scratch, "rfp.sqlite");
@@ -38,7 +32,7 @@ async function main() {
   const resend = seeded.find((r) => r.subject_line?.startsWith("RE: RFP 26-26"));
   if (!saskatchewan || !resend) throw new Error("selfcheck: the seeded queue is missing the Saskatchewan pair");
 
-  // Classification through the real gateway. A refused provider is a state, not a failure.
+  // A refused provider is a state, not a failure.
   const classified = await classifyIntake(db, gateway, saskatchewan.intake_event_id, `selfcheck-${Date.now()}`);
   if (classified.status === "unavailable") {
     console.log(`[selfcheck] classification skipped: ${classified.message}`);
@@ -51,11 +45,10 @@ async function main() {
     );
   }
 
-  // Deterministic duplicate detection on the resend.
   const duplicates = flagDuplicates(db, resend.intake_event_id);
   console.log(`[selfcheck] duplicate candidates for the resend: ${duplicates.map((d) => d.reason).join(", ") || "none"}`);
 
-  // Review, then convert. Conversion is refused without the review.
+  // Conversion is refused without the review.
   try {
     await convertToRfp(db, {
       intake_event_id: saskatchewan.intake_event_id,

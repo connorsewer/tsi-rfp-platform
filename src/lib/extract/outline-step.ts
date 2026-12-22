@@ -3,6 +3,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Principal } from "@/lib/actions/principal";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import type { Db } from "@/lib/domain/db";
+import { onPackage } from "@/lib/domain/package-files";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, package_items } from "@/lib/domain/schema";
 import { OUTLINE_ACTOR, proposeFromRead } from "./outline-apply";
@@ -27,7 +28,7 @@ export const OUTLINE_READ_MS = 150_000;
 function fileNames(db: Db, rfp_id: string): Map<string, string> {
   const out = new Map<string, string>();
   const used = new Map<string, number>();
-  for (const f of db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).orderBy(sql`rowid`).all()) {
+  for (const f of db.select().from(package_items).where(onPackage(rfp_id)).orderBy(sql`rowid`).all()) {
     const name = f.original_filename ?? f.normalized_display_name;
     const n = (used.get(name) ?? 0) + 1;
     used.set(name, n);
@@ -39,7 +40,7 @@ function fileNames(db: Db, rfp_id: string): Map<string, string> {
 /** Starts the read of every passage of every file but a superseded one. Never rejects. */
 export function startOutlineRead(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, correlation_id: string, limit_ms = OUTLINE_READ_MS): Promise<OutlineReadResult> {
   try {
-    const files = db.select().from(package_items).where(and(eq(package_items.rfp_id, rfp_id), ne(package_items.version_status, "superseded"))).orderBy(sql`rowid`).all();
+    const files = db.select().from(package_items).where(and(onPackage(rfp_id), ne(package_items.version_status, "superseded"))).orderBy(sql`rowid`).all();
     const all = fileNames(db, rfp_id);
     const name = new Map(files.map((f) => [f.package_item_id, all.get(f.package_item_id)!]));
     const passages = db

@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { appendEvent } from "@/lib/actions/events";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -14,7 +15,7 @@ import { count } from "@/lib/format/count";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import { actorName } from "@/lib/shell/people";
 import { isSpreadsheet } from "./context";
-import { fileOfRows } from "./list-confirm";
+import { fileOfRows, type RowsRead } from "./list-confirm";
 import { headingPaths, inDocumentOrder, isHeading } from "./outline";
 import { RowsLeaseLost, stillHoldsRows } from "@/lib/chain/rows-lease";
 
@@ -103,16 +104,27 @@ const saidSo = (p: PlaceRead, own?: Suggestion): Suggestion => ({
 });
 
 /**
- * The rows of a heading's section: every row whose heading path runs through it. The path is the
- * outline's own (headingPaths), so a section ends wherever the response and resolve() say it does.
+ * Every heading's section, by the heading's id: each row whose heading path runs through it, in list order. The path is
+ * the outline's own (headingPaths), so a section ends wherever the response and resolve() say it does. One walk over the
+ * rows, not one per heading: a read of about 12,000 rows has about 2,000 headings.
  */
-function sectionOf(rows: Row[], paths: Map<string, Row[]>, h: Row): Row[] {
-  return rows.filter((r) => r !== h && (paths.get(r.requirement_id) ?? []).includes(h));
+export function sectionsOf(rows: readonly Row[], paths: ReadonlyMap<string, Row[]>): Map<string, Row[]> {
+  const out = new Map<string, Row[]>();
+  for (const r of rows)
+    for (const h of new Set(paths.get(r.requirement_id) ?? [])) {
+      if (h === r) continue;
+      const section = out.get(h.requirement_id);
+      if (section) section.push(r);
+      else out.set(h.requirement_id, [r]);
+    }
+  return out;
 }
 
 interface Worked {
   rows: Row[];
-  paths: Map<string, Row[]>;
+  paths: ReadonlyMap<string, Row[]>;
+  /** Each heading's section, by its id (sectionsOf). */
+  sections: Map<string, Row[]>;
   suggestion: Map<string, Suggestion>;
   /** D-587: the rows read from the buyer's spreadsheet: an answer cell there, or a workbook file. */
   inSheet: Set<string>;
@@ -141,10 +153,11 @@ export function firmSuggestion(basis: SuggestionBasis): boolean {
 
 type Suggestion = { value: Shown; reason: string; said?: boolean; basis: SuggestionBasis };
 
-function work(db: Db, rfp_id: string): Worked {
-  const rows = inDocumentOrder(db, rfp_id);
-  const paths = headingPaths(rows);
-  const fileOf = fileOfRows(db, rfp_id, rows);
+function work(db: Db, rfp_id: string, read?: RowsRead): Worked {
+  const rows = read?.rows ?? inDocumentOrder(db, rfp_id);
+  const paths = read?.paths ?? headingPaths(rows);
+  const sections = sectionsOf(rows, paths);
+  const fileOf = read?.fileOf ?? fileOfRows(db, rfp_id, rows);
   const ids = [...new Set([...fileOf.values()].filter((f): f is string => !!f))];
   const files = new Map(
     ids.length
@@ -178,7 +191,7 @@ function work(db: Db, rfp_id: string): Worked {
   rows.forEach((r) => {
     if (!isHeading(r)) return;
     if (r.place_read) return suggestion.set(r.requirement_id, saidSo(r.place_read));
-    const asked = sectionOf(rows, paths, r).filter((q) => q.kind === "question" && !takesFile(q));
+    const asked = (sections.get(r.requirement_id) ?? []).filter((q) => q.kind === "question" && !takesFile(q));
     const tally = new Map<Shown, number>();
     for (const q of asked) {
       const v = suggestion.get(q.requirement_id)!.value;
@@ -190,7 +203,7 @@ function work(db: Db, rfp_id: string): Worked {
     const every = n === asked.length;
     suggestion.set(r.requirement_id, { value, reason: every ? `Every question under it goes there.` : `${n} of ${count(asked.length, "question")} under it go there.`, basis: every ? "heading_all" : "heading_some" });
   });
-  return { rows, paths, suggestion, inSheet };
+  return { rows, paths, sections, suggestion, inSheet };
 }
 
 /** D-610: a question sent to the spreadsheet with no answer cell there. A heading has no cell of its own, so it never is one. */
@@ -225,8 +238,8 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
 }
 
 /** Where every heading and question on the RFP goes, by requirement id. Other rows aren't in it. */
-export function destinations(db: Db, rfp_id: string, roster?: Map<string, string>): Map<string, Destination> {
-  return resolve(work(db, rfp_id), roster);
+export function destinations(db: Db, rfp_id: string, roster?: Map<string, string>, read?: RowsRead): Map<string, Destination> {
+  return resolve(work(db, rfp_id, read), roster);
 }
 
 /** Whether a question's answer goes in the buyer's spreadsheet, filled in place or after Word. */
@@ -414,7 +427,7 @@ export function confirmDestinations(db: Db, principal: Principal, input: { rfp_i
       const i = index.get(id);
       if (i === undefined) return { ok: false, message: "A requirement picked is no longer on the list. Reload and try again." };
       targets.add(id);
-      if (isHeading(w.rows[i])) sectionOf(w.rows, w.paths, w.rows[i]).forEach((r) => targets.add(r.requirement_id));
+      if (isHeading(w.rows[i])) (w.sections.get(id) ?? []).forEach((r) => targets.add(r.requirement_id));
     }
   } else targets = new Set(w.rows.map((r) => r.requirement_id));
   const waiting = new Set([...targets].filter((id) => before.get(id)?.from === "suggested"));
@@ -620,7 +633,7 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
   const files = db
     .select({ name: package_items.original_filename, type: package_items.document_type })
     .from(package_items)
-    .where(eq(package_items.rfp_id, rfp_id))
+    .where(onPackage(rfp_id))
     .all()
     .map((f) => ({ name: f.name ?? "Unnamed file", type: f.type }));
 

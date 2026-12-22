@@ -1,0 +1,50 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "d6ede3f07b3dd0de4fa9597289e864bde43dca201ed56f53fac31fbd357b2087",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T06:22:13.302Z",
+  "cost_usd": 0.0177504,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will meet the standards established by the PCI Security Standards Council and assess the Attestation of Compliance to confirm its PCI compliance at the appropriate time before entering into a contract with Saskatchewan Government Insurance. TSI maintains PCI compliance at Merchant Level 1 and Service Level 1. [a34f2156-24b3-4006-885a-b6cbd0347b64] TSI will apply that assessment to your pre-contract requirement.",
+      "claims": [
+        {
+          "claim_text": "TSI will meet the standards established by the PCI Security Standards Council and assess the Attestation of Compliance to confirm its PCI compliance at the appropriate time before entering into a contract with Saskatchewan Government Insurance.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI maintains PCI compliance at Merchant Level 1 and Service Level 1.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that assessment to your pre-contract requirement.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.95,
+        "freshness": 0.35,
+        "promise_risk": 0.55,
+        "overall": 0.64
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm current PCI status and levels with the security or compliance owner before submission; the cited statement is unreviewed and uses “PCI DDS.”",
+        "Confirm that the Attestation of Compliance is available for the proposed pre-contract assessment."
+      ],
+      "open_questions": [
+        "Is TSI's PCI compliance at Merchant Level 1 and Service Level 1 current?",
+        "Will the Attestation of Compliance be available for assessment at the appropriate time before contract entry?"
+      ]
+    },
+    "failure": null
+  }
+}

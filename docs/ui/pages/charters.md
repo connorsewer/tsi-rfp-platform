@@ -32,7 +32,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Stage bar
 - **Job:** The RFP's map: where it is, where the person is, what comes next.
-- **Regions:** the numbered stages with their labels, Overview and Activity, and the one "Waiting on you" line.
+- **Regions:** the numbered stages with their labels, Overview and Activity, and the one "Waiting on you" line. Start lights Overview (D-650).
+- **Words (E-51, D-650):** the person's next step is called "Your next step" on every page and in these docs (the chip, the Overview's and Start's lead). "Your move" is the old name in D-289 and earlier decisions. A press that opens it says "Open <view>", the view it lands on (`openWords`).
 - **Budget at 1280:** With the rail open every stage keeps its label; only Overview and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
 
 ### Lite bar (D-516)
@@ -238,14 +239,14 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Overview · `/rfps/[rfp_id]/overview`
 - **Job:** Say where this RFP stands at a glance, and point to what to do next.
 - **Who, how often:** Everyone on the RFP, on arrival; anyone with nothing to do in the current stage lands here.
-- **Primary act:** The "your move" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
+- **Primary act:** The "your next step" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
 - **Regions, in order:**
   - Decision card: the RFP's full name leads as the brief line where the header clamps it (two lines at most, D-332), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; last, one line for the analysis ("Risk high · Changed since the Sep 21 package · Open Decision", the one link), led by "Suggested: <word>" while nobody has decided. No read well, confidence or reasoning: those are Decision's. No separate Brief or Analysis card.
   - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
   - How far along: the run chart; while held (until a drafted or approved line has two points) its sentence is a footer line of Where it stands.
-  - Side column: Your move (one card, ending "N more of yours on this RFP · Today"), Recent activity (five lines).
+  - Side column: Your next step (one card, ending "N more of yours on this RFP · Today"), Recent activity (five lines).
 - **Not here:** The analysis and the system's read in full are owned by Decision. Tier, deadline and owner are the header's. The gates count is the "Gates decided" tile's, so the analysis line does not repeat it. The person's queue is Today's: no Next up card ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
-- **Budget at 1280:** At most five cards in all, the main column no longer than about 1,000 px. One primary (Your move). No section that restates a header fact.
+- **Budget at 1280:** At most five cards in all, the main column no longer than about 1,000 px. One primary (Your next step). No section that restates a header fact.
 
 ### Files and checks · `/rfps/[rfp_id]/package`
 - **Job:** Show the buyer's files and let a person attest the triage checks.

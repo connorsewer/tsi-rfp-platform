@@ -248,22 +248,22 @@ type Without<T> = { readonly [K in keyof T]?: never };
 type UndoShape =
   | { readonly undo: "reversed"; readonly back?: never; readonly lasting?: never }
   | {
-  readonly undo: "none";
-  /**
-   * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
-   * be undone": "The plan's tasks and milestones are replaced." Every such act has one
-   * (`define.test.ts`); an act Undo this turn reverses has none. A confirm act may say one too, for its
-   * always-human card (step 3), when its run changes more than the record a person vouches for.
-   */
-  readonly lasting?: string;
-  /**
-   * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
-   * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
-   * itself where recording again replaces the record), which anyone who may run this act may run too;
-   * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
-   * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
-   */
-  readonly back?: WayBack;
+      readonly undo: "none";
+      /**
+       * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
+       * be undone": "The plan's tasks and milestones are replaced." Every such act has one
+       * (`define.test.ts`); an act Undo this turn reverses has none. A confirm act may say one too, for its
+       * always-human card (step 3), when its run changes more than the record a person vouches for.
+       */
+      readonly lasting?: string;
+      /**
+       * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
+       * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
+       * itself where recording again replaces the record), which anyone who may run this act may run too;
+       * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
+       * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
+       */
+      readonly back?: WayBack;
     };
 
 /** D-617: an act is one of four classes, and each carries only the fields its class may (`define.types.test.ts`). */
@@ -278,14 +278,14 @@ export type ConfirmAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S
 export type ShowAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R> &
   Without<ConfirmFields<S>> & { readonly class: "show"; readonly toastOnly?: never; readonly back?: never; readonly lasting?: never } & (
     | {
-  /**
-   * A show act whose run changes nothing but proposes words, a proposed change
-   * a person reads, can edit, and accepts or rejects in the one review (D-178). Ask calls it as it
-   * calls a read, through the same door as every act; it never goes on a card, because the proposal
-   * is already the thing a person decides. Only a show act with no reverse, no lasting consequence
-   * and no preview may say so (`defineAction`), and its run returns a `ProposeResult`.
-   */
-  readonly proposes?: true;
+        /**
+         * A show act whose run changes nothing but proposes words, a proposed change
+         * a person reads, can edit, and accepts or rejects in the one review (D-178). Ask calls it as it
+         * calls a read, through the same door as every act; it never goes on a card, because the proposal
+         * is already the thing a person decides. Only a show act with no reverse, no lasting consequence
+         * and no preview may say so (`defineAction`), and its run returns a `ProposeResult`.
+         */
+        readonly proposes?: true;
         readonly undo: "none";
         readonly preview?: never;
       }
@@ -295,11 +295,11 @@ export type ShowAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R
 export type LineAct<S extends z.ZodType = z.ZodType, R = unknown> = ActBase<S, R> &
   Without<ConfirmFields<S>> & {
     readonly class: "line";
-  /**
-   * A line act that is only the Undo on one press's toast (D-262): Ask's "Who does it" leaves it out,
-   * since nobody asks for it by name and Ask's own Undo this turn covers the act it takes back.
-   */
-  readonly toastOnly?: true;
+    /**
+     * A line act that is only the Undo on one press's toast (D-262): Ask's "Who does it" leaves it out,
+     * since nobody asks for it by name and Ask's own Undo this turn covers the act it takes back.
+     */
+    readonly toastOnly?: true;
     readonly undo: UndoKind;
     readonly proposes?: never;
     readonly back?: never;

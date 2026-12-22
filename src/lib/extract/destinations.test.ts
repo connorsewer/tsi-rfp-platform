@@ -123,6 +123,32 @@ describe("confirmDestinations (D-243)", () => {
     expect(of(db, rfp_id, h2.requirement_id).from).toBe("suggested");
   });
 
+  it("takes a heading's section through the headings under it, to the next heading of its level", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Nested", issuer_name: "Issuer", lifecycle_state: "package_ready" }).returning().get().rfp_id;
+    let n = 0;
+    const row = (kind: Kind, label: string, extra: Partial<typeof requirements.$inferInsert> = {}) =>
+      db
+        .insert(requirements)
+        .values({ rfp_id, ordinal: n++, category: "operations", kind, heading_level: kind === "heading" ? label.split(".").length : null, source_label: label, mandatory_level: "mandatory", requirement_text: `Row ${label} words.`, normalized_requirement: `Row ${label}`, ...extra })
+        .returning()
+        .get();
+    const cell = (c: string) => ({ answer_slot: { sheet: "Q", cell: c } });
+    const top = row("heading", "3");
+    const sub = row("heading", "3.1");
+    const q1 = row("question", "3.1.1", cell("C1"));
+    const q2 = row("question", "3.1.2", cell("C2"));
+    const q3 = row("question", "3.2");
+    const next = row("heading", "4");
+    const q4 = row("question", "4.1");
+    // The questions under 3.1 count for 3 too: two of its three go to the spreadsheet.
+    expect(of(db, rfp_id, top.requirement_id)).toMatchObject({ value: "spreadsheet", reason: "2 of 3 questions under it go there." });
+    const writer: Principal = { person_id: "p-writer", actor_id: "dana.quill", role: "writer", via: "button", correlation_id: "c-2" };
+    confirmDestinations(db, writer, { rfp_id, requirement_ids: [top.requirement_id] });
+    for (const r of [top, sub, q1, q2, q3]) expect(of(db, rfp_id, r.requirement_id).from).not.toBe("suggested");
+    for (const r of [next, q4]) expect(of(db, rfp_id, r.requirement_id).from).toBe("suggested");
+  });
+
   it("is reversed by Undo while the row still has the place it was given, and keeps a placed row on Read again", () => {
     const { db, rfp_id, h2 } = setup();
     setDestination(db, NEIL, { rfp_id, requirement_id: h2.requirement_id, destination: "word" });

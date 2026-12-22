@@ -1,4 +1,5 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { recordEvents } from "@/lib/domain/events";
 import { policy } from "@/config/policy";
@@ -28,7 +29,7 @@ export function applyTermsScope(db: Db, input: { rfp_id: string; correlation_id:
     db
       .select({ id: package_items.package_item_id })
       .from(package_items)
-      .where(and(eq(package_items.rfp_id, input.rfp_id), eq(package_items.document_type, "terms"), ne(package_items.version_status, "reference")))
+      .where(and(onPackage(input.rfp_id), eq(package_items.document_type, "terms"), ne(package_items.version_status, "reference")))
       .all()
       .map((f) => f.id)
       .filter((id) => !input.package_item_id || id === input.package_item_id),

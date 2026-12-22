@@ -51,32 +51,52 @@ export function fileOfRows(db: Db, rfp_id: string, rows: readonly FileRow[] = in
   return rowFiles(db, rows);
 }
 
-export function listStates(db: Db, rfp_id: string): FileListState[] {
+/** The RFP's live rows in document order and the file of each. The Requirements list reads both once and passes them on. */
+export interface RowsRead {
+  rows: ReturnType<typeof inDocumentOrder>;
+  fileOf: ReadonlyMap<string, string | null>;
+  labels?: ReadonlyMap<string, string>;
+  paths?: ReadonlyMap<string, ReturnType<typeof inDocumentOrder>>;
+}
+export function rowsRead(db: Db, rfp_id: string): RowsRead {
+  const rows = inDocumentOrder(db, rfp_id);
+  return { rows, fileOf: fileOfRows(db, rfp_id, rows) };
+}
+
+export function listStates(db: Db, rfp_id: string, read?: RowsRead): FileListState[] {
   const latest = new Map<string, typeof requirement_reads.$inferSelect>();
   for (const r of db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at), sql`rowid desc`).all())
     if (!latest.has(r.package_item_id)) latest.set(r.package_item_id, r);
   if (!latest.size) return [];
-  const names = new Map(
-    db
-      .select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name })
-      .from(package_items)
-      .where(inArray(package_items.package_item_id, [...latest.keys()]))
-      .all()
-      .map((f) => [f.id, f.name ?? f.display] as const),
-  );
+  const files = db
+    .select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name, removed: package_items.removed_at })
+    .from(package_items)
+    .where(inArray(package_items.package_item_id, [...latest.keys()]))
+    .all();
+  const names = new Map(files.map((f) => [f.id, f.name ?? f.display] as const));
+  const removed = new Set(files.filter((f) => f.removed).map((f) => f.id));
   const confirms = new Map<string, typeof requirement_confirmations.$inferSelect>();
   // The latest first; rowid breaks a tie within the same instant.
   for (const c of db.select().from(requirement_confirmations).where(eq(requirement_confirmations.rfp_id, rfp_id)).orderBy(desc(requirement_confirmations.confirmed_at), sql`rowid desc`).all())
     if (!confirms.has(c.package_item_id)) confirms.set(c.package_item_id, c);
 
-  const rows = inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r));
-  const fileOf = fileOfRows(db, rfp_id, rows);
-  const textOpen = textOpenByFile(db, rfp_id);
+  const rows = read ? read.rows.filter((r) => !isHeading(r)) : inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r));
+  const fileOf = read?.fileOf ?? fileOfRows(db, rfp_id, rows);
+  const textOpen = textOpenByFile(db, rfp_id, read);
   const scans = scansOf(db, [...latest.keys()]);
-  const count = (file: string, pick: (r: (typeof rows)[number]) => boolean) => rows.filter((r) => fileOf.get(r.requirement_id) === file && pick(r)).length;
+  const counts = new Map<string, { rows: number; questions: number; to_confirm: number }>();
+  for (const r of rows) {
+    const file = fileOf.get(r.requirement_id);
+    if (!file) continue;
+    const c = counts.get(file) ?? counts.set(file, { rows: 0, questions: 0, to_confirm: 0 }).get(file)!;
+    c.rows++;
+    if (r.kind === "question") c.questions++;
+    if (r.second_read_kind) c.to_confirm++;
+  }
 
   return [...latest.values()]
-    .filter((r) => names.has(r.package_item_id))
+    // D-652: a file taken off the RFP stays in the list only while a question that stayed still comes from it.
+    .filter((r) => names.has(r.package_item_id) && (!removed.has(r.package_item_id) || (counts.get(r.package_item_id)?.rows ?? 0) > 0))
     .map((r) => {
       const c = confirms.get(r.package_item_id);
       const said = c ? { by: c.confirmed_by, at: c.confirmed_at } : null;
@@ -90,9 +110,9 @@ export function listStates(db: Db, rfp_id: string): FileListState[] {
         read_once: r.by_kind.read_once ?? 0,
         scan_pending: scans.get(r.package_item_id)?.pending ?? [],
         pages_not_read: (scans.get(r.package_item_id)?.not_read ?? []).map((n) => n.page),
-        rows: count(r.package_item_id, () => true),
-        questions: count(r.package_item_id, (x) => x.kind === "question"),
-        to_confirm: count(r.package_item_id, (x) => !!x.second_read_kind),
+        rows: counts.get(r.package_item_id)?.rows ?? 0,
+        questions: counts.get(r.package_item_id)?.questions ?? 0,
+        to_confirm: counts.get(r.package_item_id)?.to_confirm ?? 0,
         text_open: textOpen.get(r.package_item_id) ?? 0,
         confirmed: c && c.requirement_read_id === r.requirement_read_id ? said : null,
         earlier: c && c.requirement_read_id !== r.requirement_read_id ? said : null,

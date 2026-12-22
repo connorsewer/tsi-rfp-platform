@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { emit } from "@/lib/decide/context";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -148,7 +149,7 @@ export function recordBuyerAnswer(
   if (answer.length > MAX_CHARS * 2) return { ok: false, message: `Keep it under ${(MAX_CHARS * 2).toLocaleString()} characters; the addendum itself stays on Files.` };
   const package_item_id = input.package_item_id?.trim() || null;
   const file = package_item_id
-    ? db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), eq(package_items.rfp_id, input.rfp_id))).get()
+    ? db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), onPackage(input.rfp_id))).get()
     : null;
   if (package_item_id && !file) return { ok: false, message: "That file is not in this RFP's package." };
   const at = new Date().toISOString();
@@ -211,7 +212,7 @@ export function addendaLog(db: Db, rfp_id: string): AddendumLogRow[] {
   const later = db
     .select()
     .from(package_items)
-    .where(eq(package_items.rfp_id, rfp_id))
+    .where(onPackage(rfp_id))
     .all()
     .filter((i) => i.downloaded_or_captured_at > first.at)
     .sort((a, b) => a.downloaded_or_captured_at.localeCompare(b.downloaded_or_captured_at));

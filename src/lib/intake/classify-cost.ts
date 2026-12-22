@@ -5,14 +5,10 @@ import { intakeClassifierTask } from "@/lib/ai-gateway/tasks/intake-classifier";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 
-/** A typical notice: the prompt, the message and its attachment names, and a short reading back. */
 const PROMPT_TOKENS = 2_500;
 const OUTPUT_TOKENS = 400;
 
-/**
- * What reading one intake item costs, shown beside the act that spends it: the
- * average of past classifier runs, or the fast tier's price for a typical notice before any.
- */
+/** The average of past classifier runs, or the fast tier's price for a typical notice before any. */
 export async function estimatedClassifyCostUsd(db: Db): Promise<number | null> {
   const runs = db
     .select({ cost: ai_runs.cost_usd })

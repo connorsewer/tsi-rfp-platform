@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
@@ -49,7 +50,7 @@ export function evalCase(db: Db, rfp_id: string, today: string): EvalCase | null
   const rfp = db.select({ name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
 
-  const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const items = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const read = new Set(filesToRead(requirementFiles(db, rfp_id)));
   const replaced = replacedIds(items);
   const files: CaseFile[] = items
