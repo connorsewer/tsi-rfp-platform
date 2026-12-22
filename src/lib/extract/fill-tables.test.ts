@@ -96,10 +96,49 @@ describe("a table to fill in (D-651)", () => {
     expect(rowsOf(db, rfp_id).filter((r) => r.kind === "question")).toHaveLength(3);
   });
 
+  // One line for each way a buyer numbers rows.
+  it.each([
+    ["1.", "2.", "3."],
+    ["1", "2", "3"],
+    ["1)", "2)", "3)"],
+    ["1 -", "2 -", "3 -"],
+    ["1.1", "1.2", "1.3"],
+    ["1.1.", "1.2.", "1.3."],
+    ["3.1.4", "3.1.5", "3.1.6"],
+    ["1a.", "1b.", "1c."],
+    ["(a)", "(b)", "(c)"],
+    ["i.", "ii.", "iii."],
+    ["Q1.", "Q2.", "Q3."],
+    ["Q1", "Q2", "Q3"],
+    ["Question 1:", "Question 2:", "Question 3:"],
+    ["A.1", "A.2", "A.3"],
+    ["REQ-001", "REQ-002", "REQ-003"],
+    ["1. Please", "2. Please", "3. Please"],
+  ])("keeps one question a row under a form's title when rows start %s, %s, %s", async (...numbers) => {
+    const asks = ["Describe your recovery plan.", "Explain your quality program.", "Provide your staffing plan."];
+    const { db, rfp_id } = await setup(["Table 2: Technical Response Form", [["Requirement", "Response"], ...asks.map((ask, k) => [`${numbers[k]} ${ask}`, ""])]]);
+    // One read alone calls the rows questions, so only their words can keep them apart.
+    const one = reads(Object.fromEntries(["P3", "P4", "P5"].map((id) => [id, { kind: "question" }])));
+    const check = one.generate.bind(one);
+    one.generate = async (task, input, opts) => {
+      const run = await check(task, input, opts);
+      if (task.id === "AI-TASK-037") for (const p of (run.output as { result: { passages: { kind: string }[] } }).result.passages) p.kind = "boilerplate";
+      return run;
+    };
+    await decomposeRequirements(db, one, rfp_id, "c");
+    expect(rowsOf(db, rfp_id).filter((r) => r.kind === "question")).toHaveLength(3);
+  });
+
   it("is one question when its title says template, even if both reads call its rows questions", async () => {
     const { db, rfp_id } = await setup(["Table 1-5: KPI Comparison Template", [["KPI", "Target"], ["Calls answered", ""], ["Complaints", ""]]]);
     await decomposeRequirements(db, reads({ P3: { kind: "question" }, P4: { kind: "question" } }), rfp_id, "c");
     expect(rowsOf(db, rfp_id)).toHaveLength(1);
+  });
+
+  it("keeps topics both reads call questions apart under a form's title", async () => {
+    const { db, rfp_id } = await setup(["Table 2: Technical Response Form", [["Item", "Response"], ["Quality program", ""], ["Recovery plan", ""]]]);
+    await decomposeRequirements(db, reads({ P3: { kind: "question" }, P4: { kind: "question" } }), rfp_id, "c");
+    expect(rowsOf(db, rfp_id).filter((r) => r.kind === "question")).toHaveLength(2);
   });
 
   it("is not asked for by words that only let the bidder use it", async () => {

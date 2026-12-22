@@ -36,9 +36,11 @@ const LABEL_WORDS = 10;
 /** Words that make a cell a question or a duty, however short it is. */
 const ASKS_ALONE = /\?|\b(?:shall|must|will)\b|^(?:describe|explain|provide|confirm|list|state|identify|indicate|attach|submit|detail|outline|demonstrate|discuss|does|do|is|are|can|has|have|how|what|who|when|where|why|which)\b/i;
 /** What may stand before a cell's first word: its number or letter, and "Please". */
-const OPENING = /^(?:\(?(?:\d+(?:\.\d+)*|[a-z]|[ivx]+)[.):]\s*|\d+(?:\.\d+)+\s+)?(?:please\s+)?/i;
-/** A title that says the table is there to be filled in. */
-const TEMPLATE = /\b(?:template|form|worksheet|to be completed|response table)\b/i;
+const OPENING = /^(?:\(?(?:question\s*|[a-z]+[.-]?)?\d+(?:\.\d+)*[a-z]?(?:[.):]+(?!\d)\s*|\s+)|\(?(?:[a-z]|[ivx]+)[.):]\s*)?(?:[-–—]\s*)?(?:please\s+)?/i;
+/** A title that says the table itself is to be filled in, whatever its rows look like. */
+const TEMPLATE = /\btemplate\b/i;
+/** A title that asks for the table, unless its rows are questions of their own ("Technical Response Form"). */
+const TO_COMPLETE = /\b(?:form|worksheet|to be completed|response table)\b/i;
 /** Words above a table, or anywhere that names it, that ask the bidder for it. "May use the following table" does not; "use this template" does. */
 const ASK = /\b(?:complete|completed|completing|fill (?:in|out)|filled (?:in|out)|provide|submit|enter|populate|respond|return)\b|\b(?:use|using|follow)\b.*\b(?:template|form|format)\b|(?:^|[.:]\s+)(?:please\s+)?list\b/i;
 const THE_TABLE = /\b(?:table|template|form|chart|matrix|format|grid|below|following)\b/i;
@@ -115,6 +117,7 @@ function asked(passages: readonly PassageRow[], t: TableGrid, above: PassageRow[
   // Rows that are questions of their own to both reads each get their own answer.
   const questions = new Set(t.passages.filter((k) => passages[k].style.table!.row > t.header_rows && read.surelyAsks(shortId(passages[k]))).map((k) => passages[k].style.table!.row));
   if (questions.size > 1) return false;
+  if (t.caption && TO_COMPLETE.test(t.caption)) return true;
   if (t.passages.some((k) => read.asks(shortId(passages[k]))) || (t.caption !== null && read.asks(shortId(above[0])))) return true;
   if (above.some((p) => ASK.test(p.text) && THE_TABLE.test(p.text))) return true;
   const number = t.caption && NUMBER.exec(t.caption)?.[0];
