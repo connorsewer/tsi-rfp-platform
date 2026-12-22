@@ -76,7 +76,7 @@ describe("the eval step in CI (D-116)", () => {
   });
 
   describe("drafting (D-187)", () => {
-    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 2, blank_table_unsourced: 0, own_table_figures: 4, own_table_unsourced: 0, part_headings: 3, part_tables: 1, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
+    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 2, blank_table_unsourced: 0, own_table_figures: 4, own_table_unsourced: 0, own_priced_cells: 0, part_headings: 3, part_tables: 1, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question is not stored", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));
@@ -126,6 +126,10 @@ describe("the eval step in CI (D-116)", () => {
       expect(gate(held, [], null, [], d()).failures).toEqual([]);
       expect(gate(held, [], null, [], d({ own_table_figures: 0 })).failures).toEqual(["Drafting a table of its own with 0 of the source's figures in their cells (at least 4)"]);
       expect(gate(held, [], null, [], d({ own_table_unsourced: 1 })).failures).toEqual(["Drafting a table of its own with figures no source states 1 (at most 0)"]);
+      const prices = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { max_own_priced_cells: 0 } });
+      expect(gate(prices, [], null, [], d()).failures).toEqual([]);
+      expect(gate(prices, [], null, [], d({ own_priced_cells: 2 })).failures).toEqual(["Drafting price cells with a figure in a table of its own 2 (at most 0)"]);
+      expect(gate(prices, [], null, [], d({ own_priced_cells: null })).failures).toEqual(["Drafting the prices question not drafted as one table"]);
       const parts = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { part_tables: 1 } });
       expect(gate(parts, [], null, [], d()).failures).toEqual([]);
       expect(gate(parts, [], null, [], d({ part_tables: 3 })).failures).toEqual(["Drafting the many-part question with 3 tables (exactly 1)"]);
