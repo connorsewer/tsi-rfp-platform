@@ -74,7 +74,7 @@ describe("a draft of the buyer's table", () => {
 describe("a value whose place is not certain", () => {
   /** The buyer's table, the draft's, the table that is stored, and what the reviewer reads. */
   it.each([
-    ["repeated rows, one dropped", "| Name |  |\n| Phone |  |\n| Name |  |\n| Phone |  |", "| Name | Alpha |\n| Name | Beta |\n| Phone | 555-0102 |", "| Name | Alpha |\n| Phone |  |\n| Name | Beta |\n| Phone |  |", "Phone: 555-0102"],
+    ["repeated rows, one dropped", "| Name |  |\n| Phone |  |\n| Name |  |\n| Phone |  |", "| Name | Alpha |\n| Name | Beta |\n| Phone | 555-0102 |", "| Name | Alpha |\n| Phone |  |\n| Name |  |\n| Phone |  |", "Name: Beta; Phone: 555-0102"],
     [
       "a row under a merged label, dropped",
       "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 |  |\n| ^ | Q2 |  |\n| South | Q1 |  |\n| ^ | Q2 |  |",
@@ -103,6 +103,20 @@ describe("a value whose place is not certain", () => {
       "| Site | Count | Site | Count |\n|---|---|---|---|\n| North |  | South |  |",
       "Count: 12",
     ],
+    [
+      "a row of one section, given under another",
+      "| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls |  |\n| Complaints |  |\n| Year 2 | < |\n| Calls |  |\n| Complaints |  |",
+      "| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls | 100 |\n| Year 2 | < |\n| Calls | 200 |\n| Complaints | 1 |\n| Complaints | 2 |",
+      "| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls | 100 |\n| Complaints |  |\n| Year 2 | < |\n| Calls | 200 |\n| Complaints |  |",
+      "Complaints: 1; Complaints: 2",
+    ],
+    [
+      "rows under a section name the draft left out",
+      "| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls |  |\n| Year 2 | < |\n| Calls |  |",
+      "| Measure | Result |\n|---|---|\n| Calls | 200 |\n| Calls | 100 |",
+      "| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls |  |\n| Year 2 | < |\n| Calls |  |",
+      "Calls: 200; Calls: 100",
+    ],
     ["a labelled row whose other words changed", "| Quarter | Year | Result |\n|---|---|---|\n| Q1 | 2024 |  |\n| Q2 | 2024 |  |", "| Quarter | Year | Result |\n|---|---|---|\n| Q1 | 2025 | 97% |\n| Q2 | 2024 | 98% |", "| Quarter | Year | Result |\n|---|---|---|\n| Q1 | 2024 |  |\n| Q2 | 2024 | 98% |", "Q1: 2025, 97%"],
   ])("is left empty and named: %s", (_case, buyer, draft, stored, named) => {
     const { text, notes } = fit(buyer, draft);
@@ -110,7 +124,49 @@ describe("a value whose place is not certain", () => {
     expect(notes.join("\n")).toContain(named);
   });
 
+  it("follows its section when the draft gives the sections in another order", () => {
+    const { text, notes } = fit(
+      "| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls |  |\n| Complaints |  |\n| Year 2 | < |\n| Calls |  |\n| Complaints |  |",
+      "| Measure | Result |\n|---|---|\n| Year 2 |  |\n| Calls | 200 |\n| Complaints | 2 |\n| Year 1 |  |\n| Calls | 100 |\n| Complaints | 1 |",
+    );
+    expect(text).toBe("| Measure | Result |\n|---|---|\n| Year 1 | < |\n| Calls | 100 |\n| Complaints | 1 |\n| Year 2 | < |\n| Calls | 200 |\n| Complaints | 2 |");
+    expect(notes).toEqual([]);
+  });
+
   it("keeps the first row of labels and values when the draft marks it as a header", () => {
     expect(fit("| Company name |  |\n| Address |  |", "| Company name | TSI |\n|---|---|\n| Address | 1 Main Street |").text).toBe("| Company name | TSI |\n| Address | 1 Main Street |");
+  });
+
+  describe("under a section, whatever the draft does with the sections", () => {
+    type Section = [head: string, rows: Section[] | string[]];
+    const isSections = (rows: Section[] | string[]): rows is Section[] => Array.isArray(rows[0]);
+    const years: Section[] = [["Year 1", ["Calls", "Complaints"]], ["Year 2", ["Calls", "Complaints"]]];
+    /** Each value says which section and row it belongs to. */
+    const rowsOf = (sections: Section[], answered: boolean, path = ""): string[][] =>
+      sections.flatMap(([head, rows]) => [[head, "<"], ...(isSections(rows) ? rowsOf(rows, answered, `${path}${head} `) : rows.map((row) => [row, answered ? `${path}${head} ${row}` : ""]))]);
+    const orders = <T,>(all: T[]): T[][] => (all.length < 2 ? [all] : all.flatMap((x, k) => orders(all.filter((_, i) => i !== k)).map((rest) => [x, ...rest])));
+    /** The sections in every order, each one left out, and each one given twice. */
+    const changed = (all: Section[]): Section[][] => [...orders(all), ...all.map((_, k) => all.filter((_, i) => i !== k)), ...all.flatMap((x) => [[...all, x], [x, ...all]])].filter((x) => x.length > 0);
+    const within = (all: Section[]) => all.flatMap(([head, rows], k) => (isSections(rows) ? changed(rows).map((sub): Section[] => all.map((x, i) => (i === k ? [head, sub] : x))) : []));
+    const table = (rows: string[][]) => ["| Measure | Result |", "|---|---|", ...rows.map((x) => `| ${x.join(" | ")} |`)].join("\n");
+
+    it.each<[string, Section[]]>([
+      ["one level", [...years, ["Year 3", ["Calls", "Complaints"]]]],
+      ["two levels", [["North", years], ["South", years]]],
+    ])("never stores a value under the wrong section, and names each value it leaves out: %s", (_levels, sections) => {
+      const wanted = rowsOf(sections, true);
+      const whole = [...changed(sections), ...within(sections)].map((x) => rowsOf(x, true));
+      const drafts = whole.flatMap((rows) => [rows, ...rows.map((_, k) => rows.filter((_, i) => i !== k))]);
+      let stored = 0;
+      for (const draft of drafts) {
+        const { text, notes } = fit(table(rowsOf(sections, false)), table(draft));
+        const got = text.split("\n").slice(2).map((line) => line.split("|")[2].trim());
+        got.forEach((value, k) => expect(["", wanted[k][1]], table(draft)).toContain(value));
+        stored += got.filter((v) => v && v !== "<").length;
+        const out = draft.filter(([, v]) => v !== "<" && !got.includes(v));
+        if (out.length) expect(notes.join(), table(draft)).toContain("were left out");
+      }
+      expect(stored).toBeGreaterThan(drafts.length);
+    });
   });
 });

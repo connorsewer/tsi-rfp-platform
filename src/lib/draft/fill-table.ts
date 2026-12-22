@@ -105,27 +105,53 @@ function rowsFrom(buyer: readonly string[][], merges: readonly Merge[], drafted:
   drafted.forEach((r, k) => meant.set(r, r.map((c, col) => c.trim() || !down.has(col) || k === 0 ? c : meant.get(drafted[k - 1])![col])));
   const fixed = (row: string[]) => row.flatMap((c, col) => (c.trim() ? [col] : []));
   const agrees = (row: string[], r: string[]) => fixed(row).every((col) => same(meant.get(r)![col], row[col]));
+  const alike = (row: string[]) => buyer.filter((b) => b.every((c, col) => same(c, row[col])));
+  // The buyer's row with the most words that a drafted row repeats: "Calls, inbound" is never taken for "Calls".
+  const most = [...buyer].sort((x, y) => fixed(y).length - fixed(x).length);
+  const kind = new Map<string[], string[]>();
+  for (const b of buyer) kind.set(b, alike(b)[0]);
+  for (const r of drafted) {
+    const row = most.find((b) => agrees(b, r));
+    if (row) kind.set(r, alike(row)[0]);
+  }
+  const twice = new Set(buyer.filter((b) => alike(b).length > 1));
+  const repeated = (r: string[]) => twice.has(kind.get(r)!);
+
   const mine = new Map<string[], string[]>();
-  let left = [...drafted];
-  // The rows with the most of the buyer's words first: "Calls, inbound" is never taken for "Calls".
-  for (const row of [...buyer].sort((x, y) => fixed(y).length - fixed(x).length)) {
-    if (mine.has(row)) continue;
-    const alike = buyer.filter((b) => b.every((c, col) => same(c, row[col])));
-    const theirs = left.filter((r) => agrees(row, r));
-    if (alike.length !== theirs.length) continue;
-    alike.forEach((b, k) => mine.set(b, theirs[k]));
-    left = left.filter((r) => !theirs.includes(r));
-  }
-  // A row known by its label alone, when the draft left the buyer's other words out and one row on each side has it.
-  for (const row of buyer) {
-    const [label] = fixed(row);
-    const theirs = left.filter((r) => same(meant.get(r)![label], row[label]));
-    if (mine.has(row) || theirs.length !== 1 || buyer.filter((b) => same(b[label], row[label])).length !== 1) continue;
-    if (!fixed(row).every((col) => !meant.get(theirs[0])![col].trim() || same(meant.get(theirs[0])![col], row[col]))) continue;
+  const taken = new Set<string[]>();
+  const place = (row: string[], theirs: string[][]) => {
+    if (theirs.length !== 1) return;
     mine.set(row, theirs[0]);
-    left = left.filter((r) => r !== theirs[0]);
+    taken.add(theirs[0]);
+  };
+  const single = buyer.filter((b) => !repeated(b));
+  for (const row of single) place(row, drafted.filter((r) => kind.get(r) === row));
+  // A row known by its label alone, when the draft left the buyer's other words out and one row on each side has it.
+  for (const row of single) {
+    const [label] = fixed(row);
+    if (mine.has(row) || buyer.filter((b) => same(b[label], row[label])).length !== 1) continue;
+    const theirs = drafted.filter((r) => !taken.has(r) && same(meant.get(r)![label], row[label]));
+    place(row, theirs.filter((r) => theirs.length === 1 && fixed(row).every((col) => !meant.get(r)![col].trim() || same(meant.get(r)![col], row[col]))));
   }
-  return { mine, left };
+  // A repeated row is known by its section: the row above that is not repeated, and every row between the two.
+  const sections = (rows: readonly string[][]) => {
+    const all = new Map<string[], { head?: string[]; rows: string[][]; at: number }>();
+    let now: { head?: string[]; rows: string[][] } = { rows: [] };
+    for (const r of rows) {
+      if (repeated(r)) all.set(r, { ...now, at: now.rows.push(r) - 1 });
+      else now = { head: r, rows: [] };
+    }
+    return all;
+  };
+  const [ours, theirs] = [sections(buyer), sections(drafted)];
+  const alikeIn = (rows: string[][], row: string[]) => rows.filter((r) => kind.get(r) === kind.get(row)).length;
+  for (const [row, own] of ours) {
+    place(row, [...theirs].flatMap(([r, its]) => {
+      const placed = kind.get(r) === kind.get(row) && its.at === own.at && its.head === (own.head && (mine.get(own.head) ?? own.head));
+      return placed && own.rows.slice(0, own.at).every((b, k) => kind.get(b) === kind.get(its.rows[k])) && alikeIn(own.rows, row) === alikeIn(its.rows, r) ? [r] : [];
+    }));
+  }
+  return { mine, left: drafted.filter((r) => !taken.has(r)) };
 }
 
 const MOST_NAMED = 6;
