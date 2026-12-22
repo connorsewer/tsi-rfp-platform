@@ -40,7 +40,7 @@ function resolvedSpacing(stylesXml: string, id: string, name: "before" | "after"
   const styles = new Map([...stylesXml.matchAll(/<w:style\b[^>]*\bw:styleId="([^"]+)"[^>]*>[\s\S]*?<\/w:style>/g)].map((m) => [m[1], m[0]]));
   const own = (xml: string) => new RegExp(`<w:pPr>[\\s\\S]*?<w:spacing\\b[^>]*\\bw:${name}="(\\d+)"`).exec(xml)?.[1];
   for (let at: string | undefined = id, n = 0; at && n < 10; n++) {
-    const xml = styles.get(at) ?? "";
+    const xml: string = styles.get(at) ?? "";
     const v = own(xml);
     if (v !== undefined) return v;
     at = /<w:basedOn w:val="([^"]+)"/.exec(xml)?.[1];
