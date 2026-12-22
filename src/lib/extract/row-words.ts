@@ -1,4 +1,5 @@
-import type { PassageSpan } from "@/lib/ingest/passages/types";
+import { tablesOf, type TableMerge } from "@/lib/ingest/passages/tables";
+import type { PassageSpan, PassageStyle } from "@/lib/ingest/passages/types";
 import { tableMd } from "@/lib/text/rich";
 
 /**
@@ -21,10 +22,20 @@ import { tableMd } from "@/lib/text/rich";
  * end of the row (after a question or a label at the end) is the list's mark, not the buyer's words, and goes.
  */
 
-export type RowPassage = { text: string; body_start: number; shape?: string; anchor?: PassageSpan[] };
+export type RowPassage = { text: string; body_start: number; shape?: string; anchor?: PassageSpan[]; style?: PassageStyle };
 
 const inSheet = (p: RowPassage) => (p.anchor ?? []).some((a) => "sheet" in a);
 const isTableRow = (p: RowPassage) => p.shape === "table_row" && !inSheet(p) && p.text.includes("\t");
+
+/** The cells of a run of table rows. A file that gives each row's place in its table (D-651) keeps every cell under its own column. */
+function cellsOf(run: { p: RowPassage; text: string }[]): { rows: string[][]; merges?: TableMerge[] } {
+  const places = run.map((x) => x.p.style?.table);
+  if (!places.every((t) => t && t.n === places[0]!.n && !t.repeat)) return { rows: run.map((x) => x.text.split("\t").map((c) => c.trim())) };
+  const [grid] = tablesOf(run.map(({ p }) => ({ text: p.text, shape: "table_row" as const, style: p.style! })));
+  const first = Math.min(...places.map((t) => t!.row)) - 1;
+  const last = Math.max(...places.map((t) => t!.row));
+  return { rows: grid.rows.slice(first, last), merges: grid.merges.map((m) => ({ ...m, row: m.row - first, down: Math.min(m.down, last - m.row) })).filter((m) => m.across > 1 || m.down > 1) };
+}
 
 /** A lone "o" bullet at the start (before a capital) or the end (after ":", "?" or "."; "Exhibit o" stays). */
 export function withoutStrayBullets(text: string): string {
@@ -74,7 +85,7 @@ export function rowWords(ps: RowPassage[]): string {
     while (j < parts.length && isTableRow(parts[j].p)) j++;
     if (j - i >= 2) {
       flush();
-      out.push(tableMd({ header: false, rows: parts.slice(i, j).map((x) => x.text.split("\t").map((c) => c.trim())) }));
+      out.push(tableMd({ header: false, ...cellsOf(parts.slice(i, j)) }));
       i = j - 1;
       continue;
     }

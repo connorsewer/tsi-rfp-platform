@@ -13,22 +13,9 @@ import { AgentMark } from "./agent-mark";
 import type { Part, ShownTurn } from "./use-ask";
 
 /**
- * One line says what Ask is doing, in words: no
- * spinner and no "Thinking…". While the turn runs the line carries what it has cost so far, from
- * the stream's meter (lib/ask/meter.ts), and changes without rolling. When the turn ends it folds
- * to "Worked for 4s" with what it read and what it cost, one click from every step. The panel's
- * one live region speaks for it, so the line itself stays quiet to a screen reader.
- *
- * Something true is on screen within half a second of Enter. The running line counts the
- * seconds from the first frame ("Reading your question · 0s"), and its words carry the screen's
- * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion. The
- * page the person is on is read before the model runs and arrives first, so the line names it
- * ("Read Plan & assign · 0s") until the model's first step shows.
- *
- * Unfolded, a settled turn's steps read as a timeline, an icon for each kind of step on a
- * thin connector, each named in a few words by its view title and how it went, never the refusal
- * sentence (that is the answer's to show, once). A page it read ends with
- * "Go to it", a link to press. The list appears at once and its rows fade; nothing in it pulses.
+ * One line says what Ask is doing, in words: no spinner, no "Thinking…". Something true is on screen within half a
+ * second of Enter. The panel's live region speaks for it, so the line stays quiet to a screen reader. Unfolded steps
+ * are named by `verb`, never the refusal sentence (that is the answer's to show, once).
  */
 
 export interface ToolPart {
@@ -45,10 +32,7 @@ export const toolName = (p: ToolPart) => p.type.slice("tool-".length);
 
 const quoted = (v: unknown) => (typeof v === "string" && v ? `“${v}”` : "");
 
-/**
- * What a tool call does, as a verb: "Reading" while it runs, "Read" once done. A page is named by
- * its title, as the app names it, never by its path; the title comes with the result.
- */
+/** A page is named by its title, never by its path. */
 export function verb(p: ToolPart, done: boolean): string {
   const input = p.input ?? {};
   const page = typeof p.output?.page === "string" && p.output.page ? p.output.page : null;
@@ -75,7 +59,6 @@ export function verb(p: ToolPart, done: boolean): string {
       return done ? (p.output?.ok && typeof title === "string" ? `Showed ${quoted(title)} as a table` : "Tried to show a table") : "Drawing a table";
     }
     default: {
-      // Every other tool is an act: it ran, it put a change on a card, it proposed words, or it was refused.
       const o = p.output ?? {};
       const proposes = toolName(p) === "answer_revise";
       if (!done) return proposes ? "Drafting new words" : "Making a change";
@@ -91,11 +74,9 @@ export function verb(p: ToolPart, done: boolean): string {
 
 const ended = (p: ToolPart) => p.state === "output-available" || p.state === "output-error";
 
-/** The live line: what the last step is doing now. */
 export function liveVerb(parts: Part[]): string {
   const last = parts.at(-1);
   if (!last) return "Reading your question";
-  // Until the model's first step shows anything, the line names the page read before it ran.
   const shown = parts.filter((p) => p.type !== "step-start");
   if (shown.length === 1 && isTool(shown[0]) && isAppRead(shown[0]) && ended(shown[0])) return verb(shown[0], true);
   if (last.type === "text") return "Writing the answer";
@@ -103,7 +84,6 @@ export function liveVerb(parts: Part[]): string {
   return "Thinking it through";
 }
 
-/** "4s", "1m 12s". */
 export function seconds(s: number): string {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
 }
@@ -113,34 +93,26 @@ function took(turn: ShownTurn): string {
   return seconds(Math.max(1, Math.round(ms / 1000)));
 }
 
-/** Whole seconds from `from` to `now`; never below zero, for a server clock a little ahead of the browser's. */
+/** Never below zero, for a server clock a little ahead of the browser's. */
 export function elapsed(from: number, now: number): number {
   return Math.max(0, Math.floor((now - from) / 1000));
 }
 
-/** How long until the count next turns over, so the clock ticks on the second rather than drifting across it. */
+/** So the clock ticks on the second rather than drifting across it. */
 export function untilNextSecond(from: number, now: number): number {
   return 1000 - (Math.max(0, now - from) % 1000);
 }
 
-/**
- * Where the running line's clock counts from. A turn this panel sent counts from Enter: the
- * pending turn's start is the browser's own clock, and it keeps it when the server names the turn.
- * A turn found running after a reload counts from the server's start. A turn Retry sets running
- * again (`restarted`) counts from the press, not from when it first began. A turn that isn't
- * running has no clock.
- */
+/** A turn sent here counts from Enter; one found after a reload from the server's start; a Retry from the press. */
 export function clockFrom(turn: Pick<ShownTurn, "status" | "started_at">, restarted: number | null): number | null {
   if (turn.status !== "running") return null;
   return restarted ?? Date.parse(turn.started_at);
 }
 
-/** The seconds the running line shows, ticking on the second; null once the turn stops running. */
 function useClock(turn: ShownTurn): number | null {
   const { status, started_at } = turn;
   const running = status === "running";
   const [shown, setShown] = useState<number | null>(() => (running ? elapsed(Date.parse(started_at), Date.now()) : null));
-  // A turn that starts running again while this line is on screen (Retry) counts again from the press.
   const [was, setWas] = useState(running);
   const [retried, setRetried] = useState(false);
   if (was !== running) {
@@ -163,11 +135,9 @@ function useClock(turn: ShownTurn): number | null {
   return running ? shown : null;
 }
 
-/** A tool that changes something, or tries to, as opposed to one that reads. */
 export const isAct = (t: ToolPart) => !READS.has(toolName(t));
 const READS = new Set(["page_read", "page_open", "app_search", "library_search", "file_read", "spend_mine", "ask_clarify", "word_copy", "ask_show"]);
 
-/** "read 3 pages, 1 file, searched twice, made 1 change, 1 card for you". */
 function tally(tools: ToolPart[]): string {
   const count = (names: string[]) => tools.filter((t) => names.includes(toolName(t))).length;
   const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
@@ -192,10 +162,8 @@ function tally(tools: ToolPart[]): string {
     .join(", ");
 }
 
-/** A step that didn't go through: an error, or an act the app refused. */
 const failedStep = (t: ToolPart) => t.state === "output-error" || t.output?.ok === false;
 
-/** The icon for a step's kind: a page or file read, a search, a change, a card that waits, a step that failed. */
 export function stepIcon(t: ToolPart): LucideIcon {
   if (failedStep(t)) return CircleX;
   const name = toolName(t);
@@ -205,13 +173,11 @@ export function stepIcon(t: ToolPart): LucideIcon {
   return Circle;
 }
 
-/** A page a read step read, to go to with a press; none for any other step. */
 export function stepPage(t: ToolPart): string | null {
   const path = toolName(t) === "page_read" && t.output?.ok && typeof t.output.path === "string" ? t.output.path : null;
   return path ? appHref(path) : null;
 }
 
-/** The opened work line: one row per step, each named by `verb`, never by the app's own refusal or error text. */
 export function Steps({ tools }: { tools: ToolPart[] }) {
   const [ask] = useQueryState("ask");
   return (
@@ -250,7 +216,6 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
   if (turn.status === "running") {
     const now = liveVerb(turn.parts);
     return (
-      // A word space between the verb and "· 1s", as in the folded line; the dot keeps its 8 px.
       <p className="flex items-center gap-1 text-meta text-tertiary">
         {/* D-228: Signet's mark breathes as the line's one pulse; under reduced motion or forced colours it holds still and still says Signet is at work. */}
         <AgentMark className="mr-1 size-3.5" working />

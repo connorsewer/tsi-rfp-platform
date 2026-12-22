@@ -25,14 +25,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** The message waiting as "Next" while a turn runs. */
 export const QueueList = ({ className, ...props }: ComponentProps<"ul">) => <ul className={cn("flex flex-col", className)} {...props} />;
 
 export const QueueItem = ({ className, ...props }: ComponentProps<"li">) => (
   <li className={cn("group flex items-center gap-2 rounded-sm bg-surface-subtle px-2 py-1 text-meta transition-colors duration-(--dur-1) hover:bg-surface-hover", className)} {...props} />
 );
 
-/** A hollow ring: waiting, not yet sent. */
 export const QueueItemIndicator = ({ className, ...props }: ComponentProps<"span">) => (
   <span aria-hidden className={cn("inline-block size-2.5 shrink-0 rounded-full border border-tertiary", className)} {...props} />
 );

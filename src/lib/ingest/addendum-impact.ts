@@ -1,4 +1,5 @@
 import { policy } from "@/config/policy";
+import { onPackage } from "@/lib/domain/package-files";
 import { isBackground } from "./file-roles";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -380,7 +381,7 @@ export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
   const later = db
     .select({ id: package_items.package_item_id, at: package_items.downloaded_or_captured_at, version_status: package_items.version_status })
     .from(package_items)
-    .where(eq(package_items.rfp_id, rfp_id))
+    .where(onPackage(rfp_id))
     .all()
     // A background file is never checked as an addendum: it is read for nothing.
     .filter((i) => i.at > first.at && !isBackground(i));

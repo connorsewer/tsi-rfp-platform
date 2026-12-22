@@ -11,7 +11,10 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 The workspace switch `team_features` is off. This map and the charters still describe the full app; while the switch is off, read them with these changes (`src/lib/shell/team-features.ts`):
 
 - **Hidden pages.** Decision, Go/no-go summary, Buyer Q&A, Expert questions, Final QA, Debrief and Insights. Each one opens Draft › Document instead (Insights opens Today). A hidden page owns nothing while it is hidden, so no other page links to it or counts toward it.
-- **Bid steps kept.** Plan & assign and the Submit Checklist still open, because they hold steps of a bid (D-545). Where they sit on the stage bar is D-636.
+- **Bid steps kept.** Plan & assign and the Submit Checklist still open, because they hold steps of a bid (D-545). D-636 placed them: Plan is Draft's last view (Draft › Plan) and the Checklist is Submit's last view, so the crumb, the lit step and the lit tab name one stage.
+- **Nobody is asked for a person (D-650).** No page or Today row asks for a deal owner, a lead or an expert, and none says one is missing; a value that is set still shows. Writers stay: Assign questions gives questions to a writer. So a Triage RFP is no longer sent to Plan, under Draft, to name an owner.
+- **Start (D-650).** Start sits apart from the stages, as part of the Overview: it lights the Overview tab and its crumb reads Overview › Start.
+- **While hidden, these items describe the full app:** Journey C items 8 (Plan's owner and lead), 15 to 18 (Review, Buyer Q&A, Final QA) and 22 (Debrief) still read as the app with the switch on.
 - **The stage bar** shows Triage, Draft and Submit (#1319). A stage left with no shown view goes.
 
 ## Facts and acts that appear everywhere
@@ -19,7 +22,7 @@ The workspace switch `team_features` is off. This map and the charters still des
 | Fact or act | Owner | Everywhere else |
 |---|---|---|
 | RFP name, tier, line of business, deadline with countdown, owner, decision word, "The RFP" | RFP header (values only; the tier act and the SLA are Decision's) | Never restated as a card or tile. A section repeats one only to add who, when or what changed. The header holds no counts. |
-| Stage progress; the one Your move chip (D-289) | Stage bar; the header's second row, beside the late chip and "not confirmed", at 1280 and at 400 (#851, D-354) | Overview may show the move as a card (rule 3). The page that owns the act says it as plain text. No other page repeats it. |
+| Stage progress; the one Your next step chip (D-289) | Stage bar; the header's second row, beside the late chip and "not confirmed", at 1280 and at 400 (#851, D-354) | Overview may show the move as a card (rule 3). The page that owns the act says it as plain text. No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
 | Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", [GLOSSARY](../../GLOSSARY.md)). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
@@ -57,8 +60,8 @@ A notice arrives and someone decides whether it is an RFP.
 Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activity either side of the stages.
 
 1. **Header (every page)** shows name, tier, line of business, deadline, owner and decision word as values. No counts, no acts.
-2. **Stage bar (every page)** owns stage progress and the working line; the one Your move chip sits in the header's second row (D-289, D-354). The viewed stage and the current stage are shown differently.
-3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis ("gates decided · risk · Open Decision") with a link to Decision. It takes no act of its own: its Your move card renders the stage bar's move with the owning page's button, and that is the only act on the page. It does not hold the tier (the header's), the system's read (Decision's) or the person's queue (Today's; Overview links to it).
+2. **Stage bar (every page)** owns stage progress and the working line; the one Your next step chip sits in the header's second row (D-289, D-354). The viewed stage and the current stage are shown differently.
+3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis ("gates decided · risk · Open Decision") with a link to Decision. It takes no act of its own: its Your next step card renders the stage bar's move with the owning page's button, and that is the only act on the page. It does not hold the tier (the header's), the system's read (Decision's) or the person's queue (Today's; Overview links to it).
 4. **Triage › Files and checks** owns the buyer's files, "Read the RFP again" (only here) and the triage attestation.
 5. **Triage › Requirements** owns the requirements, their kind, the gates, gate dispositions and "Add question".
 6. **Triage › Fields** owns the extracted fields and their confirmation, including "fill the missing ones".

@@ -11,20 +11,15 @@ type Act = (key: string, formData: FormData) => Promise<ActResult>;
 
 const ROW = "flex min-h-(--row-h) flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border py-1.5 text-table";
 
-/** Why a note can't be sent yet, as the act would say it. */
 const missing = (text: string, max: number) => (!text.trim() ? "Write the note first." : text.trim().length > max ? `Keep the note to one line of ${max} characters.` : null);
 
-/**
- * D-215: one list of notes for Ask on Settings, a person's own or everyone's. Each note is one line,
- * changed or removed in place; "Add a note" opens one box. Without `canEdit` the list is read only.
- */
+/** D-215. Without `canEdit` the list is read only. */
 export function AskNotes({ scope, notes, canEdit, actorName, max, limit, add, edit, remove }: {
   scope: "mine" | "team";
   notes: readonly Note[];
   canEdit: boolean;
   actorName: string;
   max: number;
-  /** How many notes the list keeps. */
   limit: number;
   add: Act;
   edit: Act;
@@ -46,7 +41,7 @@ export function AskNotes({ scope, notes, canEdit, actorName, max, limit, add, ed
 
 function NoteRow({ note, canEdit, actorName, max, edit, remove }: { note: Note; canEdit: boolean; actorName: string; max: number; edit: Act; remove: (note_id: string) => Promise<ActResult> }) {
   const [editing, setEditing] = useState(false);
-  // Remove is held for Undo (D-100): the row goes at once, and nothing is written until the toast's six seconds pass.
+  // D-100: nothing is written until the toast's six seconds pass.
   const { hold } = useUndo();
   const key = `ask-note:${note.note_id}`;
   const held = useHeld(key);

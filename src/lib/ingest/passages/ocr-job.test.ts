@@ -14,6 +14,7 @@ import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { textOpenRows } from "@/lib/extract/text-check";
 import { OCR_KIND, scanReadWaiting } from "./ocr-job";
 import { idReaderOf, layoutReaderOf, passagesOf, readPassages } from "./store";
+import { DOCX_READER } from "./office";
 import { PDF_LAYOUT_READER } from "./pdf";
 import { buildPdf, renderPdfPage, SCAN_PROFILE } from "./scan-fixtures";
 
@@ -123,6 +124,7 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     // A later version of the PDF rules hashes ids under the first one's name (D-260).
     expect(idReaderOf("pdfjs-layout@2+tesseract-7.0.0-eng-best")).toBe("pdfjs-layout@1");
     expect(idReaderOf(PDF_LAYOUT_READER)).toBe("pdfjs-layout@1");
+    expect(idReaderOf(DOCX_READER)).toBe("docx-blocks@1");
     expect(idReaderOf("text-lines@1")).toBe("text-lines@1");
   });
 

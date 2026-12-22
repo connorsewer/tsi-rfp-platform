@@ -1,5 +1,9 @@
 import { bareMarker, leadingLabel } from "./labels";
-import { countChars, type Passage, type PassageShape, type PassageSpan } from "./types";
+import { attachMarkers, buildLines, CLOSED, joinRuns, lineText, right, segments, ws, type Block, type Line, type PdfPageRuns, type PdfRun, type Segment } from "./pdf-lines";
+import { linkTables, tablesOnPage } from "./pdf-table-rows";
+import { countChars, type Passage, type PassageSpan } from "./types";
+
+export type { PdfPageRuns, PdfRun } from "./pdf-lines";
 
 /**
  * Cuts a PDF's text into passages from where each piece sits on the page and what font it's in.
@@ -8,175 +12,11 @@ import { countChars, type Passage, type PassageShape, type PassageSpan } from ".
  *
  * What it keeps that page text loses: a list number drawn as its own object (Bonfire draws every
  * "1." after the page's prose, at the height of its item), bold run-in titles, headings, table
- * rows by aligned columns, a sentence carried over a page break, and page furniture (page numbers,
+ * rows by their drawn borders (D-651) or by aligned columns, a sentence carried over a page break, and page furniture (page numbers,
  * repeated headers), which is a passage of its own rather than something dropped.
  *
  * Every run with text lands in exactly one passage; `layoutCheck` in the tests holds it to that.
  */
-
-/** One text-content item from pdf.js, with the font resolved. */
-export interface PdfRun {
-  /** Index of the item in the page's `getTextContent().items`: the anchor a page's text layer can find again. */
-  i: number;
-  str: string;
-  /** Font name without its subset prefix ("Liberation-Sans-Bold"). */
-  font: string;
-  bold: boolean;
-  size: number;
-  /** Baseline origin in PDF user space (y up). */
-  x: number;
-  y: number;
-  w: number;
-  /** Not rotated or skewed: rotated text is kept, one run to a line. */
-  upright: boolean;
-  /** D-311: the key of each U+FFFD in `str`, in order ("Calibri#415"), when the page's glyphs could be matched. Gone once the letters are filled. */
-  glyphs?: string[];
-}
-
-export interface PdfPageRuns {
-  page: number;
-  width: number;
-  height: number;
-  /** The page box's lower edge in user space (usually 0). */
-  bottom?: number;
-  runs: PdfRun[];
-  /** What the page's operators say about scans; absent for pages built by hand (tests, scanned pages read from a picture). */
-  signals?: import("./scan-detect").PageSignals;
-}
-
-interface Segment {
-  x0: number;
-  x1: number;
-  runs: PdfRun[];
-}
-
-interface Line {
-  page: number;
-  /** Stream position of its first run: lines keep the order the file draws them in. */
-  order: number;
-  runs: PdfRun[];
-  y: number;
-  x0: number;
-  x1: number;
-  size: number;
-  marker?: Line;
-  furniture?: boolean;
-  table?: boolean;
-}
-
-interface Block {
-  page: number;
-  lines: Line[];
-  shape: PassageShape;
-  /** Left edge of the text after any marker: where a wrapped line goes back to. */
-  x0: number;
-  size: number;
-  /** A marker drawn as its own object, joined back by position. */
-  detached?: Line;
-  /** Started by a printed label or bullet at the start of its text. */
-  labelled: boolean;
-  /** Column starts, for a table row. */
-  columns?: number[];
-  /** A passage carried over from the previous page. */
-  carried?: Block;
-}
-
-const ws = (s: string) => s.trim() === "";
-const right = (r: PdfRun) => r.x + r.w;
-/** Ends a sentence, a clause or a list lead-in. */
-const CLOSED = /[.?!;:]["”’')\]]*$/;
-
-function lineFrom(page: number, runs: PdfRun[]): Line {
-  const body = runs.filter((r) => !ws(r.str));
-  const rs = body.length ? body : runs;
-  return {
-    page,
-    order: runs[0].i,
-    runs,
-    y: rs[0].y,
-    x0: Math.min(...rs.map((r) => r.x)),
-    x1: Math.max(...rs.map(right)),
-    size: Math.max(...rs.map((r) => r.size)),
-  };
-}
-
-/** Runs in stream order become lines: same baseline, moving right. A run that jumps back left or to another height starts a line. */
-function buildLines(page: PdfPageRuns): Line[] {
-  const lines: Line[] = [];
-  let cur: PdfRun[] = [];
-  let pending: PdfRun[] = [];
-  /** Where the line being built sits: its baseline, its tallest run, and where its last run ends. */
-  let at = null as { y: number; size: number; right: number } | null;
-  const onLine = (run: PdfRun, a: { y: number; size: number } | null) => !!a && Math.abs(run.y - a.y) <= 0.4 * Math.max(run.size, a.size);
-  for (const run of page.runs) {
-    if (ws(run.str)) {
-      // Spaces and empty runs belong to whatever line they sit on; one that sits on no line waits for the next.
-      if (onLine(run, at)) cur.push(run);
-      else pending.push(run);
-      continue;
-    }
-    const same: boolean = run.upright && onLine(run, at) && run.x >= (at?.right ?? 0) - 0.5 * run.size;
-    if (!same) {
-      if (cur.length) lines.push(lineFrom(page.page, cur));
-      cur = [];
-      at = null;
-    }
-    cur.push(...pending, run);
-    pending = [];
-    at = { y: at ? at.y : run.y, size: Math.max(run.size, at?.size ?? 0), right: right(run) };
-    if (!run.upright) {
-      // Rotated text is kept one run to a line.
-      lines.push(lineFrom(page.page, cur));
-      cur = [];
-      at = null;
-    }
-  }
-  if (pending.length) {
-    if (cur.length) cur.push(...pending);
-    else if (lines.length) lines[lines.length - 1].runs.push(...pending);
-  }
-  if (cur.length) lines.push(lineFrom(page.page, cur));
-  return lines;
-}
-
-/** Text of a set of runs on one line: a space where the file leaves a gap but draws no space. */
-function joinRuns(runs: PdfRun[]): string {
-  let out = "";
-  let prev: PdfRun | null = null;
-  for (const r of runs) {
-    const apart = prev && (Math.abs(r.y - prev.y) > 0.4 * r.size || r.x - right(prev) > 0.12 * r.size);
-    if (apart && out && !/\s$/.test(out) && !/^\s/.test(r.str)) out += " ";
-    out += r.str;
-    if (r.str.length) prev = r;
-  }
-  return out.replace(/\s+/g, " ").trim();
-}
-
-/**
- * A line split where it has a wide gap: the cells of a table row. A gap is empty space wider than
- * 1.25 em, or a space drawn wider than 1.2 em (portal exports fill cell gaps with one wide space;
- * a justified line's spaces stay near 1 em).
- */
-function segments(line: Line): Segment[] {
-  const runs = [...line.runs].sort((a, b) => a.x - b.x);
-  const out: Segment[] = [];
-  let gapRun = false;
-  for (const r of runs) {
-    if (ws(r.str)) {
-      if (r.w > 1.2 * r.size) gapRun = true;
-      continue;
-    }
-    const last = out[out.length - 1];
-    if (last && !gapRun && r.x - last.x1 <= 1.25 * r.size) {
-      last.runs.push(r);
-      last.x1 = Math.max(last.x1, right(r));
-    } else out.push({ x0: r.x, x1: right(r), runs: [r] });
-    gapRun = false;
-  }
-  return out;
-}
-
-const lineText = (line: Line) => joinRuns(line.runs);
 
 /** Two lines whose cells start at the same places, more than one column: rows of one table. */
 function aligned(a: Segment[], b: Segment[]): boolean {
@@ -189,31 +29,6 @@ function aligned(a: Segment[], b: Segment[]): boolean {
 function cells(s: Segment[]): boolean {
   if (s.length < 2) return false;
   return !(s.length === 2 && bareMarker(joinRuns(s[0].runs)));
-}
-
-/** Joins each marker drawn as its own object to the line at its height just right of it. */
-function attachMarkers(lines: Line[]): Line[] {
-  const markers = new Set<Line>();
-  for (const m of lines) {
-    if (!bareMarker(lineText(m))) continue;
-    let best: Line | null = null;
-    let bestGap = Infinity;
-    for (const t of lines) {
-      if (t === m || t.marker || markers.has(t) || bareMarker(lineText(t))) continue;
-      if (Math.abs(t.y - m.y) > 0.4 * Math.max(t.size, m.size)) continue;
-      const gap = t.x0 - m.x1;
-      if (gap < -1 || gap > 8 * m.size) continue;
-      if (gap < bestGap) {
-        best = t;
-        bestGap = gap;
-      }
-    }
-    if (best) {
-      best.marker = m;
-      markers.add(m);
-    }
-  }
-  return lines.filter((l) => !markers.has(l));
 }
 
 const PAGE_NUMBER = /^(page\s*)?#+(\s*(of|\/)\s*#+)?$/i;
@@ -269,7 +84,26 @@ const bodyRuns = (lines: Line[]) => lines.flatMap((l) => l.runs).filter((r) => !
 const allBold = (runs: PdfRun[]) => runs.length > 0 && runs.every((r) => r.bold);
 const firstBodyRun = (l: Line) => l.runs.find((r) => !ws(r.str));
 
+/** The words of lines that wrap: one space between lines. */
+function wrapped(lines: Line[]): string {
+  let out = "";
+  lines.forEach((l, k) => {
+    const t = (l.marker ? `${lineText(l.marker)} ` : "") + lineText(l);
+    out = k === 0 ? t : carriedOn(out, t);
+  });
+  return out;
+}
+
+/** A word broken at the line's end ("non-" / "responsive") joins without a space. */
+const carriedOn = (before: string, after: string) => (/[A-Za-z]-$/.test(before) && /^[a-z]/.test(after) ? before + after : `${before} ${after}`);
+
 function blockText(b: Block): string {
+  if (b.cells) {
+    // A row split by a page break goes on cell by cell.
+    const parts: Line[][][] = [];
+    for (let c: Block | undefined = b; c; c = c.carried) parts.push(c.cells ?? []);
+    return b.cells.map((_, k) => parts.map((p) => wrapped(p[k] ?? [])).reduce((a, t) => (a && t ? carriedOn(a, t) : a || t), "")).join("\t");
+  }
   if (b.shape === "table_row") {
     return b.lines
       .map((l, k) => {
@@ -280,18 +114,8 @@ function blockText(b: Block): string {
       .join("")
       .trim();
   }
-  let out = "";
-  b.lines.forEach((l, k) => {
-    const t = (l.marker ? `${lineText(l.marker)} ` : "") + lineText(l);
-    if (k === 0) out = t;
-    // A word broken at the line's end ("non-" / "responsive") joins without a space.
-    else if (/[A-Za-z]-$/.test(out) && /^[a-z]/.test(t)) out += t;
-    else out += ` ${t}`;
-  });
-  if (b.carried) {
-    const rest = blockText(b.carried);
-    out = /[A-Za-z]-$/.test(out) && /^[a-z]/.test(rest) ? out + rest : `${out} ${rest}`;
-  }
+  let out = wrapped(b.lines);
+  if (b.carried) out = carriedOn(out, blockText(b.carried));
   return out.replace(/[^\S\t]+/g, " ").trim();
 }
 
@@ -393,7 +217,7 @@ function toPassage(b: Block): Passage {
     page_end: pages.length > 1 ? pages[pages.length - 1] : null,
     locator: `page ${pages[0]}`,
     anchor,
-    style: { font, size, ...(bold ? { bold } : {}), ...(lead ? { lead } : {}), ...(title_line ? { title_line } : {}), ...(bullet ? { bullet } : {}) },
+    style: { font, size, ...(bold ? { bold } : {}), ...(lead ? { lead } : {}), ...(title_line ? { title_line } : {}), ...(bullet ? { bullet } : {}), ...(b.place ? { table: b.place } : {}) },
     chars: countChars(text),
   };
 }
@@ -425,9 +249,8 @@ function ownLineTitle(b: Block, marker: string): string | undefined {
   return first.x1 - first.x0 < 0.75 * widest ? title : undefined;
 }
 
-/** Cuts one page's lines into blocks. */
-function pageBlocks(lines: Line[]): Block[] {
-  const pitch = pitches(lines.filter((l) => !l.furniture));
+/** Cuts one page's lines into blocks. `pitch`: the page's usual line distance, when `lines` are only a part of it. */
+function pageBlocks(lines: Line[], pitch = pitches(lines.filter((l) => !l.furniture))): Block[] {
   const segs = new Map(lines.map((l) => [l, segments(l)]));
   // A table row is a line of several cells whose columns line up with a nearby row (a wrapped cell
   // can sit between two rows).
@@ -561,7 +384,21 @@ function carryOver(a: Block, b: Block): boolean {
 export function passagesFromPdfRuns(pages: PdfPageRuns[]): Passage[] {
   const withLines = pages.map((page) => ({ page, lines: attachMarkers(buildLines(page)) }));
   markFurniture(withLines);
-  const perPage = withLines.map(({ lines }) => pageBlocks(lines));
+  const onPages = withLines.map(({ page, lines }) => tablesOnPage(page, lines, pageBlocks));
+  linkTables(onPages, carryOver);
+  const perPage = onPages.map(({ lines, tables }) => {
+    // A table stands where its first words do in the file's own order.
+    const pitch = pitches(lines.filter((l) => !l.furniture));
+    const blocks: Block[] = [];
+    let from = 0;
+    for (const t of tables.filter((x) => x.order !== null).sort((a, b) => a.order! - b.order!)) {
+      const to = lines.findIndex((l, k) => k >= from && l.order > t.order!);
+      const upTo = to < 0 ? lines.length : to;
+      blocks.push(...pageBlocks(lines.slice(from, upTo), pitch), ...t.rows.flatMap((r) => r.blocks));
+      from = upTo;
+    }
+    return [...blocks, ...pageBlocks(lines.slice(from), pitch)];
+  });
 
   // Join a passage carried over a page break into the one it started in. A page with no text
   // (a scan, a blank) breaks the chain; one whose only passage carries on keeps it.
@@ -572,7 +409,8 @@ export function passagesFromPdfRuns(pages: PdfPageRuns[]): Passage[] {
     const b = firstBody(perPage[k]);
     let end = tail;
     while (end?.carried) end = end.carried;
-    if (end && b && end.page === pages[k].page - 1 && carryOver(end, b)) {
+    // `linkTables` has already joined what a page break splits inside a table.
+    if (end && b && !end.place && !b.place && end.page === pages[k].page - 1 && carryOver(end, b)) {
       end.carried = b;
       perPage[k] = perPage[k].filter((x) => x !== b);
       tail = lastBody(perPage[k]) ?? tail;
