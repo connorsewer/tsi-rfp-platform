@@ -47,7 +47,8 @@ export const FloorsSchema = z.strictObject({
       /** D-279: the client-references draft sets out at least this many references as tables, each citing in its first row. */
       min_reference_tables: z.number().int().min(0),
       max_stray_tables: z.number().int().min(0),
-      /** D-424: the many-part draft starts at least this many parts with a heading; no draft opens a paragraph with a bold title; no heading where none was asked for. */
+      /** D-424: the many-part draft starts at least this many parts with a heading; no draft opens a paragraph with a bold title; no heading where none was asked for. D-651: and its rates by year are one table. */
+      part_tables: z.number().int().min(0),
       min_part_headings: z.number().int().min(0),
       max_bold_lead_ins: z.number().int().min(0),
       max_stray_headings: z.number().int().min(0),
@@ -237,6 +238,7 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
     if (floors.min_part_headings !== undefined) report.failures.push(`Drafting the many-part question not drafted (at least ${floors.min_part_headings} headings)`);
   } else if (floors.min_part_headings === undefined) report.notes.push(`Drafting the many-part question with ${d.part_headings} headings (no floor yet)`);
   else (d.part_headings >= floors.min_part_headings ? report.passes : report.failures).push(`Drafting the many-part question with ${d.part_headings} headings (at least ${floors.min_part_headings})`);
+  if (floors.part_tables !== undefined) (d.part_tables === floors.part_tables ? report.passes : report.failures).push(`Drafting the many-part question with ${d.part_tables ?? 0} tables (exactly ${floors.part_tables})`);
   if (d.covered_addressed === null) {
     if (floors.min_covered_addressed !== undefined) report.failures.push(`Drafting the covering answer not drafted (at least ${floors.min_covered_addressed} covered rows addressed)`);
   } else {

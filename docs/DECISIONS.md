@@ -4453,3 +4453,10 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **When it does not apply.** One fact about each thing, a list, a description, a process, and client references, which keep their own form (D-279). The drafter gets the rule only for an answer that prints as a section of the proposal (`partHeadings`, D-424): a spreadsheet cell, a portal field and a character limit have no room for a table. A question that holds the buyer's own table follows part 3.
 - **Missing facts.** A cell with no source is a named blank, "[To confirm: ...]", as in a sentence (D-595), so the reviewer sees it in the list of blanks. This is not the empty cell of the buyer's table: there the buyer's column says what is missing. A price is always a blank (D-407).
 - **Why the prompt and not code.** Whether a question asks for the same facts about several things is a reading of its words, and code has no table of the buyer to compare with. So the drafting eval holds it: a question that never says "table" gets one, with its source's four figures in their own cells and no other figure, and ordinary questions get none.
+
+### D-651, part 5 · 2026-12-22 · A filled table prints once
+
+- **What.** The answer already prints its table with a header row that repeats on each page (D-278). But the question above it printed the buyer's column names a second time, as one line of loose words. Now, when the answer shows the buyer's table, the question prints only its title and its other words (`questionAbove`), in the proposal and in the plain Word response.
+- **Never less than before.** With no answer yet, with an answer that does not show the table, or when a person wrote the question's words, all the words print as they did. The working copy keeps them too: its return reads the app's own lines by those words.
+- Test: `proposal.test.ts` ("prints a table to fill in once"), also back from Word with no change.
+- **Also here, for part 4.** The drafting eval holds the many-part question to exactly one table, the one for its rates by year.

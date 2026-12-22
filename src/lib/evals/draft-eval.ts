@@ -327,6 +327,7 @@ export interface DraftScore {
   own_table_unsourced: number | null;
   /** D-424: headings in the many-part draft (null when the case has none or it wasn't drafted). */
   part_headings: number | null;
+  part_tables: number | null;
   /** Drafts with a paragraph that opens with a bold title, in the model's own words (before the net in draft.ts). */
   bold_lead_ins: number;
   /** Headings in drafts the drafter was not asked to give headings (a yes/no, a limit, a cell). */
@@ -391,6 +392,7 @@ export function scoreDraft(results: DraftCaseResult[], c: Scored = {}): DraftSco
     own_table_figures: own ? stated.filter((f) => cells.some((n) => n.length === 1 && n[0] === f)).length : null,
     own_table_unsourced: own ? cells.flat().filter((n) => !stated.includes(n)).length : null,
     part_headings: many ? many.headings : null,
+    part_tables: many ? many.tables : null,
     bold_lead_ins: drafted.filter((r) => r.bold_titles).length,
     stray_headings: drafted.filter((r) => !r.part_headings).reduce((n, r) => n + r.headings, 0),
     covered_sent: covering ? covering.covered_sent : null,

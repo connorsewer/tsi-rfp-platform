@@ -94,6 +94,9 @@ function findIn(lines: readonly string[], t: TableToFill): Found | null {
   return best;
 }
 
+/** Whether an answer shows the buyer's table, also where a person changed a cell or a row of it. */
+export const showsTable = (t: TableToFill, answer: string) => findIn(answer.split("\n"), t) !== null;
+
 /** Whether an answer still holds the buyer's table as the buyer set it out. */
 export const holdsTable = (t: TableToFill, answer: string) => findIn(answer.split("\n"), t) !== null && fitTable(t, answer).text === answer;
 
