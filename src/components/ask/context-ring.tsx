@@ -28,13 +28,12 @@ const VIEWBOX = 24;
 const CENTER = 12;
 const STROKE = 2.5;
 
-/** How much of the ring is filled, 0 to 1: the share of the allowance spent, stopping at full. */
 export function ringFill(used: number, allowance: number): number {
   if (!(allowance > 0) || !(used > 0)) return 0;
   return Math.min(1, used / allowance);
 }
 
-/** DESIGN.md Ask "Spend ring": beside the spend line only, filling toward the person's allowance. */
+/** DESIGN.md Ask "Spend ring". */
 export function SpendRing({ used, allowance }: { used: number; allowance: number }) {
   const circumference = 2 * Math.PI * RADIUS;
   const fill = ringFill(used, allowance);

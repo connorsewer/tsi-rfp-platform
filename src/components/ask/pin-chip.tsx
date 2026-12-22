@@ -16,13 +16,8 @@ import { landAfter } from "./land";
 import type { Pin } from "./open-ask";
 import { KIND_WORD } from "./tray";
 
-/**
- * A tray chip's name is a link to its record, and pointing at it or focusing
- * it previews the record, read on the server as the person through the record's own view
- * (`GET /api/ask/item`). The link keeps the chip's ink and underlines on hover and focus; Ask
- * stays open across the move and the record's row lands when its page has one. The card has no
- * controls and no motion but its entrance; while it reads it says so in one still line.
- */
+/** The chip's name links to its record and previews it through the record's own view (`GET /api/ask/item`), read as
+ * the person. */
 export function PinLink({ pin }: { pin: Pin }) {
   const [ask] = useQueryState("ask");
   const path = itemPath(pin);
@@ -49,7 +44,6 @@ export function PinLink({ pin }: { pin: Pin }) {
   );
 }
 
-/** A preview is read again after a minute; until then each chip's card opens at once on its first read. */
 const KEEP_MS = 60_000;
 const read = new Map<string, { at: number; got: Promise<ItemPreview | null> }>();
 
@@ -62,12 +56,10 @@ function previewOf(pin: Pick<Pin, "kind" | "id" | "rfp_id">): Promise<ItemPrevie
     .then(async (res) => (res.ok ? ((await res.json()) as { preview: ItemPreview }).preview : null))
     .catch(() => null);
   read.set(key, { at: Date.now(), got });
-  // A failed read is tried again next time.
   void got.then((p) => p === null && read.delete(key));
   return got;
 }
 
-/** What a pinned record's card says: drawn only while the card is open. */
 function PinPreview({ pin }: { pin: Pin }) {
   const zone = useZone();
   const [preview, setPreview] = useState<ItemPreview | null | undefined>(undefined);
@@ -91,7 +83,7 @@ function PinPreview({ pin }: { pin: Pin }) {
       </div>
       {preview.words &&
         (preview.words.outside ? (
-          // buyer's words carry the outside mark, set in the reading face inside it.
+          // The buyer's words carry the outside mark, set in the reading face inside it.
           <OutsideWords from={WHOSE[preview.words.outside] ?? "outside TSI's"}>
             <span className="font-reading break-words">{preview.words.text}</span>
           </OutsideWords>

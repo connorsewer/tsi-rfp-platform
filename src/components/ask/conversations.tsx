@@ -16,31 +16,18 @@ import { KEEP_DAYS } from "@/lib/ask/keep";
 
 export const PINNED_EMPTY = `None pinned. Pin one from its menu to keep it past ${KEEP_DAYS} days.`;
 
-/**
- * D-188: Conversations, where the History button opens. A search over the person's own
- * conversations (titles and the questions in them), three views (This RFP on an RFP's pages,
- * Pinned, Recent) and, on each row, Rename, Pin, Share (D-190) and Delete. It adds no live region (the panel keeps
- * its one), no tablist (the views are a Segmented control) and no disabled control: a delete that
- * must wait says why in the menu instead. At full size with room the same list stands as the
- * workspace's left column, `ConversationsColumn`, and the History button isn't drawn.
- */
+/** D-188. No live region (the panel keeps its one) and no disabled control: a held delete says why in the menu. */
 
 type Item = ConversationItem;
 
-/** The sentence a held delete shows in the row's menu, in place of Delete. */
 export const HELD_LINE: Record<NonNullable<Item["held"]>, string> = {
   running: "Signet is still working in it: delete it once that finishes.",
   card: "Its card on Needs you is still waiting: decide it first.",
 };
-/** What Share says once the link is on the clipboard. */
 export const SHARED_LINE = "Link copied. Teammates who open it see this conversation as you saw it, read only.";
 
-/**
- * The link Share copies: Ask open on the conversation over Today, the page everyone signed in
- * has, and one that never moves on arrival (an RFP's own address lands on its stage and keeps only
- * its act's query). Never the page the sharer happened to be on, which could be one only their role
- * sees. The link is no key: every read is checked as its reader.
- */
+/** Over Today, the page everyone has, never the sharer's page, which could be one only their role sees. The link is no
+ * key: every read is checked as its reader. */
 export function shareLink(conversation_id: string, origin: string): string {
   return `${origin}/today?ask=${encodeURIComponent(conversation_id)}`;
 }
@@ -56,8 +43,7 @@ async function call(method: "PATCH" | "DELETE", body: Record<string, unknown>): 
   return { ok: false, message: json?.message ?? "That did not go through. Try again." };
 }
 
-/** The meta line under a title: its day, then the RFPs it touched, two by name. */
-/** Where "Show older" picks up: the last row's time and id, as the list reads it (conversations.ts `olderThan`). */
+/** conversations.ts `olderThan`. */
 const placeOf = (last: Pick<Item, "updated_at" | "conversation_id"> | undefined) => (last ? `${last.updated_at}|${last.conversation_id}` : null);
 
 export function metaLine(c: Pick<Item, "updated_at" | "rfps">, zone: string): string {
@@ -67,7 +53,6 @@ export function metaLine(c: Pick<Item, "updated_at" | "rfps">, zone: string): st
 
 export function Conversations(props: ListProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { open, onOpenChange, ...list } = props;
-  // The list mounts with each opening (the popup unmounts when closed), so it starts on This RFP, with no search.
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger aria-label="Your conversations" className={ICON_BUTTON}>
@@ -80,7 +65,6 @@ export function Conversations(props: ListProps & { open: boolean; onOpenChange: 
   );
 }
 
-/** The list as full size's left column, always there; "g c" puts focus in its search. */
 export function ConversationsColumn({ version, ...list }: ListProps & { version: string }) {
   return (
     <nav aria-label="Your conversations" className="flex w-[264px] shrink-0 flex-col border-r border-border">
@@ -96,7 +80,6 @@ export function ConversationsColumn({ version, ...list }: ListProps & { version:
 
 interface ListProps {
   current: string | null;
-  /** The RFP whose page this is, for This RFP; null elsewhere. */
   rfpId: string | null;
   zone: string;
   onPick: (conversation_id: string) => void;
@@ -106,7 +89,6 @@ interface ListProps {
 
 function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, column = false, version }: ListProps & { onClose: () => void; column?: boolean; version?: string }) {
   const [chosen, setView] = useState<ConversationView>(rfpId ? "rfp" : "recent");
-  // The column stays as the person moves: off an RFP's pages, This RFP has nothing to show and Recent stands in.
   const view: ConversationView = chosen === "rfp" && !rfpId ? "recent" : chosen;
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<Item[] | null>(null);
@@ -129,7 +111,6 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, col
   );
 
   useEffect(() => {
-    // A search waits for a pause in the typing; a view loads at once.
     const t = setTimeout(() => void fetchRows(null), q.trim() ? 200 : 0);
     return () => clearTimeout(t);
     // `version` moves when the open conversation is named or answered, so the column reads its rows again.
@@ -140,7 +121,6 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, col
     onChanged(c);
   };
 
-  // Down from the field reaches the first row; Up and Down step through the rows' open buttons.
   const step = (e: KeyboardEvent, from: HTMLElement | null) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>("[data-open-row]") ?? [])];
@@ -193,7 +173,6 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
     await done(r);
   };
   const leave = () => (setMode("idle"), setName(c.title ?? ""), setError(null));
-  // Share shares it and copies the link; once shared, the same item is Copy link; the toast says so, or gives the link when the clipboard refuses.
   const share = () =>
     void act("PATCH", { shared: true }, async (r) => {
       if (r.conversation) onReplace(r.conversation);
@@ -219,7 +198,6 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
               e.preventDefault();
               void act("PATCH", { title: name }, (r) => (r.conversation && onReplace(r.conversation), setMode("idle")));
             } else if (e.key === "Escape") {
-              // Esc keeps the old name and leaves the list open.
               e.preventDefault();
               e.stopPropagation();
               leave();

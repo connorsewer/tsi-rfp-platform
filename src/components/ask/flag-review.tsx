@@ -9,11 +9,7 @@ import { Button } from "@/components/ui/button";
 type Result = { ok: boolean; message: string };
 type Label = "miss" | "fine" | null;
 
-/**
- * What a super admin does with one flagged answer: call it a real miss or fine (or put it back),
- * and for a real miss copy the command that turns the turn into an eval case. The command carries
- * the turn's id so the id never has to be shown.
- */
+/** A super admin's review of one flagged answer. The eval command carries the turn's id so it never has to be shown. */
 export function FlagReview({ turn_id, label, decide }: { turn_id: string; label: Label; decide: (fd: FormData) => Promise<Result> }) {
   const router = useRouter();
   const [pending, start] = useTransition();

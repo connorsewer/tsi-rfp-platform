@@ -6,15 +6,8 @@ import { Button } from "@/components/ui/button";
 import type { TurnUndo } from "@/lib/ask/undo";
 import type { Undid } from "./use-ask";
 
-/**
- * Undo this turn, under a turn that changed something Undo can take back. One
- * quiet button. Once it has run, what came back and what stays, newest first, with focus moved
- * there so it is read out. Undo stops at a change someone has changed since and says to look at it
- * on the page, so the button goes rather than invite a press that changes nothing. A turn whose
- * changes are all back says so. The button waits while a turn runs. It reads as a checkpoint,
- * a thin rule across the conversation with the words at its centre (the look of AI Elements'
- * Checkpoint, none of its code: Undo stays ours).
- */
+/** Undo this turn. It stops at a change someone has changed since, so the button goes rather than invite a press that
+ * changes nothing. Looks like AI Elements' Checkpoint; none of its code. */
 export function UndoTurn({ state, idle, undo }: { state: TurnUndo | undefined; idle: boolean; undo: () => Promise<Undid> }) {
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Undid | null>(null);
@@ -72,7 +65,6 @@ export function UndoTurn({ state, idle, undo }: { state: TurnUndo | undefined; i
   );
 }
 
-/** A rule across the conversation with its words in the middle. */
 function Checkpoint({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 text-meta text-tertiary">
