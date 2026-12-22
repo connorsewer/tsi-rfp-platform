@@ -75,7 +75,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
-  "lib/design": 184,
+  "lib/design": 190, // D-653: where the token doc reads the colours and the sizes
   "lib/domain": 1180, // D-652: removed files and the onPackage rule
   "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
