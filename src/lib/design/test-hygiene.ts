@@ -2,7 +2,7 @@ import { posix } from "node:path";
 import ts from "typescript";
 
 /**
- * AGENTS.md "Tests guard behavior": a test checks what a person or a caller sees, not the text of the code.
+ * CONVENTIONS.testsGuardBehavior: a test checks what a person or a caller sees, not the text of the code.
  * These two checks find the kinds the rule names that a machine can see. A test that reads a named source
  * file and matches its words breaks on a rename and passes a regression written another way. A fixed wait
  * in a browser test is a guess about timing: slow when long, a flake when short.

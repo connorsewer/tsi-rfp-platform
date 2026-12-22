@@ -58,7 +58,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
-  "lib": 20, // D-635: shared lanes for model calls
+  "lib": 30, // D-635: shared lanes for model calls; rules.ts: the rules every change follows
   "lib/actions": 886,
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 550, // D-652: Undo of adding files

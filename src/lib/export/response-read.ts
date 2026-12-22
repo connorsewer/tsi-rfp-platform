@@ -154,7 +154,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
   const answers = draftedAnswers(db, rfp_id);
   const hash = answersHash(answers);
   let findings: ReadFinding[] = [];
-  // D-615 (AGENTS.md rule 4): the findings name the run that made them.
+  // D-615 (rules.ts rule 4): the findings name the run that made them.
   let ai_run_id: string | null = null;
   if (answers.length > 1) {
     const run = await gateway.generate(

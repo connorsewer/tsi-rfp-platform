@@ -25,7 +25,7 @@ import { carriedFields, sameFields } from "@/lib/write/field-values";
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
  * Every one of them records a person, appends to `change_history`, and writes an
- * append-only workflow event (AGENTS.md rule 7). Nothing here sends anything.
+ * append-only workflow event (rules.ts rule 7). Nothing here sends anything.
  */
 
 export type ResponseItemRow = typeof response_items.$inferSelect;

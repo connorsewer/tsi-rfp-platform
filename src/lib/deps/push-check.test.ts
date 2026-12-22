@@ -67,7 +67,7 @@ describe("the pre-push decision", () => {
     ).toBe(true);
     expect(decidePush([push({ files: [] })], null).ok).toBe(true);
     expect(
-      decidePush([push({ files: ["docs/WORKFLOW.md", "AGENTS.md"] })], null).ok,
+      decidePush([push({ files: ["docs/WORKFLOW.md", "CLAUDE.md"] })], null).ok,
     ).toBe(true);
   });
 });

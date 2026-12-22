@@ -21,7 +21,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { signInOn } from "@/lib/shell/actor";
 import { checkAsksAction, confirmLetterWordsAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftLetterAct, redraftSummaryAct, saveProposalAct, setFormatAct, setRfxTypeAct, undoAsksEditAction, undoFormatAct, undoRfxTypeAct } from "./actions";
 import { asksView } from "@/lib/export/proposal/asks";
-import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
+import { matrixPrintsAny, matrixSettings } from "@/lib/export/matrix";
 import { TextLink } from "@/components/tsi/text-link";
 import { pendingFor } from "@/lib/changes/proposed";
 import { fieldOfTarget, WORD_FIELD_LABEL } from "@/lib/export/proposal/word-fields";
@@ -82,7 +82,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         counts={{ questions: built.questions, answered: built.answered, appendices: built.appendices }}
         matrix={(() => {
           const m = matrixSettings(db, rfp_id);
-          return { on: m.on, after: m.after?.label ?? null, empty: printedMatrix(db, rfp_id)?.rows.length === 0 };
+          return { on: m.on, after: m.after?.label ?? null, empty: m.on && !matrixPrintsAny(db, rfp_id) };
         })()}
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}

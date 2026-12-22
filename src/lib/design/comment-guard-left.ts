@@ -1,5 +1,5 @@
 /**
- * AGENTS.md "Conventions": the dates and PR numbers in comments, and the team, client and buyer names, already in
+ * CONVENTIONS.comments and CONVENTIONS.names: the dates and PR numbers in comments, and the team, client and buyer names, already in
  * the tree when the comment guard (comment-guard.ts) learned to see them, by `path:rule`, and how many times. The test
  * fails when a count goes up, and when one goes down, so a fix also lowers or removes its line here. Never add a line:
  * move where a change came from to the commit, and use an invented name.

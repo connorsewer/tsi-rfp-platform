@@ -25,7 +25,7 @@ export interface TrustChoiceSpec {
 }
 
 export const TRUST_CHOICE_SPEC: Record<TrustChoice, TrustChoiceSpec> = {
-  // AGENTS.md rule 12: promoting an entry to trusted asks for a reason; a blank one records "No reason given."
+  // rules.ts rule 12: promoting an entry to trusted asks for a reason; a blank one records "No reason given."
   approve_trusted: { to: "approved_trusted", label: "Approve as trusted", act: "Approve as trusted", past: "Approved as trusted", needs: "note", hint: "Writers can use it as is. Say why it can be trusted." },
   approve_conditions: { to: "approved_with_conditions", label: "Approve with conditions", act: "Approve with conditions", past: "Approved with conditions", needs: "conditions", hint: "Say when it can be used, and when it cannot." },
   return_review: { to: "review_needed", label: "Return to review", act: "Return to review", past: "Returned to review", needs: "note", hint: "Say what needs checking." },

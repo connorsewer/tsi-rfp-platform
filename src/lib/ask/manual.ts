@@ -76,8 +76,8 @@ ${tableList(views)}`;
 export { ACT_PAGE } from "@/lib/actions/act-page";
 
 /**
- * The always-human acts no definition carries (D-181's line, GLOSSARY's "The line" and "Always-human
- * act"), named as the app names them, with the page they're taken on and who may, as the page's gate
+ * The always-human acts no definition carries (D-181's line; RULE_12 and HUMAN_LINE in
+ * actions/human-word.ts), named as the app names them, with the page they're taken on and who may, as the page's gate
  * has it (`shell/action-gates.ts`).
  */
 export const ALWAYS_HUMAN: readonly { act: string; route: string; who: Who }[] = [

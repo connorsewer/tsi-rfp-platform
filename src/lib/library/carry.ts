@@ -33,7 +33,7 @@ import { entryBody, entryTitle } from "./new-entry";
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
  * library when that person is someone the library trusts for the entry: its owner, an owner of
- * one of its subject areas, or a super admin. The approval stays theirs (AGENTS.md rule 12): the
+ * one of its subject areas, or a super admin. The approval stays theirs (rules.ts rule 12): the
  * ledger row names them and the RFP answer they approved.
  *
  * This step: an answer sent with an approved entry's words unchanged counts as that entry's

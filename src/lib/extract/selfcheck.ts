@@ -3,13 +3,13 @@
  *
  * Runs extraction on the Saskatchewan RFP in `data/rfp.sqlite`.
  *
- * Providers (WO-extract item 8, AGENTS.md §"Provider usage"):
+ * Providers (WO-extract item 8, rules.ts rule 1):
  *   - `EXTRACT_SELFCHECK_PROVIDER=openai` — one real pass on OpenAI, context capped at 60k chars.
  *   - `EXTRACT_SELFCHECK_PROVIDER=anthropic` — real pass on Anthropic (fails today: no credit).
  *   - unset — nothing external is called. Prints the built context sizes, then
  *     runs the deterministic stub so the tables and counts still print.
  */
-// AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
+// CONVENTIONS.keys: keys live only in .env; standalone tsx scripts load it themselves.
 try {
   process.loadEnvFile(".env");
 } catch {

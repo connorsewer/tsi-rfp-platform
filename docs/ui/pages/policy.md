@@ -6,7 +6,7 @@
 List every policy value the app runs on, each marked pending approval with the person who must approve it, so nobody mistakes a working default for an approved rule.
 
 ## Users and the act it leads to
-Nikki, Connor and leadership, occasionally; anyone who clicks a `PendingApproval` marker elsewhere lands on its row here (`/policy#<path>`). The act it leads to is outside the app: an approver signs off and the value changes in `src/config/policy.ts` (AGENTS.md rule 9).
+Nikki, Connor and leadership, occasionally; anyone who clicks a `PendingApproval` marker elsewhere lands on its row here (`/policy#<path>`). The act it leads to is outside the app: an approver signs off and the value changes in `src/config/policy.ts` (`rules.ts` rule 9).
 
 ## Layout
 ```

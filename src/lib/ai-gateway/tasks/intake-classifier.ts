@@ -16,7 +16,7 @@ export interface IntakeClassifierInput {
 }
 
 /**
- * D-615 (AGENTS.md rule 6). Everything that came from outside is fenced: the message, its file
+ * D-615 (rules.ts rule 6). Everything that came from outside is fenced: the message, its file
  * names, and the subjects and senders of earlier notices. Only lists Signet owns stay in the JSON.
  */
 export function outsideText(input: IntakeClassifierInput): UntrustedText[] {

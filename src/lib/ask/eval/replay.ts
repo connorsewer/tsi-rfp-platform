@@ -96,7 +96,7 @@ export const WHAT_IS_NEW_PLACEHOLDER = "⟨what_is_new⟩";
 /**
  * D-369. The prompt with every `what_is_new` list in a tool's result (app_help, and the Help page's
  * view) read as one placeholder. Every PR that changes what a person sees adds a line to that list
- * (AGENTS.md), and the line is data the model reads, not how Ask works: in the key, it moved the
+ * (CONVENTIONS.whatIsNew), and the line is data the model reads, not how Ask works: in the key, it moved the
  * stored steps of every scenario that asked what is new on every such PR. The placeholder keeps
  * whether a result had the list, so a tool that starts or stops returning it still moves the key.
  * The model still reads the whole list, live or replayed.
