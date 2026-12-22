@@ -14,12 +14,9 @@ import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
- * D-176. Routing an intake item reaches the person it goes to, whoever they are. The router gets
- * a link and a full note to paste into an email or Teams; with app email on (D-142) the same note
- * goes by email. The link opens the item for that person alone, with no account, and asks one
- * thing: pursue, pass, or someone else should look. The answer comes back to the router's Today.
- * The link is a D-018 review link (target `intake_event`), so expiry, withdrawal and the
- * reminder email all work as they do for expert questions.
+ * D-176. The person an item is routed to gets a link that opens it with no account and asks one
+ * thing: pursue, pass, or someone else should look. It is a D-018 review link, so expiry, withdrawal
+ * and the reminder email work as for expert questions. With app email on (D-142) the note is emailed.
  */
 
 export type RouteAnswer = (typeof ROUTE_ANSWER)[number];
@@ -30,14 +27,12 @@ export const ROUTE_ANSWER_LABEL: Record<RouteAnswer, string> = {
   not_mine: "Someone else should look",
 };
 
-/** What the router reads back: "Lucien says pursue". */
 export const ROUTE_ANSWER_SAYS: Record<RouteAnswer, string> = {
   pursue: "says pursue",
   pass: "says pass",
   not_mine: "says it is not theirs",
 };
 
-/** The decision each answer points the router to. */
 export const ROUTE_ANSWER_OUTCOME: Record<RouteAnswer, string> = {
   pursue: "converted_to_rfp_opportunity",
   pass: "passed_before_zoho",
@@ -47,7 +42,6 @@ export const ROUTE_ANSWER_OUTCOME: Record<RouteAnswer, string> = {
 /** How long the person has to answer before the router's Today asks again. */
 const ANSWER_DAYS = 2;
 
-/** Everything about the item a person needs to decide, in words. */
 export interface RouteBrief {
   intake_event_id: string;
   subject: string;
@@ -91,7 +85,7 @@ export function routeBrief(db: Db, intake_event_id: string): RouteBrief | null {
   };
 }
 
-/** The note's body: what it is and why it came to them. The link and sign-off are added by whoever sends it. */
+/** The link and sign-off are added by whoever sends it. */
 function routeNoteBody(brief: RouteBrief, input: { to_name: string; from_name: string; reason?: string | null }): string {
   const lines = [
     `Hi ${firstName(input.to_name)},`,
@@ -112,14 +106,12 @@ function routeNoteBody(brief: RouteBrief, input: { to_name: string; from_name: s
   return lines.filter((l): l is string => typeof l === "string").join("\n");
 }
 
-/** The note to paste into an email or Teams: the body, the link, and how long it works. */
 export function routeNote(body: string, input: { url: string; expires_at: string; from_name: string }): string {
   return `${body}\n\nSay pursue, pass, or that someone else should look, on any device: ${input.url}\nThe link is for you alone and works until ${monthDay(input.expires_at)}.\n\nThanks,\n${firstName(input.from_name)}`;
 }
 
 const routeSubject = (brief: RouteBrief) => `For your review: ${brief.subject}${brief.buyer && !brief.subject.includes(brief.buyer) ? ` (${brief.buyer})` : ""}`;
 
-/** The person a routed item went to, from its latest review. */
 function routedTo(db: Db, intake_event_id: string): { person_id: string; reviewed_at: string | null; reviewed_by: string | null; reason: string | null } | null {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
   if (row?.review_outcome !== "routed") return null;
@@ -135,10 +127,7 @@ function routedTo(db: Db, intake_event_id: string): { person_id: string; reviewe
 
 export type MadeRouteLink = { ok: true; request: ReviewRequestRow; path: string; note_body: string; subject: string; to_name: string; to_email: string | null; from_name: string; expires_at: string } | { ok: false; message: string };
 
-/**
- * A link and note for the person a routed item went to. An earlier open link for the item is
- * withdrawn first, so only the newest one works. The token is in the result and nowhere else.
- */
+/** An earlier open link for the item is withdrawn first. The token is in the result and nowhere else. */
 export function createRouteLink(db: Db, input: { intake_event_id: string; requested_by: string; now?: Date }): MadeRouteLink {
   const now = input.now ?? new Date();
   const routed = routedTo(db, input.intake_event_id);
@@ -177,7 +166,6 @@ export function createRouteLink(db: Db, input: { intake_event_id: string; reques
   };
 }
 
-/** Where a routed item stands with the person it went to. */
 export interface RouteStatus {
   intake_event_id: string;
   person_id: string;
@@ -223,10 +211,7 @@ export function routeStatus(db: Db, intake_event_id: string, now = new Date()): 
 
 export type RouteAnswerResult = { ok: true; message: string; request: ReviewRequestRow } | { ok: false; message: string };
 
-/**
- * The person's answer through the link, recorded under their name. A pass or "not mine" needs a
- * sentence on why, so the router can act on it. The item's outcome is still the router's to record.
- */
+/** A pass or "not mine" needs a sentence on why. The item's outcome is still the router's to record. */
 export function recordRouteAnswer(db: Db, input: { token: string; answer: string; note?: string; now?: Date }): RouteAnswerResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
