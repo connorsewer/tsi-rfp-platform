@@ -437,7 +437,7 @@ export function copySameAnswer(
         unsupported_inferences: from.unsupported_inferences,
         required_domain_reviews: from.required_domain_reviews,
         retrieval_snapshot_id: from.retrieval_snapshot_id,
-        // D-615 (AGENTS.md rule 4): the copied words, claims and open questions came from this run.
+        // D-615 (rules.ts rule 4): the copied words, claims and open questions came from this run.
         ai_run_id: from.ai_run_id,
         edited_by: input.actor_type === "system" ? null : input.actor_id,
         edited_at: at,

@@ -46,7 +46,7 @@ export const sameRfp = (db: Db, r: Pick<NewRfp, "rfp_name" | "issuer_name">) =>
     .get() ?? null;
 
 
-/** Minimal RFP row plus its append-only rfp.created event (AGENTS.md rule 7). */
+/** Minimal RFP row plus its append-only rfp.created event (rules.ts rule 7). */
 export function createRfpRow(db: Db, r: NewRfp & { actor_id: string }): CreateRfpResult {
   const problem = newRfpProblem(r);
   if (problem) return { ok: false, message: problem };

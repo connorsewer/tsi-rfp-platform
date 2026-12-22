@@ -6,7 +6,7 @@ import { atLeast } from "./how";
  * when the team began using Signet (Connor, 30 Oct). The Help page shows it, and Ask reads it through
  * `app_help`, so both say the same thing.
  *
- * Every PR that changes what a person sees adds one line at the top of `LINES` (AGENTS.md): one change a person
+ * Every PR that changes what a person sees adds one line at the top of `LINES` (CONVENTIONS.whatIsNew): one change a person
  * can see, not a PR title. `WHATS_NEW` sorts by date, and `.gitattributes` merges this file as a union, so two PRs
  * that each add a line never conflict; a PR rewords only its own line, since a union keeps both rewordings of one.
  */

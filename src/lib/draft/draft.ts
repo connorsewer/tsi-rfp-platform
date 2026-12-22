@@ -601,7 +601,7 @@ export function draftedCheck(db: Db, requirement_id: string, text: string): { te
 
 /**
  * The drafter's open questions, read back out of the `ai_runs` row the gateway
- * already wrote. No column and no second table for them (AGENTS.md rule 4);
+ * already wrote. No column and no second table for them (rules.ts rule 4);
  * the review module turns them into AI-TASK-011 expert questions.
  */
 export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {

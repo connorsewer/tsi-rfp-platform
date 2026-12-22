@@ -98,7 +98,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | 1 / 2 / 3 | Needs me / Waiting / Done today |
 
 ## Always-human rule
-Today is the front door for every item on AGENTS.md rule 12 that's pending. It never records an act without the form: no one-click approve from the list, no bulk approve across RFPs. The system's recommendation, when an act has one (pursue, tier, gate), shows as a dashed "suggested" chip and is never preselected. The actor line sits above the primary button on every form.
+Today is the front door for every item on `rules.ts` rule 12 that's pending. It never records an act without the form: no one-click approve from the list, no bulk approve across RFPs. The system's recommendation, when an act has one (pursue, tier, gate), shows as a dashed "suggested" chip and is never preselected. The actor line sits above the primary button on every form.
 
 ## Copy
 Title "Today". Empty: "Nothing needs you right now." Group labels: "Due today", "This week", "Anytime", "Waiting on others". Waiting item suffix: "you approved dispatch, nothing was sent". Toast: "<Act past tense> as <Name>".

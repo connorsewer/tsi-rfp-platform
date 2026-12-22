@@ -1,5 +1,5 @@
 /** `npx tsx src/lib/intake/selfcheck.ts`: seed, classify through the real gateway, find the duplicate, convert. */
-process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; a standalone tsx script must load it itself.
+process.loadEnvFile?.(".env"); // CONVENTIONS.keys: keys live only in .env; a standalone tsx script must load it itself.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
