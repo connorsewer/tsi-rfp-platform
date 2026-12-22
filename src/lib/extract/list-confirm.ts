@@ -68,14 +68,13 @@ export function listStates(db: Db, rfp_id: string, read?: RowsRead): FileListSta
   for (const r of db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at), sql`rowid desc`).all())
     if (!latest.has(r.package_item_id)) latest.set(r.package_item_id, r);
   if (!latest.size) return [];
-  const names = new Map(
-    db
-      .select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name })
-      .from(package_items)
-      .where(inArray(package_items.package_item_id, [...latest.keys()]))
-      .all()
-      .map((f) => [f.id, f.name ?? f.display] as const),
-  );
+  const files = db
+    .select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name, removed: package_items.removed_at })
+    .from(package_items)
+    .where(inArray(package_items.package_item_id, [...latest.keys()]))
+    .all();
+  const names = new Map(files.map((f) => [f.id, f.name ?? f.display] as const));
+  const removed = new Set(files.filter((f) => f.removed).map((f) => f.id));
   const confirms = new Map<string, typeof requirement_confirmations.$inferSelect>();
   // The latest first; rowid breaks a tie within the same instant.
   for (const c of db.select().from(requirement_confirmations).where(eq(requirement_confirmations.rfp_id, rfp_id)).orderBy(desc(requirement_confirmations.confirmed_at), sql`rowid desc`).all())
@@ -96,7 +95,8 @@ export function listStates(db: Db, rfp_id: string, read?: RowsRead): FileListSta
   }
 
   return [...latest.values()]
-    .filter((r) => names.has(r.package_item_id))
+    // D-652: a file taken off the RFP stays in the list only while a question that stayed still comes from it.
+    .filter((r) => names.has(r.package_item_id) && (!removed.has(r.package_item_id) || (counts.get(r.package_item_id)?.rows ?? 0) > 0))
     .map((r) => {
       const c = confirms.get(r.package_item_id);
       const said = c ? { by: c.confirmed_by, at: c.confirmed_at } : null;

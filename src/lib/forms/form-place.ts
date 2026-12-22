@@ -1,4 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, expert_documents, package_items, people, required_artifacts, sme_questions, source_references } from "@/lib/domain/schema";
@@ -72,7 +73,7 @@ function pdfFiles(db: Db, rfp_id: string) {
     db
       .select()
       .from(package_items)
-      .where(eq(package_items.rfp_id, rfp_id))
+      .where(onPackage(rfp_id))
       .all()
       .filter((f) => isPdf(f.mime_type, f.original_filename) && f.version_status !== "superseded")
       .map((f) => [f.package_item_id, { name: (f.normalized_display_name || f.original_filename || "the file").replace(/\.pdf$/i, ""), page_count: f.page_count ?? null }] as const),

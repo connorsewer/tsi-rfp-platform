@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-21", place: "RFPs", text: "After Add files, Undo beside Done takes the new files off the RFP, with the questions that came only from them. To put them back, press Undo in the message that follows.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Start now lights the Overview tab, and the top bar reads Overview › Start. The button for your next step has the same name on Start and on the Overview, such as Open Checklist.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "Draft › Answers", text: "In Edit answer, drag across table cells and press Merge cells in the table bar, or Split cell to split one. Merged cells stay merged when you paste a table, in the Word copy, and in the branded proposal.", topic: "revise", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Plan, Answers and Help no longer ask you to name a deal owner, a lead or an expert. Writers stay: Assign questions gives questions to a writer, and each answer still has its Writer line.", topic: "question-owners", ...writers },

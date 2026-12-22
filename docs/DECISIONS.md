@@ -495,6 +495,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-650 | 2026-12-21 | With the team features off, nothing asks for a deal owner, lead or expert; each view has one place and one name | here | Design check-in picks 1-4 (12-21); finishes D-636 |
 | D-646 | 2026-12-21 | check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union | here | Retro 12-21 picks 1-3 (Connor) |
 | D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
+| D-652 | 2026-12-21 | Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave | here | Lite gap plan (Connor, 11-18): Undo for the add stays on the page |
 | D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -4398,6 +4399,12 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Not the cause.** `useKeys` registering in an effect was suspected; a key sent in the same frame reaches the editor once the leaving menu is not counted, so the registration is in time.
 - Test: `tests/e2e/expert-questions.spec.ts` ("while the More menu is still closing"): it sends Esc inside that frame and fails every time without the rule.
 
+## D-652 · 2026-12-21 · Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave
+
+- **What.** The Add files result has Undo (`package_files_remove`). It takes every file that one press added off the RFP, all of them or none. A file is never deleted: it gets `removed_at` and `removed_by` (migration 0130), and the toast's Undo (`package_files_remove_undo`) puts it back. Only a page press has this Undo: Ask's Undo this turn does not take back files Ask added, so `package_add_files` stays on `UNDO_GAPS`, as Ask's add of a Library document does (D-639).
+- **Rule.** Every list of an RFP's files reads through `onPackage` (`src/lib/domain/package-files.ts`), so a removed file leaves Files, every read, Replaces, Ask's file list, addendum offers and routine wakes at once. A citation to it still opens it, and so does an expert's link to it (`sourcePages` and `storedPdf` read by id and RFP), and its rows keep its name. On Requirements a removed file stays in the file list only while a question that stayed still comes from it.
+- **Rows.** The rows that came only from those files come off as Remove from the list takes rows off (`takeOffRows`, shared). A row with a gate, a person's draft or an expert question stays and is named; it never stops the others (D-545). A file the new one replaced is read again. A job that names a removed file stops, and a running read writes no rows for it. What people did with a file since (an addendum check, a buyer answer, a placed form, a document sent to an expert) stays and is named.
+- Test: `src/lib/ingest/remove-files.test.ts`, `src/lib/domain/package-files.test.ts` (no reader lists an RFP's files without `onPackage`), `src/lib/ask/undo.test.ts`.
 ## D-651 · 2026-12-21 · Signet reads a table in an RFP whole: every row and column, blank ones too
 
 - **Why.** A buyer's fill-in table (a header row with blank rows under it) reached the bid as loose pieces. The PDF reader knew a table only by text that lines up, so a column name printed on two lines broke apart and blank rows vanished; the Word reader dropped blank rows without counting them. Nothing after the read could know what the table looked like, so nothing could fill it in.

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { onPackage } from "@/lib/domain/package-files";
 import fs from "node:fs";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
@@ -105,7 +106,7 @@ export async function addPackageItems(
     const sameName = db
       .select()
       .from(package_items)
-      .where(and(eq(package_items.rfp_id, rfp_id), eq(package_items.original_filename, file.original_filename)))
+      .where(and(onPackage(rfp_id), eq(package_items.original_filename, file.original_filename)))
       .all()
       .filter((m) => isBackground(m) === !!file.background);
 

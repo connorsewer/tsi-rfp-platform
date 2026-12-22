@@ -3,6 +3,7 @@ import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { latestLiveReceipt } from "@/lib/export/receipts";
 import { currentTierAssignment } from "@/lib/decide/tier";
+import { onPackage } from "@/lib/domain/package-files";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { dayInZone, daysLeft, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
@@ -870,7 +871,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       const triage = stageStatus(db, rfp.rfp_id, "triage");
       const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
       // With no files there is nothing to confirm yet, so the act asks for the files.
-      const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).limit(1).get();
+      const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(rfp.rfp_id)).limit(1).get();
       const waits = pursueWaitsOnTriage(db, rfp.rfp_id);
       const what = triage.portal ? "portal and downloadable files" : "downloadable files";
       const after = waits ? " A pursue decision waits on it." : "";
@@ -1032,7 +1033,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       const arrived = !!db
         .select({ id: package_items.package_item_id })
         .from(package_items)
-        .where(and(eq(package_items.rfp_id, rfp.rfp_id), gte(package_items.downloaded_or_captured_at, since)))
+        .where(and(onPackage(rfp.rfp_id), gte(package_items.downloaded_or_captured_at, since)))
         .get();
       if (!arrived) {
         drafts.push({
