@@ -10,6 +10,7 @@ import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
 import { headingLevel, headingStyle, PARAGRAPH_STYLES, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
+import { CHARACTER_STYLES } from "@/lib/export/styles/offered";
 import { fromRuns } from "@/lib/text/table-spans";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
 import { lineFromWord } from "./proposal/build";
@@ -40,6 +41,8 @@ export interface ReadItem<T extends Tag | FieldTag = Tag> {
   pictures: WordPicture[];
   /** D-460: pictures and charts in the box Signet cannot show in an answer. */
   unshown: number;
+  /** D-653: paragraphs in a Word style Signet does not keep, read as Body text. */
+  restyled: number;
 }
 
 /** A picture in an answer's box: the graphic its alt text names, if any, its part in the file, and its fingerprint. */
@@ -64,6 +67,7 @@ const children = (n: XNode) => Array.from(n.childNodes);
 /**
  * Paragraph text with tracked changes accepted: insertions in, deletions and field codes out.
  * D-060: a run set in bold or italic comes back as **bold** or *italic*, the marks word.ts wrote.
+ * D-653: a run in a TSI word style (Dark Blue, Light Blue) comes back with its mark.
  */
 function paragraphText(p: XNode, authors: Set<string>): string {
   const spans: Span[] = [];
@@ -81,7 +85,9 @@ function paragraphText(p: XNode, authors: Set<string>): string {
       if (isW(c, "del") || isW(c, "delText") || isW(c, "instrText") || isW(c, "pPr") || isW(c, "rPr")) continue;
       if (isW(c, "r")) {
         const rPr = children(c).find((x) => isW(x, "rPr"));
-        walk(c, { bold: on(rPr, "b"), italic: on(rPr, "i") });
+        const style = rPr && children(rPr).find((x) => isW(x, "rStyle"));
+        const run = style ? CHARACTER_STYLES.find((cs) => cs.word === attr(style, "val"))?.id : undefined;
+        walk(c, { bold: on(rPr, "b"), italic: on(rPr, "i"), ...(run ? { run } : {}) });
       } else if (isW(c, "t")) spans.push({ text: children(c).map((t) => t.data ?? "").join(""), ...marks });
       else if (isW(c, "tab")) spans.push({ text: "\t", ...marks });
       else if (isW(c, "br") || isW(c, "cr")) spans.push({ text: "\n" });
@@ -257,6 +263,14 @@ function markOf(p: XNode): string | null {
   return PARAGRAPH_STYLES.find((s) => s.word === word && s.mark.startsWith("[["))?.mark ?? null;
 }
 
+/** D-653: the styles a paragraph reads as Body text in by design: TSI Body Text and its spacing variants, and Word's own body styles. */
+const BODY_STYLE = /^(?:TSIBodyText.*|Normal|BodyText\d?|NoSpacing|ListParagraph)$/i;
+function bodyStyled(p: XNode): boolean {
+  const pPr = children(p).find((c) => isW(c, "pPr"));
+  const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
+  return !styleNode || BODY_STYLE.test(attr(styleNode, "val"));
+}
+
 /** Word's own limit on a table's columns; an uploaded file that claims more is read as this many. */
 const WORD_MAX_COLUMNS = 63;
 
@@ -314,7 +328,7 @@ function tableText(tbl: XNode, authors: Set<string>): string {
  * The words of a control's paragraphs: a blank line between paragraphs, one line break inside a
  * list. A top-level line of the other kind (numbers after bullets) starts a new list.
  */
-function controlText(content: XNode, authors: Set<string>): string {
+function controlText(content: XNode, authors: Set<string>, restyled = { n: 0 }): string {
   let out = "";
   let run: boolean | null = null;
   for (const p of parts(content)) {
@@ -340,6 +354,7 @@ function controlText(content: XNode, authors: Set<string>): string {
       continue;
     }
     const list = words.trim() ? (listLine(p, words) ?? typedListLine(words)) : null;
+    if (!list && words.trim() && !bodyStyled(p)) restyled.n++;
     const joins = list !== null && run !== null && (list.depth > 0 || list.ordered === run);
     if (out) out += joins ? "\n" : "\n\n";
     out += list?.line ?? words;
@@ -408,18 +423,19 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
     const authors = new Set<string>();
     // A box still showing its placeholder words (word-tags.ts) is empty.
     const showing = !!pr && children(pr).some((c) => isW(c, "showingPlcHdr"));
+    const restyled = { n: 0 };
     const text =
       showing || !content
         ? ""
         : isW(sdt.parentNode ?? sdt, "p")
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
-          : controlText(content, authors);
+          : controlText(content, authors, restyled);
     if (tag.target_type === "proposal_field") {
-      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [], unshown: 0 });
+      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [], unshown: 0, restyled: 0 });
       continue;
     }
     const found = !showing && content && hasPicture(content) ? await picturesIn(content, zip, rels) : { pictures: [], unshown: 0 };
-    items.push({ tag, text: normalizeText(text), authors: [...authors], ...found });
+    items.push({ tag, text: normalizeText(text), authors: [...authors], ...found, restyled: restyled.n });
   }
   return { items, lines, unknownTags };
 }
@@ -443,6 +459,8 @@ export type UploadResult =
       pictures_left: number;
       /** D-460: answers whose box held a picture or chart Signet cannot show (EMF, a Word chart, SmartArt). */
       pictures_unshown: number;
+      /** D-653: paragraphs of the changed answers or entries that were in a Word style Signet does not keep, read as Body text. */
+      restyled: number;
     }
   | { ok: false; message: string };
 
@@ -490,6 +508,8 @@ export async function importEditedDocument(
   // copy had no version of) keeps its words only; the upload counts it so nobody thinks it was saved.
   let left = 0;
   let unshownIn = 0;
+  // D-653: paragraphs of changed answers or entries that came in as Body text from a style Signet does not keep.
+  let restyledIn = 0;
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
@@ -565,6 +585,7 @@ export async function importEditedDocument(
         proposed_text: uploaded,
         authors: item.authors,
       });
+      restyledIn += item.restyled;
     } else {
       const item_ = db.select().from(content_items).where(eq(content_items.content_item_id, item.tag.target_id)).get();
       const baseWords = item_ ? libraryText(db, item_.content_item_id, item.tag.version) : null;
@@ -591,6 +612,7 @@ export async function importEditedDocument(
         proposed_text: uploaded,
         authors: item.authors,
       });
+      restyledIn += item.restyled;
     }
   }
 
@@ -635,7 +657,7 @@ export async function importEditedDocument(
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left, pictures_unshown: unshownIn };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left, pictures_unshown: unshownIn, restyled: restyledIn };
 }
 
 /** One upload with its proposed changes, for the review page. */

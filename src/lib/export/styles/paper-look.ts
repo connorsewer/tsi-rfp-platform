@@ -62,6 +62,26 @@ export function readable(hex: string): string {
   return `#${out()}`;
 }
 
+/** The dark theme's raised surface (globals.css --surface-raised), the lightest a word style sits on there. */
+const DARK_SURFACE = "1C2027";
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/**
+ * D-653: a word style's colours. On the paper and in the light theme, the Style Template's colour,
+ * deepened to 4.5 to 1 as the paper does (D-261); in the dark theme, the same colour made lighter
+ * in small steps until it reads on the dark page. The Word file keeps the template's colour.
+ */
+export function wordStyleColours(word: string): { light: string; dark: string } {
+  const raw = (templateColour(word) ?? "#000000").slice(1);
+  let rgb = [0, 2, 4].map((i) => Number.parseInt(raw.slice(i, i + 2), 16));
+  const hex = () => rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("").toUpperCase();
+  while (contrast(hex(), DARK_SURFACE) < 4.5) rgb = rgb.map((c) => c + (255 - c) * 0.03);
+  return { light: readable(raw), dark: `#${hex()}` };
+}
+
 /** The template's own colour of a TSI paragraph style, as "#RRGGBB", before any deepening; null when it has none. */
 export function templateColour(word: string): string | null {
   const def = STYLE_CATALOG.find((s) => s.id === word);

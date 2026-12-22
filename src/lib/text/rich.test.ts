@@ -83,6 +83,9 @@ describe("snippetText", () => {
     expect(snippetText("TSI has **4,900** staff\n• *Onshore* teams")).toBe("TSI has 4,900 staff Onshore teams");
     expect(snippetText("certified yearly** and *audited")).toBe("certified yearly and audited");
     expect(snippetText("5 * 3 = 15, rate*s, * required")).toBe("5 * 3 = 15, rate*s, * required");
+    // D-653: a word style's marks, whole or cut at either end of the snippet.
+    expect(snippetText("blue]]SOC 2[[/run]] report and [[run:dark-blue]]PCI[[/run]] [[run:light-bl")).toBe("SOC 2 report and PCI");
+    expect(snippetText("run]] Type II and [[/r")).toBe("Type II and");
   });
 });
 

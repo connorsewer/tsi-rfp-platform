@@ -8,7 +8,8 @@ import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, Comment
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { headingOf, headingStyle, paragraphStyle, paragraphStyleOf, PARAGRAPH_STYLES, parseInline, plainText, tableAt, type TableBlock } from "@/lib/text/rich";
+import { headingOf, headingStyle, paragraphStyle, paragraphStyleOf, PARAGRAPH_STYLES, parseInline, plainText, tableAt, type Span, type TableBlock } from "@/lib/text/rich";
+import { CHARACTER_STYLES, characterStyle, wordName } from "./styles/offered";
 import { rowSlots } from "@/lib/text/table-spans";
 import { STYLE_CATALOG } from "./styles/catalog.generated";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
@@ -52,6 +53,18 @@ function markedStyles() {
   });
 }
 const FONT = "Calibri";
+
+/** D-653: a word style prints as the run's Word style, with no colour of the run's own to hide the style's. */
+const inStyle = (s: Span) => (s.run ? { style: characterStyle(s.run)!.word, color: undefined } : {});
+
+/** D-653: the working copy's word styles (Dark Blue, Light Blue): the Style Template's names, colours and base style. */
+function characterStyles() {
+  return CHARACTER_STYLES.map((c) => {
+    const d = STYLE_CATALOG.find((s) => s.id === c.word)!;
+    const basedOn = CHARACTER_STYLES.some((o) => o.word === d.basedOn) ? d.basedOn : undefined;
+    return { id: c.word, name: wordName(c), ...(basedOn ? { basedOn } : {}), run: { color: d.run.color, bold: d.run.bold, italics: d.run.italic } };
+  });
+}
 /** What a document's body holds: paragraphs, and an answer's tables (D-278). */
 export type BodyPart = Paragraph | Table;
 const PAGE_W = 12240, PAGE_H = 15840, MARGIN = 1080;
@@ -137,12 +150,12 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
     const table = wholeTable(block);
     if (table) return tableOf(table);
     const styled = paragraphStyleOf(block);
-    if (styled?.style) return new Paragraph({ style: paragraphStyle(styled.style).word, children: parseInline(styled.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
+    if (styled?.style) return new Paragraph({ style: paragraphStyle(styled.style).word, children: parseInline(styled.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined, ...inStyle(s) })) });
     // D-653: a style that is not offered prints as Body text.
     if (styled) block = styled.text;
     const head = headingOf(block);
     // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
-    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
+    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined, ...inStyle(s) })) });
     const lines = block.split("\n").map((line) => {
       const spans = parseInline(line);
       return spans.length ? spans : [{ text: "" }];
@@ -173,7 +186,7 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
           const a = points[k];
           const b = points[k + 1];
           for (const id of starts.get(a) ?? []) children.push(new CommentRangeStart(id));
-          children.push(new TextRun({ text: s.text.slice(a - from, b - from), font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: first ? 1 : undefined }));
+          children.push(new TextRun({ text: s.text.slice(a - from, b - from), font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: first ? 1 : undefined, ...inStyle(s) }));
           first = false;
           for (const id of ends.get(b) ?? []) children.push(...commentEnd(id));
         }
@@ -238,7 +251,7 @@ function tableOf(t: TableBlock): Table {
             children: [
               new Paragraph({
                 children: lines.flatMap((line, k) =>
-                  parseInline(line).map((r, n) => new TextRun({ text: r.text, font: FONT, size: 18, color, bold: strong || r.bold || undefined, italics: r.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined })),
+                  parseInline(line).map((r, n) => new TextRun({ text: r.text, font: FONT, size: 18, color, bold: strong || r.bold || undefined, italics: r.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined, ...inStyle(r) })),
                 ),
               }),
             ],
@@ -297,6 +310,7 @@ export async function brandedDocx(
         { id: headingStyle(3).word, name: headingStyle(3).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 21, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
         ...markedStyles(),
       ],
+      characterStyles: characterStyles(),
     },
     ...(comments.length ? { comments: { children: comments } } : {}),
     sections: [

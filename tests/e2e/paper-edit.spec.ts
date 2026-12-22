@@ -72,3 +72,35 @@ test("in the dark theme the controls on the paper keep their light colours", asy
   await page.emulateMedia({ colorScheme: "dark" });
   expect(await colours()).toEqual(light);
 });
+
+test("Dark blue goes on selected words in its colour, and comes off again", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await paper(page);
+  await page.getByRole("button", { name: /^Edit / }).first().click();
+  const form = page.locator('form[aria-label^="Edit"]');
+  const box = form.getByRole("textbox").first();
+  await box.click();
+  await page.keyboard.press("ControlOrMeta+Home");
+  const styleMenu = () => form.getByRole("button", { name: /^Style: / }).click();
+  const darkBlue = page.getByRole("menuitemcheckbox", { name: "Dark blue" });
+  // With nothing selected there is nothing to colour.
+  await styleMenu();
+  await expect(darkBlue).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await box.click();
+  await page.keyboard.press("ControlOrMeta+Home");
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await styleMenu();
+  await darkBlue.click();
+  const blue = box.locator('span[data-run="dark-blue"]');
+  await expect(blue).toHaveCount(1);
+  // The paper stays light in the dark theme, so the words keep the Style Template's dark blue.
+  expect(await blue.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(0, 30, 65)");
+  await styleMenu();
+  await expect(darkBlue).toHaveAttribute("aria-checked", "true");
+  await darkBlue.click();
+  await expect(blue).toHaveCount(0);
+});

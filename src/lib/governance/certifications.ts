@@ -1,6 +1,7 @@
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { RUN_TOKEN } from "@/lib/text/rich";
 import { positionOf, setFromList, VERSIONED, type CertificationSet, type StandardPosition } from "./certification-set";
 import { claimPattern, claimsHolding, mentionIsClaim, saysHeld, standardOf, STANDARDS, type Standard } from "./standards";
 
@@ -96,13 +97,14 @@ const alignedAbout = (sentence: string, at: number, length: number): boolean => 
 /**
  * D-607. The words as the checks read them, the same length as the text so every match points at the writer's own
  * words: Markdown marks and dashes of every kind are read as spaces and hyphens, "ISO-IEC" as "ISO/IEC", and a Roman
- * SOC number ("SOC II") as its digit. Without it "**HITRUST** certified" and "ISO-IEC 27001 certified" passed.
+ * SOC number ("SOC II") as its digit, a word style's marks (D-653) as spaces. Without it "**HITRUST** certified" and "ISO-IEC 27001 certified" passed.
  */
 export function claimWords(text: string): string {
   return text
     .replace(/[\u00a0\u2007\u202f]/g, " ")
     .replace(/[\u2010-\u2015\u2212]/g, "-")
     .replace(/[*_`]/g, " ")
+    .replace(RUN_TOKEN, (m) => " ".repeat(m.length))
     .replace(/\bISO-IEC\b/gi, (m) => `${m.slice(0, 3)}/${m.slice(4)}`)
     .replace(/\b(SOC[\s-]?)(III|II|I)\b/gi, (_m, soc: string, roman: string) => `${soc}${roman.length}`.padEnd(soc.length + roman.length, " "));
 }

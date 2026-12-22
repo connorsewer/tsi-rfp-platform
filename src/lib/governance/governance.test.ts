@@ -205,6 +205,9 @@ describe("certificationCheck", () => {
     // Claim text is the writer's own words, so the page can point at them.
     expect(blocked("TSI is ISO-IEC 27001 certified.")).toEqual(["ISO-IEC 27001 certified"]);
     expect(blocked("TSI is **HITRUST** certified.")).toEqual(["HITRUST** certified"]);
+    // D-653: a word style on the standard (Dark blue, Light blue) changes nothing the check reads.
+    expect(blocked("TSI is ISO [[run:dark-blue]]27001[[/run]] certified.")).toEqual(["ISO [[run:dark-blue]]27001[[/run]] certified"]);
+    expect(blocked("TSI is [[run:light-blue]]**HITRUST**[[/run]] certified.")).toHaveLength(1);
     const amber = (text: string) => certificationCheck(text, D).filter((f) => f.verdict === "amber").map((f) => f.claim_text);
     expect(amber("TSI is SOC II Type 2 certified.")).toEqual(["SOC II Type 2 certified"]);
     expect(amber("TSI is SOC 2\u2013certified.")).toEqual(["SOC 2\u2013certified"]);

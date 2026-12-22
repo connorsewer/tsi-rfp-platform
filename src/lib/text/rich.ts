@@ -6,16 +6,20 @@
  * Word styles are paragraph styles, so a line is never a soft return inside a paragraph. Pure and client-safe: the editor, the pages, Word and the checks all read it here.
  * D-276: a line that starts with "# " is a heading, "## " a smaller one (Word's TSI Heading 1
  * and 2); D-334: "### " is TSI Heading 3, and deeper marks read as Heading 3.
+ * D-653: words in a word style are `[[run:dark-blue]]Words[[/run]]`, inside one line, one word style at
+ * a time; bold and italic sit inside or outside it.
  */
 
 import { figureLine, figureOf, withoutFigures } from "@/lib/exhibits/figures";
-import { OFFERED_STYLES, wordName, type OfferedStyleId } from "@/lib/export/styles/offered";
+import { characterStyle, OFFERED_STYLES, wordName, type CharacterStyleId, type OfferedStyleId } from "@/lib/export/styles/offered";
 import { cellWords, placeCells, readSpans, rowSlots, writeSpans, type Merge } from "./table-spans";
 
 export interface Span {
   text: string;
   bold?: boolean;
   italic?: boolean;
+  /** D-653: the word style on these words (Dark blue, Light blue). */
+  run?: CharacterStyleId;
 }
 export interface ListItem {
   text: string;
@@ -68,6 +72,12 @@ export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | Head
 /** Bold, then italic. Marks never cross a line, need a letter next to them on the inside, and italic can't sit inside a word. */
 const EMPHASIS =
   /\*\*\*(?=[^\s*])([^\n*]*?[^\s*])\*\*\*(?!\*)|\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*(?!\*)|(?<![\p{L}\p{N}*\\])\*(?=[^\s*])([^\n*]*?[^\s*])\*(?![\p{L}\p{N}*])/gu;
+/**
+ * D-653: a word style's marks, `[[run:<id>]]` and `[[/run]]`. They never show: a reader that does
+ * not go through parseInline removes them with this pattern (blanking them keeps offsets).
+ */
+export const RUN_TOKEN = /\[\[run:[^\]\n]{0,60}\]\]|\[\[\/run\]\]/g;
+const sameMarks = (a: Omit<Span, "text">, b: Omit<Span, "text">) => !!a.bold === !!b.bold && !!a.italic === !!b.italic && a.run === b.run;
 const LIST_LINE = /^( *)(?:([•-])|(\d{1,3})[.)])[ \t]+(.*)$/;
 /**
  * "# " at the very start of a line, words after it: only a "#" first on its line, then a space.
@@ -288,12 +298,48 @@ export function headingOf(line: string): HeadingBlock | null {
   return m && headingWords(m[2]) ? { type: "heading", level: headingLevel(m[1].length), text: m[2] } : null;
 }
 
-export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[] {
+/**
+ * D-653: the text with the word style marks taken out, where each clean character was, and the
+ * styled ranges in the clean text. A pair counts inside one line; an open mark while one is open,
+ * a mark with no partner, an empty pair or an id that is not offered only goes.
+ */
+function withoutRuns(text: string): { clean: string; at: number[]; runs: Array<{ from: number; to: number; run: CharacterStyleId }> } {
+  if (!text.includes("[[")) return { clean: text, at: [...text].map((_, i) => i), runs: [] };
+  let clean = "";
+  const at: number[] = [];
+  const runs: Array<{ from: number; to: number; run: CharacterStyleId }> = [];
+  let open: { from: number; id: string } | null = null;
+  let last = 0;
+  const keep = (from: number, to: number) => {
+    for (let i = from; i < to; i++) {
+      if (text[i] === "\n") open = null;
+      clean += text[i];
+      at.push(i);
+    }
+  };
+  for (const m of text.matchAll(RUN_TOKEN)) {
+    const i = m.index ?? 0;
+    keep(last, i);
+    last = i + m[0].length;
+    if (m[0] !== "[[/run]]") {
+      open ??= { from: clean.length, id: m[0].slice("[[run:".length, -2) };
+      continue;
+    }
+    const run = open && characterStyle(open.id)?.id;
+    if (open && run && clean.slice(open.from).trim()) runs.push({ from: open.from, to: clean.length, run });
+    open = null;
+  }
+  keep(last, text.length);
+  return { clean, at, runs };
+}
+
+/** Bold and italic as Signet read them before word styles (D-060). */
+function emphasisSpans(text: string, marks: Omit<Span, "text"> = {}): Span[] {
   const out: Span[] = [];
   const push = (s: Span) => {
     if (!s.text) return;
     const prev = out.at(-1);
-    if (prev && !!prev.bold === !!s.bold && !!prev.italic === !!s.italic) prev.text += s.text;
+    if (prev && sameMarks(prev, s)) prev.text += s.text;
     else out.push(s);
   };
   let last = 0;
@@ -301,7 +347,7 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
     const at = m.index ?? 0;
     push({ text: text.slice(last, at), ...marks });
     const [inner, add] = m[1] !== undefined ? [m[1], { bold: true, italic: true }] : m[2] !== undefined ? [m[2], { bold: true }] : [m[3], { italic: true }];
-    for (const s of parseInline(inner, { ...marks, ...add })) push(s);
+    for (const s of emphasisSpans(inner, { ...marks, ...add })) push(s);
     last = at + m[0].length;
   }
   push({ text: text.slice(last), ...marks });
@@ -309,10 +355,40 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
 }
 
 /**
- * D-277: each character's part in the bold and italic marks, for a reader that shows the stored
- * words as they are (a redline): the marks' own asterisks are `hidden`, the words between them bold or italic.
+ * The words as spans with their bold, italic and word style. D-653: the word style marks come out
+ * first, bold and italic read as they did before, then the spans are cut where each word style starts and ends.
  */
-export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
+export function parseInline(text: string): Span[] {
+  const { clean, runs } = withoutRuns(text);
+  const spans = emphasisSpans(clean);
+  if (!runs.length) return spans;
+  const hidden = emphasisMarks(clean).hidden;
+  // Where each styled range starts and ends among the words that show.
+  const shown: number[] = [];
+  for (let i = 0, n = 0; i <= clean.length; i++) {
+    shown.push(n);
+    if (i < clean.length && !hidden[i]) n++;
+  }
+  const ranges = runs.map((r) => ({ from: shown[r.from], to: shown[r.to], run: r.run }));
+  const out: Span[] = [];
+  let pos = 0;
+  for (const s of spans) {
+    const cuts = [pos, ...ranges.flatMap((r) => [r.from, r.to]).filter((c) => c > pos && c < pos + s.text.length), pos + s.text.length].sort((a, b) => a - b);
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const piece = s.text.slice(cuts[k] - pos, cuts[k + 1] - pos);
+      if (!piece) continue;
+      const run = ranges.find((r) => r.from <= cuts[k] && cuts[k] < r.to)?.run;
+      const next: Span = { ...s, text: piece, ...(run ? { run } : {}) };
+      const prev = out.at(-1);
+      if (prev && sameMarks(prev, next)) prev.text += piece;
+      else out.push(next);
+    }
+    pos += s.text.length;
+  }
+  return out;
+}
+
+function emphasisMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
   const n = text.length;
   const out = { hidden: Array<boolean>(n).fill(false), bold: Array<boolean>(n).fill(false), italic: Array<boolean>(n).fill(false) };
   const walk = (from: number, to: number, bold: boolean, italic: boolean) => {
@@ -332,6 +408,23 @@ export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[];
   return out;
 }
 
+/**
+ * D-277: each character's part in the bold and italic marks, for a reader that shows the stored
+ * words as they are (a redline): the marks' own asterisks are `hidden`, the words between them bold or italic.
+ * D-653: a word style's marks are hidden too.
+ */
+export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
+  const { clean, at } = withoutRuns(text);
+  const inner = emphasisMarks(clean);
+  const out = { hidden: Array<boolean>(text.length).fill(true), bold: Array<boolean>(text.length).fill(false), italic: Array<boolean>(text.length).fill(false) };
+  at.forEach((i, k) => {
+    out.hidden[i] = inner.hidden[k];
+    out.bold[i] = inner.bold[k];
+    out.italic[i] = inner.italic[k];
+  });
+  return out;
+}
+
 /** The words without the bold and italic marks, or the graphics placed in an answer (D-233). Bullets and numbers stay: they read fine as text. */
 export function plainText(md: string): string {
   return withoutFigures(md)
@@ -348,18 +441,20 @@ export function proseText(md: string): string {
 
 /**
  * A search snippet, flattened to one line. FTS cuts the body anywhere, so a snippet can hold one
- * half of a bold or italic pair; those orphan stars go too, but a star between spaces or inside
+ * half of a bold or italic pair, or of a word style's mark; those go too, but a star between spaces or inside
  * a word ("5 * 3", "rate*s") stays.
  */
 export function snippetText(snippet: string): string {
-  return proseText(snippet)
+  // D-653: a word style's mark cut at either end ("blue]]SOC 2", "[[run:light-bl").
+  const uncut = snippet.replace(/^[a-z0-9:/-]*\]\]/, "").replace(/\[\[[a-z0-9:/-]*$/, "");
+  return proseText(uncut)
     .replace(/\*{2,3}/g, "")
     .replace(/(?<![\p{L}\p{N}])\*(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.,;:!?)])\*(?![\p{L}\p{N}])/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || STYLE_LINE.test(l) || isRowLine(l));
+export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || parseInline(md).some((s) => s.run) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || STYLE_LINE.test(l) || isRowLine(l));
 
 /**
  * Blocks for rendering: each line is its own paragraph (D-280); list lines become (nested) lists; a
@@ -445,7 +540,7 @@ export interface PMNode {
   type: string;
   text?: string;
   attrs?: Record<string, unknown>;
-  marks?: Array<{ type: string }>;
+  marks?: Array<{ type: string; attrs?: Record<string, unknown> }>;
   content?: PMNode[];
 }
 
@@ -457,7 +552,7 @@ function inlineNodes(text: string, atoms?: AtomSplit): PMNode[] {
   text.split("\n").forEach((line, i) => {
     if (i > 0) out.push({ type: "hardBreak" });
     for (const s of parseInline(line)) {
-      const marks = [...(s.bold ? [{ type: "bold" }] : []), ...(s.italic ? [{ type: "italic" }] : [])];
+      const marks = [...(s.bold ? [{ type: "bold" }] : []), ...(s.italic ? [{ type: "italic" }] : []), ...(s.run ? [{ type: "characterStyle", attrs: { id: s.run } }] : [])];
       for (const part of atoms ? atoms(s.text) : [s.text]) {
         if (typeof part !== "string") out.push({ type: "citation", attrs: part });
         else if (part) out.push({ type: "text", text: part, ...(marks.length ? { marks } : {}) });
@@ -511,7 +606,11 @@ export function mdToDoc(md: string, atoms?: AtomSplit, figures = false): PMNode 
 
 const WRAP = (s: Span) => (s.bold && s.italic ? "***" : s.bold ? "**" : s.italic ? "*" : "");
 
-/** Spans back to marks. Spaces at a span's edges move outside its marks, so the marks parse again. */
+/**
+ * Spans back to marks. Spaces at a span's edges move outside its marks, so the marks parse again.
+ * D-653: bold and italic are stored exactly as with no word style; each word style's marks then go
+ * around its words, inside one line, so taking them out gives back that same text.
+ */
 export function spansToMd(spans: Span[]): string {
   const merged: Span[] = [];
   for (const s of spans) {
@@ -519,19 +618,55 @@ export function spansToMd(spans: Span[]): string {
     if (prev && !!prev.bold === !!s.bold && !!prev.italic === !!s.italic) prev.text += s.text;
     else if (s.text) merged.push({ ...s });
   }
-  return merged
-    .map((s) => {
-      const w = WRAP(s);
-      if (!w) return s.text;
-      return s.text
-        .split("\n")
-        .map((line) => {
-          const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line)!;
-          return m[2] ? `${m[1]}${w}${m[2]}${w}${m[3]}` : line;
-        })
-        .join("\n");
-    })
-    .join("");
+  // Where each word that shows lands in the stored text.
+  let md = "";
+  const place: number[] = [];
+  for (const s of merged) {
+    const w = WRAP(s);
+    s.text.split("\n").forEach((line, i) => {
+      if (i > 0) {
+        place.push(md.length);
+        md += "\n";
+      }
+      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line)!;
+      const wrap = w && m[2] ? w : "";
+      for (const [part, before, after] of [[m[1], "", ""], [m[2], wrap, wrap], [m[3], "", ""]] as const) {
+        md += before;
+        for (const ch of part) {
+          place.push(md.length);
+          md += ch;
+        }
+        md += after;
+      }
+    });
+  }
+  const words = spans.map((s) => s.text).join("");
+  const runs: Array<{ from: number; to: number; run: string }> = [];
+  let pos = 0;
+  for (const s of spans) {
+    if (s.run && s.text) {
+      const prev = runs.at(-1);
+      if (prev && prev.run === s.run && prev.to === pos) prev.to += s.text.length;
+      else runs.push({ from: pos, to: pos + s.text.length, run: s.run });
+    }
+    pos += s.text.length;
+  }
+  const marks: Array<{ at: number; mark: string }> = [];
+  for (const r of runs) {
+    let from = r.from;
+    for (const piece of words.slice(r.from, r.to).split("\n")) {
+      const lead = piece.length - piece.trimStart().length;
+      const core = piece.trim();
+      if (core) {
+        const a = from + lead;
+        const b = a + core.length - 1;
+        marks.push({ at: place[a], mark: `[[run:${r.run}]]` }, { at: place[b] + 1, mark: "[[/run]]" });
+      }
+      from += piece.length + 1;
+    }
+  }
+  for (const { at, mark } of marks.sort((x, y) => y.at - x.at)) md = md.slice(0, at) + mark + md.slice(at);
+  return md;
 }
 
 function inlineToMd(nodes: PMNode[] = []): string {
@@ -541,7 +676,8 @@ function inlineToMd(nodes: PMNode[] = []): string {
     else if (n.type === "citation") spans.push({ text: String(n.attrs?.raw ?? "") });
     else if (n.type === "text") {
       const has = (t: string) => !!n.marks?.some((m) => m.type === t);
-      spans.push({ text: n.text ?? "", bold: has("bold"), italic: has("italic") });
+      const run = characterStyle(String(n.marks?.find((m) => m.type === "characterStyle")?.attrs?.id ?? ""))?.id;
+      spans.push({ text: n.text ?? "", bold: has("bold"), italic: has("italic"), ...(run ? { run } : {}) });
     }
   }
   return spansToMd(spans);

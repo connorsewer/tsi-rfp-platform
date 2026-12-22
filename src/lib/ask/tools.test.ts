@@ -183,6 +183,11 @@ describe("citations", () => {
       dropped: ["made-up"],
     });
   });
+
+  it("never read an answer's word style as a citation (D-653)", () => {
+    const words = "Costs fell [[run:dark-blue]]40 percent[[/run]].";
+    expect(citations(words, new Set())).toEqual({ text: words, cited: [], dropped: [] });
+  });
 });
 
 describe("recordIdFromPaletteKey", () => {

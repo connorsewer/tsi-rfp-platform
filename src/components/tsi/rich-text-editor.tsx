@@ -1,6 +1,6 @@
 "use client";
 
-import { Extension, Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
+import { Extension, Mark, Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
@@ -17,7 +17,8 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addPictureFiles, figureNode, missedLine, picturePaste, PictureTool, EditorPictureBox, type EditorFigures } from "@/components/exhibits/editor-pictures";
 import { docToMd, headingLevel, keepsMerges, headingProblem, mdToDoc, headingStyle, paragraphStyle, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { lookCss, paperLook, type PaperFormat } from "@/lib/export/styles/paper-look";
-import { MARKED, markedId, styledLook } from "@/components/tsi/style-looks";
+import { MARKED, markedId, RUN_CLASS, runCss, styledLook } from "@/components/tsi/style-looks";
+import { CHARACTER_STYLES, characterStyle, type CharacterStyleId } from "@/lib/export/styles/offered";
 import { StyleMenu } from "@/components/tsi/style-menu";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
@@ -280,6 +281,29 @@ const StyledParagraph = Node.create<{ paper: PaperFormat | null }>({
   },
 });
 
+/**
+ * D-653. Words in a TSI word style (Dark Blue, Light Blue), stored `[[run:<id>]]Words[[/run]]`. One
+ * word style at a time: setting another replaces it. Words pasted from Word in one of these styles keep it.
+ */
+const WordStyle = Mark.create({
+  name: "characterStyle",
+  addAttributes: () => ({ id: { default: null, parseHTML: (el) => el.getAttribute("data-run"), renderHTML: () => ({}) } }),
+  parseHTML: () => [
+    { tag: "span[data-run]", getAttrs: (el) => (characterStyle(el.getAttribute("data-run") ?? "") ? null : false) },
+    {
+      tag: "span",
+      getAttrs: (el) => {
+        const c = CHARACTER_STYLES.find((cs) => new RegExp(`(?:^|\\s)${cs.word}(?:\\s|$)`, "i").test(el.className));
+        return c ? { id: c.id } : false;
+      },
+    },
+  ],
+  renderHTML({ mark, HTMLAttributes }) {
+    const id = characterStyle(String(mark.attrs.id))?.id;
+    return ["span", mergeAttributes(HTMLAttributes, id ? { "data-run": id, class: RUN_CLASS, style: runCss(id) } : {}), 0];
+  },
+});
+
 /** The cell the cursor is in, as a depth on its path, or null outside a table. */
 function tableDepth(editor: Editor): number | null {
   const { $from } = editor.state.selection;
@@ -474,6 +498,8 @@ function Toolbar({ editor, pictures, sticky }: { editor: Editor; pictures?: { bo
     selector: ({ editor: e }) => ({
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
+      run: (e.isActive("characterStyle") ? (characterStyle(String(e.getAttributes("characterStyle").id))?.id ?? null) : null) as CharacterStyleId | null,
+      selected: !e.state.selection.empty,
       style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("heading", { level: 3 }) ? "h3" : e.isActive("styled") ? (markedId(e.getAttributes("styled").style) ?? "body") : "body") as ParagraphStyleId,
       table: e.isActive("table"),
       bullets: e.isActive("bulletList"),
@@ -487,7 +513,7 @@ function Toolbar({ editor, pictures, sticky }: { editor: Editor; pictures?: { bo
   const chain = () => editor.chain().focus();
   return (
     <div role="toolbar" aria-label="Formatting" className={cn("@container/toolbar flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-border px-1.5 py-1", sticky && "sticky top-(--pin-top,0px) z-10 rounded-t-sm bg-surface font-sans text-body")}>
-      <StyleMenu editor={editor} current={s.style} inList={s.bullets || s.numbers} alt={alt} />
+      <StyleMenu editor={editor} current={s.style} run={s.run} selected={s.selected} inList={s.bullets || s.numbers} alt={alt} />
       <span aria-hidden className="mx-1 hidden h-4 w-px bg-border @xs/toolbar:block" />
       <Tool editor={editor} label="Bold" keys={`${mod}B`} active={s.bold} onRun={() => chain().toggleBold().run()}>
         <Bold aria-hidden className="size-3.5" strokeWidth={2.5} />
@@ -588,7 +614,7 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
+    extensions: [KIT, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {

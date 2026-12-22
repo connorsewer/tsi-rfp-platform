@@ -4,15 +4,15 @@ import { Radio } from "@base-ui/react/radio";
 import { Check, ChevronDown, X } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 import type { Editor } from "@tiptap/react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { STYLE_GROUPS } from "@/lib/export/styles/offered";
+import { CHARACTER_STYLES, STYLE_GROUPS, WORD_STYLE_GROUP, wordName, type CharacterStyleId } from "@/lib/export/styles/offered";
 import { paperLook, templateColour, type PaperFormat } from "@/lib/export/styles/paper-look";
 import { PARAGRAPH_STYLES, type ParagraphStyleId } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { useDragSheet } from "./drag-sheet";
-import { markedId, styledLook } from "./style-looks";
+import { markedId, RUN_CLASS, runVars, styledLook } from "./style-looks";
 import { usePhone } from "./use-phone";
 
 /**
@@ -20,9 +20,10 @@ import { usePhone } from "./use-phone";
  * offered list (lib/export/styles/offered.ts), in its groups, one line each drawn in its own look; the
  * label and the check follow the cursor. A list line is body text in a list: inside a list the other
  * styles are offered but cannot be picked. A line under them says the headings stay out of the table
- * of contents, so a writer can use them inside an answer.
+ * of contents, so a writer can use them inside an answer. D-653: the last group, Selected words, sets
+ * or takes off a word style (Dark blue, Light blue) on the selected words; its check follows the cursor.
  */
-export function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: ParagraphStyleId; inList: boolean; alt: string }) {
+export function StyleMenu({ editor, current, run, selected, inList, alt }: { editor: Editor; current: ParagraphStyleId; run: CharacterStyleId | null; selected: boolean; inList: boolean; alt: string }) {
   const label = PARAGRAPH_STYLES.find((p) => p.id === current)!.label;
   const phone = usePhone();
   // After a pick the cursor goes back into the words; Esc or a click away returns to the menu's button.
@@ -35,7 +36,14 @@ export function StyleMenu({ editor, current, inList, alt }: { editor: Editor; cu
     else if (marked) chain.setNode("styled", { style: marked }).run();
     else chain.setNode("heading", { level: Number(id.slice(1)) }).run();
   };
-  if (phone) return <StyleSheet editor={editor} current={current} label={label} inList={inList} pick={pick} />;
+  const pickRun = (id: CharacterStyleId) => {
+    picked.current = true;
+    const chain = editor.chain().focus();
+    // With no words selected, the cursor is inside coloured words: the change is for all of them.
+    if (run === id) chain.extendMarkRange("characterStyle").unsetMark("characterStyle").run();
+    else chain.setMark("characterStyle", { id }).run();
+  };
+  if (phone) return <StyleSheet editor={editor} current={current} label={label} inList={inList} pick={pick} run={run} selected={selected} pickRun={pickRun} />;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -64,6 +72,14 @@ export function StyleMenu({ editor, current, inList, alt }: { editor: Editor; cu
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
         ))}
+        <DropdownMenuGroup className="mt-1 border-t border-divider pt-1">
+          <DropdownMenuLabel>{WORD_STYLE_GROUP}</DropdownMenuLabel>
+          {CHARACTER_STYLES.map((c) => (
+            <DropdownMenuCheckboxItem key={c.id} checked={run === c.id} disabled={!selected && run !== c.id} onCheckedChange={() => pickRun(c.id)} closeOnClick title={selected || run === c.id ? `${wordName(c)} in Word` : SELECT_FIRST} className="py-1.5 pointer-coarse:min-h-11">
+              <RunSample id={c.id} label={c.label} />
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuGroup>
         <p className="border-t border-divider px-2 pt-1.5 pb-1 text-meta text-muted-foreground">Headings stay out of the table of contents.</p>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -86,6 +102,17 @@ function StyleSample({ id, label, word }: { id: ParagraphStyleId; label: string;
   );
 }
 
+/** D-653: a word style's name, in its colour. */
+function RunSample({ id, label }: { id: CharacterStyleId; label: string }) {
+  return (
+    <span style={runVars(id)} className={cn("truncate whitespace-nowrap", RUN_CLASS)}>
+      {label}
+    </span>
+  );
+}
+
+const SELECT_FIRST = "Select the words first";
+
 /** Design: each blue draws in its paper hue, so two blues differ here as they do on the page; the dark theme uses the template's own colour, a little lighter. */
 const BLUES = new Set<string>(["eyebrow-blue", "debtnext-eyebrow-blue", "debtnext-eyebrow-light-blue"]);
 const HUE = "text-(color:--hue) dark:text-[color-mix(in_oklab,var(--hue-dark)_80%,white)]";
@@ -95,7 +122,7 @@ const NO_FORMAT: PaperFormat = { font: null, size_pt: null };
 const NOT_IN_LIST = "Not in a list: end the list first";
 
 /** At a phone's width the Style menu is the app's bottom sheet, with 44 px rows (D-287). */
-function StyleSheet({ editor, current, label, inList, pick }: { editor: Editor; current: ParagraphStyleId; label: string; inList: boolean; pick: (id: string) => void }) {
+function StyleSheet({ editor, current, label, inList, pick, run, selected, pickRun }: { editor: Editor; current: ParagraphStyleId; label: string; inList: boolean; pick: (id: string) => void; run: CharacterStyleId | null; selected: boolean; pickRun: (id: CharacterStyleId) => void }) {
   const [open, setOpen] = useState(false);
   const drag = useDragSheet({ onDown: () => setOpen(false) });
   return (
@@ -142,6 +169,27 @@ function StyleSheet({ editor, current, label, inList, pick }: { editor: Editor; 
               ))}
             </RadioGroup>
           ))}
+          <div role="group" aria-label={WORD_STYLE_GROUP} className="mt-2 border-t border-divider pt-2">
+            <p aria-hidden className="px-2 pb-1 text-meta text-muted-foreground">{WORD_STYLE_GROUP}</p>
+            {CHARACTER_STYLES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="checkbox"
+                aria-checked={run === c.id}
+                disabled={!selected && run !== c.id}
+                aria-description={!selected && run !== c.id ? SELECT_FIRST : undefined}
+                onClick={() => {
+                  pickRun(c.id);
+                  setOpen(false);
+                }}
+                className="flex min-h-11 w-full items-center gap-3 rounded-sm px-2 text-left outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
+              >
+                <span className="grid size-4 shrink-0 place-items-center">{run === c.id && <Check aria-hidden className="size-4" />}</span>
+                <RunSample id={c.id} label={c.label} />
+              </button>
+            ))}
+          </div>
         </div>
       </SheetContent>
     </Sheet>

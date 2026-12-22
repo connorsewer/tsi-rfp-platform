@@ -382,6 +382,20 @@ describe("Word round trip", () => {
     expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture.");
   });
 
+  it("says how many paragraphs came in as Body text from a Word style Signet does not keep (D-653)", async () => {
+    const { db, rfp_id } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const zip = await JSZip.loadAsync(buffer);
+    const xml = await zip.file("word/document.xml")!.async("string");
+    // A person sets one answer's paragraph in Word's Quote style and changes its words.
+    zip.file("word/document.xml", xml.replace(/<w:p>(<w:pPr>(?:(?!<\/w:pPr>)[\s\S])*<\/w:pPr>)((?:(?!<\/w:p>)[\s\S])*?)MFA for every account\./, (_m, pPr: string, runs: string) => `<w:p>${pPr.replace("<w:pPr>", '<w:pPr><w:pStyle w:val="Quote"/>')}${runs}MFA for every account and every app.`));
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, changed: 1, restyled: 1 });
+    if (!r.ok) throw new Error(r.message);
+    expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 paragraph was in a Word style that Signet does not keep. It came in as Body text.");
+  });
+
   it("exports a library entry's own rows as a table and reads an unchanged file back as no change (D-278)", async () => {
     const { db } = seed();
     const body = "TSI served ChristianaCare.\n\nClient Name | ChristianaCare\nYears Served | 7 years";
