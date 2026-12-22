@@ -126,6 +126,10 @@ export const RULE_GUARDS: Record<
     rule: "docs/ui/foundations.md",
     reads: ["src/app/globals.css"],
   },
+  "src/lib/export/styles/style-template.test.ts": {
+    rule: "D-653",
+    reads: ["src/lib/export/styles/catalog.generated.ts"],
+  },
   "src/lib/design/v2-coverage.test.ts": {
     rule: "D-206",
     reads: ["src/app/globals.css"],
