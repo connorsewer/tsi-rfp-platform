@@ -4456,7 +4456,7 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 
 ### D-651, part 5 · 2026-12-22 · A filled table prints once
 
-- **What.** The answer already prints its table with a header row that repeats on each page (D-278). But the question above it printed the buyer's column names a second time, as one line of loose words. Now, when the answer shows the buyer's table, the question prints only its title and its other words (`questionAbove`), in the proposal and in the plain Word response.
-- **Never less than before.** With no answer yet, with an answer that does not show the table, or when a person wrote the question's words, all the words print as they did. The working copy keeps them too: its return reads the app's own lines by those words.
-- Test: `proposal.test.ts` ("prints a table to fill in once"), also back from Word with no change.
+- **What.** The answer already prints its table with a header row that repeats on each page (D-278). But the question above it printed the buyer's column names a second time, as one line of loose words. Now, when the answer's table shows every column name and every row word of the buyer's (`showsTable`), the question prints only its title and its other words (`questionAbove`), in the proposal and in the plain Word response.
+- **Never less than before.** With no answer yet, with an answer whose table lacks one column or row of the buyer's, or when a person wrote the question's words, all the words print as they did. The working copy keeps them too: its return reads the app's own lines by those words.
+- Tests: `checkbox-options.test.ts` (each way the buyer's words could leave the file); `proposal.test.ts` ("prints a table to fill in once"), also back from Word with no change.
 - **Also here, for part 4.** The drafting eval holds the many-part question to exactly one table, the one for its rates by year. A second question asks for TSI's fees by placement and year while a source states usual rates: its draft is one table and every price cell stays empty (D-407).

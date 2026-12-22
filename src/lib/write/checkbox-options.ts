@@ -1,6 +1,6 @@
 import { printable } from "@/lib/text/printable";
 import { showsTable, tableToFill } from "@/lib/draft/fill-table";
-import { rfpBlocks, rowsAsWords } from "@/lib/text/rich";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-333. A Checkbox question's options, read from the boxes in its own words: "All ☐ None ☐ Some ☐"
@@ -151,6 +151,5 @@ export function questionWords(q: { requirement_text: string; response_type: stri
 /** D-651: a question's words above its answer. The answer shows the table to fill in, so its cells are not printed twice. */
 export function questionAbove(q: Parameters<typeof questionWords>[0], answer: string): string {
   const table = q.response_type === "checkbox" ? null : tableToFill(q.requirement_text);
-  const words = table && showsTable(table, answer) ? rfpBlocks(q.requirement_text).flatMap((b) => (b.type === "words" ? [b.text] : [])).join("\n") : "";
-  return words ? printable(words) : questionWords(q);
+  return table?.around && showsTable(table, answer) ? printable(table.around) : questionWords(q);
 }

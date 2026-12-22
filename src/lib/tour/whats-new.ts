@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
-  { date: "2026-12-22", place: "Draft › Proposal", text: "In the Word proposal, a table the RFP asks TSI to fill in is there once now. The question above it shows the title of the table, not the names of its columns again.", href: "/rfps", ...writers },
+  { date: "2026-12-22", place: "Draft › Proposal", text: "In the Word proposal, the question above a filled table now shows only the title of the table. It no longer repeats the names of the columns.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Draft › Answers", text: "Draft now answers with a table when a question asks for the same facts about several things, such as staff by role and month. A figure with no source is a blank to confirm in its own cell.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Draft › Answers", text: "When a question holds a table to fill in, Draft now fills in that table: every column and row of the RFP stays, and blank rows grow as needed. A cell with no source stays empty, and so does a price.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "RFPs", text: "When a bid is past its due day, the dark button under Submit is It went out. The Word download and Authorize the submission are still there.", href: "/rfps", ...writers },
