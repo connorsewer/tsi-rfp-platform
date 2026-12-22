@@ -2,6 +2,7 @@
 name: design-for-repetition
 description: "Improve workflows used repeatedly by examining recurring effort, waiting, setup, interruption, context retention, and expert paths. Use when an experience works once but may become tiring or inefficient in regular use."
 license: MIT
+disable-model-invocation: true
 ---
 
 Installed from ui-skills (`npx ui-skills get design-for-repetition`, source kemiljk/design-for-repetition) on 14 Oct 2026. In this repo `docs/DESIGN.md` (the screen rules, D-198) wins where they differ.
