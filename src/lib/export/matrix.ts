@@ -450,12 +450,6 @@ export interface PrintedMatrixRow {
   notes: string | null;
 }
 
-/**
- * D-298, part C. What the Word file prints for the compliance matrix, or null while the matrix is off.
- * Only included rows; the latest notes, approved or not (D-565), and a Comply a person set that still holds. Never an
- * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
- * Submit's printed_matrix item blocks Submit until they're settled.
- */
 /** Whether any row prints on the matrix, without building the matrix (printedMatrix rows > 0). */
 export function matrixPrintsAny(db: Db, rfp_id: string): boolean {
   return db
@@ -466,6 +460,12 @@ export function matrixPrintsAny(db: Db, rfp_id: string): boolean {
     .some(printsRow);
 }
 
+/**
+ * D-298, part C. What the Word file prints for the compliance matrix, or null while the matrix is off.
+ * Only included rows; the latest notes, approved or not (D-565), and a Comply a person set that still holds. Never an
+ * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
+ * Submit's printed_matrix item blocks Submit until they're settled.
+ */
 export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: string | null; rows: PrintedMatrixRow[] } | null {
   const m = buyerMatrix(db, rfp_id);
   if (!m.settings.on) return null;
