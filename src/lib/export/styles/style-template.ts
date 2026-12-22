@@ -97,6 +97,39 @@ export function readStyles(stylesXml: string): StyleDef[] {
   return out;
 }
 
+/**
+ * The Style Template's styles part with each TSI paragraph style's space before and after written into
+ * the style where it would otherwise come from the file's defaults. Each template has its own defaults
+ * (the Style Template's space after is 8 pt, the proposal templates' 10 pt), so an inherited value
+ * would change in the copy. A style that inherits its line spacing from the defaults is refused: the
+ * Style Template's default line value is not a real one.
+ */
+export function withOwnSpacing(stylesXml: string): string {
+  const styles = new Map<string, string>();
+  for (const [xml, id] of stylesXml.matchAll(STYLE)) styles.set(id, xml);
+  const defaults = /<w:pPrDefault>[\s\S]*?<\/w:pPrDefault>/.exec(stylesXml)?.[0] ?? "";
+  const inherited = (id: string, name: string): boolean => {
+    for (let at: string | undefined = id, n = 0; at && n < 10; n++) {
+      const xml = styles.get(at) ?? "";
+      if (attr(part(xml, "pPr"), "spacing", name) !== undefined) return false;
+      at = attr(xml, "basedOn", "val");
+    }
+    return true;
+  };
+  return stylesXml.replace(STYLE, (xml, id: string) => {
+    if (!OWN_STYLE.test(id) || attr(xml, "style", "type") !== "paragraph") return xml;
+    if (inherited(id, "line") && attr(defaults, "spacing", "line") !== undefined) throw new Error(`${id} takes its line spacing from the file's defaults`);
+    const add = (["before", "after"] as const).flatMap((name) => {
+      const v = inherited(id, name) ? attr(defaults, "spacing", name) : undefined;
+      return v === undefined ? [] : [`w:${name}="${v}"`];
+    });
+    if (!add.length) return xml;
+    if (/<w:pPr>[\s\S]*?<w:spacing\b/.test(xml)) return xml.replace(/(<w:pPr>[\s\S]*?<w:spacing)\b/, `$1 ${add.join(" ")}`);
+    if (/<w:pPr>/.test(xml)) return xml.replace("<w:pPr>", `<w:pPr><w:spacing ${add.join(" ")}/>`);
+    return xml.replace(/(<w:rPr>|<\/w:style>)/, `<w:pPr><w:spacing ${add.join(" ")}/></w:pPr>$1`);
+  });
+}
+
 const numIdOf = (styleXml: string) => /<w:numPr>[\s\S]*?<w:numId w:val="(\d+)"/.exec(styleXml)?.[1];
 
 /**
@@ -107,7 +140,7 @@ const numIdOf = (styleXml: string) => /<w:numPr>[\s\S]*?<w:numId w:val="(\d+)"/.
  */
 export function withTemplateStyles(target: string, source: string): string {
   const sourceStyles = new Map<string, string>();
-  for (const [xml, id] of source.matchAll(STYLE)) if (OWN_STYLE.test(id)) sourceStyles.set(id, xml.replace(/<w:rsid\b[^>]*\/>/g, ""));
+  for (const [xml, id] of withOwnSpacing(source).matchAll(STYLE)) if (OWN_STYLE.test(id)) sourceStyles.set(id, xml.replace(/<w:rsid\b[^>]*\/>/g, ""));
   const seen = new Set<string>();
   let out = target.replace(STYLE, (xml, id: string) => {
     const from = sourceStyles.get(id);

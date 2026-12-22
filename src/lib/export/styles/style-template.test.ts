@@ -4,17 +4,15 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { PARAGRAPH_STYLES } from "@/lib/text/rich";
 import { TEMPLATE_IDS, templatePath } from "../proposal/templates";
-import { catalogSource } from "./catalog-source";
 import { STYLE_CATALOG } from "./catalog.generated";
-import { readStyles, withTemplateStyles } from "./style-template";
+import { readStyles, withOwnSpacing, withTemplateStyles } from "./style-template";
 
 const source = fs.readFileSync(path.join(process.cwd(), "assets/style-template/styles.xml"), "utf8");
 const partOf = async (file: string, name: string) => (await JSZip.loadAsync(fs.readFileSync(file))).file(name)!.async("string");
 
 describe("the TSI Style Template (D-653)", () => {
   it("the catalog is current (npm run styles:sync)", () => {
-    const file = fs.readFileSync(path.join(process.cwd(), "src/lib/export/styles/catalog.generated.ts"), "utf8");
-    expect(file).toBe(catalogSource(source));
+    expect(STYLE_CATALOG).toEqual(readStyles(withOwnSpacing(source)));
   });
 
   it.each(TEMPLATE_IDS)("the %s proposal template has every Style Template style as the Style Template defines it", async (id) => {
@@ -34,6 +32,31 @@ describe("the TSI Style Template (D-653)", () => {
 
   it("each style the Style menu offers prints in a Style Template style of that name", () => {
     for (const p of PARAGRAPH_STYLES) expect(STYLE_CATALOG.find((s) => s.id === p.word)?.name).toBe(p.wordName);
+  });
+});
+
+/** A paragraph style's spacing as Word applies it: its own, else its basedOn chain's, else the file's defaults. */
+function resolvedSpacing(stylesXml: string, id: string, name: "before" | "after"): string | undefined {
+  const styles = new Map([...stylesXml.matchAll(/<w:style\b[^>]*\bw:styleId="([^"]+)"[^>]*>[\s\S]*?<\/w:style>/g)].map((m) => [m[1], m[0]]));
+  const own = (xml: string) => new RegExp(`<w:pPr>[\\s\\S]*?<w:spacing\\b[^>]*\\bw:${name}="(\\d+)"`).exec(xml)?.[1];
+  for (let at: string | undefined = id, n = 0; at && n < 10; n++) {
+    const xml = styles.get(at) ?? "";
+    const v = own(xml);
+    if (v !== undefined) return v;
+    at = /<w:basedOn w:val="([^"]+)"/.exec(xml)?.[1];
+  }
+  return own(/<w:pPrDefault>[\s\S]*?<\/w:pPrDefault>/.exec(stylesXml)?.[0] ?? "");
+}
+
+describe("spacing as Word applies it (D-653)", () => {
+  it.each(TEMPLATE_IDS)("each Style Template style in the %s template has the space before and after the Style Template gives it", async (id) => {
+    const styles = await partOf(templatePath(id), "word/styles.xml");
+    for (const s of STYLE_CATALOG.filter((c) => c.type === "paragraph"))
+      for (const side of ["before", "after"] as const) expect(resolvedSpacing(styles, s.id, side) ?? "0", `${s.id} ${side}`).toBe(resolvedSpacing(source, s.id, side) ?? "0");
+  });
+
+  it("the catalog gives each paragraph style the space after Word applies", () => {
+    for (const s of STYLE_CATALOG.filter((c) => c.type === "paragraph")) expect(String(s.paragraph.after ?? 0), s.id).toBe(resolvedSpacing(source, s.id, "after") ?? "0");
   });
 });
 

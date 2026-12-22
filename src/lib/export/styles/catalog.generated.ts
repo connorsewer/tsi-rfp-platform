@@ -33,7 +33,7 @@ export const STYLE_CATALOG: readonly StyleDef[] = [
   {"id":"TSICoverTitleWhite","name":"TSI Cover Title White","type":"paragraph","basedOn":"Normal","run":{"size":66,"color":"FFFFFF"},"paragraph":{"after":120}},
   {"id":"TSIEyebrowBlue","name":"TSI Eyebrow Blue","type":"paragraph","next":"TSIBodyText","run":{"font":"Poppins","size":18,"color":"4396F6","bold":true,"caps":true,"tracking":40},"paragraph":{"after":120,"line":240,"lineRule":"auto"}},
   {"id":"TSIInstruction","name":"TSI Instruction","type":"paragraph","run":{"font":"Poppins","size":18,"color":"6B7280"},"paragraph":{"after":120,"line":269,"lineRule":"auto"}},
-  {"id":"TSIKPILabel","name":"TSI KPI Label","type":"paragraph","run":{"font":"Poppins","size":18,"color":"1A1A1A","bold":true},"paragraph":{"line":252,"lineRule":"auto"}},
+  {"id":"TSIKPILabel","name":"TSI KPI Label","type":"paragraph","run":{"font":"Poppins","size":18,"color":"1A1A1A","bold":true},"paragraph":{"after":160,"line":252,"lineRule":"auto"}},
   {"id":"TSIKPINumber","name":"TSI KPI Number","type":"paragraph","run":{"font":"Poppins","size":52,"color":"001E41"},"paragraph":{"after":0,"line":240,"lineRule":"auto"}},
   {"id":"TSILead","name":"TSI Lead","type":"paragraph","run":{"font":"Poppins","size":24,"color":"001E41"},"paragraph":{"after":200,"line":293,"lineRule":"auto"}},
   {"id":"TSIBulletList1-FinalBullet","name":"TSI Bullet List 1 - Final Bullet","type":"paragraph","next":"TSIBodyText","run":{"font":"Poppins","size":20,"color":"000000"},"paragraph":{"after":240,"line":240,"lineRule":"auto","numbered":true}},
