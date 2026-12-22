@@ -117,7 +117,8 @@ function captionOf(passages: readonly Row[], first: number): string | null {
 function headerRows(places: { style: Row["style"]; place: TablePlace }[], rows: string[][], merges: TableMerge[]): number {
   let marked = 0;
   while (places.some((p) => p.place.row === marked + 1 && p.place.header)) marked++;
-  if (marked) return marked;
+  // A file that marks every row says nothing of which row is one.
+  if (marked && marked < rows.length) return marked;
   // A title over the whole width sits above the row that names the columns.
   const title = merges.some((m) => m.row === 0 && m.col === 0 && m.across === rows[0].length && m.down === 1) ? 1 : 0;
   const names = rows[title];

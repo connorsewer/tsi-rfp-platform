@@ -90,6 +90,13 @@ describe("Word tables whole (D-651)", () => {
     expect(table.rows).toEqual([["KPI Name", "Target", "Actual"], ["", "", ""], ["Speed of answer", "", ""], ["", "", ""]]);
   });
 
+  it("takes the first row as the header when the file marks every row as one", async () => {
+    const rows = [["Measure", "Result"], ["Calls answered", ""], ["Complaints", ""]].map((r) => new TableRow({ tableHeader: true, children: r.map((t) => cell(t)) }));
+    const file = path.join(dir, "all-headers.docx");
+    fs.writeFileSync(file, await Packer.toBuffer(new Document({ sections: [{ children: [new Table({ rows })] }] })));
+    expect(tablesOf((await docxReader().read(file)).passages)[0].header_rows).toBe(1);
+  });
+
   it("puts merged cells back in their columns, the same through mammoth and through document.xml", async () => {
     const doc = new Document({
       sections: [
