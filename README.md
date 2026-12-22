@@ -4,7 +4,7 @@ One Next.js app (App Router, TypeScript, SQLite) that takes an RFP from intake t
 outcome, with a library of past answers, an AI assistant (Ask) and an agent endpoint. It runs on
 Railway for TSI.
 
-- **How the code is organised and the rules every change follows:** [`src/lib/rules.ts`](src/lib/rules.ts).
+- **The rules every change follows:** [`src/lib/rules.ts`](src/lib/rules.ts).
 - **Decisions:** [`docs/DECISIONS.md`](docs/DECISIONS.md).
 - **Design rules:** [`docs/DESIGN.md`](docs/DESIGN.md).
 - **Reporting a security problem:** [`SECURITY.md`](SECURITY.md).
