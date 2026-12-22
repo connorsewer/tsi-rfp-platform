@@ -302,7 +302,8 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   const root = `/rfps/${rfp_id}`;
   const stage = currentStage(facts);
 
-  const runs = db.select({ task_id: ai_runs.task_id, cost: ai_runs.cost_usd, at: ai_runs.generated_at }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
+  // In written order: a sum of fractions can differ in its last digit by order, and Ask sends the figure as it is (D-654).
+  const runs = db.select({ task_id: ai_runs.task_id, cost: ai_runs.cost_usd, at: ai_runs.generated_at }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).orderBy(sql`${ai_runs}.rowid`).all();
   const starts = stageStarts(rfp.created_at, events);
   const spend = spendByStage(runs, starts);
   const team = teamFeaturesOn();
@@ -602,8 +603,7 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
   const late = !closed && deadline && !receipt && !DONE_STATES.has(rfp.lifecycle_state) ? Math.max(0, -(daysLeft(deadline, now, rfp.submission_timezone) ?? 0)) : 0;
   const due = deadline && dayIndex(start, day(deadline)) >= 0 ? { at: at(deadline), when: monthDay(deadline), late } : null;
 
-  // Questions by day: drafted on the first version's day, done on the day it became done (D-480: the
-  // latest version's approval, or the day its slot was filled).
+  // Questions by day: drafted on the first version's day, done on its latest version's approval or the day its slot was filled (D-480).
   const firstDraft = new Map<string, string>();
   for (const r of db
     .select({ requirement_id: response_items.requirement_id, at: sql<string>`min(${response_items.created_at})` })
