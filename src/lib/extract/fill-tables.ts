@@ -47,6 +47,15 @@ const THE_TABLE = /\b(?:table|template|form|chart|matrix|format|grid|below|follo
 /** How a title numbers its table ("Table 1-5"), which is how the rest of the RFP names it. */
 const NUMBER = /^(?:table|form|exhibit|schedule|attachment|appendix|matrix|worksheet)\s+[A-Z]?[\d.\-–]*[A-Z\d]/i;
 
+/** How a table is numbered and named elsewhere in the RFP, or null: "Form of Proposal" carries no number. */
+export function tableNumber(title: string): string | null {
+  const number = NUMBER.exec(title)?.[0];
+  return number && /\s(?:[A-Z]|\S*\d\S*)$/.test(number) ? number : null;
+}
+
+/** Words that name the table with this number: not "Table 2-10" for "Table 2-1", and not "perform a" for "Form A". */
+export const namesTable = (number: string) => new RegExp(`(?<![\\w-])${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+").replace(/[-–]/g, "[-–]")}(?![\\w–-]|\\.\\d)`, "i");
+
 const DOCUMENT = /^(?:form|exhibit|schedule|attachment|appendix|worksheet)\b/i;
 
 const wordsIn = (s: string) => s.split(/\s+/).filter(Boolean).length;
@@ -120,9 +129,9 @@ function asked(passages: readonly PassageRow[], t: TableGrid, above: PassageRow[
   if (t.caption && TO_COMPLETE.test(t.caption)) return true;
   if (t.passages.some((k) => read.asks(shortId(passages[k]))) || (t.caption !== null && read.asks(shortId(above[0])))) return true;
   if (above.some((p) => ASK.test(p.text) && THE_TABLE.test(p.text))) return true;
-  const number = t.caption && NUMBER.exec(t.caption)?.[0];
+  const number = t.caption && tableNumber(t.caption);
   if (!number) return false;
-  const named = new RegExp(`${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?![\\d-]|\\.\\d)`, "i");
+  const named = namesTable(number);
   return passages.some((p) => !p.style.table && p !== above[0] && named.test(p.text) && ASK.test(p.text));
 }
 

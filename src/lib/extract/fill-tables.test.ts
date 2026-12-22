@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, people, portal_checklists, requirement_reads, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { editRequirement } from "./edit";
-import { hasPlacesToFill } from "./fill-tables";
+import { hasPlacesToFill, namesTable, tableNumber } from "./fill-tables";
 import { rereadRequirements } from "./reread";
 import { decomposeRequirements } from "./requirements";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -192,4 +192,22 @@ describe("places to fill (D-651)", () => {
     expect(t([["Day", "Hours"], ["Monday", "8 to 5"], ["", ""], ["Sunday", "Closed"]])).toBe(false);
     expect(t([["Day", "Hours"], ["Monday", ""], ["Sunday", ""]], 1, [{ row: 1, col: 0, across: 2, down: 1 }, { row: 2, col: 0, across: 2, down: 1 }])).toBe(false);
   });
+});
+
+describe("the number that names a table", () => {
+  it.each([
+    ["Table 1-5: KPI Comparison", "Table 1-5"],
+    ["Form A Client References", "Form A"],
+    ["Form of Proposal", null],
+  ])("is read from its title: %s", (title, number) => expect(tableNumber(title)).toBe(number));
+
+  it.each([
+    ["Form A", "Complete Form A for each client.", true],
+    ["Form A", "TSI must perform a review of each platform a client uses.", false],
+    ["Table 1", "See Table 1.", true],
+    ["Table 1", "See Table 1-5.", false],
+    ["Table 1", "See Table 1\u20135.", false],
+    ["Table 1", "See Table 1.2 and Table 10.", false],
+    ["Table 1-5", "Use Table 1\u20135 as a template.", true],
+  ])("%s, in: %s", (number, words, named) => expect(namesTable(number).test(words)).toBe(named));
 });
