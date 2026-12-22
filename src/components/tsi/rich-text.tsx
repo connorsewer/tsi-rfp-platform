@@ -3,6 +3,7 @@ import { AnswerFigure } from "@/components/exhibits/figure-slot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { parseBlocks, parseInline, rfpBlocks, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { rowSlots } from "@/lib/text/table-spans";
+import { styledLook } from "./style-looks";
 import { cn } from "@/lib/utils";
 
 /**
@@ -126,9 +127,9 @@ export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:
           </div>
         ) : b.type === "table" ? (
           <RichTable key={i} table={b} leaf={leaf} className={blockClassName} />
-        ) : b.type === "lead" ? (
-          // D-278: an opening line, a step up from the body text.
-          <p key={i} data-lead="" className={cn("font-sans text-title text-foreground", blockClassName)}>
+        ) : b.type === "styled" ? (
+          // D-278, D-653: a paragraph in an offered style; the paper draws each as the template does.
+          <p key={i} data-style={b.style} className={cn(styledLook(b.style), blockClassName)}>
             <RichInline text={b.text} leaf={leaf} />
           </p>
         ) : b.type === "heading" ? (

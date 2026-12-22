@@ -9,7 +9,7 @@ import { content_item_versions, content_items, document_imports, proposed_change
 import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
-import { headingLevel, headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
+import { headingLevel, headingStyle, PARAGRAPH_STYLES, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
 import { fromRuns } from "@/lib/text/table-spans";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
 import { lineFromWord } from "./proposal/build";
@@ -249,12 +249,13 @@ function parts(n: XNode, acc: XNode[] = []): XNode[] {
   return acc;
 }
 
-/** D-278: a paragraph in TSI Lead. */
-const isLead = (p: XNode) => {
+/** D-278, D-653: the stored mark of a paragraph in a marked answer style (TSI Lead, TSI Eyebrow Blue and the rest), or null. */
+function markOf(p: XNode): string | null {
   const pPr = children(p).find((c) => isW(c, "pPr"));
   const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
-  return !!styleNode && attr(styleNode, "val") === leadStyle.word;
-};
+  const word = styleNode ? attr(styleNode, "val") : "";
+  return PARAGRAPH_STYLES.find((s) => s.word === word && s.mark.startsWith("[["))?.mark ?? null;
+}
 
 /** Word's own limit on a table's columns; an uploaded file that claims more is read as this many. */
 const WORD_MAX_COLUMNS = 63;
@@ -324,9 +325,10 @@ function controlText(content: XNode, authors: Set<string>): string {
       continue;
     }
     const words = paragraphText(p, authors);
-    if (words.trim() && isLead(p)) {
+    const mark = words.trim() ? markOf(p) : null;
+    if (mark) {
       if (out) out += "\n\n";
-      out += `${leadStyle.mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
+      out += `${mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
       run = null;
       continue;
     }

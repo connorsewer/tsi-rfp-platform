@@ -15,12 +15,14 @@ import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, Betwe
 import { toast } from "sonner";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addPictureFiles, figureNode, missedLine, picturePaste, PictureTool, EditorPictureBox, type EditorFigures } from "@/components/exhibits/editor-pictures";
-import { docToMd, headingLevel, keepsMerges, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { docToMd, headingLevel, keepsMerges, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type MarkedStyleId, type ParagraphStyle, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { STYLE_GROUPS } from "@/lib/export/styles/offered";
+import { styledLook } from "@/components/tsi/style-looks";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { Citation } from "@/components/tsi/citation-node";
 import { UNDO_TOAST_MS } from "@/components/shell/undo";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /** Words the editor draws a mark over, as the page draws them in read mode: a check's verdict on a claim. */
 export interface EditorMark {
@@ -234,22 +236,39 @@ const AnswerHeading = Node.create({
   },
 });
 
+/** D-653: the offered styles stored with a "[[style:<id>]] " mark (lib/text/rich.ts). */
+const MARKED = PARAGRAPH_STYLES.filter((p) => p.mark.startsWith("[[")) as Array<ParagraphStyle & { id: MarkedStyleId }>;
+const markedId = (id: string | undefined): MarkedStyleId | null => MARKED.find((p) => p.id === id)?.id ?? null;
+
 /**
- * D-278. An answer's opening line, stored as "[[style:lead]] " (lib/text/rich.ts) and printed in Word
- * as TSI Lead: a step up from the body text. A paragraph pasted from Word in TSI Lead comes in as one.
+ * D-278, D-653. A paragraph in a marked style (Lead, Eyebrow, KPI and the rest), each printed in Word in
+ * its TSI style. One node for every such style, so a new style needs no new node. A paragraph pasted
+ * from Word in one of these styles comes in as it.
  */
-const AnswerLead = Node.create({
-  name: "lead",
+const StyledParagraph = Node.create({
+  name: "styled",
   group: "block",
   content: "inline*",
   defining: true,
+  addAttributes: () => ({ style: { default: "lead", parseHTML: (el) => el.getAttribute("data-style") } }),
   parseHTML: () => [
-    { tag: "p[data-lead]", priority: 60 },
-    { tag: "p", priority: 60, getAttrs: (el) => (/(?:^|\s)TSILead(?:\s|$)/i.test(el.className) ? null : false) },
+    { tag: "p[data-style]", priority: 60, getAttrs: (el) => (markedId(el.getAttribute("data-style") ?? undefined) ? null : false) },
+    { tag: "p[data-lead]", priority: 60, attrs: { style: "lead" } },
+    {
+      tag: "p",
+      priority: 60,
+      getAttrs: (el) => {
+        const word = MARKED.find((p) => new RegExp(`(?:^|\\s)${p.word}(?:\\s|$)`, "i").test(el.className));
+        return word ? { style: word.id } : false;
+      },
+    },
   ],
-  renderHTML: ({ HTMLAttributes }) => ["p", mergeAttributes(HTMLAttributes, { "data-lead": "" }), 0],
+  renderHTML: ({ node, HTMLAttributes }) => {
+    const style = markedId(String(node.attrs.style)) ?? "lead";
+    return ["p", mergeAttributes(HTMLAttributes, { "data-style": style, class: styledLook(style) }), 0];
+  },
   addKeyboardShortcuts() {
-    return { "Mod-Alt-4": () => this.editor.commands.toggleNode("lead", "paragraph") };
+    return { "Mod-Alt-4": () => this.editor.commands.toggleNode("styled", "paragraph", { style: "lead" }) };
   },
 });
 
@@ -335,10 +354,11 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
 }
 
 /**
- * D-276. The style of the paragraph the cursor is in, as Word names a style: Body text, Heading 1 to
- * 3 (D-334) or Lead, each with the Word style it prints in. A line under them says the headings stay
- * out of the table of contents, so a writer can use them inside an answer. A list line is body text in a list:
- * inside a list the headings are offered but cannot be picked, and say why.
+ * D-276, D-653. The style of the paragraph the cursor is in, as the TSI Style Template names it, from the
+ * offered list (lib/export/styles/offered.ts), in its groups, one line each drawn in its own look; the
+ * label and the check follow the cursor. A list line is body text in a list: inside a list the other
+ * styles are offered but cannot be picked. A line under them says the headings stay out of the table
+ * of contents, so a writer can use them inside an answer.
  */
 function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: ParagraphStyleId; inList: boolean; alt: string }) {
   const label = PARAGRAPH_STYLES.find((p) => p.id === current)!.label;
@@ -347,8 +367,9 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
   const pick = (id: string) => {
     picked.current = true;
     const chain = editor.chain().focus();
+    const marked = markedId(id);
     if (id === "body") chain.setParagraph().run();
-    else if (id === "lead") chain.setNode("lead").run();
+    else if (marked) chain.setNode("styled", { style: marked }).run();
     else chain.setNode("heading", { level: Number(id.slice(1)) }).run();
   };
   return (
@@ -356,31 +377,40 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
       <DropdownMenuTrigger
         aria-label={`Style: ${label}`}
         disabled={!editor.isEditable}
-        className="flex h-7 w-28 shrink-0 items-center whitespace-nowrap justify-between gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
+        className="flex h-7 min-w-28 max-w-52 shrink-0 items-center whitespace-nowrap justify-between gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
       >
-        {label}
-        <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+        <span className="truncate">{label}</span>
+        <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-auto min-w-56" finalFocus={() => {
+      <DropdownMenuContent align="start" className="max-h-(--available-height) w-auto min-w-64 overflow-y-auto" finalFocus={() => {
           const back = !picked.current;
           picked.current = false;
           return back;
         }}>
-        <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
-          {PARAGRAPH_STYLES.map((p, i) => (
-            <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} className="items-start py-1.5">
-              <span className="flex flex-col">
-                <span className={cn(p.id === "h1" && "text-body font-semibold", (p.id === "h2" || p.id === "h3") && "font-semibold", p.id === "lead" && "text-body")}>{p.label}</span>
-                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : p.id === "lead" ? `A larger first line. ${p.wordName} in Word` : `${p.wordName} in Word`}</span>
-              </span>
-              <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        {STYLE_GROUPS.map((group) => (
+          <DropdownMenuGroup key={group}>
+            <DropdownMenuLabel>{group}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
+              {PARAGRAPH_STYLES.filter((p) => p.group === group).map((p) => (
+                <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} title={inList && p.id !== "body" ? "Not in a list: end the list first" : `${p.wordName} in Word`} className="py-1.5 pointer-coarse:min-h-11">
+                  <StyleSample id={p.id} label={p.label} />
+                  {"key" in p && <DropdownMenuShortcut className="mr-5">{`${alt}${p.key}`}</DropdownMenuShortcut>}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
+        ))}
         <p className="border-t border-divider px-2 pt-1.5 pb-1 text-meta text-muted-foreground">Headings stay out of the table of contents.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+/** A style's name, drawn in the style's own look, on one line. */
+function StyleSample({ id, label }: { id: ParagraphStyleId; label: string }) {
+  const marked = markedId(id);
+  const look = marked ? styledLook(marked) : id === "h1" ? "text-body font-semibold" : id === "h2" || id === "h3" ? "font-semibold" : "";
+  return <span className={cn("truncate whitespace-nowrap", look, marked === "kpi-number" && "text-title")}>{label}</span>;
 }
 
 function BarButton({ onRun, pressed, label, name, children }: { onRun: () => void; pressed?: boolean; label?: string; name?: string; children: React.ReactNode }) {
@@ -496,7 +526,7 @@ function Toolbar({ editor, pictures }: { editor: Editor; pictures?: { box: Edito
     selector: ({ editor: e }) => ({
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
-      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("heading", { level: 3 }) ? "h3" : e.isActive("lead") ? "lead" : "body") as ParagraphStyleId,
+      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("heading", { level: 3 }) ? "h3" : e.isActive("styled") ? (markedId(e.getAttributes("styled").style) ?? "body") : "body") as ParagraphStyleId,
       table: e.isActive("table"),
       bullets: e.isActive("bulletList"),
       numbers: e.isActive("orderedList"),
@@ -607,7 +637,7 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
+    extensions: [KIT, LineBreak, AnswerHeading, StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -656,7 +686,6 @@ export function RichTextEditor({
         // D-278: tables as the pages draw them, a cell's selection in the selection colour. The space above a table
         // is the table bar's, so the bar never covers words.
         "[&_.ProseMirror_table]:mt-11 [&_.ProseMirror_table]:mb-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_[data-headless]_td:first-child]:font-semibold",
-        "[&_.ProseMirror_p[data-lead]]:text-title [&_.ProseMirror_p[data-lead]]:font-sans [&_.ProseMirror_p[data-lead]]:text-foreground",
         // D-425: a heading that would not keep is marked with the error colour's wavy line.
         "[&_.ProseMirror_p[data-heading-problem]]:underline [&_.ProseMirror_p[data-heading-problem]]:decoration-gov-contradicts [&_.ProseMirror_p[data-heading-problem]]:decoration-wavy [&_.ProseMirror_p[data-heading-problem]]:underline-offset-4",
         "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold [&_.ProseMirror_p[data-heading='3']]:text-body [&_.ProseMirror_p[data-heading='3']]:font-semibold",
