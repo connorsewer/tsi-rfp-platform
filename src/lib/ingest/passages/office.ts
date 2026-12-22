@@ -6,6 +6,7 @@ import { MAMMOTH_MAX_BYTES, readZipEntryText, stripHtml, topLevelBlocks, wordRun
 import { columnLetter, leftOutNote, openWorkbook, shownCells } from "../text/workbook";
 import { sheetForm, type FormPair } from "../text/xlsx-form";
 import { leadingLabel } from "./labels";
+import { placeOf, type PlacedCell } from "./tables";
 import { countChars, type LayoutReader, type Passage, type PassageChoices, type PassageRead, type PassageShape, type PassageSpan, type PassageStyle } from "./types";
 
 /**
@@ -66,7 +67,78 @@ function passage(shape: PassageShape, text: string, locator: string, anchor: Pas
   return { shape: kind, text, label, body_start, page: null, page_end: null, locator, anchor: [anchor], style, chars: countChars(text) };
 }
 
-export const DOCX_READER = "docx-blocks@1";
+/** @2 (D-651): each table row says which table it is in, its row and columns, and the table's size. Its words and ids are as in @1 (`idReaderOf`). */
+export const DOCX_READER = "docx-blocks@2";
+
+/** A Word table's row as the file has it: `down` counts the rows a merged cell covers, 0 for a cell that carries on the one above. */
+interface WordRow {
+  header: boolean;
+  cells: { text: string; across: number; down: number }[];
+}
+
+/** One passage per row with words. A blank row makes none, but it is counted, so the table can be put back whole (`tablesOf`). */
+function tableRows(rows: WordRow[], n: number, block: number): Passage[] {
+  // The columns a merged cell above still covers, and the last row it covers.
+  const taken = new Map<number, number>();
+  let columns = 1;
+  const placed = rows.map((r, k) => {
+    let col = 1;
+    return r.cells.map((c): PlacedCell => {
+      // A cell that carries on the one above stands in the place it covers.
+      if (c.down > 0) while ((taken.get(col) ?? 0) > k) col++;
+      const place = { col, across: c.across, down: Math.max(c.down, 1) };
+      if (c.down > 1) for (let i = 0; i < c.across; i++) taken.set(col + i, k + c.down);
+      col += c.across;
+      columns = Math.max(columns, col - 1);
+      return place;
+    });
+  });
+  const out: Passage[] = [];
+  rows.forEach((r, k) => {
+    if (!r.cells.some((c) => c.text)) return;
+    // What carries on from above is no merged cell of its own.
+    const cells = placed[k].map((c, i) => (r.cells[i].down ? c : { ...c, across: 1 }));
+    const table = { ...placeOf(n, k + 1, cells), ...(out.length ? {} : { size: { rows: rows.length, columns } }), ...(r.header ? { header: true as const } : {}) };
+    out.push(passage("table_row", r.cells.map((c) => c.text).join("\t"), `table ${n} row ${k + 1}`, { block, item: k + 1 }, { table }));
+  });
+  return out;
+}
+
+const spanOf = (open: string, name: string) => Math.min(Math.max(Number(new RegExp(`\\b${name}="(\\d+)"`).exec(open)?.[1] ?? 1) || 1, 1), 200);
+
+/** A row of mammoth's table: rowspan and colspan as in any web page, and a header row's cells as `<th>`. */
+function htmlRow(tr: string): WordRow {
+  const cells = topLevelBlocks(innerOf(tr), /^t[dh]$/);
+  return {
+    header: cells.length > 0 && cells.every((c) => c.tag === "th"),
+    cells: cells.map((c) => {
+      const open = /^<[^>]*>/.exec(c.inner)?.[0] ?? "";
+      return { text: clean(stripHtml(innerOf(c.inner))), across: spanOf(open, "colspan"), down: spanOf(open, "rowspan") };
+    }),
+  };
+}
+
+/** The rows of a `<w:tbl>`: a cell's `gridSpan` is its columns, and `vMerge` with no "restart" carries on the cell above. */
+function xmlRows(tbl: string): WordRow[] {
+  const above = new Map<number, { down: number }>();
+  return topLevelBlocks(innerOf(tbl), /^w:tr$/).map((tr) => {
+    const row = innerOf(tr.inner);
+    let col = 1;
+    const cells = topLevelBlocks(row, /^w:tc$/).map((c) => {
+      const props = /<w:tcPr\b[\s\S]{0,4000}?<\/w:tcPr>/.exec(c.inner.slice(0, 5000))?.[0] ?? "";
+      const merge = /<w:vMerge\b[^>]*>/.exec(props)?.[0];
+      const on = merge && !/"restart"/.test(merge) ? above.get(col) : undefined;
+      if (on) on.down++;
+      const cell = { text: clean(wordRunsToText(c.inner)), across: spanOf(/<w:gridSpan\b[^>]*>/.exec(props)?.[0] ?? "", "w:val"), down: on ? 0 : 1 };
+      if (merge && !on) above.set(col, cell);
+      else if (!merge) above.delete(col);
+      col += cell.across;
+      return cell;
+    });
+    const mark = /<w:tblHeader\b[^>]*>/.exec(/<w:trPr\b[\s\S]{0,4000}?<\/w:trPr>/.exec(row.slice(0, 5000))?.[0] ?? "")?.[0];
+    return { header: !!mark && !/w:val="(?:0|false)"/.test(mark), cells };
+  });
+}
 
 /** Word, through mammoth's HTML like the page-text reader; `word/document.xml` when mammoth can't. */
 export function docxReader(): LayoutReader {
@@ -113,13 +185,7 @@ export function docxHtmlPassages(html: string): PassageRead {
     const n = k + 1;
     if (block.tag === "table") {
       tableN++;
-      let row = 0;
-      for (const tr of topLevelBlocks(innerOf(block.inner), /^tr$/)) {
-        row++;
-        const cells = topLevelBlocks(innerOf(tr.inner), /^t[dh]$/).map((c) => clean(stripHtml(innerOf(c.inner))));
-        if (!cells.some(Boolean)) continue;
-        out.push(passage("table_row", cells.join("\t"), `table ${tableN} row ${row}`, { block: n, item: row }));
-      }
+      out.push(...tableRows(topLevelBlocks(innerOf(block.inner), /^tr$/).map((tr) => htmlRow(tr.inner)), tableN, n));
       return;
     }
     paragraphN++;
@@ -170,13 +236,7 @@ export function docxXmlPassages(xml: string): PassageRead {
     const n = k + 1;
     if (block.tag === "w:tbl") {
       tableN++;
-      let row = 0;
-      for (const tr of topLevelBlocks(innerOf(block.inner), /^w:tr$/)) {
-        row++;
-        const cells = topLevelBlocks(innerOf(tr.inner), /^w:tc$/).map((c) => clean(wordRunsToText(c.inner)));
-        if (!cells.some(Boolean)) continue;
-        out.push(passage("table_row", cells.join("\t"), `table ${tableN} row ${row}`, { block: n, item: row }));
-      }
+      out.push(...tableRows(xmlRows(block.inner), tableN, n));
       return;
     }
     paragraphN++;

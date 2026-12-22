@@ -5,11 +5,10 @@ import { cn } from "@/lib/utils";
 import { usePulse } from "./pulse";
 import { useStill } from "./shimmer";
 
-// Signet's face in Ask (D-228): the Signet mark (D-227) drawn as four pieces that can move apart.
-// The geometry is SignetMark's (components/brand/signet-mark.tsx); change both together.
+// D-228, D-227. The geometry is SignetMark's (components/brand/signet-mark.tsx); change both together.
 const QUARTER = "M11.82 31H27.5A3.5 3.5 0 0 0 31 27.5V11.82A3.5 3.5 0 0 0 26.87 8.37A23 23 0 0 0 8.37 26.87A3.5 3.5 0 0 0 11.82 31Z";
 
-/** Where each piece drifts while Signet works, outward from the mark's centre, in mark units. */
+/** In mark units. */
 const DRIFT: [number, number][] = [
   [-3, -3],
   [3, -3],
@@ -19,13 +18,7 @@ const DRIFT: [number, number][] = [
 
 const EASE = "cubic-bezier(0.2, 0, 0, 1)";
 
-/**
- * The Signet mark as Ask's agent. `working` makes the pieces breathe apart and back, one after
- * another: that motion is the screen's one pulse (`data-pulse`), so it goes only where Ask's work
- * shows, and under reduced motion or forced colours the mark holds still and isn't a pulse.
- * `mono` draws every piece in the text colour, the one-colour mark the brand allows; the full mark,
- * with its blue square, is the "your move" sign on the top bar's button.
- */
+/** `working` is the screen's one pulse (`data-pulse`); under reduced motion or forced colours it holds still. */
 export function AgentMark({ className, working = false, mono = false, greet = false }: { className?: string; working?: boolean; mono?: boolean; greet?: boolean }) {
   const ref = useRef<SVGSVGElement>(null);
   const still = useStill();
@@ -78,7 +71,7 @@ export function AgentMark({ className, working = false, mono = false, greet = fa
   );
 }
 
-/** Where each piece comes from as the mark assembles: [x, y, turn]. */
+/** [x, y, turn]. */
 const FROM: [number, number, number][] = [
   [-14, -10, -90],
   [14, -14, 90],
@@ -86,11 +79,7 @@ const FROM: [number, number, number][] = [
   [-12, 12, 90],
 ];
 
-/**
- * Signet says hello: the pieces of a `greet` mark inside `root` fly in and lock into the mark, once.
- * The shell calls it only when a click opens Ask; a key opens Ask with nothing moving (DESIGN.md,
- * keyboard-opened surfaces don't animate), and under reduced motion nothing moves at all.
- */
+/** Only when a click opens Ask: keyboard-opened surfaces don't animate (DESIGN.md). */
 export function greetMark(root: ParentNode | null | undefined) {
   if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   root.querySelectorAll<SVGSVGElement>('[data-agent-mark="greet"]').forEach((svg) => {

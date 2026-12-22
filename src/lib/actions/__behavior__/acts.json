@@ -1,5 +1,5 @@
 {
- "acts": 344,
+ "acts": 346,
  "ran": 98,
  "refusal_only": {
   "addendum_answer_drop": "domain",
@@ -176,6 +176,8 @@
   "package_add_files": "schema",
   "package_file_correct": "schema",
   "package_file_replaces": "schema",
+  "package_files_remove": "domain",
+  "package_files_remove_undo": "domain",
   "package_missing_handle": "schema",
   "package_missing_reopen": "schema",
   "people_move_leaver_work": "domain",
@@ -7803,6 +7805,39 @@
     "code": "invalid_input",
     "error": "That earlier file is not in this RFP's files.",
     "message": "That earlier file is not in this RFP's files."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "package_files_remove": {
+   "rfp": "TRIAGE",
+   "input": {
+    "rfp_id": "<id 1>",
+    "batch": "Snapshot words."
+   },
+   "preview": {
+    "ok": false,
+    "code": "invalid_input",
+    "error": "These files are not on the RFP now, so there is nothing to remove.",
+    "message": "These files are not on the RFP now, so there is nothing to remove."
+   },
+   "result": {
+    "ok": false,
+    "message": "These files are not on the RFP now, so there is nothing to remove."
+   },
+   "events": [],
+   "rows": {}
+  },
+  "package_files_remove_undo": {
+   "rfp": "TRIAGE",
+   "input": {
+    "rfp_id": "<id 1>",
+    "batch": "Snapshot words."
+   },
+   "preview": null,
+   "result": {
+    "ok": false,
+    "message": "No file was removed or put back, so there is nothing to undo."
    },
    "events": [],
    "rows": {}

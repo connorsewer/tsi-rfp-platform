@@ -1,23 +1,18 @@
 /**
- * Intake drafts the RFP. What a notice says plainly about itself, read without a
- * model: its solicitation number and its due date. Each is a suggestion on the convert form,
- * shown with the words it came from, and nothing is created until a person presses Create.
- * Extraction later reads the package and replaces the day with the deadline's exact time.
- * Pure, so the tests read it directly.
+ * What a notice says plainly about itself, read without a model: its solicitation number and due
+ * date. Each is a suggestion on the convert form; nothing is created until a person presses Create.
  */
 
 export interface IntakePrefill {
   solicitation_number: string | null;
-  /** A bare day, "2026-10-14", as the RFP stores a deadline with no time (the CRM import does the same). */
+  /** A bare day, as the RFP stores a deadline with no time. */
   due: string | null;
-  /** The words the day was read from, for the form's help line. */
   due_said: string | null;
 }
 
 // "RFP 26-26", "RFP No. 1190", "Solicitation #2026-044", "Bid number: ITB-7731". The number needs a digit.
 const SOLICITATION = /\b(?:rfp|rfq|rfi|ifb|itb|itn|rfx|bid|tender|solicitation)\s*(?:no\.?|number|num\.?|#)?\s*[:#]?\s*([a-z]{0,4}-?\d[\w./-]{0,24})/i;
 
-/** The solicitation number a notice names, without its leading type word. */
 export function solicitationFrom(text: string): string | null {
   const m = SOLICITATION.exec(text);
   if (!m) return null;
@@ -28,7 +23,6 @@ export function solicitationFrom(text: string): string | null {
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const MONTH = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
 const CUE = "(?:due|deadline|closing(?: date)?|closes|close[sd]? on|no later than|submit(?:ted)? by|submissions?(?: are)? due|responses?(?: are)? due|proposals?(?: are)? due)";
-/** A cue, then up to 40 characters that aren't a sentence end, then a date. */
 const DATES = [
   { re: new RegExp(`${CUE}[^.!?\\n]{0,40}?\\b${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?`, "i"), read: (m: RegExpExecArray) => ({ month: m[1], day: m[2], year: m[3] }) },
   { re: new RegExp(`${CUE}[^.!?\\n]{0,40}?\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${MONTH}(?:,?\\s+(\\d{4}))?`, "i"), read: (m: RegExpExecArray) => ({ month: m[2], day: m[1], year: m[3] }) },
@@ -38,11 +32,7 @@ const DATES = [
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/**
- * The due day a notice names beside a word like "due", "deadline" or "closing", on or after
- * the day it arrived. A day with no year takes the next one on or after arrival. Numeric days
- * read month first, as US notices write them.
- */
+/** A day with no year takes the next one on or after arrival. Numeric days read month first, as US notices write them. */
 export function dueFrom(text: string, received: Date): { day: string; said: string } | null {
   const arrived = `${received.getUTCFullYear()}-${pad(received.getUTCMonth() + 1)}-${pad(received.getUTCDate())}`;
   let best: { day: string; said: string; at: number } | null = null;

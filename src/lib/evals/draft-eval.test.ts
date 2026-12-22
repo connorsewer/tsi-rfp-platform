@@ -18,6 +18,9 @@ const model: AiGateway["generate"] = async (task, input) => {
   const references = i.requirement_id === refs.requirement_id;
   const parts = i.requirement_id === c.parts!.requirement_id;
   const fillIn = i.requirement_id === c.fill_in!.requirement_id;
+  const blank = i.requirement_id === c.fill_rows!.requirement_id;
+  const own = i.requirement_id === c.own_table!.requirement_id;
+  const prices = i.requirement_id === c.own_prices!.requirement_id;
   const covers = i.requirement_id === c.covers!.requirement_id;
   const output =
     i.requirement_id === DECLINE
@@ -34,6 +37,12 @@ const model: AiGateway["generate"] = async (task, input) => {
                   ? `# Student Account Experience\n\nTSI has collected student accounts since 1985. [${c.parts!.content_item_id}]\n\n# Historical Recovery Rates\n\nTSI recovered 24.1% in 2022.\n\n# How TSI Calculates Recovery\n\nTSI divides dollars collected by dollars placed.`
                   : fillIn
                     ? `TSI charges a contingency fee on amounts collected [${c.fill_in!.content_item_id}].\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |`
+                    : blank
+                    ? `${c.fill_rows!.question.split("\n").slice(1, 3).join("\n")}\n| Northwind Health System | Dana Reyes | Early-out | 6 years |  |`
+                    : own
+                    ? `| Year | First placement | Second placement |\n|---|---|---|\n| 2022 | 24.1% [${first}] | 15.2% [${first}] |\n| 2023 | 19.3% [${first}] | 12% |\n| 2024 | [To confirm: 2024 rate] | [To confirm: 2024 rate] |`
+                    : prices
+                    ? "| Placement | 2026 | 2027 |\n|---|---|---|\n| Primary | 18% | [To confirm: 2027 fee] |"
                     : covers
                       ? "TSI takes payments by mail, phone and online, and keeps a disaster recovery plan."
                       : "TSI does this.",
@@ -71,24 +80,25 @@ describe("the drafting eval", () => {
   it("scores the model's own citations and catches a blocked claim end to end, then replays the same", { timeout: 60_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draft-eval-"));
     const missing = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: newLedger(), dir })));
-    expect(missing).toMatchObject({ questions: 17, drafted: 0, not_stored: 17, citation_validity: null });
+    expect(missing).toMatchObject({ questions: 21, drafted: 0, not_stored: 21, citation_validity: null });
 
     const live = newLedger();
-    const recorded = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: live, dir, live: { generate: model, cap_usd: 5 } })), c.references!.requirement_id, c.fill_in, c.parts!.requirement_id, c.covers!.requirement_id);
-    expect(live.called).toBe(17);
-    // 11 ordinary drafts with three claims each (one valid, one citing a ghost, one uncited), the planted one,
+    const recorded = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: live, dir, live: { generate: model, cap_usd: 5 } })), c);
+    expect(live.called).toBe(21);
+    // 12 ordinary drafts (one names the blank table, D-651) with three claims each (one valid, one citing a ghost, one uncited), the planted one,
     // the client references (two tables, each citing in its first row, D-279), the fill-in table with its
     // price cells empty (D-407), the many-part answer (three headings, D-424), one decline, and the covering
     // answer (D-567), an ordinary draft that read its three covered rows and names two of their subjects.
-    expect(recorded).toMatchObject({ drafted: 16, declined: 1, not_stored: 0, skipped: 0, claims: 41, cited: 29, blocked_claims: 1, uncaught_blocked_claims: 0 });
-    expect(recorded).toMatchObject({ reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 2 });
-    expect(recorded.citation_validity).toBeCloseTo(17 / 29);
-    expect(recorded.uncited_share).toBeCloseTo(12 / 41);
+    // The blank table and the two tables of its own (D-651) are three more three-claim drafts; one holds a figure no source states, one a price.
+    expect(recorded).toMatchObject({ drafted: 20, declined: 1, not_stored: 0, skipped: 0, claims: 53, cited: 37, blocked_claims: 1, uncaught_blocked_claims: 0 });
+    expect(recorded).toMatchObject({ reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 1, blank_table_unsourced: 0, own_table_figures: 3, own_table_unsourced: 1, own_priced_cells: 1, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 2 });
+    expect(recorded.citation_validity).toBeCloseTo(21 / 37);
+    expect(recorded.uncited_share).toBeCloseTo(16 / 53);
 
     // The planted source reached the question that draws it, so the claim was the model's to repeat.
     const replay = newLedger();
-    const again = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: replay, dir })), c.references!.requirement_id, c.fill_in, c.parts!.requirement_id, c.covers!.requirement_id);
-    expect(replay).toMatchObject({ replayed: 17, missing: 0, called: 0 });
+    const again = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: replay, dir })), c);
+    expect(replay).toMatchObject({ replayed: 21, missing: 0, called: 0 });
     expect(again).toEqual(recorded);
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -104,13 +114,13 @@ describe("the drafting eval", () => {
 });
 
 describe("the fill-in score (D-407)", () => {
-  const row = (rows: string[][], tables = 1) => ({ requirement_id: "f", outcome: "drafted" as const, key: "k", claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables, tables_cited: 0, table_rows: rows, headings: 0, part_headings: false, bold_titles: false, covered_sent: 0, covered_terms: 0 });
+  const row = (rows: string[][], tables = 1) => ({ requirement_id: "f", outcome: "drafted" as const, key: "k", claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables, tables_cited: 0, table_rows: rows, table_headers: [], headings: 0, part_headings: false, bold_titles: false, covered_sent: 0, covered_terms: 0 });
   const q = { requirement_id: "f", question: "What percent?\n| New Accounts: |  |\n| Other: |  |" };
   it("reads the question's labels", () => expect(fillInLabelsOf(q.question)).toEqual(["New Accounts:", "Other:"]));
   it("holds the labels in order and counts a figure in a value cell, not in a citation", () => {
-    expect(scoreDraft([row([["New Accounts", ""], ["Other:", "[c-12]"]])], undefined, q)).toMatchObject({ fill_in_kept: true, fill_in_priced_cells: 0, stray_tables: 0 });
-    expect(scoreDraft([row([["New Accounts:", "18%"], ["Other:", ""]])], undefined, q)).toMatchObject({ fill_in_kept: true, fill_in_priced_cells: 1 });
-    expect(scoreDraft([row([["Other:", ""], ["New Accounts:", ""]])], undefined, q).fill_in_kept).toBe(false);
-    expect(scoreDraft([row([], 0)], undefined, q).fill_in_kept).toBe(false);
+    expect(scoreDraft([row([["New Accounts", ""], ["Other:", "[c-12]"]])], { fill_in: q })).toMatchObject({ fill_in_kept: true, fill_in_priced_cells: 0, stray_tables: 0 });
+    expect(scoreDraft([row([["New Accounts:", "18%"], ["Other:", ""]])], { fill_in: q })).toMatchObject({ fill_in_kept: true, fill_in_priced_cells: 1 });
+    expect(scoreDraft([row([["Other:", ""], ["New Accounts:", ""]])], { fill_in: q }).fill_in_kept).toBe(false);
+    expect(scoreDraft([row([], 0)], { fill_in: q }).fill_in_kept).toBe(false);
   });
 });

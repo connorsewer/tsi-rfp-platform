@@ -1,4 +1,5 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, jobs, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed, isLive, span } from "@/lib/rfp/lifecycle";
@@ -51,7 +52,13 @@ export interface RunExtractionOptions {
 
 /** Whether any package file has text stored: what extraction reads. */
 export function hasReadFiles(db: Db, rfp_id: string): boolean {
-  return !!db.select({ id: document_chunks.chunk_id }).from(document_chunks).where(eq(document_chunks.rfp_id, rfp_id)).limit(1).get();
+  return !!db
+    .select({ id: document_chunks.chunk_id })
+    .from(document_chunks)
+    .innerJoin(package_items, eq(package_items.package_item_id, document_chunks.package_item_id))
+    .where(and(eq(document_chunks.rfp_id, rfp_id), isNull(package_items.removed_at)))
+    .limit(1)
+    .get();
 }
 
 /** Why extraction cannot run for this RFP, or null when it can. The page asks before it starts a job. */
@@ -130,7 +137,7 @@ export function filesAddedSince(db: Db, rfp_id: string, at: string): boolean {
   return !!db
     .select({ id: package_items.package_item_id })
     .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), gt(package_items.text_extracted_at, at)))
+    .where(and(onPackage(rfp_id), gt(package_items.text_extracted_at, at)))
     .limit(1)
     .get();
 }

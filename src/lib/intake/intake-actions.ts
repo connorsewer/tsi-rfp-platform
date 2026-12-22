@@ -1,4 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { z } from "zod";
 import { defineAction, seesLink, type ActionContext, type ActionPreview } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
@@ -27,15 +28,11 @@ import { CLOSING_HELP, INTAKE_OUTCOMES, NEW_PERSON, ROUTED_OUTCOME } from "./out
 import { shareRoute, type RouteShare } from "./route-share";
 
 /**
- * Intake, defined once. The page's buttons serve these through
- * `serverAction` in `app/intake/actions.ts`; Ask runs the same definitions. Adding a notice, reading
- * items, checking the mailbox, adding an item to an RFP and converting one go on a card a person
- * presses; recording an outcome and a fresh route link are a person's word (confirm). Adding someone
- * new to route to stays on the page (`addRoutePerson`), since it can touch the operator's list.
- *
- * Words an intake item holds are the sender's, even when a person typed them in from Ask: every
- * read of an item labels them as outside words (`ask/views/intake*.ts`), and an item made from Ask
- * says so in its message reference, so its page and its record show where it came from.
+ * Intake, defined once: the page's buttons and Ask run the same definitions. An outcome and a fresh
+ * route link are a person's word (confirm). Adding a new person to route to stays on the page,
+ * since it can change the operator's list.
+ * Words an item holds are the sender's, even when typed in from Ask: every read labels them
+ * outside words, and an item made from Ask says so in its message reference.
  */
 
 export interface IntakeResult {
@@ -47,17 +44,13 @@ export interface IntakeResult {
   rfp_id?: string;
   /** D-176: a routed item's link and note, shown once to the router at the button. */
   share?: RouteShare;
-  /** The link alone, for the maker pressing their Ask card (`linkFor`). */
   path?: string;
   expires_at?: string;
 }
 
 type Preview = ActionPreview | ActionRefusal;
 
-/**
- * A routed item's link for the person who made an Ask card and pressed it, as its button shows it
- * once; nobody else's result holds it. `path` is a token key, so `runAction` takes it out for anyone else too.
- */
+/** Only the maker who pressed the card gets the link. `path` is a token key, so `runAction` hides it from anyone else. */
 const linkFor = (ctx: ActionContext, share: RouteShare): { path?: string; expires_at?: string } => (seesLink(ctx) ? { path: share.path, expires_at: share.expires_at } : {});
 
 const nope = (message: string) => refuse("invalid_input", message);
@@ -74,7 +67,6 @@ const decided = (row: Item) => Boolean(row.converted_rfp_id) || row.review_outco
 const itemVersion = (row: Item) => ({ [`intake_events:${row.intake_event_id}`]: digest(row.updated_at, row.review_outcome, row.classification) });
 const gatewayOf = (ctx: ActionContext) => ctx.gateway ?? appGateway;
 
-/** The item an act names, or the refusal for one that is gone or already decided. */
 function openItem(db: Db, id: string): Item | ActionRefusal {
   const row = itemOf(db, id);
   if (!row) return refusal("intake_missing");
@@ -86,10 +78,7 @@ const isRefusal = (r: Item | ActionRefusal): r is ActionRefusal => "code" in r;
 /** The press of an outside agent's card runs under its request (`cards.ts`): `agent-request-<id>`. */
 const AGENT_REQUEST = /^agent-request-(.+)$/;
 
-/**
- * An item a person made from Ask or from an outside agent's card: the turn or request it came from,
- * so its page and record say where it came from. A plain button press has none.
- */
+/** The Ask turn or agent request an item came from. A plain button press has none. */
 function askReference(p: Principal): string | null {
   if (p.turn_id) return `ask-turn:${p.turn_id}`;
   const agent = AGENT_REQUEST.exec(p.correlation_id);
@@ -117,7 +106,6 @@ const NewIntake = z.object({
 });
 type NewIntakeInput = z.output<typeof NewIntake>;
 
-/** The row a new item gets, cleaned as the page always has: exactly what its card shows. */
 function newIntakeFields(i: NewIntakeInput) {
   return {
     source_channel: i.source_channel,
@@ -134,10 +122,9 @@ const CLOSES = ["deleted_untracked", "passed_before_zoho"] as const;
 const personName = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name;
 
 /**
- * An intake item's outcome on Ask's always-human card, drawn from the item alone. Its outcomes are those
- * the item's outcome form records without moving files (converting and adding to an RFP are their own acts), in the form's
- * order and words, with the classifier's read marked suggested as the form marks it; who it goes to is one of the people the
- * form routes to. An item already on an RFP or closed takes no decision from Ask.
+ * The item's outcome on Ask's always-human card: the outcome form's choices that move no files, in
+ * its order and words, with the classifier's read marked suggested. An item already on an RFP or
+ * closed takes no decision from Ask.
  */
 function reviewPreview(db: Db, i: { intake_event_id: string }): Preview {
   const row = openItem(db, i.intake_event_id);
@@ -155,7 +142,7 @@ function reviewPreview(db: Db, i: { intake_event_id: string }): Preview {
 }
 
 export const INTAKE_ACTIONS = {
-  /** A notice that arrived some other way: a person types or pastes it in. Files come from the page only. */
+  /** A notice typed or pasted in. Files come from the page only. */
   intake_create: defineAction({
     name: "intake_create",
     title: "Add a notice to Intake",
@@ -221,7 +208,7 @@ export const INTAKE_ACTIONS = {
     },
   }),
 
-  /** I-01: every item still waiting on a first read, in the background. */
+  /** I-01. */
   intake_classify_waiting: defineAction({
     name: "intake_classify_waiting",
     title: "Read every waiting intake item",
@@ -245,7 +232,7 @@ export const INTAKE_ACTIONS = {
     },
   }),
 
-  /** Check mailbox: pull from the configured source (the folder today, Graph once Entra access exists). */
+  /** The folder today; Graph once Entra access exists. */
   intake_check_mailbox: defineAction({
     name: "intake_check_mailbox",
     title: "Check the mailbox",
@@ -308,7 +295,7 @@ export const INTAKE_ACTIONS = {
     },
   }),
 
-  /** Review then convert, in that order, both attributed to the person who pressed. Nikki's triage call. */
+  /** Review then convert, both attributed to the person who pressed. */
   intake_convert: defineAction({
     name: "intake_convert",
     title: "Convert an intake item to an RFP",
@@ -358,12 +345,11 @@ export const INTAKE_ACTIONS = {
           line_of_business: i.line_of_business as LineOfBusiness,
           entity: isEntity(i.entity ?? "") ? (i.entity as Parameters<typeof convertToRfp>[1]["entity"]) : entityForLine(i.line_of_business),
           solicitation_number: cleanLine(i.solicitation_number) || null,
-          // What the person kept of intake's draft. A blank type is nobody's read.
+          // A blank type is nobody's read.
           rfx_type: readRfxType(i.rfx_type ?? ""),
           submission_deadline: i.due?.trim() || null,
         });
-        // The files that came with the notice are the package's first files: classify them now, as adding files does.
-        if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, result.rfp_id)).limit(1).get()) {
+        if (db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(result.rfp_id)).limit(1).get()) {
           continueChain(db, gatewayOf(ctx), result.rfp_id, "files_added");
         }
         return { ok: true, intake_event_id: i.intake_event_id, rfp_id: result.rfp_id };
@@ -387,8 +373,7 @@ export const INTAKE_ACTIONS = {
       reason: optional("Why; closing or passing needs one"),
       routed_to: z.string().nullish().describe("The person it goes to, from People, or null when it is not routed."),
     }),
-    // The outcome, who it goes to and the reason are the person's, as the item's outcome form asks them.
-    // Closing needs a reason, which the run asks for (`reviewProblem`): only the outcome is needed every time.
+    // Closing needs a reason, which the run asks for (`reviewProblem`).
     person: [
       { name: "review_outcome", label: "Outcome", kind: "choice", required: true },
       { name: "routed_to", label: "Who it goes to", kind: "choice", required: true, when: { field: "review_outcome", is: [ROUTED_OUTCOME] } },
@@ -460,7 +445,6 @@ function convertProblem(i: { rfp_name: string; issuer_name: string; client_short
   return null;
 }
 
-/** What `review` refused before it was a definition, in its words, plus a person who isn't on People. */
 function reviewProblem(db: Db, i: { review_outcome: string; reason?: string | null; routed_to?: string | null }): ActionRefusal | null {
   if (i.review_outcome === "converted_to_rfp_opportunity" || i.review_outcome === "added_to_rfp") return nope("That outcome moves files, so it has its own fields. Pick it again and fill them in.");
   if ((CLOSES as readonly string[]).includes(i.review_outcome) && !i.reason?.trim()) return nope("Closing an intake event needs a reason. Say why it is not a fit.");

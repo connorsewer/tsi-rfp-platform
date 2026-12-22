@@ -80,6 +80,16 @@ describe("D-424 which answers get headings", () => {
   });
 });
 
+describe("D-651 a table the RFP gives no template for", () => {
+  const input = { requirement_id: "r", requirement_text: "List your staffing by role and month.", parent_context: null, retrieved_sources: [], format_constraints: null, drafting_rule: [] };
+  const told = (over: object) => contentRetrievalAndResponseDraftTask.buildPrompt({ ...input, ...over }).system.includes("asks for the same facts about each of several things");
+  it("is for an answer that prints as a section, never for a cell, a field, a limit or the buyer's own table", () => {
+    expect(told({ part_headings: true })).toBe(true);
+    expect(told({})).toBe(false);
+    expect(told({ part_headings: true, table_to_fill: { grows: false, asked_in: [] } })).toBe(false);
+  });
+});
+
 describe("D-514 a short answer has no headings", () => {
   it("drops the model's headings from an answer under 600 characters and keeps its paragraphs", () => {
     const text = `# Company Name\n\nTSI's legal name is Transworld Systems Inc. ${C}\n\n# Headquarters\n\nTSI is headquartered in Fort Washington, Pennsylvania. ${C}`;

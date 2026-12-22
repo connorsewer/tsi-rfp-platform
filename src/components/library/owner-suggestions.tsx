@@ -23,7 +23,6 @@ type Load = (person_id: string) => Promise<SuggestedEntry[]>;
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
 
-/** What an entry matched on, in words a person can check. */
 function matchedOn(e: SuggestedEntry): string {
   if (e.basis === "rfp" && e.rfp) return `${e.rfp.how === "answered" ? "Answered" : "Approved"} it in ${e.rfp.name} · ${subjectWords(e.subject)}`;
   return e.basis === "subject" ? `Subject area read by the tagging pass: ${e.subject}` : `Topic: ${topicLabel(e.domain)}${e.subject !== e.domain ? ` (${e.subject})` : ""}`;
@@ -48,11 +47,10 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
         setEntries(await load(g.person_id));
       });
   };
-  // Once the list is open, the button assigns what's ticked; closed, it assigns the whole group as before.
   const picked = entries && open ? entries.filter((e) => !off.has(e.id)) : null;
   const count = picked ? picked.length : g.count;
 
-  // More than one entry asks first, naming the count; the toast's Undo takes the whole batch back.
+  // More than one entry asks first; the toast's Undo takes the whole batch back.
   const assign = () =>
     start(async () => {
       const here = `${window.location.pathname}${window.location.search}`;
@@ -174,10 +172,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
   );
 }
 
-/**
- * D-042: one row per SME. Assign takes all of that person's suggested entries at once; L-18 lets
- * a person open the group first, see what each entry matched on, and untick the ones that don't fit.
- */
+/** D-042, L-18. */
 export function OwnerSuggestionList({ groups, accept, load }: { groups: SuggestedOwnerGroup[]; accept: Accept; load: Load }) {
   return (
     <ul className="divide-y divide-divider">
@@ -190,10 +185,7 @@ export function OwnerSuggestionList({ groups, accept, load }: { groups: Suggeste
 
 type AcceptEvery = () => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 
-/**
- * B6: every expert's suggestions in one press, for the band of the By expert card (shown with two experts or more). It asks once,
- * naming the count, and the toast's Undo takes the whole batch back.
- */
+/** B6: every expert's suggestions in one press; asks once, one Undo. */
 export function AssignEverySuggestion({ count, experts, accept }: { count: number; experts: number; accept: AcceptEvery }) {
   const router = useRouter();
   const [pending, start] = useTransition();

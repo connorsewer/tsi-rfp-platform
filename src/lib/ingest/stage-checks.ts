@@ -1,4 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { fieldRow } from "@/lib/extract/field-value";
 import { intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -333,7 +334,7 @@ export function triageDefaults(db: Db, rfp_id: string): TriageDefaults {
   const methods = rfp?.methods ?? [];
   const last = latestChecklist(db, rfp_id);
   // D-524: a file a later copy replaces doesn't count, whatever its name.
-  const fileRows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const fileRows = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const files = fileRows.filter((f) => !isReplaced(f, replacedIds(fileRows))).length;
   const base = { methods, portal: portalExpected(methods), files: Number(files ?? 0) };
   if (last) {

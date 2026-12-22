@@ -1,0 +1,77 @@
+{
+ "key": "83d7cb7508103ea2485bd7b344db8c24",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f2356d3576de0c006b2a1da748a487d1bd65c3ee6694f4b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f2356d3576de0c006b2a1da748a487d1bd65c3ee6694f4b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f2356d3576de0c006b2a1da748a487d1bd65c3ee6694f4b8",
+   "delta": "I proposed adding your 120-day statement to answer #12. The proposed change waits for you to review; the answer has not changed. [[⟨id:27⟩]]\n\nThe proposal also flags TSI’s health-system patient-account experience, including early-out balances and bad debt, as still needing confirmation. The 120-day statement does not settle that point. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f2356d3576de0c006b2a1da748a487d1bd65c3ee6694f4b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f2356d3576de0c006b2a1da748a487d1bd65c3ee6694f4b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22661,
+     "noCache": 3,
+     "cacheRead": 22350,
+     "cacheWrite": 308
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22661,
+     "input_tokens_details": {
+      "cache_write_tokens": 308,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 308
+      },
+      "cached_tokens": 22350
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f2356d3576de0c006b2a1da632d087d18296534aadb9058e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

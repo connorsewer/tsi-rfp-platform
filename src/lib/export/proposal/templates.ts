@@ -7,7 +7,8 @@ import type { Entity, LineOfBusiness } from "@/lib/domain/enums";
  * same seven parts: cover (a light editorial one and a dark full-bleed one), letter of transmittal,
  * table of contents, executive summary, proposal response, appendices and a closing page.
  *
- * The files live in `assets/proposal-templates/` and are read, never changed. A new version of a
+ * The files live in `assets/proposal-templates/`. Their TSI styles come from the TSI Style Template
+ * (D-653, `npm run styles:sync`); the rest of each file is read, never changed. A new version of a
  * template replaces its file there; the fill finds its parts by their styles and [bracketed]
  * placeholders, not by position, so a re-saved template keeps working.
  */
