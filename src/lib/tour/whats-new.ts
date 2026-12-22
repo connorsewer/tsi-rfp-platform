@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-21", place: "Draft › Answers", text: "In Edit answer, drag across table cells and press Merge cells in the table bar, or Split cell to split one. Merged cells stay merged when you paste a table, in the Word copy, and in the branded proposal.", topic: "revise", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Plan, Answers and Help no longer ask you to name a deal owner, a lead or an expert. Writers stay: Assign questions gives questions to a writer, and each answer still has its Writer line.", topic: "question-owners", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "When you press Accept or Reject on two changes quickly, Signet now takes both.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "A long Requirements list opens fast now. Signet draws only the rows on your screen and draws more as you scroll, so a list of thousands of rows no longer stops the page.", href: "/rfps", ...writers },
@@ -186,7 +187,6 @@ const LINES: WhatsNewLine[] = [
   { date: "2026-11-10", place: "Triage › Requirements", text: "Forms and exhibits shows where each form stands, and the form with an action waiting comes first. Link a form to its pages in the RFP, send it to one expert to fill in, and use the completed copy they send back.", topic: "send-form", ...writers },
   { date: "2026-11-10", place: "Overview", text: "Counts of finished questions now include file uploads and buyer forms that are attached, so the Overview, the stage bar, People and Leadership match Send.", topic: "overview", ...anyone },
   { date: "2026-11-10", place: "Insights", text: "On Leadership, an RFP that is pursued but has no plan yet now counts under Plan & assign, as it does on the RFP's stage bar. It used to count under Triage.", topic: "insights", ...anyone },
-  { date: "2026-11-10", place: "Changes from Word", text: "When you merge cells in a table in the Word copy, each cell now comes back under its own column. Signet still splits the merged cells, with the words in the first one.", topic: "word-changes", ...writers },
   { date: "2026-11-10", place: "Requirements", text: "When you send work to an expert who already has a link, Signet now shows you that link right away, to send again. You do not need to copy it from People.", topic: "send-gates", ...writers },
   { date: "2026-11-10", place: "Requirements", text: "In Send gates, Someone else is now called A person, and it says that Signet makes a link to copy. A department gets an Excel or Word file to email instead.", topic: "send-gates", ...writers },
   { date: "2026-11-10", place: "Draft › Answers", text: "The answer editor has Picture, and you can paste or drop one picture in. When you paste words and pictures from Word, the words come in and a line says how many pictures did not.", topic: "picture", ...writers },
