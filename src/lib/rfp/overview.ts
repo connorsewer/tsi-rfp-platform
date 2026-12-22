@@ -302,7 +302,8 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   const root = `/rfps/${rfp_id}`;
   const stage = currentStage(facts);
 
-  const runs = db.select({ task_id: ai_runs.task_id, cost: ai_runs.cost_usd, at: ai_runs.generated_at }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
+  // In the order they were written: adding fractions in another order can end in another last digit, and Ask sends the figure as it is.
+  const runs = db.select({ task_id: ai_runs.task_id, cost: ai_runs.cost_usd, at: ai_runs.generated_at }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).orderBy(sql`${ai_runs}.rowid`).all();
   const starts = stageStarts(rfp.created_at, events);
   const spend = spendByStage(runs, starts);
   const team = teamFeaturesOn();
