@@ -6,6 +6,7 @@ import { keptUntilWrite } from "@/lib/domain/write-mark";
 import { restoreByFile } from "@/lib/rfp/source-label";
 import { clipAtWord } from "@/lib/text/clip";
 import { headingWords } from "./heading-words";
+import { contentKey, heldByContent } from "./held-by-content";
 import { rowFiles } from "./row-file";
 import { headingPaths, isHeading, REMOVED_STATUS } from "./outline";
 
@@ -114,10 +115,11 @@ type ReadRow = NamedRow & { passage_ids: string[] | null; source_reference_ids: 
  * Each labelled live row's file, read only when a label could be restored at all: a section numbered with a
  * leading zero ("1.01"). Most RFPs have none, so naming their rows reads nothing more.
  */
+const labelledOf = (rows: readonly ReadRow[]) => rows.filter((r) => r.source_label && r.status !== REMOVED_STATUS);
+const filesMatter = (labelled: readonly ReadRow[]) => labelled.some((r) => /^\d+\.0\d$/.test(r.source_label!));
 function filesOf(db: Reader, rows: readonly ReadRow[]): RowFileOf | undefined {
-  const labelled = rows.filter((r) => r.source_label && r.status !== REMOVED_STATUS);
-  if (!labelled.some((r) => /^\d+\.0\d$/.test(r.source_label!))) return undefined;
-  return rowFiles(db as Db, labelled);
+  const labelled = labelledOf(rows);
+  return filesMatter(labelled) ? rowFiles(db as Db, labelled) : undefined;
 }
 
 /** The RFP's rows in the order the page shows them, with only the columns a name needs. */
@@ -136,12 +138,13 @@ export function rowNamer(db: Reader, rfp_id: string): (row: string | { requireme
 
 /**
  * Every row's name in one RFP, by requirement id. Speed: one page names the same RFP's rows from many places
- * (the matrices, open work, the lists), so the names are kept until the next write. Shared: read it, never change it.
+ * (the matrices, open work, the lists), so the names are kept while what they rest on stays the same. Read only.
  */
 export function rowNames(db: Reader, rfp_id: string): ReadonlyMap<string, RowName> {
   return keptUntilWrite(db, `row-names|${rfp_id}`, () => {
     const rows = rowsOf(db, rfp_id);
-    return nameRows(rows, filesOf(db, rows));
+    const key = contentKey(db, rfp_id, rows, (r) => [r.requirement_id, r.ordinal, r.kind, r.heading_level ?? "", r.source_label ?? "", r.status, r.requirement_text, (r.passage_ids ?? []).join(","), r.source_reference_ids.join(",")], filesMatter(labelledOf(rows)));
+    return heldByContent(db, `row-names|${rfp_id}`, key, () => nameRows(rows, filesOf(db, rows)));
   });
 }
 

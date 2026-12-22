@@ -12,6 +12,8 @@ import { latestPackage } from "@/lib/decide/context";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
+import { openWords, viewWhere } from "@/lib/rfp/stages";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { labelInSentence } from "@/lib/rfp/state-words";
 import { myRfpActs, myViewer } from "@/lib/shell/me";
 import { isMyMove } from "@/lib/today/acts";
@@ -46,6 +48,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
   const viewer = await myViewer();
+  const team = teamFeaturesOn();
   const ids = new Set(typeof viewer === "string" ? [] : viewer.ids);
   const open = !ov.closed && listsOpenWork(frame.rfp.lifecycle_state) ? rfpOpenWork(db, rfp_id, { viewer: ids }) : null;
   const { move, lead } = overviewLead(ov.next, ov.closed, open, ids);
@@ -75,11 +78,11 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
               <Lead yours={false} label="Next up" title={lead.line.words} sub={lead.line.when} />
             )
           ) : move ? (
-            <Lead yours label="Your next step" title={move.title} sub={leadSub(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
+            <Lead yours label="Your next step" title={move.title} sub={leadSub(move)} act={{ label: openWords(viewWhere(rfp_id, move.href, team), move.href), href: move.href, primary: true }} more={more} />
           ) : ov.closed ? (
             <Lead yours={false} label="Outcome" title={ov.verdict.word} sub={ov.verdict.by} />
           ) : next ? (
-            <Lead yours={false} label="Next on this RFP" title={next.title} sub={leadSub(next)} act={{ label: `Open ${next.where}`, href: next.href, primary: false }} />
+            <Lead yours={false} label="Next on this RFP" title={next.title} sub={leadSub(next)} act={{ label: openWords(viewWhere(rfp_id, next.href, team), next.href), href: next.href, primary: false }} />
           ) : ov.next.waiting ? (
             <Lead yours={false} label="Waiting on others" title={ov.next.waiting} />
           ) : null}
@@ -107,7 +110,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
       </div>
       <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)}>
-          <Properties record={onRecord(frame, ov.decidedAt)} brief={ov.brief} name={ov.name} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} spend={ov.spend} rfpId={rfp_id} />
+          <Properties record={onRecord(frame, ov.decidedAt, team)} brief={ov.brief} name={ov.name} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} spend={ov.spend} rfpId={rfp_id} />
         </div>
         <RecentActivity done={ov.done} rfpId={rfp_id} />
       </div>

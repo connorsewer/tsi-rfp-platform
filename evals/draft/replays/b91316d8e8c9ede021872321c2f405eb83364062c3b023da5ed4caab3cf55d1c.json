@@ -1,0 +1,100 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "b91316d8e8c9ede021872321c2f405eb83364062c3b023da5ed4caab3cf55d1c",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T06:22:49.755Z",
+  "cost_usd": 0.0217554,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI brings higher-education student-account collection experience, historical first- and second-placement recovery results, and a consistent method for calculating and evaluating those results to your requirement.\n\n# Higher-Education Student Accounts\n\nTSI has collected college and university student accounts since 1985, at first and second placement, including private student loans and state-funded loans. [eval-d424-student-accounts] TSI will apply that experience to your student-account placements.\n\n# Historical Recovery Rates\n\nTSI’s historical recovery rates, measured as a percentage of dollars placed, were: [eval-d424-student-accounts]\n\n| Placement | 2022 | 2023 |\n|---|---|---|\n| First placement | 24.1% [eval-d424-student-accounts] | 19.3% [eval-d424-student-accounts] |\n| Second placement | 15.2% [eval-d424-student-accounts] | 10.4% [eval-d424-student-accounts] |\n\n# Calculation And Performance Factors\n\nTSI calculates recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. [eval-d424-student-accounts] TSI compares results by debt type, balance, account age at placement and prior collection activity. [eval-d424-student-accounts] TSI will use those factors to explain performance across your first- and second-placement student accounts.",
+      "claims": [
+        {
+          "claim_text": "TSI brings higher-education student-account collection experience, historical first- and second-placement recovery results, and a consistent method for calculating and evaluating those results to your requirement.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI has collected college and university student accounts since 1985, at first and second placement, including private student loans and state-funded loans.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply that experience to your student-account placements.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI’s historical recovery rates are measured as a percentage of dollars placed.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "First placement: 24.1% in 2022.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "First placement: 19.3% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Second placement: 15.2% in 2022.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Second placement: 10.4% in 2023.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI compares results by debt type, balance, account age at placement and prior collection activity.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will use those factors to explain performance across your first- and second-placement student accounts.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 1,
+        "freshness": 0.65,
+        "promise_risk": 0.15,
+        "overall": 0.84
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm approval to publish the unreviewed historical recovery figures and whether they apply to TSI Canada."
+      ],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

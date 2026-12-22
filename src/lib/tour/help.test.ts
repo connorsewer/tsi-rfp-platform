@@ -31,9 +31,18 @@ describe("how do I", () => {
     // Design MUST: expert work leaves with the team; the outcome stays, on the Checklist, which shows.
     for (const id of ["send-form", "gate-pass", "departments"]) expect(off.map((t) => t.id)).not.toContain(id);
     expect(off.find((t) => t.id === "outcome")!.ways.map((w) => w.start)).toEqual(["/rfps/[rfp_id]/submission"]);
-    expect(helpGroups(off, false).map((g) => g.name)).toEqual(["Every day", "An RFP", "Who works on it", "Triage", "Plan", "Draft", "Submit", "CRM", "Library", "People", "Settings"]);
+    expect(helpGroups(off, false).map((g) => g.name)).toEqual(["Every day", "An RFP", "Triage", "Draft", "Submit", "CRM", "Library", "People", "Settings"]);
     expect(matchHelp("how do I ask an expert", 3, true, off).map((t) => t.id)).not.toContain("expert");
     expect(helpTopics(true)).toBe(HELP_TOPICS);
+  });
+
+  it("D-650: with the team features hidden, Help asks for no deal owner or lead, and Plan's topics end Draft", () => {
+    const off = helpTopics(false);
+    expect(off.map((t) => t.id)).not.toContain("assign");
+    const draft = helpGroups(off, false).find((g) => g.name === "Draft")!.topics.map((t) => t.id);
+    expect(draft[0]).toBe("draft");
+    expect(draft.slice(-2)).toEqual(["question-owners", "plan"]);
+    expect(helpGroups(HELP_TOPICS, true).map((g) => g.name)).toContain("Who works on it");
   });
 
   it("drops a topic the model made up, and says so when the help can't answer", async () => {

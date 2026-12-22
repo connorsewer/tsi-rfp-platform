@@ -7,21 +7,13 @@ import { timeOfDay } from "@/lib/format/date";
 import type { TableBlock } from "@/lib/ask/block-shape";
 import { TableBlockView } from "./blocks/table-block";
 
-/**
- * A drawn table opened wide. On full size's canvas it lies over the live page; where there is
- * no canvas (the middle width, the sheet) it lies over the conversation. It is the block the answer
- * drew, every column shown: the same rows and footer, the same Copy, nothing read again. Back (or
- * Esc) puts it away and gives focus back to the "Open wide" pressed. No live region of its own: a
- * copy says "Copied." through the panel's one.
- */
+/** A drawn table opened wide: the same rows, nothing read again. No live region of its own: "Copied." goes through the panel's. */
 
 export interface Wide {
   block: TableBlock;
-  /** When the question that drew it was asked. */
   asked_at: string;
-  /** The "Open wide" button pressed, for focus on the way back. */
+  /** For focus on the way back. */
   opener: HTMLElement | null;
-  /** Opened onto a canvas already showing, so it settles in; opened from the panel, the move to full size settles instead. */
   settle: boolean;
 }
 
@@ -30,7 +22,7 @@ export function WideBlock({ wide, zone, back, say, onEscape, onBack }: { wide: W
   const backButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     backButton.current?.focus({ preventScroll: true });
-    // Opened by a press on a canvas already there, it settles from a 3 px blur over dur-2; blur keeps its duration under reduced motion (DESIGN.md:386).
+    // Blur keeps its duration under reduced motion (DESIGN.md:386).
     if (wide.settle) root.current?.animate([{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
   }, [wide]);
   const key = (e: KeyboardEvent) => {

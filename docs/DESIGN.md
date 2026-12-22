@@ -61,12 +61,12 @@ Twelve. A new rule retires or merges an old one; the count does not grow. Each r
 1. **Colour carries meaning, in four reserved families, and never alone.**
    - **Verdict** (green, amber, red, the blocked slab): evidence and governance verdicts only, and form errors through `FormError`. Each verdict reads in grayscale by its icon and word.
    - **Attention** (time): not a hue (D-288). Risk of another kind (a blocked claim, a contradicted figure) stays a verdict. Due soon is an ink outline with a clock; late is a filled ink chip with a clock and the time in words ("Late 2 days"); late and yours is the filled blue chip. A warm hue was tested and rejected: under deuteranopia an orange sits 4 units from the verdict red, so "late" and "contradicts" would read as one mark.
-   - **You** (blue): what is yours, now: your move, selection, focus, links, running work. It never fills a button.
+   - **You** (blue): what is yours, now: your next step, selection, focus, links, running work. It never fills a button.
    - **Identity** (violet, teal, orchid, cyan, slate): names and kinds, always with the word.
 
    Everything else is ink and gray. Status (where work is) is a glyph that fills, in ink. → `patterns/colour.md`, `patterns/governance-chip.md`
 2. **A suggestion is dashed until a person decides**; then it is solid and carries their name. A dashed edge means nothing else. This holds for anything an agent proposes, in Ask or over the agent endpoint. → `patterns/governance-chip.md`
-3. **One lead per screen.** The lead is the answer to "what needs me here?". It gets the screen's largest type after the title (the `lead` role), its strongest placement (the top of the main column, or the top of the phone screen) and the one primary act. A recorded decision is history: a signed line, not the hero. On an RFP, "your move" is a blue chip in the name row that links to the page owning the act, hidden on that page, and never an ink button, so each view keeps one primary (D-289). Hierarchy comes from size, weight and placement before it comes from boxes. → `patterns/page-frame.md`
+3. **One lead per screen.** The lead is the answer to "what needs me here?". It gets the screen's largest type after the title (the `lead` role), its strongest placement (the top of the main column, or the top of the phone screen) and the one primary act. A recorded decision is history: a signed line, not the hero. On an RFP, "your next step" is a blue chip in the name row that links to the page owning the act, hidden on that page, and never an ink button, so each view keeps one primary (D-289). Hierarchy comes from size, weight and placement before it comes from boxes. → `patterns/page-frame.md`
 4. **Containers by role.** A section is a **card**: its title in the card's band, cards a `card-gap` apart (D-299, Connor 10-26). Only a screen's **lead** (rule 3) sits unboxed, above them. Inside a card, the system's read sits under a hairline, labelled System. A **sheet** is paper (the buyer's file, the Document). No card in a card; no card around a single line. A workbench's table runs full bleed. → `patterns/containers.md`
 5. **Say the norm once, mark the exceptions.** A column says its usual value in the count line and marks only the rows that differ, for kinds, states, sources and verdicts alike. A facet with one value is not drawn. → `patterns/tables.md`
 6. **One fact, one place, except at the point of decision.** A fact lives once per screen; it may repeat only where a person makes a decision that needs it in view, and then adds who, when or what changed. The RFP header owns the deadline, which it states as relative time; the exact time in both zones is one hover away (D-290). → `patterns/page-frame.md`
@@ -110,7 +110,7 @@ Code comments and older decisions cite v2's sections and rule numbers: a "(rule 
 |---|---|---|
 | 1 Page frame | 3 | `page-frame.md` |
 | 2 RFP header | 3, 6 | `page-frame.md` |
-| 3 Your move | 3 | `page-frame.md` |
+| 3 Your next step | 3 | `page-frame.md` |
 | 4 Stage bar | 11 | `page-frame.md` |
 | 5 Shell beside Ask | 11 | `layout.md` |
 | 6 One fact, one place | 6 | `page-frame.md` |
@@ -158,7 +158,7 @@ These rules are decided and the app is moving to them, one PR at a time, in the 
 | Rule | Gap today | Lands in |
 |---|---|---|
 | 1 Attention family, status glyphs | Late is grey text; no shared chip or glyph set | PR 3 (the RFP frame), then each page |
-| 3 "Your move" chip, one lead | A line at the end of the views row; Overview leads with the recorded decision | PR 3, PR 4 |
+| 3 "Your next step" chip, one lead | A line at the end of the views row; Overview leads with the recorded decision | PR 3, PR 4 |
 | 4 Bare sections | Every page outside a workbench puts each section in a card | PR 4 (Overview), then page by page |
 | 5 Norm once for every column | Only verdict columns say their norm | PR 7 |
 | 6 Relative deadline in the header | The facts line prints both clocks | PR 3 |

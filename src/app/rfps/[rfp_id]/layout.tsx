@@ -73,7 +73,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   // Adding a person is a super-admin act (D-111); with sign-in off the admin password covers it. Close and Reopen are any writer's (D-545).
   const canAdminister = !signInOn() || mayAdminister(signed.role);
   // D-290: the header states the deadline as relative time; the exact time, the deal owner and the decision are on the record in The RFP.
-  const record = onRecord(frame);
+  const record = onRecord(frame, undefined, teamFeaturesOn());
   const { rfp } = frame;
   // D-289: the act this RFP waits on the person for; a closed RFP waits on no one.
   const move = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;

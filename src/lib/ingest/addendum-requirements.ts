@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { removedFile } from "@/lib/domain/package-files";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
@@ -126,7 +127,7 @@ const chosenFor = (db: Db, package_item_id: string) =>
 
 /** What the latest read of one addendum proposes that the RFP still lacks. Stored reads only: no call. */
 export function addendumAdditions(db: Db, rfp_id: string, package_item_id: string): ProposedRequirement[] {
-  if (chosenFor(db, package_item_id)) return [];
+  if (chosenFor(db, package_item_id) || removedFile(db, package_item_id)) return [];
   const ev = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)

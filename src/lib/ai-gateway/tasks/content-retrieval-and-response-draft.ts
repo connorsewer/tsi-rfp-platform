@@ -18,6 +18,10 @@ export interface ContentRetrievalAndResponseDraftInput {
    * must answer, never sources. Absent when it covers none, so such a prompt reads as it did before.
    */
   covered_requirements?: UntrustedText[];
+  /** D-651. The requirement holds a table the buyer wants filled in (`draft/fill-table.ts`), and what the RFP says about that table in its other rows. */
+  table_to_fill?: { grows: boolean; asked_in: UntrustedText[] };
+  /** D-651. Titles of tables this requirement names that another question answers. Buyer's words, so fenced. */
+  tables_elsewhere?: UntrustedText[];
   retrieved_sources: UntrustedText[];
   format_constraints: string | null;
   /**
@@ -101,6 +105,22 @@ export interface ContentRetrievalAndResponseDraftInput {
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
+/** D-651, D-407: how the buyer's table is filled in. `draft/fill-table.ts` holds the draft to its columns and rows. */
+const tableToFillLines = ({ grows, asked_in }: NonNullable<ContentRetrievalAndResponseDraftInput["table_to_fill"]>) => [
+  "The requirement text holds a table (lines that start and end with \"|\") the buyer wants filled in. Answer with that table, one line per row: its header line and the line of dashes under it where it has them, every column in the buyer's order and words, and every row that has a label, in order, its label unchanged. Leave the table's title out. Never add, drop, join or rename a column. A cell that is only < or ^ belongs to the cell beside or above it: keep it.",
+  grows
+    ? "The table ends in blank rows for the bidder's own entries. Write one row for each entry the retrieved sources, and the buyer's words here, give for this table, as many rows as that takes. Never invent an entry to fill a row."
+    : "Add no row of your own.",
+  "Fill a cell about the bidder only with what a retrieved source states, short, its [id] citation after the words. A column that asks for the buyer's own requirement, such as the performance the contract requires, is filled from the buyer's words in this prompt, with no citation, and stays empty where they do not say. Put each value under the column it answers: never a requirement of the buyer as a result of the bidder.",
+  "Leave a cell empty (\"|  |\") where nothing here states its value, and name each one in open_questions: never a [To confirm: ...] blank, \"N/A\" or an estimate in a cell. Leave a cell for the bidder's price, fee, commission or the percentage it charges empty whatever a source says: the person who owns pricing writes those. A performance figure, such as a service level or a result, is not a price.",
+  "One or two sentences before the table may answer the rest of the requirement.",
+  ...(asked_in.length ? ["asks_for_table segments are what the RFP says about this table in its other parts: follow them for what the table must show. Like the requirement segment, they are never sources: never cite them."] : []),
+];
+
+/** D-651, part 4: when an answer is a table the RFP gives no template for. Only for an answer that prints as a section: a cell, a field or a limit has no room for one. */
+const OWN_TABLE =
+  "A requirement, or one part of it, asks for a table when it names one (a table, matrix, chart or grid), and also when it asks for the same facts about each of several things, such as staff by role and month, or a rate for each service and year. Then give those facts once, in one table after the lead-in, or under that part's own heading: a header line in the buyer's own words, the line of dashes under it, and one line per row (\"| Role | Month 1 | Month 2 |\"), with a row and a column for everything the requirement names, in its order. A cell holds a few words or a figure, its [id] citation after it, and a missing hard fact is a [To confirm: ...] blank in its own cell. What needs explaining goes in sentences around the table. One fact about each thing, a list, a description, a process or a client reference is not such a table.";
+
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
   version: "2.1.0",
@@ -144,7 +164,17 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "When answer_so_far segments are present, the requirement asks for a summary of TSI's whole response (summary_kind in the JSON half). Write it from those answers: the buyer's need in their words, how TSI meets it, and why TSI, led by what kickoff_answer and win_themes segments stress. answer_so_far segments are not sources: cite the retrieved sources that back each statement, and leave out anything only an answer_so_far says. An executive_summary runs in short paragraphs, under any character or page limit. A cover_letter is a short letter to the buyer: a salutation, three or four short paragraphs, and a closing that leaves [Insert signatory name and title] for a person to fill.",
           "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team, and never a remark about what a source does not cover: a missing hard fact is a [To confirm: ...] blank, listed in open_questions.",
           "Where the requirement asks for client references, write each reference as its own table of labels and values, the way TSI's proposals set them out: one line per row, \"| Label | value |\", with no header line, keeping the labels, rows and order its source gives (Client Name, Contact, Years Served and so on), a sentence or blank line between references, and the [id] citation after the first row's value. Write no table anywhere else unless the requirement asks for one, and never a line that starts with \"|\" outside a table.",
-          "Where the requirement text holds a table (lines that start and end with \"|\"), the buyer wants it filled in: answer with that table, one line per row, keeping its rows, labels and order exactly, with no header line unless the requirement's table has one. Fill a value cell only with what the retrieved sources state for TSI, its [id] citation after the value. Leave a cell for a price, percentage, rate or fee empty (\"| New Accounts: |  |\") whatever a source says: the person who owns pricing writes those, and each one goes in open_questions. A sentence before the table may answer the rest of the requirement.",
+          ...(input.table_to_fill
+            ? tableToFillLines(input.table_to_fill)
+            : [
+                "Where the requirement text holds a table (lines that start and end with \"|\"), the buyer wants it filled in: answer with that table, one line per row, keeping its rows, labels and order exactly, with no header line unless the requirement's table has one. Fill a value cell only with what the retrieved sources state for TSI, its [id] citation after the value. Leave a cell for a price, percentage, rate or fee empty (\"| New Accounts: |  |\") whatever a source says: the person who owns pricing writes those, and each one goes in open_questions. A sentence before the table may answer the rest of the requirement.",
+              ]),
+          ...(input.part_headings && !input.table_to_fill ? [OWN_TABLE] : []),
+          ...(input.tables_elsewhere?.length
+            ? [
+                "table_elsewhere segments are titles of the buyer's tables that another question of this response fills in. Where the requirement names one, refer the buyer to it by its number (\"Table 3 gives the results\") and answer the rest of the requirement in words. Never write that table, or any of its rows, in this answer.",
+              ]
+            : []),
           "part_headings in the JSON half means the answer prints as a section of TSI's proposal. Then, where the requirement asks for two or more distinct things, and the answer runs past about 600 characters, start the part that answers each one with its own heading line: \"# \" and a short title of two to eight words in title case, taken from the buyer's words for that part, with no full stop, no citation and no bold; then a blank line, then that part's paragraphs. A point inside a part takes \"## \". Put no heading in a short answer, none above an answer with one part, and none over a client reference table. Without part_headings, write no new heading lines. Never open a paragraph with a bold phrase as its title. In a revision, keep every heading line of current_answer word for word unless a revision_note asks to change it.",
           'Name the bidder (TSI, or bidder in the JSON half) as the subject of most sentences, the way a proposal reads to a buyer: "TSI assigns a dedicated team", not "We assign a dedicated team". Keep "we" and "our" for the odd sentence where the name would repeat within a line, and never open the answer with "We".',
           "Every capability, service, location, client and figure in the answer is the bidder's. A source marked names_other_company in source_standing talks about another TSI company: use only what it says of TSI in general, never what it says of that company, and never name that company.",
@@ -187,6 +217,8 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...(input.covered_requirements ?? []),
+        ...(input.table_to_fill?.asked_in ?? []),
+        ...(input.tables_elsewhere ?? []),
         ...input.retrieved_sources,
         ...(input.drafting_notes ? [input.drafting_notes] : []),
         ...(input.bid_context ? [...input.bid_context.positioning, ...input.bid_context.buyer_answers, ...input.bid_context.expert_replies] : []),

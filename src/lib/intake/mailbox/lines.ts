@@ -1,6 +1,5 @@
 import type { ImportSummary } from "./import";
 
-/** What Import emails and Check mailbox hand back to the page: the counts and a line per email. */
 export interface MailboxActResult {
   ok: boolean;
   error?: string;
@@ -9,7 +8,6 @@ export interface MailboxActResult {
   failed: number;
   lines: Array<{ name: string; status: "imported" | "duplicate" | "failed"; detail: string; intake_event_id?: string }>;
   warnings?: string[];
-  /** Where Check mailbox read from, for the result line. */
   source?: string;
 }
 
@@ -25,7 +23,7 @@ export function resultLines(summary: ImportSummary): MailboxActResult["lines"] {
   );
 }
 
-/** One sentence for an import, as Ask's card says it (D-218): how many came in, were already there, or couldn't be read. */
+/** D-218. */
 export function importLine(summary: Pick<ImportSummary, "imported" | "duplicates" | "failed">): string {
   const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
   const parts = [

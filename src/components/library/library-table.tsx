@@ -17,7 +17,7 @@ import { fmt, lobText, originLabel, shortDate, topicLabel, typeLabel } from "./l
 import { Tip } from "@/components/tsi/tip";
 import { Highlight } from "./highlight";
 
-/** Past this many rows the body renders only what's on screen (components.md: virtualize past about 200). */
+/** components.md: virtualize past about 200. */
 const VIRTUALIZE_AFTER = 200;
 
 export const OPTIONAL_COLUMNS = ["lob", "owner", "lastUsed", "lastReviewed", "origin", "type", "length"] as const;
@@ -34,20 +34,14 @@ export const OPTIONAL_LABELS: Record<OptionalColumn, string> = {
 
 export interface LibraryTableRow extends LibraryRow {
   snippet?: string;
-  /** Holds some of the search words, not all. */
   near?: boolean;
 }
 
 const features = tableFeatures({ columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, LibraryTableRow>();
 
-/**
- * Width, drop point and alignment per column. Table layout is fixed, so the header row sets the
- * widths. Below `xl` (36rem: a phone, or the evidence panel open) the row stacks: the title wraps
- * to two lines and the trust, topic and match text move under it (StackedFacts), so they aren't
- * columns. A narrower table (the preview open) drops LOB, then topic, so the fixed-width columns
- * never squeeze the title to nothing. The optional columns have no room on a stacked row.
- */
+/** Table layout is fixed, so the header row sets widths. Below `xl` the row stacks (StackedFacts); a narrower table drops
+ * LOB, then topic, so fixed-width columns never squeeze the title to nothing. */
 const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?: string }> = {
   title: { w: "w-auto", td: "@max-xl:h-auto @max-xl:py-2 @max-xl:whitespace-normal" },
   match: { w: "w-[30%]", hide: "xl", td: "text-muted-foreground" },
@@ -56,7 +50,7 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   topic: { w: "w-[160px] @7xl:w-[180px]", hide: "3xl" },
   lob: { w: "w-[128px]", hide: "4xl" },
   used: { w: "w-[72px] pr-4", numeric: true, td: "pr-4" },
-  // Chosen columns drop one by one as the frame narrows, so the title always keeps ~200 px or more.
+  // So the title always keeps ~200 px or more.
   owner: { w: "w-[120px]", hide: "xl" },
   lastUsed: { w: "w-[92px]", hide: "4xl", td: "tabular-nums" },
   lastReviewed: { w: "w-[108px]", hide: "5xl", td: "tabular-nums" },
@@ -67,10 +61,6 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
 
 const plainSnippet = (s: string) => s.replace(/[\u0002\u0003]/g, "");
 
-/**
- * The second line of a stacked row on a narrow table: the match text while searching,
- * otherwise the trust state, then the topic.
- */
 function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: string[]; stacked?: boolean }) {
   if (row.snippet) {
     return (
@@ -81,15 +71,12 @@ function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: st
     );
   }
   const e = encode("trust", row.trust);
-  // The narrow row names the trust state too, unreviewed included, as the column does.
   const facts = [e.label, row.topic.length ? row.topic.map(topicLabel).join(", ") : null].filter(Boolean);
   if (!facts.length) return null;
   return <span className="mt-0.5 hidden truncate text-meta text-muted-foreground @max-xl:block">{facts.join(" · ")}</span>;
 }
 
-/**
- * The whole text of a cell the fixed layout may cut short, as the cell's own tooltip (no truncated cell without one). The cell is what truncates, so the title sits on it.
- */
+/** No truncated cell without its whole text as a tooltip. */
 function cellTip(id: string, r: LibraryTableRow, names: Map<string, string>): string | undefined {
   switch (id) {
     case "summary":
@@ -148,7 +135,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("lob", {
           header: "LOB",
-          // D-206, X-15: every line of business draws as a tag; Company-wide and several take the neutral one.
+          // D-206, X-15.
           cell: (c) => {
             const l = c.getValue();
             if (l.length === 0) return <span className="text-muted-foreground">{lobText(l)}</span>;
@@ -156,7 +143,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           },
         }),
         helper.accessor("used", {
-          // D-256: what the number adds up.
+          // D-256.
           header: () => (
             <Tip text="Uses in Responsive, plus each bid sent since July" plain describes>
               <span>Used</span>
@@ -184,7 +171,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
 }
 
 export interface LibraryTableHandle {
-  /** Scroll the row at this index into view below the sticky header. */
+  /** Below the sticky header. */
   reveal: (index: number) => void;
 }
 
@@ -197,33 +184,25 @@ export interface LibraryTableProps {
   onOpen: (id: string) => void;
   roster: Record<string, string>;
   words: string[];
-  /** The cleanup list showing, so a row's link lets the entry page step through it (list-place.ts). */
+  /** list-place.ts. */
   from?: ListContext | null;
-  /**
-   * Search results as stacked rows, title over the matching words, so the title isn't
-   * squeezed between a match column and the fixed ones. The page hides those columns.
-   */
+  /** Stacked rows, so the title isn't squeezed between a match column and the fixed ones. */
   stacked?: boolean;
-  /** Line of business drops on a narrow pane; ticked in Columns it stays down to the stacked layout. */
   pinLob?: boolean;
-  /** The page's scroll container: `<main>` in the shell. */
+  /** `<main>` in the shell. */
   scrollerId?: string;
-  /** D-048: entries picked for a bulk change. The checkbox column shows when this is passed. */
+  /** D-048. */
   picked?: ReadonlySet<string>;
-  /** `range` is a shift-click: pick everything from the last one picked to this one. */
+  /** `range` is a shift-click. */
   onPick?: (id: string, index: number, range: boolean) => void;
   onPickAll?: () => void;
-  /** The rows on screen changed (first and last index), so the page can fetch their snippets. */
+  /** So the page can fetch their snippets. */
   onRangeChange?: (start: number, end: number) => void;
 }
 
 const HEADER_H = 30;
 
-/**
- * content-home.md DataTable. TanStack Table (v9) for columns and visibility, TanStack
- * Virtual for the body past 200 rows. The page's `<main>` is the scroller, so the header
- * is sticky to it and the whole page scrolls like the prototype.
- */
+/** content-home.md DataTable. The page's `<main>` is the scroller, so the header is sticky to it. */
 export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(function LibraryTable(
   { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, from, stacked, pinLob, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
   ref,
@@ -242,7 +221,6 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const [margin, setMargin] = useState(0);
   useEffect(() => setScroller(document.getElementById(scrollerId)), [scrollerId]);
 
-  // Distance from the top of the scroller's content to the first body row.
   useLayoutEffect(() => {
     if (!scroller || !bodyRef.current) return;
     const measure = () => {
@@ -355,7 +333,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                 <TableCell
                   hide="xl"
                   className="w-8 cursor-pointer py-0 pl-3"
-                  // The whole cell picks, not just the 14 px box. The box keeps its own handler.
+                  // The whole cell picks, not just the 14 px box.
                   onClick={(e) => {
                     e.stopPropagation();
                     if (e.target === e.currentTarget) onPick!(row.id, index, e.shiftKey);
@@ -385,11 +363,10 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                         href={entryHref(row.id, words, from ? { ...from, at: row.index, next: rows[row.index + 1]?.id } : null)}
                         title={row.original.title}
                         className={cn("block w-fit max-w-full truncate text-foreground outline-none hover:underline @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
-                        // Tab reaches each row through its title, and focus selects it like a click does.
+                        // Focus selects a row like a click does.
                         onFocus={() => {
                           if (!selected) onSelect(row.id);
                         }}
-                        // A click on the title opens the entry, like any link. A click elsewhere on the row selects it and previews.
                         onClick={(e) => e.stopPropagation()}
                       >
                         {row.original.title}

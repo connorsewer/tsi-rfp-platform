@@ -54,6 +54,8 @@ export const idReaderOf = (reader: string | null | undefined): string => {
   if (layout.startsWith("pdfjs-layout@")) return "pdfjs-layout@1";
   // D-461: the Excel reader's second version leaves out what Excel hides; a row it reads the same keeps its id.
   if (layout.startsWith("xlsx-rows@")) return "xlsx-rows@1";
+  // D-651: the second version adds each row's place in its table and changes no words.
+  if (layout.startsWith("docx-blocks@")) return "docx-blocks@1";
   return layout;
 };
 
