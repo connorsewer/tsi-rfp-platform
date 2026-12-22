@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { chainStatus } from "@/lib/chain/status";
 import type { Db } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
@@ -152,7 +152,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
   const status = chainStatus(db, rfp_id, teamViewer(), now);
   const reading = status.running && ["inventory", "extraction", "reread"].includes(status.running.kind) ? status.running.message : null;
   // The buyer's current copy of each file: a replaced file is not listed (D-524).
-  const all = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const all = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const replaced = replacedIds(all);
   const items = all.filter((i) => !isReplaced(i, replaced));
   const states = new Map(listStates(db, rfp_id).map((s) => [s.package_item_id, s] as const));

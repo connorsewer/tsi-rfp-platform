@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, source_references } from "@/lib/domain/schema";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
@@ -80,7 +81,7 @@ export function buildDocumentContext(db: Db, rfp_id: string, opts: BuildContextO
   const maxChars = opts.maxChars ?? DEFAULT_MAX_CHARS;
   const allowed = opts.package_item_ids ? new Set(opts.package_item_ids) : null;
 
-  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const rows = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const excluded_reference: string[] = [];
   const excluded_superseded: string[] = [];
   const replaced = replacedIds(rows);
