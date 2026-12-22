@@ -498,6 +498,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-652 | 2026-12-21 | Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave | here | Lite gap plan (Connor, 11-18): Undo for the add stays on the page |
 | D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it) | here | Nikki call 11-11; Connor approved 11-11 |
+| D-654 | 2026-12-22 | RFPs and an RFP's Overview add up AI cost from an index, without opening the AI results; what waits in Ask and on an RFP has indexes too | here | Connor 12-22: Signet is slow, RFPs most of all; continues D-555 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4460,3 +4461,11 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Never less than before.** With no answer yet, with an answer whose table lacks one column or row of the buyer's, or when a person wrote the question's words, all the words print as they did. The working copy keeps them too: its return reads the app's own lines by those words.
 - Tests: `checkbox-options.test.ts` (each way the buyer's words could leave the file); `proposal.test.ts` ("prints a table to fill in once"), also back from Word with no change.
 - **Also here, for part 4.** The drafting eval holds the many-part question to exactly one table, the one for its rates by year. A second question asks for TSI's fees by placement and year while a source states usual rates: its draft is one table and every price cell stays empty (D-407).
+
+## D-654 · 2026-12-22 · AI cost and waiting changes are read from indexes (first app-wide speed PR)
+
+- **Why.** Connor, 22 Dec: Signet is very slow, RFPs most of all. Live that day, RFPs took 9.4 s and then 4.1 s. The list adds up each RFP's AI cost, and an RFP's Overview adds it up by stage. The old index named only the RFP, so SQLite opened every `ai_runs` row, and each row holds the whole model result. The app has one thread, so everyone waits while it reads. The reads also push other pages' data out of memory.
+- **What.** Migration 0131, indexes only. `ai_runs_rfp_cost_idx (rfp_id, task_id, generated_at, cost_usd)` replaces `ai_runs_rfp_idx`: it holds every column both reads use, so no row is opened. It must replace the old one, because SQLite keeps choosing the smaller index while both exist. `proposed_changes_waiting_idx` serves the dot on Ask, which every page reads and which read the whole table. `proposed_changes_rfp_idx` serves what waits on one RFP.
+- **Measured** on a made-up 1.8 GB file (40,000 runs, 20,000 changes), nothing in memory: the cost of all RFPs 2,134 ms to 5 ms, one RFP's 1,024 ms to 7 ms, what waits in Ask 154 ms to 1 ms. The migration takes 1.7 s on that file, once, at start-up.
+- **Test.** `src/lib/domain/big-row-reads.test.ts` asks SQLite how it runs the statements these pages send. It fails on the old indexes.
+- **Not here.** Open work is computed again each minute for every open RFP: the next PR.
