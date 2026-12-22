@@ -51,7 +51,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/shell": 620, // Held Undo: Sonner dismisses every toast when given no id.
   "components/submission": 91, // zoom-out step 5: the final the team submitted
   "components/today": 228,
-  "components/tsi": 820, // D-653: the style menu, the paper context and how each offered style reads on screen
+  "components/tsi": 840, // D-653: the style menu, the word styles, the paper context and how each offered style reads on screen
   "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
   "components/write": 1240, // D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
@@ -63,14 +63,14 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 550, // D-652: Undo of adding files
   "lib/ai-gateway": 1040, // D-651: a draft holds the buyer's table; D-615: notes on the new invariant
-  "lib/ask": 2280, // D-637: fact sections
+  "lib/ask": 2290, // D-637: fact sections; D-653: word styles are never citations
   "lib/ask-notes": 33,
   "lib/attached": 72,
   "lib/auth": 95,
   "lib/backup": 70, // D-645: the rule for which safety copies stay
   "lib/chain": 234,
   "lib/changes": 93,
-  "lib/comments": 169,
+  "lib/comments": 170, // D-653: comment places read past word styles
   "lib/confidential": 97,
   "lib/crm": 324,
   "lib/decide": 275,
@@ -82,7 +82,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evals": 580, // D-651: a draft holds the buyer's table
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
-  "lib/export": 2080, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
+  "lib/export": 2100, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
   "lib/extract": 2900, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
@@ -112,7 +112,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
   "lib/shell": 846,
-  "lib/text": 360, // D-653: the general style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
+  "lib/text": 380, // D-653: the general style mark and the word-style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
   "lib/today": 351, // zoom-out step 5: the final the team submitted
   "lib/tour": 161,
