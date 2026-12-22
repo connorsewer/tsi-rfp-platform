@@ -494,6 +494,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-650 | 2026-12-21 | With the team features off, nothing asks for a deal owner, lead or expert; each view has one place and one name | here | Design check-in picks 1-4 (12-21); finishes D-636 |
 | D-646 | 2026-12-21 | check:push asks for a What is new line on screen changes and finds dead Markdown links; DECISIONS.md merges as a union | here | Retro 12-21 picks 1-3 (Connor) |
 | D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
+| D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4383,3 +4384,15 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Rule.** A popup marked as leaving (`isLeaving`, `src/components/ui/leaving.ts`) does not own the keyboard. The update notice's "which dialog is open" reads the same helper.
 - **Not the cause.** `useKeys` registering in an effect was suspected; a key sent in the same frame reaches the editor once the leaving menu is not counted, so the registration is in time.
 - Test: `tests/e2e/expert-questions.spec.ts` ("while the More menu is still closing"): it sends Esc inside that frame and fails every time without the rule.
+
+## D-651 · 2026-12-21 · Signet reads a table in an RFP whole: every row and column, blank ones too
+
+- **Why.** A buyer's fill-in table (a header row with blank rows under it) reached the bid as loose pieces. The PDF reader knew a table only by text that lines up, so a column name printed on two lines broke apart and blank rows vanished; the Word reader dropped blank rows without counting them. Nothing after the read could know what the table looked like, so nothing could fill it in.
+- **One passage a row, as before.** Each row keeps its own words, place and id. `style.table` (`src/lib/ingest/passages/tables.ts`) adds which table it is in, its row number with blank rows counted, its columns where they are not simply 1, 2, 3, its merged cells, and on the first row the table's size. `tablesOf` puts the whole grid back from that, blank cells as "" and merges in the shape a stored answer table uses. No migration: `style` is a JSON column. One passage for a whole table was turned down: it would rename every row people have worked on, and make a 60 row table one question.
+- **PDF.** A page's drawn lines, thin filled boxes and the edges of shaded cells give the grid (`pdf-tables.ts`); words go to cells by position (`pdf-table-rows.ts`). A table that goes on over a page keeps its number, a header printed again is marked as a repeat, and a row cut by the page break is one row. It is a new table when the page before had room for its next row, or when it is the next copy of the same form. A cell with a long list or several long paragraphs is cut into those, each still marked with its row and column. When the words do not sit in the cells, when they are printed sideways, or when the lines are only a frame around the page, the page is read as before.
+- **Checked.** 217 tables of real files that exist as both Word and PDF: 1,636 of 1,775 rows read the same words in the same columns from both; many of the rest differ because the two files do. No text was lost on any of 105 PDFs.
+- **Word.** The same places, from the file's own table, its header rows and merged cells. The words of a row do not change.
+- **Ids kept.** Readers are `pdfjs-layout@4` and `docx-blocks@2`; ids still hash @1. A Word row keeps its id. A PDF row in a drawn table can read differently, so on Read again it may be a new passage. Files already read change only when a person reads them again.
+- **Not covered.** Scanned pages, pages printed sideways, tables with no drawn borders (still read by text that lines up), and what is typed in a PDF's form fields.
+- **Next, each its own PR.** What a table is for (fill in, one answer a row, or information), the drafter filling it in, and drawing it in the answer.
+- Tests: `pdf-table-rows.test.ts`, `office.test.ts` ("Word tables whole"), both in `src/lib/ingest/passages`.
