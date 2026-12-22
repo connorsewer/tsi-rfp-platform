@@ -44,7 +44,7 @@ const KEYS = {
  *   Sonnet 5.5 (fetched 2026-10-05) costs what Sonnet 5 does; Sonnet 5 is now a legacy model. Its cache reads
  *   are 0.05x ($0.10), fetched 2026-10-12.
  *   Haiku 5.5 (fetched 2026-10-12) is priced by prompt length: $0.10 / $0.50 up to 100,000 input tokens, five
- *   times that above it.
+ *   times that above it. Opus 5.6 and Sonnet 5.6 cost what the 5.5 models do; picker only.
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
@@ -73,7 +73,9 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 1.25 },
     { model_id: "claude-sonnet-5", label: "Claude Sonnet 5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
     { model_id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
+    { model_id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
+    { model_id: "claude-opus-5-6", label: "Claude Opus 5.6", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
     { model_id: "claude-fable-5-2", label: "Claude Fable 5.2", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 10 },
   ],
