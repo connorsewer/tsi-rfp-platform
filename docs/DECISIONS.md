@@ -4437,7 +4437,7 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Left for the drafter (part 3).** Other questions that name the table ("use Table 1-5") point to the question that holds it. The title is in that question's words, so the drafter finds it there and nothing is stored twice.
 - Tests: `src/lib/extract/fill-tables.test.ts`, `row-words.test.ts`, `requirements.test.ts` (parts).
 
-### D-651, part 3 · 2026-12-21 · Draft fills in the buyer's table
+### D-651, part 3 · 2026-12-22 · Draft fills in the buyer's table
 
 - **What.** When a question holds a table to fill in (part 2, or a table a person typed in the question), its draft is that table. The drafter (AI-TASK-009) gets its own lines for this, only for such a question, so no other draft's request changed.
 - **Code holds the table** (`src/lib/draft/fill-table.ts`). A prompt is not a guarantee, so after the model writes, the answer is put right: every column of the buyer, in order; every labelled row, in order and in the buyer's words; merged cells kept. Blank rows at the end grow to as many as the answer needs. A column or row the buyer does not have is left out, and the reviewer is told. A value goes in a cell only when its row and its column are certain: a column name that repeats counts only when the draft has it as often as the buyer, and a row that repeats is known by the section it stands in, whatever order the draft gives the sections. Any other value stays out and is named to the reviewer, because an empty cell is seen and a value in the wrong row is not. An answer with no table gets the buyer's blank one. When a person changed the table in the answer, a revision leaves it as they made it.
