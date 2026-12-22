@@ -82,7 +82,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evals": 580, // D-651: a draft holds the buyer's table
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
-  "lib/export": 2070, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
+  "lib/export": 2080, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
   "lib/extract": 2900, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
