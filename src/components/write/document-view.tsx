@@ -26,6 +26,7 @@ import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
 import { Sheet } from "@/components/tsi/sheet";
+import type { PaperFormat } from "@/lib/export/styles/paper-look";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
@@ -87,6 +88,7 @@ export function DocumentView({
   sections,
   files = [],
   template,
+  paperFormat,
   canWrite,
   draftCost,
   mineFirst,
@@ -109,6 +111,8 @@ export function DocumentView({
   /** D-590: the files the questions came from; with more than one, the File menu shows one at a time (`?file=`). */
   files?: DocumentFile[];
   template: string;
+  /** D-575, D-653: the response document's font and smallest size, which the "As in Word" paper draws in. */
+  paperFormat?: PaperFormat;
   canWrite: boolean;
   draftCost: string | null;
   /** A writer's outline starts on their own sections ("Only mine"); a super admin's shows every section. */
@@ -309,7 +313,7 @@ export function DocumentView({
         )}
 
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
-        <Sheet ref={keepPlace} print={print}>
+        <Sheet ref={keepPlace} print={print} format={paperFormat}>
           {page.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
               {s.title && !(print && s.print === "hidden") && (
@@ -382,7 +386,7 @@ export function DocumentView({
                           />
                         ) : null
                       }
-                      onEdit={save && canWrite && !print ? () => setEditing(b.requirement_id) : undefined}
+                      onEdit={save && canWrite ? () => setEditing(b.requirement_id) : undefined}
                       start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} label={b.label} cost={draftCost} declined={b.declined} held={b.held} heldWords={b.held_words} heldList={b.held_list} answersHref={answersHref(b.requirement_id)} /> : null}
                     />
                     </Fragment>
@@ -440,13 +444,25 @@ function Answer({
   const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? "bg-foreground" : "bg-tertiary";
   const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
   const drafting = useCommentDraft()?.requirementId === a.requirement_id;
-  // The margin holds the notes when there is room for them, and the comments always, out of As it prints.
-  const showThreads = !print && (threads.length > 0 || drafting);
+  // The margin holds the notes when there is room for them, and the comments always, out of As it prints;
+  // on the paper only a comment being written shows, under its answer (D-653).
+  const showThreads = print ? drafting : threads.length > 0 || drafting;
   const marked = useMemo(() => threads.flatMap((t) => (!t.resolved && t.words ? [{ phrase: t.words, thread: t.thread_id }] : [])), [threads]);
   // The row's one act when its mark asks for one; what waits on the row has its own buttons instead.
   const markAct = !!mark && !!MARK_WORDS[mark].act && canWrite && !editor && !waiting;
   // While the row decides what waits on it, Edit lives in More too.
   const quietAct = markAct || !!waiting;
+  // D-653: on the paper each answer keeps Writing's Comment and Edit, in the app's own type.
+  const paperActs = print && canWrite && !editor && a.item && onEdit && (
+    <span className="ml-auto flex shrink-0 gap-3 pl-4 font-sans text-meta font-normal">
+      <button type="button" onClick={() => openCommentForm({ requirementId: a.requirement_id, responseItemId: a.item!.response_item_id, quote: "" })} className={LINK_ALONE}>
+        Comment
+      </button>
+      <button type="button" onClick={onEdit} aria-label={`Edit ${a.label}`} className={LINK_ALONE}>
+        Edit
+      </button>
+    </span>
+  );
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
@@ -460,6 +476,7 @@ function Answer({
           {!print && markAct && <TextLink href={edit}>{MARK_WORDS[mark!].act}</TextLink>}
           {/* On a narrow page the question takes its own full line under the number and mark. */}
           <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full")}>{a.question}</span>
+          {paperActs}
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
@@ -503,6 +520,7 @@ function Answer({
           )}
         </p>}
         {!print && a.answer_only && <p className="text-meta text-muted-foreground">{ANSWER_ONLY_LINE}</p>}
+        {print && a.answer_only && paperActs && <p className="flex">{paperActs}</p>}
         {/* A waiting change shows its old and new words, and its words now when they moved on, so the answer is not shown twice. */}
         {editor ?? (a.item && !(waiting && mark === "proposed_change") ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.

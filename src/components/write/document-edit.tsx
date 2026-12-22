@@ -8,6 +8,7 @@ import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { usePaper } from "@/components/tsi/paper";
 import { useFigures } from "@/components/exhibits/figure-slot";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
@@ -113,6 +114,8 @@ export function DocumentEdit({
   const count = stripMarkers(plainText(words)).length;
   // D-233: the answer's graphics show as blocks that move but can't be typed into.
   const figures = useFigures();
+  // D-653: on the "As in Word" paper the words draw as Word prints them.
+  const paper = usePaper();
   return (
     <form
       ref={formRef}
@@ -132,7 +135,7 @@ export function DocumentEdit({
         Answer {label}
       </span>
       {savedFirst && <SavedFirstNotice first={savedFirst} opened={base.text} />}
-      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={(md, problem) => { setWords(md); setHeadingProblem(problem); }} atoms={atoms} figures={figures ?? undefined} marks={marks} contentClassName="min-h-40" />
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={(md, problem) => { setWords(md); setHeadingProblem(problem); }} atoms={atoms} figures={figures ?? undefined} marks={marks} paper={paper} contentClassName={paper ? "reading min-h-40" : "min-h-40"} />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
         <FormError>{error}</FormError>

@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is([data-theme="dark"] *));
+/* D-653: a light area inside the dark theme (the "As in Word" paper, data-theme="light") takes no dark looks. */
+@custom-variant dark (&:is([data-theme="dark"] *):where(:not([data-theme="light"], [data-theme="light"] *)));
 
 /*
  * Tokens: docs/DESIGN.md (source of truth) and docs/ui/prototypes/tokens.css.
@@ -229,7 +230,7 @@
   --animate-draw: tsi-draw var(--dur-4) var(--ease-out-ui);
 }
 
-:root {
+[data-theme="light"], :root {
   /* The page gutter: <main>'s side padding, 16 px on a phone and 28 px from sm up (D-206). A page that bleeds to the frame's edge uses the same value negated. */
   --page-gutter: 1rem;
   /* D-307: the one page edge. Everything that starts a line of the page (a title, a tab, a list's rows, a pane's
@@ -636,7 +637,8 @@
   /* Template Normal: 10 pt, single spaced. */
   .paper .reading {
     font-family: inherit;
-    font-size: 13.5px;
+    /* D-575: a document format's smallest size raises the body text too (Sheet sets --paper-min). */
+    font-size: max(13.5px, var(--paper-min, 0px));
     line-height: 20px;
   }
   .reading {
@@ -651,33 +653,6 @@
     border-radius: 2px;
     box-decoration-break: clone;
   }
-}
-
-/* D-334: on the "As in Word" paper, the headings and Lead inside an answer as the templates set them:
-   TSI Heading 1 Poppins Black 12 pt, Heading 2 SemiBold 11 pt, Heading 3 Medium 10 pt, all in the TSI
-   Heading blue; TSI Lead 12 pt in ink. Outside any layer, so it wins over the answer's own type utilities. */
-.paper [data-heading] {
-  font-family: inherit;
-  color: var(--paper-accent);
-  line-height: 20px;
-}
-.paper [data-heading="1"] {
-  font-size: 16px;
-  font-weight: 900;
-}
-.paper [data-heading="2"] {
-  font-size: 15px;
-  font-weight: 600;
-}
-.paper [data-heading="3"] {
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.paper [data-style="lead"] {
-  font-family: inherit;
-  color: var(--paper-ink);
-  font-size: 16px;
-  line-height: 22px;
 }
 
 /* DESIGN.md Motion, one pulse per screen: while a pulse of Ask can be seen, the page root carries
