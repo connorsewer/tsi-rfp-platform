@@ -258,7 +258,7 @@ const StyledParagraph = Node.create<{ paper: PaperFormat | null }>({
   content: "inline*",
   defining: true,
   addOptions: () => ({ paper: null }),
-  addAttributes: () => ({ style: { default: "lead", parseHTML: (el) => el.getAttribute("data-style") } }),
+  addAttributes: () => ({ style: { default: "lead", parseHTML: (el) => el.getAttribute("data-style"), renderHTML: () => ({}) } }),
   parseHTML: () => [
     { tag: "p[data-style]", priority: 60, getAttrs: (el) => (markedId(el.getAttribute("data-style") ?? undefined) ? null : false) },
     { tag: "p[data-lead]", priority: 60, attrs: { style: "lead" } },
