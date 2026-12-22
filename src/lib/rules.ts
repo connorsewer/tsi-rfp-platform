@@ -1,5 +1,5 @@
 /**
- * The rules every change to Signet follows. A comment cites one as `rules.ts rule N` or `CONVENTIONS.name`, and
+ * The rules every change to Signet follows. A comment cites one as `rules.ts rule N` or `CONVENTIONS.<key>`, and
  * rules.test.ts fails a citation that names nothing here. Where a guard test holds a rule, the entry names the test,
  * and the test is the rule's real form.
  */
