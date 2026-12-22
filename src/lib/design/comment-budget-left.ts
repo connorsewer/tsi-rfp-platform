@@ -112,7 +112,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
   "lib/shell": 846,
-  "lib/text": 328, // zoom-out step 5: the question pairing moved here from lib/measures
+  "lib/text": 344, // D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
   "lib/today": 351, // zoom-out step 5: the final the team submitted
   "lib/tour": 161,

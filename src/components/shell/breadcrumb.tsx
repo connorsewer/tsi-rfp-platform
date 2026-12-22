@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { titleParts } from "@/lib/library/reading";
 import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
-import { liteTabViews, locate, locateLiteTab } from "@/components/rfp/stages";
+import { liteTabViews, locate, locateLiteTab, OVERVIEW_PATH, START_PATH } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, PLACE_ICONS, SEGMENT_LABELS } from "./nav";
 import { IconTile } from "@/components/tsi/icon-tile";
 import { PLACE_HUE } from "@/lib/design/identity";
@@ -30,7 +30,8 @@ const NO_PAGE = new Set(["changes", "compare"]);
  */
 function rfpPlace(rfpHref: string, rest: string[], search: string, team: boolean): Crumb[] {
   const { stage, sub } = locate(rest, search, team);
-  // The views beside the stages: Overview (D-193) and Activity.
+  // The views beside the stages: Overview (D-193) and Activity. D-650 (E-57): Start is the Overview's, as the bar lights it.
+  if (!stage && !sub && rest[0] === START_PATH) return [{ label: SEGMENT_LABELS[OVERVIEW_PATH] ?? "Overview", href: `${rfpHref}/${OVERVIEW_PATH}`, last: false }, { label: SEGMENT_LABELS[START_PATH] ?? "Start", href: `${rfpHref}/${rest.join("/")}`, last: true }];
   if (!stage && !sub) return [{ label: SEGMENT_LABELS[rest[0]] ?? "Activity", href: `${rfpHref}/${rest.join("/")}`, last: true }];
   const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
   // The summary is a page of its own under Decision: Decision stays the way back, the summary names the page.
