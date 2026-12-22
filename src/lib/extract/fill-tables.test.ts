@@ -85,6 +85,29 @@ describe("a table to fill in (D-651)", () => {
     expect(rowsOf(each.db, each.rfp_id).filter((r) => r.kind === "question").map((r) => r.requirement_text)).toEqual(["The Contractor shall record all calls.", "Describe your disaster recovery plan."]);
   });
 
+  it.each([
+    ["asks behind a number or a Please", ["Requirement", "Response"], ["1. Describe your disaster recovery plan.", "Please explain your quality program.", "(a) Provide your staffing plan."]],
+    ["names a topic both reads call a question", ["Item", "Response"], ["Quality assurance program", "Disaster recovery plan", "Approach to complaint handling"]],
+    ["numbers a capability to answer yes or no", ["No.", "Capability", "Comply (Y/N)"], ["1.1\tCall recording", "1.2\tScreen recording", "1.3\tSpeech analytics"]],
+  ])("keeps one question a row when each row %s", async (_, header, labels) => {
+    const rows = labels.map((l) => [...l.split("\t"), ""]);
+    const { db, rfp_id } = await setup(["Complete the table below.", [header, ...rows]]);
+    await decomposeRequirements(db, reads(Object.fromEntries(["P3", "P4", "P5"].map((id) => [id, { kind: "question" }]))), rfp_id, "c");
+    expect(rowsOf(db, rfp_id).filter((r) => r.kind === "question")).toHaveLength(3);
+  });
+
+  it("is one question when its title says template, even if both reads call its rows questions", async () => {
+    const { db, rfp_id } = await setup(["Table 1-5: KPI Comparison Template", [["KPI", "Target"], ["Calls answered", ""], ["Complaints", ""]]]);
+    await decomposeRequirements(db, reads({ P3: { kind: "question" }, P4: { kind: "question" } }), rfp_id, "c");
+    expect(rowsOf(db, rfp_id)).toHaveLength(1);
+  });
+
+  it("is not asked for by words that only let the bidder use it", async () => {
+    const { db, rfp_id } = await setup(["Contractors may use the following table of holidays.", [["Holiday", "Date", "Note"], ["New Year", "January 1", ""], ["Labor Day", "September 7", ""]]]);
+    await decomposeRequirements(db, reads({}), rfp_id, "c");
+    expect(rowsOf(db, rfp_id).map((r) => r.kind)).not.toContain("question");
+  });
+
   it("keeps a title that heads more than its table as a heading, and still names the table", async () => {
     const { db, rfp_id } = await setup(["Exhibit F Key Personnel", [["Name", "Role"], ["", ""]], "Describe how you replace key staff."]);
     await decomposeRequirements(db, reads({ P1: { kind: "heading", heading_level: 1 }, P2: { kind: "question", response_type: "form", parent: "P1" }, P3: { kind: "question", parent: "P1" } }), rfp_id, "c");

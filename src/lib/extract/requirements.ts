@@ -251,10 +251,10 @@ export async function decomposeRequirements(
       // D-651: a table the buyer wants filled in is one question, with the whole table as its words. Not one a part of
       // which is not read yet, or whose rows are on the list already: those rows keep their work.
       const asRead = grouped(starts, new Map());
-      const isAsked = (id: string) => classes.get(id)?.kind === "question" || second.get(id) === "question";
+      const said = (id: string) => [classes.get(id)?.kind, second.get(id)];
       const onList = (ids: string[]) => byWords.has(sameKey(rowText(ids))) || ids.some((id) => owner.has(byShort.get(id)!.passage_id));
       const rowText = (ids: string[]) => bodyOf(ids.map((id) => byShort.get(id)!));
-      const tables = fillTables(candidates, { asks: isAsked, parent: (id) => classes.get(id)?.parent ?? null }).filter(
+      const tables = fillTables(candidates, { asks: (id) => said(id).includes("question"), surelyAsks: (id) => said(id).every((k) => k === "question"), parent: (id) => classes.get(id)?.parent ?? null }).filter(
         (t) => t.ids.every((id) => starts.has(id)) && (byWords.has(sameKey(t.words)) || !t.ids.some((id) => onList(asRead.get(starts.get(id)!) ?? [id]))),
       );
       const wholeTables = new Map(tables.map((t) => [t.ids[0], t] as const));
