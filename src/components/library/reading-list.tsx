@@ -17,38 +17,36 @@ import type { LibraryTableHandle, LibraryTableRow } from "./library-table";
 import { fmt, lobText, shortDate, topicLabel } from "./labels";
 import { TrustChip } from "./trust-chip";
 
-/** Past this many rows the list renders only what's on screen, as the table does. */
 const VIRTUALIZE_AFTER = 200;
-/** A comfortable row with a two-line question and opening (measured 123 to 143 px). */
+/** Measured 123 to 143 px. */
 const ROW_ESTIMATE = 136;
 const GROUP_H = 33;
-/** The page's sticky toolbar above the list (library-view.tsx, h-11). */
+/** library-view.tsx, h-11. */
 const TOOLBAR_H = 44;
 
 const USED_TIP = "Uses in Responsive, plus each bid sent since July";
 
-/** Flags a row names in its meta line. Never used and Not in the last export are on no one's list (Nikki, 19 Oct). */
+/** Never used and Not in the last export are on no one's list. */
 const QUIET_FLAGS = new Set<string>(["never_used", "not_in_export"]);
 
 type Heading = { kind: "group"; label: string; count: number; key: string };
 type Item = Heading | { kind: "row"; row: LibraryTableRow; index: number };
 
 export interface ReadingListProps {
-  /** In the order they read: grouped by trust when `grouped` (the page sorts them so). */
+  /** Grouped by trust when `grouped` (the page sorts them so). */
   rows: LibraryTableRow[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
   roster: Record<string, string>;
   words: string[];
-  /** The cleanup list showing, so a row's link lets the entry page step through it (list-place.ts). */
+  /** list-place.ts. */
   from?: ListContext | null;
 
-  /** Group under trust headings (Approved, In review, Unreviewed…); the page says when (reading.ts groupsUnder). */
+  /** reading.ts groupsUnder. */
   grouped: boolean;
-  /** The preview is open beside the list, so each opening shortens to one line. */
   previewing?: boolean;
-  /** A cleanup list is showing: each row says why it is on it (LibraryRow.reason). */
+  /** LibraryRow.reason. */
   reasons?: boolean;
   scrollerId?: string;
   picked?: ReadonlySet<string>;
@@ -56,18 +54,13 @@ export interface ReadingListProps {
   onRangeChange?: (start: number, end: number) => void;
 }
 
-/**
- * D-258. Entries as a reading list (DESIGN.md Workbench, Reading lists): the question in full, the
- * answer's first words in the reading face, one meta line, and Used at the end. A click previews,
- * the question is the link that opens the entry, the box picks. The table is one click away.
- */
+/** D-258 (DESIGN.md Workbench, Reading lists). A click previews, the question links to the entry, the box picks. */
 export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(function ReadingList(
   { rows, selectedId, onSelect, onOpen, roster, words, from, grouped, previewing, reasons, scrollerId = "main", picked, onPick, onRangeChange },
   ref,
 ) {
   const names = useMemo(() => new Map(Object.entries(roster)), [roster]);
   // Headings and rows in one flat run, so one virtualizer measures both. Row indexes stay the page's.
-  // Ungrouped (search, the usage sorts) there are no headings: the rows follow the sort.
   const { items, rowAt } = useMemo(() => {
     const out: Item[] = [];
     const at: number[] = [];
@@ -112,10 +105,9 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
       return !it ? i : it.kind === "group" ? `g:${it.key}` : it.row.id;
     },
     overscan: 8,
-    // data-index is the row's place in the page's list (reveal, picking); the virtualizer counts headings too.
+    // data-index is the page's row index; the virtualizer counts headings too.
     indexAttribute: "data-index-item",
     scrollMargin: margin,
-    // The toolbar and the pinned heading cover the top of the list, so a revealed row lands under them.
     scrollPaddingStart: (grouped ? GROUP_H : 0) + TOOLBAR_H,
     enabled: virtual && !!scroller,
   });
@@ -142,8 +134,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
   const padTop = vItems?.length ? vItems[0].start - margin : 0;
   const padBottom = vItems?.length ? virtualizer.getTotalSize() - (vItems[vItems.length - 1].end - margin) : 0;
 
-  // A heading that scrolled away is gone from a virtual list, so there one pinned heading names the
-  // group under the top edge and stands in for the first. A whole list keeps its own sticky headings.
+  // A heading scrolled out of a virtual list is gone, so one pinned heading stands in for the first.
   const pinned = useMemo((): Heading | null => {
     if (!vItems?.length) return null;
     const top = (virtualizer.scrollOffset ?? 0) - margin + TOOLBAR_H + GROUP_H;
@@ -161,8 +152,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
   const pickable = !!picked && !!onPick;
   const quiet = pickable && picked!.size === 0;
 
-  // Rows are a list with their place in it, so a screen reader hears "3 of 1,204". Headings are drawn
-  // for the eye; each row says its own trust group instead (headings can't sit inside a list).
+  // Headings can't sit inside a list, so each row says its own trust group to a screen reader ("3 of 1,204").
   return (
     <div role="region" aria-label="Library entries" className="relative">
       {pinned && <GroupHeading label={pinned.label} count={pinned.count} pickable={pickable} />}
@@ -172,7 +162,6 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
           const it = items[i];
           if (!it) return null;
           if (it.kind === "group") {
-            // In a virtual list the pinned heading stands in for the first.
             if (virtual && i === 0) return <div key={`g:${it.key}`} data-index-item={i} ref={virtualizer.measureElement} aria-hidden className="h-0" />;
             return (
               <div key={`g:${it.key}`} aria-hidden data-index-item={i} ref={virtual ? virtualizer.measureElement : undefined} className={cn(!virtual && "sticky top-0 z-[2] @xl:top-11")}>
@@ -212,7 +201,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
 
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
-/** `pickable` keeps the box strip's width, so the heading lines up with the questions under it. */
+/** So the heading lines up with the questions under it. */
 function GroupHeading({ label, count, pickable }: { label: string; count: number; pickable: boolean }) {
   return (
     <div className="group/heading sticky top-0 z-[2] flex h-[33px] @xl:top-11 items-center gap-2 border-y border-border bg-surface-subtle px-(--gutter) text-table font-semibold text-muted-foreground">
@@ -226,18 +215,15 @@ function GroupHeading({ label, count, pickable }: { label: string; count: number
 interface ReadingRowProps {
   row: LibraryTableRow;
   index: number;
-  /** Rows in the list, for the row's place in it. */
   total: number;
   itemIndex: number;
   measure?: (el: Element | null) => void;
   names: Map<string, string>;
   words: string[];
   from?: ListContext | null;
-  /** The row after it in the list, for the entry page's Next once this one is settled. */
   nextId?: string;
   grouped: boolean;
   previewing: boolean;
-  /** Why the row is on the cleanup list showing; null outside one. */
   reason?: string | null;
   selected: boolean;
   /** Undefined for a viewer: no box. */
@@ -251,18 +237,17 @@ interface ReadingRowProps {
 function ReadingRow({ row, index, total, itemIndex, measure, names, words, from, nextId, grouped, previewing, reason, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
   const { prefix, question } = titleParts(row.title);
   const flags = row.cleanup.filter((f) => !QUIET_FLAGS.has(f));
-  // On a cleanup list the flag that put the row there gets its own line with what the pass found.
   const reasonFlag = reason ? listFlag(row.list, flags) : null;
   const metaFlags = reasonFlag ? flags.filter((f) => f !== reasonFlag) : flags;
   const topics = row.topic.map(topicLabel);
   const lastUsed = shortDate(row.lastUsed);
-  // Under a trust heading the verdict is said already; ungrouped, the row marks only the exceptions to Unreviewed (rule 7).
+  // Ungrouped, the row marks only the exceptions to Unreviewed (rule 7).
   const showTrust = !grouped && (row.trust !== "imported_unreviewed" || !!row.sent);
   const link = (
     <Link
       href={entryHref(row.id, words, from ? { ...from, at: index, next: nextId } : null)}
       className="line-clamp-2 text-body font-medium text-pretty text-foreground outline-none hover:underline focus-visible:outline-none"
-      // The row draws the focus ring (has-[a:focus-visible]); focus selects it like a click does.
+      // has-[a:focus-visible]; focus selects it like a click does.
       onFocus={() => {
         if (!selected) onSelect(row.id);
       }}
@@ -296,7 +281,6 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
       {picked !== undefined && onPick && (
         <span
           className="-ml-3 flex w-5 shrink-0 cursor-pointer justify-center pt-[3px] @max-xl:hidden"
-          // The strip picks, not just the 14 px box.
           onClick={(e) => {
             e.stopPropagation();
             if (e.target === e.currentTarget) onPick(row.id, index, e.shiftKey);
