@@ -13,8 +13,8 @@ function seed() {
   const rfp = (name: string, due: string, more: Partial<typeof rfp_opportunities.$inferInsert> = {}) =>
     db.insert(rfp_opportunities).values({ rfp_name: name, issuer_name: name, lifecycle_state: "drafting", submission_deadline: due, ...more }).returning().get().rfp_id;
   const cedar = rfp("Cedar Plains Collections Services", "2026-12-02T22:00:00.000Z", { proposal_writer_ids: ["p-maya"] });
-  const mn = rfp("Minnesota DHS Collections", "2026-11-17T22:00:00.000Z", { proposal_writer_ids: ["p-maya"] });
-  const owned = rfp("New Jersey Natural Gas", "2026-11-20T22:00:00.000Z", { opportunity_owner_id: "p-maya" });
+  const mn = rfp("Birch County Collections", "2026-11-17T22:00:00.000Z", { proposal_writer_ids: ["p-maya"] });
+  const owned = rfp("Harbor Gas", "2026-11-20T22:00:00.000Z", { opportunity_owner_id: "p-maya" });
   rfp("Someone else's RFP", "2026-11-18T22:00:00.000Z", { proposal_writer_ids: ["p-omar"] });
   rfp("Closed RFP", "2026-11-18T22:00:00.000Z", { proposal_writer_ids: ["p-maya"], lifecycle_state: "won_closed" });
   return { db, cedar, mn, owned };
@@ -27,7 +27,7 @@ describe("Lite Today", () => {
   it("lists the open RFPs the person writes or owns, soonest due first, and no one else's", () => {
     const s = seed();
     const t = liteToday(s.db, ["p-maya"], [], NOW);
-    expect(t.rows.map((r) => r.name)).toEqual(["Minnesota DHS Collections", "New Jersey Natural Gas", "Cedar Plains Collections Services"]);
+    expect(t.rows.map((r) => r.name)).toEqual(["Birch County Collections", "Harbor Gas", "Cedar Plains Collections Services"]);
     expect(t.role).toBe("write");
   });
 
@@ -51,11 +51,19 @@ describe("Lite Today", () => {
 
 describe("Lite Today with more waiting than it lists", () => {
   const late = Array.from({ length: 9 }, (_, i) => act(null, `Late item ${i + 1}`, `/late/${i + 1}`, { group: "overdue", late: true, dueAt: "2026-11-01T12:00:00.000Z" }));
-  const card = (rfpId: string | null) => act(rfpId, "Read section 1 again", "/today?act=agent_request:r-1", { id: "agent_request:r-1", kind: "agent_request", group: "anytime", dueText: "No deadline", dueNow: false });
+  const card = (rfpId: string | null, n = 1) => act(rfpId, `Read section ${n} again`, `/today?act=agent_request:r-${n}`, { id: `agent_request:r-${n}`, kind: "agent_request", asks: "agent.reader asks", group: "anytime", dueText: "No deadline", dueNow: false });
 
   it("lists an agent's card first, however many late items wait", () => {
     const { asked } = liteToday(seed().db, ["p-maya"], [...late, card(null)], NOW);
     expect(asked.map((a) => a.title)).toEqual(["Read section 1 again", "Late item 1", "Late item 2", "Late item 3", "Late item 4"]);
+    expect(asked[0].detail).toBe("agent.reader asks · No deadline");
+  });
+
+  it("keeps two places for other work when many cards wait, and gives cards the places nothing else needs", () => {
+    const cards = [1, 2, 3, 4, 5, 6].map((n) => card(null, n));
+    const titles = (acts: Act[]) => liteToday(seed().db, ["p-maya"], acts, NOW).asked.map((a) => a.title);
+    expect(titles([...late, ...cards])).toEqual(["Read section 1 again", "Read section 2 again", "Read section 3 again", "Late item 1", "Late item 2"]);
+    expect(titles([late[0], ...cards])).toEqual(["Read section 1 again", "Read section 2 again", "Read section 3 again", "Read section 4 again", "Late item 1"]);
   });
 
   it("lists an agent's card on the person's own RFP when that RFP's row shows another step, and never twice", () => {
@@ -65,8 +73,16 @@ describe("Lite Today with more waiting than it lists", () => {
     expect(both.rows[0].step).toBe("Approve 12 clean answers");
     expect(both.asked.map((a) => a.title)).toEqual(["Read section 1 again"]);
     const alone = liteToday(s.db, ["p-maya"], [card(s.mn)], NOW);
-    expect(alone.rows[0]).toMatchObject({ step: "Read section 1 again", href: "/today?act=agent_request:r-1" });
+    expect(alone.rows[0]).toMatchObject({ step: "agent.reader asks: Read section 1 again", href: "/today?act=agent_request:r-1", button: "Open" });
     expect(alone.asked).toEqual([]);
+  });
+
+  it("lists the second of two cards with the same words and page", () => {
+    const s = seed();
+    const twins = [1, 2].map((n) => ({ ...card(s.mn, n), title: "Read section 1 again", href: `/rfps/${s.mn}` }));
+    const t = liteToday(s.db, ["p-maya"], twins, NOW);
+    expect(t.rows[0].step).toBe("agent.reader asks: Read section 1 again");
+    expect(t.asked.map((a) => a.id)).toEqual(["agent_request:r-2"]);
   });
 
   it("counts everything the full list holds, and nothing that waits on someone else", () => {

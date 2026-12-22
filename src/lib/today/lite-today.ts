@@ -26,7 +26,6 @@ export interface LiteTodayRow {
   stage: string | null;
   /** One sentence, leading with the step. */
   step: string;
-  /** Where the button goes, and its words. */
   href: string;
   button: string;
   /** The person's own step waits here, so this row's button is the page's one primary. */
@@ -45,6 +44,7 @@ export interface LiteToday {
 }
 
 const ASKED_ROWS = 5;
+const CARD_ROWS = 3;
 
 const BUTTON: Record<string, string> = { Start: "Open the RFP", Draft: "Open the draft", "Sign-off": "Open sign-off", Send: "Open Send", "Go or no-go": "Open the decision" };
 
@@ -69,6 +69,8 @@ export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now:
     .filter((x) => team || x.writes || x.owns)
     // D-053: deadlines are stored with and without zones, so they are compared as instants, never as strings. None last.
     .sort((a, b) => due(a.r) - due(b.r));
+  const isCard = (a: Act) => a.kind === "agent_request";
+  const steps = new Set<string>();
   const rows = rfps.map(({ r }): LiteTodayRow => {
     const start = startCount(db, r.rfp_id).total;
     const status = chainStatus(db, r.rfp_id, viewer, now, acts);
@@ -76,19 +78,20 @@ export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now:
     const left = due ? due.words : null;
     if (status.waiting) {
       const stage = tabOf(r.rfp_id, status.waiting.href);
-      return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage, step: status.waiting.title, href: status.waiting.href, button: (stage && BUTTON[stage]) ?? "Open the RFP", mine: true, start };
+      const card = acts.find((a) => isCard(a) && a.id === status.waiting?.id);
+      steps.add(status.waiting.id);
+      return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage, step: card?.asks ? `${card.asks}: ${card.title}` : status.waiting.title, href: status.waiting.href, button: card ? "Open" : ((stage && BUTTON[stage]) ?? "Open the RFP"), mine: true, start };
     }
     const busy = status.drafting ?? (status.running ? status.running.message : null);
     return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage: null, step: busy ?? "Nothing waits on you here now.", href: `/rfps/${r.rfp_id}`, button: "Open the RFP", mine: false, start };
   });
   const theirs = new Set(rfps.map((x) => x.r.rfp_id));
   // D-079: only this person's press moves an agent's card and it has no due date, so it comes first, for their own RFPs too.
-  const isCard = (a: Act) => a.kind === "agent_request";
-  const isStep = (a: Act) => rows.some((r) => r.rfp_id === a.rfpId && r.href === a.href && r.step === a.title);
-  const open = acts.filter((a) => isMyMove(a) && !isReminder(a) && (!a.rfpId || !theirs.has(a.rfpId) || (isCard(a) && !isStep(a))));
-  const asked = [...open.filter(isCard), ...open.filter((a) => !isCard(a))]
+  const open = acts.filter((a) => isMyMove(a) && !isReminder(a) && (!a.rfpId || !theirs.has(a.rfpId) || (isCard(a) && !steps.has(a.id))));
+  const others = open.filter((a) => !isCard(a));
+  const asked = [...open.filter(isCard).slice(0, Math.max(CARD_ROWS, ASKED_ROWS - others.length)), ...others]
     .slice(0, ASKED_ROWS)
-    .map((a) => ({ id: a.id, title: a.title, detail: [a.rfpName, a.dueText].filter(Boolean).join(" · "), href: a.href, button: "Open" }));
+    .map((a) => ({ id: a.id, title: a.title, detail: [a.asks, a.rfpName, a.dueText].filter(Boolean).join(" · "), href: a.href, button: "Open" }));
   const needs = todayQueue(acts, [], "needs", null).counts.needs;
   return { role: team ? "team" : rfps.some((x) => x.writes) ? "write" : "own", rows, asked, needs };
 }
