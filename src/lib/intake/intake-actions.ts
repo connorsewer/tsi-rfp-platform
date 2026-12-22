@@ -29,7 +29,8 @@ import { shareRoute, type RouteShare } from "./route-share";
 
 /**
  * Intake, defined once: the page's buttons and Ask run the same definitions. An outcome and a fresh
- * route link are a person's word (confirm). Adding a new person to route to stays on the page.
+ * route link are a person's word (confirm). Adding a new person to route to stays on the page,
+ * since it can change the operator's list.
  * Words an item holds are the sender's, even when typed in from Ask: every read labels them
  * outside words, and an item made from Ask says so in its message reference.
  */
@@ -122,7 +123,8 @@ const personName = (db: Db, id: string) => db.select({ name: people.name }).from
 
 /**
  * The item's outcome on Ask's always-human card: the outcome form's choices that move no files, in
- * its order and words, with the classifier's read marked suggested.
+ * its order and words, with the classifier's read marked suggested. An item already on an RFP or
+ * closed takes no decision from Ask.
  */
 function reviewPreview(db: Db, i: { intake_event_id: string }): Preview {
   const row = openItem(db, i.intake_event_id);

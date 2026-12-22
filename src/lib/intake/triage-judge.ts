@@ -9,6 +9,7 @@ import { daysLeft, endOfDayIn } from "@/lib/time/zone";
  * D-035. Jev reads a notice's labels (fit, line of business, Canada, kind, urgency) in one call
  * beside AI-TASK-001, which still writes the reason and citations. Jev decides the labels it is sure
  * of; a disagreement about fit goes to an owner. Checked live on 13 notices before building.
+ * Canada is its own question: the line of business question reads the service, not the buyer's country.
  */
 
 type ModelLabels = NonNullable<IntakeClassificationOutputT["result"]>;

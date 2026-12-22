@@ -93,7 +93,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
   "lib/ingest": 1620, // D-651: the geometry rules for reading a table in a PDF; D-652: Undo of adding files and its rules
   "lib/insights": 277,
-  "lib/intake": 192,
+  "lib/intake": 195,
   "lib/keys": 45,
   "lib/library": 2840, // D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
   "lib/log": 129,
