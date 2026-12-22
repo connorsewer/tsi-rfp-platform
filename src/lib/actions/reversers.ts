@@ -47,6 +47,7 @@ import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
 import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/withdrawn-questions";
 import { OUTLINE_REVERSERS } from "@/lib/response/outline-ops";
 import { WRITER_WORD_REVERSERS } from "@/lib/write/writer-word-actions";
+import { REMOVE_FILES_REVERSERS } from "@/lib/ingest/remove-files";
 
 /**
  * The reversers, by the event each takes back: one registry, so every way back that reverses
@@ -119,6 +120,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...NOT_IN_NEW_VERSION_REVERSERS,
   // D-572: a receipt taken back, and put back.
   ...RECEIPT_REVERSERS,
+  // Undo of adding files to an RFP, and its Undo.
+  ...REMOVE_FILES_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */

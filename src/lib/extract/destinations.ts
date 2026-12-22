@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { appendEvent } from "@/lib/actions/events";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -632,7 +633,7 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
   const files = db
     .select({ name: package_items.original_filename, type: package_items.document_type })
     .from(package_items)
-    .where(eq(package_items.rfp_id, rfp_id))
+    .where(onPackage(rfp_id))
     .all()
     .map((f) => ({ name: f.name ?? "Unnamed file", type: f.type }));
 

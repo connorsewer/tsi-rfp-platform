@@ -306,6 +306,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setMethodAction: ["writer"],
     takeOffDroppedAction: ["writer"],
     undoTakeOffAction: ["writer"],
+    removeAddedFilesAction: ["writer"],
+    undoRemoveFilesAction: ["writer"],
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],

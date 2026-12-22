@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
@@ -128,7 +129,7 @@ export function buyerForms(r: OpenWorkReads) {
   const staleTeam = [...personnelStates(r.db, r.rfp_id)]
     .filter(([id]) => dueIds.has(id))
     .flatMap(([, p]) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
-  const items = r.db.select().from(package_items).where(eq(package_items.rfp_id, r.rfp_id)).all();
+  const items = r.db.select().from(package_items).where(onPackage(r.rfp_id)).all();
   const pricing = items.filter((i) => i.document_type === "pricing_form");
   const signed = items.filter((i) => i.document_type === "submission_form");
   // S-01: nothing extracted is not the same as nothing required. A person has to say so.

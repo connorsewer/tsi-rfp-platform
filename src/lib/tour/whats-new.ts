@@ -31,6 +31,9 @@ const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
   { date: "2026-12-21", place: "RFPs", text: "When a bid is past its due day, the dark button under Submit is It went out, the same next step the header shows. The Word download stays beside it.", href: "/rfps", ...writers },
+  { date: "2026-12-21", place: "Draft › Proposal", text: "Every proposal template now uses the TSI Style Template styles, DebtNext Eyebrows included. A few small looks change, for example table text in the TSI template has a little more space above.", href: "/rfps", ...writers },
+  { date: "2026-12-21", place: "RFPs", text: "A table the RFP asks TSI to fill in is one question now, with its title, every column and its blank rows. It applies to new RFPs, and to a file you read again.", href: "/rfps", ...writers },
+  { date: "2026-12-21", place: "RFPs", text: "After Add files, Undo beside Done takes the new files off the RFP, with the questions that came only from them. To put them back, press Undo in the message that follows.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Start now lights the Overview tab, and the top bar reads Overview › Start. The button for your next step has the same name on Start and on the Overview, such as Open Checklist.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "Draft › Answers", text: "In Edit answer, drag across table cells and press Merge cells in the table bar, or Split cell to split one. Merged cells stay merged when you paste a table, in the Word copy, and in the branded proposal.", topic: "revise", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Plan, Answers and Help no longer ask you to name a deal owner, a lead or an expert. Writers stay: Assign questions gives questions to a writer, and each answer still has its Writer line.", topic: "question-owners", ...writers },

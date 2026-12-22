@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { package_items, proposed_changes, requirements, response_items } from "@/lib/domain/schema";
 import { hangsOff, removeRequirement, requirementDependents } from "./edit";
@@ -44,7 +45,7 @@ function rowsAndBooks(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Rea
   // is its own group, never a twin.
   if (!rows.length) return { rows, bookOf: (r: Row) => `row:${r.requirement_id}` };
   const fileOf = given?.fileOf ?? fileOfRows(db, rfp_id, rows);
-  const bySum = new Map(db.select({ id: package_items.package_item_id, sum: package_items.checksum }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all().map((f) => [f.sum, f.id] as const));
+  const bySum = new Map(db.select({ id: package_items.package_item_id, sum: package_items.checksum }).from(package_items).where(onPackage(rfp_id)).all().map((f) => [f.sum, f.id] as const));
   const bookOf = (r: Row) => {
     const sum = r.answer_slot!.checksum;
     return fileOf.get(r.requirement_id) ?? (sum ? (bySum.get(sum) ?? `sum:${sum}`) : `row:${r.requirement_id}`);

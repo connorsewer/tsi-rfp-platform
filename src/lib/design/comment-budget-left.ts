@@ -17,7 +17,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app/people": 20,
   "app/policy": 11,
   "app/r": 185,
-  "app/rfps": 811,
+  "app/rfps": 820, // D-652: Undo of adding files
   "app/settings": 303,
   "app/sign-in": 10,
   "app/today": 38,
@@ -41,7 +41,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/intake": 86,
   "components/library": 710, // D-639: Add documents stops on close and reads each file once; D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
   "components/matrix": 32,
-  "components/package": 167,
+  "components/package": 170, // D-652: Undo of adding files
   "components/people": 103,
   "components/policy": 41,
   "components/qa": 19,
@@ -61,7 +61,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib": 20, // D-635: shared lanes for model calls
   "lib/actions": 886,
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
-  "lib/agent": 549,
+  "lib/agent": 550, // D-652: Undo of adding files
   "lib/ai-gateway": 1031, // D-615: notes on the new invariant
   "lib/ask": 2280, // D-637: fact sections
   "lib/ask-notes": 33,
@@ -76,14 +76,14 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
   "lib/design": 184,
-  "lib/domain": 1170, // D-640: fact_stewardship.valid_through; D-637: fact sections
+  "lib/domain": 1180, // D-652: removed files and the onPackage rule
   "lib/draft": 1154,
   "lib/email": 49,
   "lib/evals": 566,
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
-  "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
-  "lib/extract": 2841,
+  "lib/export": 2040, // D-653: the Style Template is the one source of TSI styles, and how the templates follow it
+  "lib/extract": 2900, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,
@@ -91,7 +91,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/freshness": 8,
   "lib/go-no-go": 116,
   "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
-  "lib/ingest": 1570, // D-651: the geometry rules for reading a table in a PDF
+  "lib/ingest": 1620, // D-651: the geometry rules for reading a table in a PDF; D-652: Undo of adding files and its rules
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
@@ -109,7 +109,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/retention": 34,
   "lib/retrieve": 1060, // D-639: how a resume name is read; D-638: library Word tables as stored tables; D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
-  "lib/rfp": 1439, // D-614: notes on the new invariant
+  "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
   "lib/shell": 846,
   "lib/text": 344, // D-463: table-spans.ts, the one reader and writer of merged-cell marks
