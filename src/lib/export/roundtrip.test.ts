@@ -13,6 +13,7 @@ import { libraryCopyOutcome, rfpCopyOutcome } from "./upload-lines";
 import { PLACEHOLDER, citedOrder, formatTag, normalizeText, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
 import { wordsHash } from "./proposal/word-fields";
 import { answerTable } from "./proposal/fill";
+import { buildProposal } from "./proposal/build";
 import { parseBlocks, type TableBlock } from "@/lib/text/rich";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
@@ -394,6 +395,25 @@ describe("Word round trip", () => {
     expect(r).toMatchObject({ ok: true, changed: 1, restyled: 1 });
     if (!r.ok) throw new Error(r.message);
     expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 paragraph was in a Word style that Signet does not keep. It came in as Body text.");
+  });
+
+  it("counts a style set in Word with no word changed, and never the styles Signet writes for lists and tables (D-653)", async () => {
+    const { db, rfp_id, q3 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q3.requirement_id, version: 1, response_text: "Steps:\n\n• Notice\n• Call\n\n| Step | Days |\n| --- | --- |\n| Notice | 30 |" }).run();
+    for (const [n, build] of [answersWorkingCopy, async (d: Db, id: string) => ({ buffer: (await buildProposal(d, id)).buffer })].entries()) {
+      const { buffer } = await build(db, rfp_id);
+      const zip = await JSZip.loadAsync(buffer);
+      const xml = await zip.file("word/document.xml")!.async("string");
+      // One word changed in the list: nothing in a style Signet does not keep.
+      expect(xml).toMatch(/>(?:• )?Call</);
+      zip.file("word/document.xml", xml.replace(/>(• )?Call</, `>$1Phone call ${n}<`));
+      const edited = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: await zip.generateAsync({ type: "nodebuffer" }), actor_id: "nikki.parker" });
+      expect(edited).toMatchObject({ ok: true, changed: 1, restyled: 0 });
+      // Only a style set, no word changed: still said.
+      zip.file("word/document.xml", xml.replace(/(<w:p>)(<w:pPr>(?:(?!<\/w:pPr>)[\s\S])*<\/w:pPr>)?((?:(?!<\/w:p>)[\s\S])*?>MFA for every account\.<)/, (_m, p: string, pPr: string | undefined, rest: string) => `${p}${pPr ? pPr.replace(/<w:pStyle w:val="[^"]+"\/>/, "").replace("<w:pPr>", '<w:pPr><w:pStyle w:val="Quote"/>') : '<w:pPr><w:pStyle w:val="Quote"/></w:pPr>'}${rest}`));
+      const restyled = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: await zip.generateAsync({ type: "nodebuffer" }), actor_id: "nikki.parker" });
+      expect(restyled).toMatchObject({ ok: true, restyled: 1 });
+    }
   });
 
   it("exports a library entry's own rows as a table and reads an unchanged file back as no change (D-278)", async () => {

@@ -459,7 +459,7 @@ export type UploadResult =
       pictures_left: number;
       /** D-460: answers whose box held a picture or chart Signet cannot show (EMF, a Word chart, SmartArt). */
       pictures_unshown: number;
-      /** D-653: paragraphs of the changed answers or entries that were in a Word style Signet does not keep, read as Body text. */
+      /** D-653: paragraphs of the file's answers and entries that were in a Word style Signet does not keep, read as Body text. */
       restyled: number;
     }
   | { ok: false; message: string };
@@ -508,7 +508,7 @@ export async function importEditedDocument(
   // copy had no version of) keeps its words only; the upload counts it so nobody thinks it was saved.
   let left = 0;
   let unshownIn = 0;
-  // D-653: paragraphs of changed answers or entries that came in as Body text from a style Signet does not keep.
+  // D-653: paragraphs of the file's answers and entries, changed or not, in a Word style Signet does not keep: a style set with no word changed is lost too.
   let restyledIn = 0;
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
@@ -560,6 +560,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
+      restyledIn += item.restyled;
       // D-233: the box's pictures are compared with the answer's graphics on their own rows; the words without them.
       if (!base && (item.pictures.length || item.unshown)) left++;
       else if (item.unshown) unshownIn++;
@@ -585,7 +586,6 @@ export async function importEditedDocument(
         proposed_text: uploaded,
         authors: item.authors,
       });
-      restyledIn += item.restyled;
     } else {
       const item_ = db.select().from(content_items).where(eq(content_items.content_item_id, item.tag.target_id)).get();
       const baseWords = item_ ? libraryText(db, item_.content_item_id, item.tag.version) : null;
@@ -593,6 +593,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
+      restyledIn += item.restyled;
       if (item.pictures.length || item.unshown) left++;
       if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
@@ -612,7 +613,6 @@ export async function importEditedDocument(
         proposed_text: uploaded,
         authors: item.authors,
       });
-      restyledIn += item.restyled;
     }
   }
 
