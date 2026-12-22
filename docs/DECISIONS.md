@@ -499,6 +499,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-654 | 2026-12-22 | RFPs and an RFP's Overview add up AI cost from an index, without opening the AI results; what waits in Ask and on an RFP has indexes too | here | Connor 12-22: Signet is slow, RFPs most of all; continues D-555 |
+| D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style) | here | Nikki call 11-11; Connor approved 11-11 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4470,3 +4471,12 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Order.** The Overview still adds the costs in the order they were written. A new index changes the read order, and a sum of fractions can then differ in its last digit, which Ask sends to the model as it is.
 - **Test.** `src/lib/domain/big-row-reads.test.ts` asks SQLite how it runs the statements these pages send. It fails on the old indexes.
 - **Not here.** Open work is computed again each minute for every open RFP: the next PR.
+### D-653, part 2 · 2026-12-22 · Edit on the As in Word paper, in every TSI style
+
+- **Offered styles** (`src/lib/export/styles/offered.ts`). The Style menu offers twelve styles from the Style Template, in three groups: Text (Body text, Lead, Instruction), Headings (1 to 3), Labels and figures (Eyebrow blue and grey, DebtNext eyebrow blue and light blue, KPI number and label). TSI uses the one template for every bid, so every bid offers all twelve. Lists, tables, questions and the spacing variants stay set by Signet at export. Each style's id is stored and is permanent: ids are added, never renamed or removed.
+- **Stored format.** Headings keep "#" (D-276); every other style is the line mark D-278 made for Lead, `[[style:<id>]] Words`. One reader, `paragraphStyleOf` in `lib/text/rich.ts`, serves plain text, the editor, the page, the Word files and the upload. A mark whose id is not offered reads, prints and comes back as Body text, with the mark gone from the words. No stored answer changes.
+- **Word.** Each style prints in its TSI style in all five proposal templates and in the working copy, and an upload reads it back as the same line (`answer-styles.test.ts`). The working copy defines each style from the catalog in its own font; its Lead now takes the Style Template's spacing.
+- **The paper.** Each style draws as Word prints it, from the catalog (`paper-look.ts`): 10 pt at 13.5 px, a colour under 4.5 to 1 deepened on screen only (D-261), in the document's font and smallest size when it has a format (D-575). The paper stays light in the dark theme, the editor on it included: it carries `data-theme="light"`, which takes the light tokens, and the `dark:` variant skips it.
+- **Editing.** Each answer on the paper has Comment and Edit, as in Writing. Edit opens the same editor and the same save (`saveEdit`), in the paper's looks, with its toolbar in view while the answer scrolls. Save returns to reading with the toast. One answer is open at a time. On a phone the Style menu is the bottom sheet.
+- **Not changed.** The Word desk keeps its place on the page. Teaching the drafter to use the new styles is a later AI task; the drafter sets no styles (D-514).
+- **Next.** PR 3: the two word styles, Dark Blue and Light Blue.

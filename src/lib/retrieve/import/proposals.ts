@@ -35,7 +35,9 @@ const QUESTION_STYLE = /^TSIQuestion/;
 const SECTION_STYLE = /^(?:Heading1|TSITableofContentsHeader)$/;
 const HEADING_STYLE = /^(?:Heading[1-3]|TSIHeading[1-3])$/;
 /** Front matter and contents never carry an answer. */
-const SKIP_STYLE = /^(?:TOC\d|TOCHeading|TSICover|TSIHeader|TSIFooter|TSIContact|TSIEyebrow)/;
+const SKIP_STYLE = /^(?:TOC\d|TOCHeading|TSICover|TSIHeader|TSIFooter|TSIContact)/;
+/** An eyebrow labels front matter, but a writer can put one in an answer too (D-653): it is kept only there. */
+const EYEBROW_STYLE = /^(?:TSIEyebrow|DebtNextEyebrow)/;
 const CONTENTS_HEADING = /^\s*(?:table of )?contents\s*$/i;
 
 const NUMBERED_ITEM = /^\d+(?:\.\d+)+\.?\s+\S/;
@@ -87,7 +89,7 @@ async function* proposalPieces(children: AsyncIterable<BodyChild>, byQuestion: b
       continue;
     }
     const text = child.text.trim();
-    if (SKIP_STYLE.test(child.style)) continue;
+    if (SKIP_STYLE.test(child.style) || (EYEBROW_STYLE.test(child.style) && !(byQuestion && open))) continue;
     if (SECTION_STYLE.test(child.style) || (!byQuestion && HEADING_STYLE.test(child.style))) {
       if (!text) continue;
       yield* flush();

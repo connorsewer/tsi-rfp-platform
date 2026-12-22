@@ -92,7 +92,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for
     // edge-to-edge list pages (data-page-bleed) too, or their counts and toolbar leave a sliver of list.
     // Only a page of side-by-side panes (data-page-panes, Draft) keeps its own scrolling there.
-    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
+    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:[--pin-top:2.25rem] @max-xl:pointer-coarse:[--pin-top:2.75rem] @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
         <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canClose={!signInOn() || mayEdit(signed.role)} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} openWork={openWork} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
@@ -107,7 +107,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         )}
         {addToCrm && <CrmAddLine rfpId={rfp_id} canAdd={signed.role !== "viewer"} preview={previewCrmCreateAction} contacts={crmAccountContactsAction} create={createCrmRecordAction} />}
       </CondenseOnScroll>
-      {/* On phones only the stage's views stay at the top (StageBar); the stages and the working line scroll away with the header. The frame's scroll padding keeps a row scrolled into view clear of that pinned row. */}
+      {/* On phones only the stage's views stay at the top (StageBar); the stages and the working line scroll away with the header. The frame's scroll padding keeps a row scrolled into view clear of that pinned row, and --pin-top is where a sticky bar in the work stops (D-653): under that row (36 px, 44 on a touch screen), or at the top of the work's padding. */}
       <div className="sticky top-0 z-20 shrink-0 bg-surface @max-xl:contents">
         {/* D-516: the one place Lite or Full is applied. Both bars read one table of views (stages.ts); the pages under them are the same. */}
         {view === "lite" ? (
@@ -117,7 +117,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         )}
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
-      <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">
+      <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @xl:[--pin-top:-1.25rem] @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">
         <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)} deadline={readInstant(rfp.submission_deadline, rfp.submission_timezone)?.toISOString() ?? null}>{children}</RecordFrame>
       </div>
     </div>

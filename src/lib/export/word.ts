@@ -8,8 +8,9 @@ import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, Comment
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { headingOf, headingStyle, leadOf, leadStyle, parseInline, plainText, tableAt, type TableBlock } from "@/lib/text/rich";
+import { headingOf, headingStyle, paragraphStyle, paragraphStyleOf, PARAGRAPH_STYLES, parseInline, plainText, tableAt, type TableBlock } from "@/lib/text/rich";
 import { rowSlots } from "@/lib/text/table-spans";
+import { STYLE_CATALOG } from "./styles/catalog.generated";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -32,6 +33,24 @@ import { rowNamer } from "@/lib/extract/row-name";
  * brand asset and let the other compute, or the logo ships stretched.
  */
 export const DARK = "001E41", BRIGHT = "4396F6", GREY = "5A6472", INK = "1B2430", RULE = "D6DCE5";
+
+/**
+ * D-653: the working copy's definitions of the marked answer styles (Lead, Eyebrow, KPI and the rest):
+ * the Style Template's name, size, colour, weight and spacing, in the working copy's own font.
+ */
+function markedStyles() {
+  return PARAGRAPH_STYLES.filter((p) => p.mark.startsWith("[[")).map((p) => {
+    const d = STYLE_CATALOG.find((s) => s.id === p.word)!;
+    return {
+      id: p.word,
+      name: p.wordName,
+      next: "Normal",
+      quickFormat: true,
+      run: { font: FONT, size: d.run.size, color: d.run.color, bold: d.run.bold, allCaps: d.run.caps, smallCaps: d.run.smallCaps, characterSpacing: d.run.tracking },
+      paragraph: { spacing: { before: d.paragraph.before, after: d.paragraph.after, line: d.paragraph.line } },
+    };
+  });
+}
 const FONT = "Calibri";
 /** What a document's body holds: paragraphs, and an answer's tables (D-278). */
 export type BodyPart = Paragraph | Table;
@@ -117,8 +136,10 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
     if (figure) return figureParagraph(figures!.get(figure)!);
     const table = wholeTable(block);
     if (table) return tableOf(table);
-    const lead = leadOf(block);
-    if (lead) return new Paragraph({ style: leadStyle.word, children: parseInline(lead.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
+    const styled = paragraphStyleOf(block);
+    if (styled?.style) return new Paragraph({ style: paragraphStyle(styled.style).word, children: parseInline(styled.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
+    // D-653: a style that is not offered prints as Body text.
+    if (styled) block = styled.text;
     const head = headingOf(block);
     // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
     if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
@@ -274,8 +295,7 @@ export async function brandedDocx(
         { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
         { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
         { id: headingStyle(3).word, name: headingStyle(3).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 21, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
-        // D-278: an answer's opening line, as the templates' TSI Lead.
-        { id: leadStyle.word, name: leadStyle.wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: DARK }, paragraph: { spacing: { after: 160 } } },
+        ...markedStyles(),
       ],
     },
     ...(comments.length ? { comments: { children: comments } } : {}),

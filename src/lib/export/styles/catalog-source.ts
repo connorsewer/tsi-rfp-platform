@@ -1,4 +1,4 @@
-import { readStyles, withOwnSpacing } from "./style-template";
+import { defaultSize, readStyles, withOwnSpacing } from "./style-template";
 
 /** D-653. The text of `catalog.generated.ts` for a Style Template styles part. */
 export function catalogSource(stylesXml: string): string {
@@ -10,6 +10,9 @@ export function catalogSource(stylesXml: string): string {
     "export const STYLE_CATALOG: readonly StyleDef[] = [",
     ...rows,
     "];",
+    "",
+    "/** The text size, in half-points, of a style that sets none and is based on none. */",
+    `export const DEFAULT_SIZE = ${defaultSize(stylesXml)};`,
     "",
   ].join("\n");
 }

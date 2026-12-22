@@ -43,3 +43,6 @@ export const STYLE_CATALOG: readonly StyleDef[] = [
   {"id":"TSIClosingLine","name":"TSI Closing Line","type":"paragraph","next":"TSIBodyText","run":{"font":"Poppins","size":24,"color":"C9D9F2"},"paragraph":{"after":680,"line":240,"lineRule":"auto"}},
   {"id":"TSIContact-FinalPage","name":"TSI Contact - Final Page","type":"paragraph","run":{"font":"Poppins","color":"FFFFFF"},"paragraph":{"after":20,"line":240,"lineRule":"auto"}},
 ];
+
+/** The text size, in half-points, of a style that sets none and is based on none. */
+export const DEFAULT_SIZE = 22;
