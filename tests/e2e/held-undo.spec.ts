@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { open } from "./every-page";
 import { JOANNA, signInJoanna } from "./second-person";
 
@@ -22,6 +22,12 @@ const toast = (page: Page) => page.locator("[data-sonner-toast][data-front=true]
 // The clock stops at the first press, so a slow runner's Undo never lands after the six seconds.
 test.beforeEach(({ page }) => page.clock.install());
 const stopTime = (page: Page) => page.clock.pauseAt(Date.now() + 1_000);
+/** Presses with the clock stopped, then moves it a little: a toast is drawn from a timer, which a stopped clock never runs. */
+async function pressStopped(page: Page, button: Locator) {
+  await stopTime(page);
+  await button.click();
+  await page.clock.runFor(100);
+}
 async function reload(page: Page) {
   await page.clock.resume();
   await page.reload();
@@ -34,8 +40,7 @@ for (const width of [1280, 400]) {
     const accept = page.getByRole("button", { name: "Accept", exact: true }).first();
     await accept.scrollIntoViewIfNeeded();
     const before = await page.getByRole("button", { name: "Accept", exact: true }).count();
-    await stopTime(page);
-    await accept.click();
+    await pressStopped(page, accept);
     await expect(toast(page)).toContainText("Change accepted");
     await expect(page.getByText("Accepting. Undo keeps the answer as it is.")).toBeVisible();
     // J only moves: Undo stays.
@@ -53,8 +58,7 @@ test("Keep on a best guess waits with Undo, and Undo keeps the guess waiting", a
   await document(page);
   const keep = page.getByRole("button", { name: "Keep", exact: true }).first();
   await keep.scrollIntoViewIfNeeded();
-  await stopTime(page);
-  await keep.click();
+  await pressStopped(page, keep);
   await expect(toast(page)).toContainText("Kept as your edit");
   await toast(page).getByRole("button", { name: "Undo" }).click();
   await reload(page);
@@ -91,8 +95,7 @@ test("Reject, then Reject another change at once: the first is written now, and 
   await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(2);
   const first = page.getByRole("button", { name: "Reject", exact: true }).first();
   await first.scrollIntoViewIfNeeded();
-  await stopTime(page);
-  await first.click();
+  await pressStopped(page, first);
   await expect(toast(page)).toContainText("Change rejected");
   // A press that writes writes the held Reject now: the clock is stopped, so its six seconds never end.
   await slowPress(page, "Reject");
