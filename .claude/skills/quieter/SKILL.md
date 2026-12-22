@@ -1,6 +1,7 @@
 ---
 name: quieter
 description: "Tone down overly intense designs while keeping quality high and preserving hierarchy. Use when a screen feels loud, busy or overstimulating."
+disable-model-invocation: true
 ---
 
 Installed from ui-skills (`npx ui-skills get quieter`, source pbakaus/quieter) on 14 Oct 2026. In this repo `docs/DESIGN.md` (the screen rules, D-198) wins where they differ.
