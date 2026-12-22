@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-21", place: "Draft › Proposal", text: "Every proposal template now uses the TSI Style Template styles, DebtNext Eyebrows included. Some spacing changes a little, for example after a Lead line.", href: "/rfps", ...writers },
   { date: "2026-12-21", place: "Draft › Answers", text: "In Edit answer, drag across table cells and press Merge cells in the table bar, or Split cell to split one. Merged cells stay merged when you paste a table, in the Word copy, and in the branded proposal.", topic: "revise", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "Plan, Answers and Help no longer ask you to name a deal owner, a lead or an expert. Writers stay: Assign questions gives questions to a writer, and each answer still has its Writer line.", topic: "question-owners", ...writers },
   { date: "2026-12-21", place: "RFPs", text: "When you press Accept or Reject on two changes quickly, Signet now takes both.", href: "/rfps", ...writers },
