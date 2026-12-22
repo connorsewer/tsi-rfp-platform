@@ -125,7 +125,8 @@ export const HEADING_MAX_WORDS = 12;
  * reads back as one. Follow-up: count and fix the old words lines, then retire the guess.
  */
 export function headingWords(text: string): boolean {
-  const words = text.trim().split(/\s+/u);
+  // D-653: a word style's marks are not words; a heading is a heading with or without colour.
+  const words = text.replace(RUN_TOKEN, "").trim().split(/\s+/u);
   if (!words[0] || words.length > HEADING_MAX_WORDS) return false;
   if (FIGURE.test(words[0])) {
     if (words.length === 1 || smallWord(words[1])) return false;
@@ -140,7 +141,7 @@ export function headingWords(text: string): boolean {
  * naming the word to change; null when the heading reads back as a heading.
  */
 export function unreadableHeading(text: string): string | null {
-  const one = text.replace(/\s*\n\s*/g, " ").trim();
+  const one = text.replace(RUN_TOKEN, "").replace(/\s*\n\s*/g, " ").trim();
   if (!one || headingWords(one)) return null;
   const words = one.split(/\s+/u);
   const capital = (word: string) => {
@@ -304,7 +305,7 @@ export function headingOf(line: string): HeadingBlock | null {
  * a mark with no partner, an empty pair or an id that is not offered only goes.
  */
 function withoutRuns(text: string): { clean: string; at: number[]; runs: Array<{ from: number; to: number; run: CharacterStyleId }> } {
-  if (!text.includes("[[")) return { clean: text, at: [...text].map((_, i) => i), runs: [] };
+  if (!text.includes("[[")) return { clean: text, at: Array.from({ length: text.length }, (_, i) => i), runs: [] };
   let clean = "";
   const at: number[] = [];
   const runs: Array<{ from: number; to: number; run: CharacterStyleId }> = [];
@@ -444,10 +445,25 @@ export function proseText(md: string): string {
  * half of a bold or italic pair, or of a word style's mark; those go too, but a star between spaces or inside
  * a word ("5 * 3", "rate*s") stays.
  */
+/**
+ * D-653: a search snippet with no word style mark, whole or cut at a " … " or either end
+ * ("blue]]SOC 2", "[[run:light"), also with the found word marked inside it (char 2 and char 3).
+ */
+const MARK_INSIDE = "[a-z0-9:/\\-\\u0002\\u0003]";
+const WHOLE_RUN = new RegExp(`\\[\\[${MARK_INSIDE}{0,70}\\]\\]`, "g");
+const CUT_START = new RegExp(`(^|\\s…\\s)${MARK_INSIDE}*\\]\\]`, "g");
+const CUT_END = new RegExp(`\\[\\[${MARK_INSIDE}*(?=$|\\s…\\s)`, "g");
+const CUT_BOTH = new RegExp(`(^|\\s…\\s)[\\u0002\\u0003]*(?:\\/[\\u0002\\u0003]*run|run[\\u0002\\u0003]*:)${MARK_INSIDE}*(?=$|\\s…\\s)`, "g");
+function withoutCutRuns(snippet: string): string {
+  return snippet
+    .replace(WHOLE_RUN, (m) => (/^\[\[[\u0002\u0003]*(?:\/[\u0002\u0003]*)?run/.test(m) ? "" : m))
+    .replace(CUT_START, "$1")
+    .replace(CUT_END, "")
+    .replace(CUT_BOTH, "$1");
+}
+
 export function snippetText(snippet: string): string {
-  // D-653: a word style's mark cut at either end ("blue]]SOC 2", "[[run:light-bl").
-  const uncut = snippet.replace(/^[a-z0-9:/-]*\]\]/, "").replace(/\[\[[a-z0-9:/-]*$/, "");
-  return proseText(uncut)
+  return proseText(withoutCutRuns(snippet))
     .replace(/\*{2,3}/g, "")
     .replace(/(?<![\p{L}\p{N}])\*(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.,;:!?)])\*(?![\p{L}\p{N}])/gu, "")
     .replace(/\s+/g, " ")
@@ -632,9 +648,9 @@ export function spansToMd(spans: Span[]): string {
       const wrap = w && m[2] ? w : "";
       for (const [part, before, after] of [[m[1], "", ""], [m[2], wrap, wrap], [m[3], "", ""]] as const) {
         md += before;
-        for (const ch of part) {
+        for (let k = 0; k < part.length; k++) {
           place.push(md.length);
-          md += ch;
+          md += part[k];
         }
         md += after;
       }

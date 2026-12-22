@@ -40,7 +40,8 @@ export function StyleMenu({ editor, current, run, selected, inList, alt }: { edi
     picked.current = true;
     const chain = editor.chain().focus();
     // With no words selected, the cursor is inside coloured words: the change is for all of them.
-    if (run === id) chain.extendMarkRange("characterStyle").unsetMark("characterStyle").run();
+    // With words selected, only those words change.
+    if (run === id) (selected ? chain : chain.extendMarkRange("characterStyle")).unsetMark("characterStyle").run();
     else chain.setMark("characterStyle", { id }).run();
   };
   if (phone) return <StyleSheet editor={editor} current={current} label={label} inList={inList} pick={pick} run={run} selected={selected} pickRun={pickRun} />;
@@ -59,12 +60,13 @@ export function StyleMenu({ editor, current, run, selected, inList, alt }: { edi
           picked.current = false;
           return back;
         }}>
+        {inList && <p className="px-2 pt-1 pb-1.5 text-meta text-muted-foreground">{NOT_IN_LIST}</p>}
         {STYLE_GROUPS.map((group, i) => (
           <DropdownMenuGroup key={group} className={cn(i > 0 && "mt-1 border-t border-divider pt-1")}>
             <DropdownMenuLabel>{group}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
               {PARAGRAPH_STYLES.filter((p) => p.group === group).map((p) => (
-                <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} title={inList && p.id !== "body" ? NOT_IN_LIST : `${p.wordName} in Word`} className="py-1.5 pointer-coarse:min-h-11">
+                <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} title={inList && p.id !== "body" ? undefined : `${p.wordName} in Word`} className="py-1.5 pointer-coarse:min-h-11">
                   <StyleSample id={p.id} label={p.label} word={p.word} />
                   {"key" in p && <DropdownMenuShortcut className="mr-5">{`${alt}${p.key}`}</DropdownMenuShortcut>}
                 </DropdownMenuRadioItem>
@@ -73,9 +75,9 @@ export function StyleMenu({ editor, current, run, selected, inList, alt }: { edi
           </DropdownMenuGroup>
         ))}
         <DropdownMenuGroup className="mt-1 border-t border-divider pt-1">
-          <DropdownMenuLabel>{WORD_STYLE_GROUP}</DropdownMenuLabel>
+          <DropdownMenuLabel>{selected ? WORD_STYLE_GROUP : `${WORD_STYLE_GROUP}: ${SELECT_FIRST}`}</DropdownMenuLabel>
           {CHARACTER_STYLES.map((c) => (
-            <DropdownMenuCheckboxItem key={c.id} checked={run === c.id} disabled={!selected && run !== c.id} onCheckedChange={() => pickRun(c.id)} closeOnClick title={selected || run === c.id ? `${wordName(c)} in Word` : SELECT_FIRST} className="py-1.5 pointer-coarse:min-h-11">
+            <DropdownMenuCheckboxItem key={c.id} checked={run === c.id} disabled={!selected && run !== c.id} onCheckedChange={() => pickRun(c.id)} closeOnClick title={selected || run === c.id ? `${wordName(c)} in Word` : undefined} className="py-1.5 pointer-coarse:min-h-11">
               <RunSample id={c.id} label={c.label} />
             </DropdownMenuCheckboxItem>
           ))}
@@ -111,7 +113,7 @@ function RunSample({ id, label }: { id: CharacterStyleId; label: string }) {
   );
 }
 
-const SELECT_FIRST = "Select the words first";
+const SELECT_FIRST = "select the words first";
 
 /** Design: each blue draws in its paper hue, so two blues differ here as they do on the page; the dark theme uses the template's own colour, a little lighter. */
 const BLUES = new Set<string>(["eyebrow-blue", "debtnext-eyebrow-blue", "debtnext-eyebrow-light-blue"]);
@@ -147,6 +149,7 @@ function StyleSheet({ editor, current, label, inList, pick, run, selected, pickR
           </div>
         </div>
         <div className="min-h-0 overflow-y-auto overscroll-contain border-t border-border px-2 pb-4">
+          {inList && <p className="px-2 pt-2 text-meta text-muted-foreground">{NOT_IN_LIST}</p>}
           {STYLE_GROUPS.map((group) => (
             <RadioGroup key={group} aria-label={group} value={current} onValueChange={(v) => { pick(String(v)); setOpen(false); }} className="gap-0 pt-2 [&+&]:mt-2 [&+&]:border-t [&+&]:border-divider">
               <p aria-hidden className="px-2 pb-1 text-meta text-muted-foreground">{group}</p>
@@ -155,7 +158,6 @@ function StyleSheet({ editor, current, label, inList, pick, run, selected, pickR
                   key={p.id}
                   value={p.id}
                   disabled={inList && p.id !== "body"}
-                  aria-description={inList && p.id !== "body" ? NOT_IN_LIST : undefined}
                   onClick={() => setOpen(false)}
                   className="flex min-h-11 w-full items-center gap-3 rounded-sm px-2 text-left outline-none hover:bg-surface-hover focus-visible:focus-ring data-disabled:opacity-50"
                 >
@@ -169,8 +171,8 @@ function StyleSheet({ editor, current, label, inList, pick, run, selected, pickR
               ))}
             </RadioGroup>
           ))}
-          <div role="group" aria-label={WORD_STYLE_GROUP} className="mt-2 border-t border-divider pt-2">
-            <p aria-hidden className="px-2 pb-1 text-meta text-muted-foreground">{WORD_STYLE_GROUP}</p>
+          <div role="group" aria-label={selected ? WORD_STYLE_GROUP : `${WORD_STYLE_GROUP}: ${SELECT_FIRST}`} className="mt-2 border-t border-divider pt-2">
+            <p aria-hidden className="px-2 pb-1 text-meta text-muted-foreground">{selected ? WORD_STYLE_GROUP : `${WORD_STYLE_GROUP}: ${SELECT_FIRST}`}</p>
             {CHARACTER_STYLES.map((c) => (
               <button
                 key={c.id}
@@ -178,7 +180,6 @@ function StyleSheet({ editor, current, label, inList, pick, run, selected, pickR
                 role="checkbox"
                 aria-checked={run === c.id}
                 disabled={!selected && run !== c.id}
-                aria-description={!selected && run !== c.id ? SELECT_FIRST : undefined}
                 onClick={() => {
                   pickRun(c.id);
                   setOpen(false);

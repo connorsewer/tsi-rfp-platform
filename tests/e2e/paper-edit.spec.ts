@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { open } from "./every-page";
 
@@ -88,13 +88,15 @@ test("Dark blue goes on selected words in its colour, and comes off again", asyn
   await styleMenu();
   await expect(darkBlue).toBeDisabled();
   await page.keyboard.press("Escape");
+  // The menu gives focus back to its button once it has closed; the keys go to the words after that.
+  await expect(page.getByRole("menu")).toBeHidden();
   await box.click();
+  await expect(box).toBeFocused();
   await page.keyboard.press("ControlOrMeta+Home");
-  await page.keyboard.press("Shift+ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
-  await page.keyboard.press("Shift+ArrowRight");
+  await selectWords(box, 3);
   await styleMenu();
   await darkBlue.click();
+  await expect(page.getByRole("menu")).toBeHidden();
   const blue = box.locator('span[data-run="dark-blue"]');
   await expect(blue).toHaveCount(1);
   // The paper stays light in the dark theme, so the words keep the Style Template's dark blue.
@@ -102,5 +104,47 @@ test("Dark blue goes on selected words in its colour, and comes off again", asyn
   await styleMenu();
   await expect(darkBlue).toHaveAttribute("aria-checked", "true");
   await darkBlue.click();
+  await expect(page.getByRole("menu")).toBeHidden();
   await expect(blue).toHaveCount(0);
 });
+
+test("takes a word style off only the selected words, and says to select words first", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await paper(page);
+  await page.getByRole("button", { name: /^Edit / }).first().click();
+  const form = page.locator('form[aria-label^="Edit"]');
+  const box = form.getByRole("textbox").first();
+  await box.click();
+  await page.keyboard.press("ControlOrMeta+Home");
+  const styleMenu = () => form.getByRole("button", { name: /^Style: / }).click();
+  const darkBlue = page.getByRole("menuitemcheckbox", { name: "Dark blue" });
+  await styleMenu();
+  await expect(page.getByText("Selected words: select the words first")).toBeVisible();
+  await page.keyboard.press("Escape");
+  // The menu gives focus back to its button once it has closed; the keys go to the words after that.
+  await expect(page.getByRole("menu")).toBeHidden();
+  await box.click();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+Home");
+  await selectWords(box, "TSI uses a".length);
+  await styleMenu();
+  await darkBlue.click();
+  await expect(page.getByRole("menu")).toBeHidden();
+  const blue = box.locator('span[data-run="dark-blue"]');
+  await expect(blue).toHaveText("TSI uses a");
+  await selectWords(box, "TSI".length);
+  await styleMenu();
+  await darkBlue.click();
+  await expect(page.getByRole("menu")).toBeHidden();
+  await expect(blue).toHaveCount(1);
+  await expect(blue).toHaveText("uses a");
+});
+
+/** Selects the answer's first characters as the editor holds them, so the test waits on no key timing. */
+async function selectWords(box: Locator, n: number) {
+  await box.evaluate((el, n) => {
+    const editor = (el as HTMLElement & { editor: { commands: { setTextSelection: (r: { from: number; to: number }) => void; focus: () => void } } }).editor;
+    editor.commands.setTextSelection({ from: 1, to: 1 + n });
+    editor.commands.focus();
+  }, n);
+}

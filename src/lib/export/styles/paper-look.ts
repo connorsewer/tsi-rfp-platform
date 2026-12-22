@@ -71,15 +71,33 @@ const contrast = (a: string, b: string) => {
 
 /**
  * D-653: a word style's colours. On the paper and in the light theme, the Style Template's colour,
- * deepened to 4.5 to 1 as the paper does (D-261); in the dark theme, the same colour made lighter
- * in small steps until it reads on the dark page. The Word file keeps the template's colour.
+ * deepened to 4.5 to 1 as the paper does (D-261). In the dark theme, the same hue and saturation, made
+ * lighter until it reads on the dark page as it reads on white (from 4.5 to 9.5 to 1), so Dark blue
+ * stays near the text colour and Light blue stays the brighter one. The Word file keeps the template's colour.
  */
 export function wordStyleColours(word: string): { light: string; dark: string } {
   const raw = (templateColour(word) ?? "#000000").slice(1);
-  let rgb = [0, 2, 4].map((i) => Number.parseInt(raw.slice(i, i + 2), 16));
-  const hex = () => rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("").toUpperCase();
-  while (contrast(hex(), DARK_SURFACE) < 4.5) rgb = rgb.map((c) => c + (255 - c) * 0.03);
-  return { light: readable(raw), dark: `#${hex()}` };
+  const light = readable(raw);
+  const goal = Math.min(Math.max(onWhite(light.slice(1)), 4.5), 9.5);
+  const [h, sat, l0] = hsl(raw);
+  let l = l0;
+  while (contrast(fromHsl(h, sat, l), DARK_SURFACE) < goal && l < 1) l = Math.min(1, l + 0.005);
+  return { light, dark: `#${fromHsl(h, sat, l)}` };
+}
+
+function hsl(hex: string): [number, number, number] {
+  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (d === 0) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+function fromHsl(h: number, s: number, l: number): string {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
 /** The template's own colour of a TSI paragraph style, as "#RRGGBB", before any deepening; null when it has none. */
