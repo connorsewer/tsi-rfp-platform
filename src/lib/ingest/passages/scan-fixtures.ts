@@ -75,6 +75,8 @@ export interface FixturePage {
   box?: [number, number, number, number];
   /** Text drawn on the page: `hidden` lays it invisibly over the picture (an OCR layer); `font` names the font it is drawn in. */
   text?: { str: string; hidden?: boolean; font?: string; x?: number; y?: number };
+  /** Lines, boxes and more text, as the PDF's own operators; `/F1` is the font of `text`. */
+  draw?: string;
 }
 
 const PAGE_W = 612;
@@ -105,6 +107,7 @@ export function buildPdf(pages: FixturePage[]): Buffer {
       const esc = p.text.str.replace(/[\\()]/g, (c) => `\\${c}`);
       content += `BT ${p.text.hidden ? "3 Tr" : "0 Tr"} /F1 ${p.text.hidden ? 10 : 12} Tf ${p.text.x ?? 72} ${p.text.y ?? 700} Td (${esc}) Tj ET\n`;
     }
+    if (p.draw) content += `${p.draw}\n`;
     const stream = Buffer.from(content, "latin1");
     const contents = add(Buffer.concat([Buffer.from(`<< /Length ${stream.length} >>\nstream\n`, "latin1"), stream, Buffer.from("\nendstream", "latin1")]));
     const page = add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Contents ${contents} 0 R /Resources << ${resources.join(" ")} >> >>`);

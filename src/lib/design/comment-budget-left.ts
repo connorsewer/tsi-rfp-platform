@@ -91,7 +91,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/freshness": 8,
   "lib/go-no-go": 116,
   "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
-  "lib/ingest": 1470, // D-652: Undo of adding files and its rules
+  "lib/ingest": 1620, // D-651: the geometry rules for reading a table in a PDF; D-652: Undo of adding files and its rules
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
