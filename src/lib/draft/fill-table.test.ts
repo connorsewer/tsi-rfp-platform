@@ -70,3 +70,47 @@ describe("a draft of the buyer's table", () => {
     expect(text).toBe("| Company name: | TSI |\n| Address: | 1 Main Street |");
   });
 });
+
+describe("a value whose place is not certain", () => {
+  /** The buyer's table, the draft's, the table that is stored, and what the reviewer reads. */
+  it.each([
+    ["repeated rows, one dropped", "| Name |  |\n| Phone |  |\n| Name |  |\n| Phone |  |", "| Name | Alpha |\n| Name | Beta |\n| Phone | 555-0102 |", "| Name | Alpha |\n| Phone |  |\n| Name | Beta |\n| Phone |  |", "Phone: 555-0102"],
+    [
+      "a row under a merged label, dropped",
+      "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 |  |\n| ^ | Q2 |  |\n| South | Q1 |  |\n| ^ | Q2 |  |",
+      "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 | 1 |\n| South | Q1 | 3 |\n| ^ | Q2 | 4 |",
+      "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 | 1 |\n| ^ | Q2 |  |\n| South | Q1 | 3 |\n| ^ | Q2 | 4 |",
+      "Result (North, Q2)",
+    ],
+    [
+      "a merged label the draft left blank",
+      "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 |  |\n| ^ | Q2 |  |\n| South | Q1 |  |\n| ^ | Q2 |  |",
+      "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 | 1 |\n| South | Q1 | 3 |\n|  | Q2 | 4 |",
+      "| Site | Quarter | Result |\n|---|---|---|\n| North | Q1 | 1 |\n| ^ | Q2 |  |\n| South | Q1 | 3 |\n| ^ | Q2 | 4 |",
+      "Result (North, Q2)",
+    ],
+    [
+      "no header and one column fewer",
+      "| KPI | Description | Required | Result |\n|---|---|---|---|\n| Calls answered |  |  |  |\n| Complaints |  |  |  |",
+      "| Calls answered | 80% in 30 s | 92% |\n| Complaints | 5 | 4 |",
+      "| KPI | Description | Required | Result |\n|---|---|---|---|\n| Calls answered |  |  |  |\n| Complaints |  |  |  |",
+      "Calls answered: 80% in 30 s, 92%",
+    ],
+    [
+      "repeated column names, one dropped",
+      "| Site | Count | Site | Count |\n|---|---|---|---|\n|  |  |  |  |",
+      "| Site | Site | Count |\n|---|---|---|\n| North | South | 12 |",
+      "| Site | Count | Site | Count |\n|---|---|---|---|\n| North |  | South |  |",
+      "Count: 12",
+    ],
+    ["a labelled row whose other words changed", "| Quarter | Year | Result |\n|---|---|---|\n| Q1 | 2024 |  |\n| Q2 | 2024 |  |", "| Quarter | Year | Result |\n|---|---|---|\n| Q1 | 2025 | 97% |\n| Q2 | 2024 | 98% |", "| Quarter | Year | Result |\n|---|---|---|\n| Q1 | 2024 |  |\n| Q2 | 2024 | 98% |", "Q1: 2025, 97%"],
+  ])("is left empty and named: %s", (_case, buyer, draft, stored, named) => {
+    const { text, notes } = fit(buyer, draft);
+    expect(text).toBe(stored);
+    expect(notes.join("\n")).toContain(named);
+  });
+
+  it("keeps the first row of labels and values when the draft marks it as a header", () => {
+    expect(fit("| Company name |  |\n| Address |  |", "| Company name | TSI |\n|---|---|\n| Address | 1 Main Street |").text).toBe("| Company name | TSI |\n| Address | 1 Main Street |");
+  });
+});

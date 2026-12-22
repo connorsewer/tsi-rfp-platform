@@ -53,8 +53,8 @@ export function tableNumber(title: string): string | null {
   return number && /\s(?:[A-Z]|\S*\d\S*)$/.test(number) ? number : null;
 }
 
-/** Words that name the table with this number, and not "Table 2-10" for "Table 2-1". */
-export const namesTable = (number: string) => new RegExp(`${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?![\\w-]|\\.\\d)`, "i");
+/** Words that name the table with this number: not "Table 2-10" for "Table 2-1", and not "perform a" for "Form A". */
+export const namesTable = (number: string) => new RegExp(`(?<![\\w-])${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+").replace(/[-–]/g, "[-–]")}(?![\\w–-]|\\.\\d)`, "i");
 
 const DOCUMENT = /^(?:form|exhibit|schedule|attachment|appendix|worksheet)\b/i;
 

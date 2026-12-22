@@ -30,7 +30,7 @@ export function asksForTable(db: Db, r: Requirement, table: TableToFill): Untrus
   const number = table.title && tableNumber(table.title);
   if (!number) return [];
   const named = namesTable(number);
-  return others(db, r, number.split(/\s+/).at(-1)!)
+  return others(db, r, number.split(/[\s–-]+/).at(-1)!)
     .filter((o) => o.kind !== "boilerplate" && named.test(o.requirement_text))
     .slice(0, MOST_ASKS)
     .map((o) => ({ source_object_type: "asks_for_table", source_object_id: o.requirement_id, text: clipAtWord(o.requirement_text, ASK_CHARS) }));
