@@ -7,7 +7,7 @@ import type { Tx } from "./tx";
 import { storedActorType } from "./actor-kind";
 
 /**
- * The one writer for the record (AGENTS.md rule 6: append-only, never updated or deleted).
+ * The one writer for the record (rules.ts rule 6: append-only, never updated or deleted).
  * Every act, agent and job writes its event here, so what every row carries is decided once:
  * who acted (`actor_type`, `actor_id`), which act it belongs to (`correlation_id`) and how the act
  * arrived, `via` in the metadata (WO-ask: a stored field, never a prefix on the correlation id).

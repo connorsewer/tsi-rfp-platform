@@ -100,7 +100,7 @@ Numbers are in `docs/ui/foundations.md`. This section says what each scale is fo
 | A ruling on one screen (which state carries the primary, a cookie, a file path) | the PR and `docs/DECISIONS.md`, never this file |
 | Ask's conversation design | `docs/ui/patterns/ask.md` |
 | Keyboard and feedback | `docs/ui/interaction.md` |
-| Voice | VoiceDNA, `docs/GLOSSARY.md`, and the short list in `patterns/words.md` |
+| Voice | VoiceDNA and the short list in `patterns/words.md` |
 
 ## 7. From v2 to v3
 

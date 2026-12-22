@@ -45,7 +45,7 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": restrictedImports({ link: true }),
     },
   },
-  // Server code never reaches into components (AGENTS.md "Conventions"): the pure helpers live in lib and
+  // Server code never reaches into components (CONVENTIONS.libNotComponents, rules.ts): the pure helpers live in lib and
   // components re-export them. CI runs lint on every PR, so this rule is the one guard for that line.
   {
     files: ["src/lib/**/*.{ts,tsx}"],

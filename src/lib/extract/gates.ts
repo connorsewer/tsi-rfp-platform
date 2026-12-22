@@ -22,7 +22,7 @@ export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 /**
  * WO-extract item 5. AI-TASK-005 recommends; a person decides. Every gate is
  * written `unresolved` and only `decideGate` ever writes `final_disposition`
- * (AGENTS.md rule 12, always-human list).
+ * (rules.ts rule 12, always-human list).
  */
 
 export const CAPTURED_BY = "extract.gates";

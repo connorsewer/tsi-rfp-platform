@@ -3,7 +3,7 @@
 Owner: Opus builder subagent. Coordinator: Fable 5.1. Day: Tuesday. Vault source: WO-003 (file capture, checksum, lineage, portal checklist), P002 (inventory), BR-007, BR-008, BR-021, 05_AI/04 (strip active content). Plan: §2a stages 2–3, §3 rows 1 (Deep, P0) and "portal completeness checklist" (Thin, P1), §5 documents row, §5b rule 5.
 
 ## Read first
-`AGENTS.md`; `src/lib/domain/schema.ts` (tables `rfp_opportunities`, `package_items`, `document_chunks`, `portal_checklists`, `source_references`, `workflow_events`, `jobs`); `src/lib/domain/enums.ts`; `src/lib/ai-gateway/task-schemas.ts` (`PackageInventoryOutput`) and `contracts.ts` (`AiGateway.generate`; the gateway is being built in parallel, so code against the interface and use a stub in tests). Current docs via Context7 for `pdfjs-dist` v6 (Node usage, `getTextContent` per page), `mammoth` 1.x, `exceljs` 4.x.
+`src/lib/rules.ts`; `src/lib/domain/schema.ts` (tables `rfp_opportunities`, `package_items`, `document_chunks`, `portal_checklists`, `source_references`, `workflow_events`, `jobs`); `src/lib/domain/enums.ts`; `src/lib/ai-gateway/task-schemas.ts` (`PackageInventoryOutput`) and `contracts.ts` (`AiGateway.generate`; the gateway is being built in parallel, so code against the interface and use a stub in tests). Current docs via Context7 for `pdfjs-dist` v6 (Node usage, `getTextContent` per page), `mammoth` 1.x, `exceljs` 4.x.
 
 ## Demo packages (read-only; never modify)
 Under `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs/`:

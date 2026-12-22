@@ -8,7 +8,7 @@ Spec: [`../DESIGN.md`](../DESIGN.md), [`IA.md`](IA.md), [`components.md`](compon
 
 1. **Migration order: tokens, then the shell, then shared components, then pages.** A page work order never starts before the components it names exist.
 2. **Nothing breaks mid-migration.** New tokens keep the old variable names as aliases until Wave 2 removes them. New components land beside the old ones, and the old exports re-export the new ones (`components/rfp/chips.tsx` keeps its export names). Wave 1 moves no route folder (IA.md migration rule).
-3. **Server actions and `src/lib/**` don't change** in UI work orders, except where a work order names a new read function or action. Shared contracts (AGENTS.md) never change.
+3. **Server actions and `src/lib/**` don't change** in UI work orders, except where a work order names a new read function or action. Shared contracts (`CONVENTIONS.sharedContracts` in `src/lib/rules.ts`) never change.
 4. **File lanes don't overlap.** Each work order lists the files it may touch. A builder who needs a file outside the lane stops and asks the coordinator.
 5. **Before and after:** `npm test`, `npm run typecheck`, `npx eslint src`, `npm run build`, then a browser check of the listed routes at 1440 × 900 and 1280 × 800 with a screenshot. Run `python3 docs/ui/check-contrast.py docs/ui/prototypes/tokens.css` after any token change.
 6. **Skills:** read `docs/DESIGN.md` first. Use `interface-design` and `impeccable` while building, `baseline-ui` and `better-accessibility` on your own output before reporting, and `fixing-accessibility` for dialogs and forms.

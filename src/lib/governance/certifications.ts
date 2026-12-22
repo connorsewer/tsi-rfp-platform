@@ -6,7 +6,7 @@ import { claimPattern, claimsHolding, mentionIsClaim, saysHeld, standardOf, STAN
 
 /**
  * WO-governance item 2. D3: the certification claims TSI may not assert, and the
- * ones a person from Compliance has to confirm (AGENTS.md rule 12 — "high-risk
+ * ones a person from Compliance has to confirm (rules.ts rule 12 — "high-risk
  * compliance and certification claims" are human). Pure: no db, no model.
  */
 
@@ -16,7 +16,7 @@ import { claimPattern, claimsHolding, mentionIsClaim, saysHeld, standardOf, STAN
  */
 export const DEFAULT_CERTIFICATIONS: CertificationSet = setFromList(demoOverlayRows().find((r) => r.fact_id === "demo-d3-certifications")!.value_text);
 
-/** Who confirms a claim, as the policy names them when the check runs (AGENTS.md rule 9). */
+/** Who confirms a claim, as the policy names them when the check runs (rules.ts rule 9). */
 const approver = () => policy.governance.blocked_certification_claims.approver;
 
 /**

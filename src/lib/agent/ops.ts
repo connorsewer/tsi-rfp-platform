@@ -34,10 +34,10 @@ import { isApprovedStatus } from "@/lib/review/approved";
  * - work: spends AI money inside the agent's daily cap (./spend.ts) and the site's ceiling.
  * - propose: writes, but only reversible, versioned changes a person can undo or overrule.
  * - ask: files a request in Today for something only a person may do (./requests.ts).
- * No lane does the always-human list (AGENTS.md rule 12): no op approves, decides,
+ * No lane does the always-human list (rules.ts rule 12): no op approves, decides,
  * promotes, dispatches or submits, whoever calls it.
  *
- * Text that came from a buyer's document is untrusted (AGENTS.md rule 6). It goes out inside
+ * Text that came from a buyer's document is untrusted (rules.ts rule 6). It goes out inside
  * `{ untrusted: true, text }` with planted lines removed, so the calling agent can tell data
  * from instructions. D-122: so does every other free text a person or a model wrote outside
  * the agent's control (RFP names and issuers, library entries, expert replies, reasons in the

@@ -16,7 +16,7 @@ import { healthProblems, libraryHealth } from "@/lib/retrieve/health";
 import { lastSweep } from "@/lib/retrieve/sweep";
 import { settingsView } from "./settings-view";
 
-/** Presence only. A key's value never leaves the environment (AGENTS.md, Keys). */
+/** Presence only. A key's value never leaves the environment (CONVENTIONS.keys). */
 export const KEY_ENV_VAR: Record<string, string> = {
   anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
