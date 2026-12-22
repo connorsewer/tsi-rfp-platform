@@ -12,11 +12,13 @@
     "max_fill_in_priced_cells": 0,
     "min_blank_table_rows": 2,
     "max_blank_table_unsourced": 0,
+    "min_own_table_figures": 4,
+    "max_own_table_unsourced": 0,
     "min_part_headings": 3,
     "max_bold_lead_ins": 0,
     "max_stray_headings": 0,
     "min_covered_addressed": 3,
-    "recorded": { "at": "2026-12-22", "prompt_hash": "ca425ada0a73bdf7fabc1ecf043886195f498a11a9f95f831034d56885ae6883" }
+    "recorded": { "at": "2026-12-22", "prompt_hash": "4d08b13883dc57c949f7f325cd843aa355f152805a223df17f4abfcda15aaf2c" }
   },
   "places": { "place_accuracy": 0.9, "max_false_places": 0, "max_quotes_dropped": 1 },
   "proposal_reader": { "answers_whole": 1, "max_prices_kept": 0, "max_junk_kept": 0 },
