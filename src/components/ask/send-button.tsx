@@ -4,12 +4,7 @@ import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/**
- * Ask's Send (DESIGN.md Shapes): the one round button, inset in a pill or a rounded field so the curves
- * run together. Ink once there is something to send, a quiet grey circle until then; never disabled, so a
- * press on an empty field puts the person in it. The hit area reaches 40 px on a phone. `lift` replays the
- * arrow's hand-off each time it changes.
- */
+/** DESIGN.md Shapes. Never disabled, so a press on an empty field puts the person in it. */
 export function SendButton({ ready, running = false, lift = 0, inert, className }: { ready: boolean; running?: boolean; lift?: number; inert?: boolean; className?: string }) {
   return (
     <Button

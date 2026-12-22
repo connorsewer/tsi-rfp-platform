@@ -78,7 +78,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/app/settings/system/page.tsx:name": 15,
   "src/components/agents/agent-request-card.tsx:name": 1,
   "src/components/ask/announce.test.ts:name": 5,
-  "src/components/ask/ask-panel.tsx:name": 1,
   "src/components/ask/citation-card.test.ts:name": 4,
   "src/components/ask/conversations.test.ts:name": 2,
   "src/components/ask/copy.test.ts:name": 3,

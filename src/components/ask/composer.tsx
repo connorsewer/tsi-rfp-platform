@@ -22,20 +22,15 @@ import { PinLink } from "./pin-chip";
 import { KIND_WORD } from "./tray";
 import { workflowsMatching, type WorkflowRow } from "./workflows";
 
-/** Send and Stop's shared place: a cross-fade, never a pulse. The global reduced-motion rule keeps opacity fades, so the swap sets its own duration to zero there. */
+/** The global reduced-motion rule keeps opacity fades, so the swap sets its own duration to zero there. */
 const SWAP = "absolute right-1.5 bottom-1.5 transition-[opacity,scale] duration-(--dur-1) ease-out-ui motion-reduce:duration-0";
 
-/** What openAsk carried along with the next message: a selection on the page, questions picked. */
 export interface Attached {
   selection?: string;
   question_ids?: string[];
 }
 
-/**
- * Ask's composer: what the next message is about (the page, a selection, the questions picked,
- * the question being edited), the message waiting as "Next", the field, Send or Stop, and the
- * spend line. The panel keeps every piece of state; this draws it and reports presses.
- */
+/** Ask's composer. The panel keeps every piece of state; this draws it and reports presses. */
 export function Composer({
   full,
   column,
@@ -76,14 +71,12 @@ export function Composer({
   onWorkflow,
 }: {
   full: boolean;
-  /** The class that keeps the full-size composer to the conversation's column. */
   column: string;
-  /** The page the message is about, as its chip says it. */
   page: string;
   viewer: boolean;
   running: boolean;
   error: string | null;
-  /** The error is the server's busy sentence: news, not a failure. */
+  /** The server's busy sentence: news, not a failure. */
   busy: boolean;
   spend: MySpend | null;
   last: ShownTurn | null;
@@ -93,40 +86,33 @@ export function Composer({
   onUnqueue: () => void;
   attached: Attached;
   onDetach: (what: keyof Attached) => void;
-  /** The records added with "Add to Ask", each a chip with its own remove. */
   pins: readonly Pin[];
-  /** Said once in the chip row when a ninth pin made the oldest come off; plain text, no live region. */
+  /** Plain text, no live region. */
   pinNote: string | null;
   onUnpin: (pin: Pin) => void;
-  /** D-218: files attached to the next message, each a chip with its own remove; going up, stored, or not added with the sentence why. */
+  /** D-218. */
   files: readonly ComposerFile[];
-  /** Said once under the chips when a pick held more files than a message carries. */
   fileNote: string | null;
-  /** Whether the person can attach a file: Ask may act for them. */
   canAttach: boolean;
   onAttach: (files: File[]) => void;
   onRemoveFile: (key: string) => void;
-  /** Send was pressed while a file was still going up: the message goes once it is stored. */
   waiting: boolean;
   editing: boolean;
-  /** The question being edited had an answer that changed things, which editing keeps. */
   editKeepsChanges: boolean;
   onStopEditing: () => void;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onSubmit: () => void;
   onStop: () => void;
-  /** The conversation's questions so far, oldest first, for ↑ and ↓ (recall.ts). */
+  /** For ↑ and ↓ (recall.ts). */
   questions: readonly string[];
-  /** The ghost next move, the app's own sentence; shown in an empty box, taken by Tab or a press, never sent by Enter. */
+  /** Taken by Tab or a press, never sent by Enter. */
   ghost: string | null;
   onGhost: (text: string) => void;
-  /** Everyone on People, for "@"; null until read. */
   people: readonly Person[] | null;
-  /** A person picked from "@" into the words: only the person's own pick makes a mention. */
+  /** Only the person's own pick makes a mention. */
   onMention: (person: Person) => void;
-  /** The workflows "/" offers on this page; null until read. */
   workflows: readonly WorkflowRow[] | null;
-  /** A workflow taken from "/": its words are sent as they are, by a press or Enter, never by Tab. */
+  /** Sent by a press or Enter, never by Tab. */
   onWorkflow: (workflow: WorkflowRow) => void;
 }) {
   const [recalled, setRecalled] = useState<Recalled | null>(null);
@@ -135,7 +121,7 @@ export function Composer({
   const stopping = running && !draft.trim();
   const shown = ghost && !draft && !running && !editing ? ghost : null;
   const ghostId = useId();
-  // The "@" and "/" menus, read from the words before the caret. Esc closes one until the words change.
+  // Esc closes a menu until the words change.
   const menuId = useId();
   const [caret, setCaret] = useState(0);
   const [active, setActive] = useState(0);
@@ -143,7 +129,6 @@ export function Composer({
   const typing = typingAt(draft, caret);
   const open = typing && closedOn !== draft ? typing : null;
   const menu = open?.menu === "@" && people ? open : null;
-  // A workflow is a message of its own, so editing a question offers none.
   const slash = open?.menu === "/" && workflows && !editing ? open : null;
   const matches = menu && people ? peopleFor(people, menu.query) : [];
   const flows = slash && workflows ? workflowsMatching(workflows, slash.query) : [];
@@ -168,7 +153,7 @@ export function Composer({
       className={cn("flex shrink-0 flex-col gap-2 border-t border-border", full ? cn("pt-3 pb-5", column) : "p-3")}
       onSubmit={(e) => {
         e.preventDefault();
-        // The hand-off plays for a new turn only, never for "Send next" while Signet is still working.
+        // Never for "Send next" while Signet is still working.
         if (!running && (draft.trim() || files.length)) setLift((n) => n + 1);
         onSubmit();
       }}
@@ -257,14 +242,12 @@ export function Composer({
             setActive(0);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          // A textarea keeps its own textbox role (a combobox role isn't allowed on it); the textbox still names the
-          // open menu and its active row, so a screen reader follows ↑ and ↓ through the list.
+          // A textarea can't take a combobox role; the textbox still names the open menu and active row for screen readers.
           aria-autocomplete="list"
           aria-controls={menu || slash ? menuId : undefined}
           aria-activedescendant={(menu || slash) && rows ? `${menuId}-${at}` : undefined}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
-            // An open menu takes its keys first: Esc closes it (and only it), ↑ and ↓ move, Enter picks.
             if (menu || slash) {
               if (e.key === "Escape") {
                 e.preventDefault();
@@ -276,7 +259,6 @@ export function Composer({
                 setActive((at + (e.key === "ArrowDown" ? 1 : rows - 1)) % rows);
                 return;
               }
-              // Tab puts a name in the words; a workflow sends, so only Enter (or a press) takes one.
               if ((e.key === "Enter" || (e.key === "Tab" && menu)) && rows) {
                 e.preventDefault();
                 take(e.currentTarget, at);
@@ -297,7 +279,6 @@ export function Composer({
               e.preventDefault();
               setRecalled(step.at);
               onDraft(step.draft);
-              // The caret goes to the end, where ↑ and ↓ step on again from a one-line question.
               requestAnimationFrame(() => field.setSelectionRange(step.draft.length, step.draft.length));
               return;
             }
@@ -371,7 +352,6 @@ export function Composer({
         </p>
       )}
       {error && (
-        // A turn still answering is news, not a failure; anything else on this line is an alert.
         <p role={busy ? "status" : "alert"} className="text-meta text-muted-foreground">
           {error}
         </p>
@@ -397,7 +377,6 @@ function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemo
   );
 }
 
-/** A file on the next message: its name, then its size, "Uploading…" while it goes up, or "Not added" with the sentence why under the chips. */
 function FileChip({ file, onRemove }: { file: ComposerFile; onRemove: () => void }) {
   const notAdded = file.state === "not_added";
   return (
@@ -415,10 +394,10 @@ function FileChip({ file, onRemove }: { file: ComposerFile; onRemove: () => void
   );
 }
 
-/** D-182. "AI spend", not "Ask spend": the allowance counts everything the person starts. */
+/** D-182: "AI spend", since the allowance counts everything the person starts. */
 function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
   const zone = useZone();
-  // A super admin's allowance is a day's and comes back at midnight (D-207); a writer's comes back on Monday.
+  // D-207: a super admin's allowance is a day's; a writer's comes back on Monday.
   const resets = spend.period === "day" ? "at midnight" : new Date(spend.resets_at).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
   const line = (
     <span className={cn("ml-auto inline-flex items-center gap-1.5 tabular-nums", spend.this_week_usd >= spend.allowance_usd && "text-muted-foreground")}>
