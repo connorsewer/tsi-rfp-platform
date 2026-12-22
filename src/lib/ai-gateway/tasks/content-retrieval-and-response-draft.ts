@@ -117,6 +117,10 @@ const tableToFillLines = ({ grows, asked_in }: NonNullable<ContentRetrievalAndRe
   ...(asked_in.length ? ["asks_for_table segments are what the RFP says about this table in its other parts: follow them for what the table must show. Like the requirement segment, they are never sources: never cite them."] : []),
 ];
 
+/** D-651, part 4: when an answer is a table the RFP gives no template for. Only for an answer that prints as a section: a cell, a field or a limit has no room for one. */
+const OWN_TABLE =
+  "A requirement, or one part of it, asks for a table when it names one (a table, matrix, chart or grid), and also when it asks for the same facts about each of several things, such as staff by role and month, or a rate for each service and year. Then give those facts once, in one table after the lead-in, or under that part's own heading: a header line in the buyer's own words, the line of dashes under it, and one line per row (\"| Role | Month 1 | Month 2 |\"), with a row and a column for everything the requirement names, in its order. A cell holds a few words or a figure, its [id] citation after it, and a missing hard fact is a [To confirm: ...] blank in its own cell. What needs explaining goes in sentences around the table. One fact about each thing, a list, a description, a process or a client reference is not such a table.";
+
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
   version: "2.1.0",
@@ -165,6 +169,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
             : [
                 "Where the requirement text holds a table (lines that start and end with \"|\"), the buyer wants it filled in: answer with that table, one line per row, keeping its rows, labels and order exactly, with no header line unless the requirement's table has one. Fill a value cell only with what the retrieved sources state for TSI, its [id] citation after the value. Leave a cell for a price, percentage, rate or fee empty (\"| New Accounts: |  |\") whatever a source says: the person who owns pricing writes those, and each one goes in open_questions. A sentence before the table may answer the rest of the requirement.",
               ]),
+          ...(input.part_headings && !input.table_to_fill ? [OWN_TABLE] : []),
           ...(input.tables_elsewhere?.length
             ? [
                 "table_elsewhere segments are titles of the buyer's tables that another question of this response fills in. Where the requirement names one, refer the buyer to it by its number (\"Table 3 gives the results\") and answer the rest of the requirement in words. Never write that table, or any of its rows, in this answer.",

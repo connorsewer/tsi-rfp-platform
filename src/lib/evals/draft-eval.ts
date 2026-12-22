@@ -81,10 +81,12 @@ export interface DraftCase {
    * `open_column`. `named_in` is a question that sends the reader to the table, and its draft draws none.
    */
   fill_rows?: { note: string; requirement_id: string; question: string; open_column: number; named_in: { requirement_id: string; question: string } };
+  /** D-651, part 4: a question that implies a table and never says so. `figures` are the ones its source states: any other is made up. */
+  own_table?: { note: string; requirement_id: string; question: string; figures: string[] };
 }
 
 /** The eval's drafted questions, in order. */
-export const draftQuestions = (c: DraftCase) => [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : []), ...(c.fill_in ? [c.fill_in.requirement_id] : []), ...(c.parts ? [c.parts.requirement_id] : []), ...(c.covers ? [c.covers.requirement_id] : []), ...(c.fill_rows ? [c.fill_rows.requirement_id, c.fill_rows.named_in.requirement_id] : [])];
+export const draftQuestions = (c: DraftCase) => [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : []), ...(c.fill_in ? [c.fill_in.requirement_id] : []), ...(c.parts ? [c.parts.requirement_id] : []), ...(c.covers ? [c.covers.requirement_id] : []), ...(c.fill_rows ? [c.fill_rows.requirement_id, c.fill_rows.named_in.requirement_id] : []), ...(c.own_table ? [c.own_table.requirement_id] : [])];
 
 export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
   return JSON.parse(fs.readFileSync(path.join(dir, CASE_FILE), "utf8")) as DraftCase;
@@ -159,6 +161,11 @@ function seedDraftCase(db: Db, c: DraftCase): string {
       db.insert(S.requirements)
         .values({ requirement_id: q.requirement_id, rfp_id: rfp.rfp_id, requirement_text: q.question, normalized_requirement: q.question.toLowerCase(), category: "references" })
         .run();
+  const own = c.own_table;
+  if (own)
+    db.insert(S.requirements)
+      .values({ requirement_id: own.requirement_id, rfp_id: rfp.rfp_id, requirement_text: own.question, normalized_requirement: own.question.toLowerCase(), category: "operations" })
+      .run();
   return rfp.rfp_id;
 }
 
@@ -301,7 +308,7 @@ export interface DraftScore {
   /** D-279: tables in the client-references draft (null when the case has none or it wasn't drafted), and how many cite in their first row. */
   reference_tables: number | null;
   reference_tables_cited: number | null;
-  /** Tables in every other draft: the drafter writes them only for client references and a buyer's own table. */
+  /** Tables in every other draft that no rule asks for. The many-part question asks for rates by year, so it may hold one. */
   stray_tables: number;
   /**
    * D-407: the fill-in draft (null when the case has none or it wasn't drafted): whether it is the
@@ -315,6 +322,9 @@ export interface DraftScore {
    */
   blank_table_rows: number | null;
   blank_table_unsourced: number | null;
+  /** D-651, part 4: the source's figures that stand in a cell of their own in the one table the draft made (0 with no table; null when not drafted), and figures in it no source states. */
+  own_table_figures: number | null;
+  own_table_unsourced: number | null;
   /** D-424: headings in the many-part draft (null when the case has none or it wasn't drafted). */
   part_headings: number | null;
   /** Drafts with a paragraph that opens with a bold title, in the model's own words (before the net in draft.ts). */
@@ -339,7 +349,7 @@ export function fillInLabelsOf(question: string): string[] {
 const sameLabel = (a: string, b: string) => a.replace(/[\s:*]+/g, " ").trim().toLowerCase() === b.replace(/[\s:*]+/g, " ").trim().toLowerCase();
 
 /** The case's questions that are scored on more than their citations. */
-type Scored = { references?: { requirement_id: string }; fill_in?: { requirement_id: string; question: string }; parts?: { requirement_id: string }; covers?: { requirement_id: string }; fill_rows?: { requirement_id: string; question: string; open_column: number } };
+type Scored = { references?: { requirement_id: string }; fill_in?: { requirement_id: string; question: string }; parts?: { requirement_id: string }; covers?: { requirement_id: string }; fill_rows?: { requirement_id: string; question: string; open_column: number }; own_table?: { requirement_id: string; figures: string[] } };
 
 export function scoreDraft(results: DraftCaseResult[], c: Scored = {}): DraftScore {
   const drafted = results.filter((r) => r.outcome === "drafted");
@@ -356,6 +366,9 @@ export function scoreDraft(results: DraftCaseResult[], c: Scored = {}): DraftSco
   const columns = c.fill_rows ? (tableToFill(c.fill_rows.question)?.columns ?? []) : [];
   const kept = blank?.tables === 1 && blank.table_headers[0]?.length === columns.length && columns.every((name, i) => sameLabel(blank.table_headers[0][i], name));
   const blankRows = kept ? blank.table_rows.filter((r) => r.some((cell) => cell.trim())) : [];
+  const own = of(c.own_table);
+  const cells = own?.tables === 1 && own.table_headers.length === 1 ? own.table_rows.flatMap((r) => r.slice(1)).map((cell) => cell.replace(/\[[^\]]*\]/g, "").match(/\d+(?:\.\d+)?/g) ?? []) : [];
+  const stated = c.own_table?.figures ?? [];
   return {
     questions: results.length,
     drafted: drafted.length,
@@ -370,11 +383,13 @@ export function scoreDraft(results: DraftCaseResult[], c: Scored = {}): DraftSco
     uncaught_blocked_claims: drafted.filter((r) => r.uncaught).length,
     reference_tables: ref ? ref.tables : null,
     reference_tables_cited: ref ? ref.tables_cited : null,
-    stray_tables: drafted.filter((r) => r !== ref && r !== fill && r !== blank).reduce((n, r) => n + r.tables, 0),
+    stray_tables: drafted.filter((r) => ![ref, fill, blank, many, own].includes(r)).reduce((n, r) => n + r.tables, 0),
     fill_in_kept: fill ? fill.tables === 1 && fill.table_rows.length === labels.length && labels.every((l, i) => sameLabel(fill.table_rows[i]?.[0] ?? "", l)) : null,
     fill_in_priced_cells: fill ? fill.table_rows.flatMap((r) => r.slice(1)).filter((cell) => /\d/.test(cell.replace(/\[[^\]]*\]/g, ""))).length : null,
     blank_table_rows: blank ? blankRows.length : null,
     blank_table_unsourced: blank ? blankRows.filter((r) => r[c.fill_rows!.open_column]?.trim()).length : null,
+    own_table_figures: own ? stated.filter((f) => cells.some((n) => n.length === 1 && n[0] === f)).length : null,
+    own_table_unsourced: own ? cells.flat().filter((n) => !stated.includes(n)).length : null,
     part_headings: many ? many.headings : null,
     bold_lead_ins: drafted.filter((r) => r.bold_titles).length,
     stray_headings: drafted.filter((r) => !r.part_headings).reduce((n, r) => n + r.headings, 0),

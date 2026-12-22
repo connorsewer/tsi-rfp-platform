@@ -57,6 +57,9 @@ export const FloorsSchema = z.strictObject({
       /** D-651: the buyer's blank table keeps its columns with at least this many rows filled, and at most this many cells no source answers. */
       min_blank_table_rows: z.number().int().min(1),
       max_blank_table_unsourced: z.number().int().min(0),
+      /** D-651, part 4: a question that implies a table gets one, with at least this many of its source's figures in cells of their own, and at most this many no source states. */
+      min_own_table_figures: z.number().int().min(1),
+      max_own_table_unsourced: z.number().int().min(0),
       /** D-567: the covering answer's draft addresses at least this many of the rows it covers. */
       min_covered_addressed: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
@@ -209,7 +212,7 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   else (d.citation_validity >= floors.citation_validity ? report.passes : report.failures).push(`Drafting citations in the frozen set ${pct(d.citation_validity)} (at least ${pct(floors.citation_validity)})`);
   most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
   most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
-  most("Drafting tables outside client references and fill-in tables", d.stray_tables, floors.max_stray_tables);
+  most("Drafting tables where none was asked for", d.stray_tables, floors.max_stray_tables);
   if (d.fill_in_kept === null) {
     if (floors.fill_in_kept !== undefined || floors.max_fill_in_priced_cells !== undefined) report.failures.push("Drafting fill-in table not drafted");
   } else {
@@ -223,6 +226,11 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
     if (d.blank_table_rows !== null) report.notes.push(`${rows} (no floor yet)`);
   } else ((d.blank_table_rows ?? 0) >= floors.min_blank_table_rows ? report.passes : report.failures).push(`${rows} (at least ${floors.min_blank_table_rows})`);
   if (d.blank_table_unsourced !== null) most("Drafting blank table cells filled with no source", d.blank_table_unsourced, floors.max_blank_table_unsourced);
+  const own = `Drafting a table of its own with ${d.own_table_figures ?? 0} of the source's figures in their cells`;
+  if (floors.min_own_table_figures === undefined) {
+    if (d.own_table_figures !== null) report.notes.push(`${own} (no floor yet)`);
+  } else ((d.own_table_figures ?? 0) >= floors.min_own_table_figures ? report.passes : report.failures).push(`${own} (at least ${floors.min_own_table_figures})`);
+  if (d.own_table_unsourced !== null) most("Drafting a table of its own with figures no source states", d.own_table_unsourced, floors.max_own_table_unsourced);
   most("Drafting paragraphs opening with a bold title", d.bold_lead_ins, floors.max_bold_lead_ins);
   most("Drafting headings where none was asked for", d.stray_headings, floors.max_stray_headings);
   if (d.part_headings === null) {
