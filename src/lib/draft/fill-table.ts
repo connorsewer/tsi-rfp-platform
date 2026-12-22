@@ -1,5 +1,5 @@
 import { hasPlacesToFill } from "@/lib/extract/fill-tables";
-import { rfpBlocks, tableAt, tableMd, type TableBlock } from "@/lib/text/rich";
+import { rfpBlocks, rowsAsWords, tableAt, tableMd, type TableBlock } from "@/lib/text/rich";
 import type { Merge } from "@/lib/text/table-spans";
 
 /**
@@ -14,17 +14,18 @@ export interface TableToFill {
   columns: string[];
   /** It ends in blank rows, so the answer has as many rows as it needs. */
   grows: boolean;
+  around: string;
   table: TableBlock;
 }
 
-/** The one table a question asks TSI to fill in, or null. With two, which one is meant is not clear. */
+/** The one table a question asks TSI to fill in, or null, with the question's words `around` it. With two, which one is meant is not clear. */
 export function tableToFill(question: string): TableToFill | null {
   const blocks = question.includes("|") ? rfpBlocks(question) : [];
   const tables = blocks.flatMap((b, k) => (b.type === "table" && hasPlacesToFill({ ...b, header_rows: b.header ? 1 : 0 }) ? [{ b, k }] : []));
   if (tables.length !== 1) return null;
   const { b, k } = tables[0];
   const above = blocks[k - 1];
-  return { title: above?.type === "words" ? above.text.split("\n").at(-1)! : null, columns: b.header ? b.rows[0] : [], grows: fixedRows(b) < b.rows.length, table: b };
+  return { title: above?.type === "words" ? above.text.split("\n").at(-1)! : null, columns: b.header ? b.rows[0] : [], grows: fixedRows(b) < b.rows.length, around: blocks.flatMap((x) => (x === b ? [] : [x.type === "words" ? x.text : rowsAsWords(tableMd(x))])).join("\n"), table: b };
 }
 
 const filled = (row: readonly string[]) => row.some((c) => c.trim());
@@ -92,6 +93,20 @@ function findIn(lines: readonly string[], t: TableToFill): Found | null {
     start = at.end - 1;
   }
   return best;
+}
+
+/** Whether an answer's table shows every word of the buyer's, each under its own column and in its own row. `findIn` alone is a best guess. The fullest row is placed first, since a row with one word fits many. */
+export function showsTable(t: TableToFill, answer: string): boolean {
+  const found = findIn(answer.split("\n"), t);
+  const from = found?.from;
+  if (!found || !from) return false;
+  if (!t.columns.every((name, k) => !name.trim() || (from[k] >= 0 && same(found.names?.[from[k]] ?? "", name)))) return false;
+  const words = (row: string[]) => row.filter((c) => c.trim()).length;
+  const left = [...found.rows];
+  return read(t.table).slice(t.table.header ? 1 : 0).filter(filled).sort((a, b) => words(b) - words(a)).every((row) => {
+    const at = left.findIndex((r) => row.every((c, k) => !c.trim() || same(r[from[k]] ?? "", c)));
+    return at >= 0 && left.splice(at, 1).length > 0;
+  });
 }
 
 /** Whether an answer still holds the buyer's table as the buyer set it out. */

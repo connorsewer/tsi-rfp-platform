@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
+import { seedPeople } from "@/test/people";
 import * as S from "@/lib/domain/schema";
 import { switchMatrix } from "../matrix";
 import { importEditedDocument, readTaggedDocx } from "../upload";
@@ -501,6 +502,22 @@ describe("an RFP's proposal", () => {
     const { items } = await readTaggedDocx(buffer);
     expect(items.find((i) => i.tag.target_id === q2.requirement_id)?.text).toBe(text);
     expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, changed: 0 });
+  });
+
+  it("prints a table to fill in once: its title above the filled table, and the buyer's columns above a blank answer (D-651)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    seedPeople(db, "lee.writer");
+    const header = "| KPI name | Required Performance | Proposer's Result |\n|---|---|---|";
+    db.update(S.requirements).set({ requirement_text: `Table 1-5: KPI Comparison\n${header}\n|  |  |  |\n|  |  |  |` }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const printed = () => proposalBody(db, rfp_id, "latest").flatMap((b) => (b.kind === "question" && b.id === q2.requirement_id ? [b.text] : []));
+    expect(printed()).toEqual(["Table 1-5: KPI Comparison\nKPI name Required Performance Proposer's Result"]);
+    const text = `TSI meets each KPI.\n\n${header}\n| Calls answered | 90% | 97% |\n| Complaints | 5 a month |  |`;
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, status: "approved", response_text: text }).run();
+    expect(printed()).toEqual(["Table 1-5: KPI Comparison"]);
+    const { buffer } = await buildProposal(db, rfp_id);
+    const { items } = await readTaggedDocx(buffer);
+    expect(items.find((i) => i.tag.target_id === q2.requirement_id)?.text).toBe(text);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "lee.writer" })).toMatchObject({ ok: true, changed: 0 });
   });
 
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {
