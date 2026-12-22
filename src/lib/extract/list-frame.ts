@@ -48,7 +48,7 @@ export function listFrame(db: Db, rfp_id: string, reqs: readonly ListRow[] = inD
   return {
     rfp_id,
     ids: order.map((r) => r.requirement_id),
-    /** Every row's id in the list, a removed one included (it shows struck through). */
+    /** Every row's id in the list, in document order. */
     listed: new Set(byId.keys()),
     roster,
     read,

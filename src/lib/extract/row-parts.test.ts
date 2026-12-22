@@ -6,10 +6,10 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { ASK_FIXTURE_NOW, seedAskFixture, type AskFixture, type AskRfp } from "@/lib/ask/eval/fixture";
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { departments, document_passages, package_items, people, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { departments, document_passages, package_items, people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { sendDocument } from "@/lib/review/expert-document";
 import { documentPage, saveDocumentAnswer } from "@/lib/review/expert-document-view";
 import { expertLinkByToken } from "@/lib/review/expert-page";
@@ -86,6 +86,7 @@ describe("the list split (E)", () => {
   it("after every act that leaves the outline alone, the old frame and fresh row parts give the fresh list", { timeout: 600_000 }, async () => {
     const differs: string[] = [];
     let ran = 0;
+    const refused: string[] = [];
     for (const def of defs) {
       for (const rfp of RFPS) {
         const db = copy();
@@ -98,7 +99,10 @@ describe("the list split (E)", () => {
           input = { rfp_id };
         }
         const result = await runAction(def, atButton(), input, { db, gateway }).catch(() => null);
-        if ((result as { ok?: unknown } | null)?.ok !== true) continue;
+        if ((result as { ok?: unknown } | null)?.ok !== true) {
+          if (rfp === RFPS.at(-1)) refused.push(def.name);
+          continue;
+        }
         ran++;
         const fresh = requirementsView(db, rfp_id).rows;
         const same = JSON.stringify(fromFrame(db, rfp_id, frame)) === JSON.stringify(fresh);
@@ -106,6 +110,8 @@ describe("the list split (E)", () => {
         break;
       }
     }
+    // Acts the filled inputs cannot run go untested here; the count shows how many.
+    console.info(`list split: ${ran} acts ran, ${refused.length} refused on every RFP and were not checked: ${refused.join(", ")}`);
     expect(ran).toBeGreaterThan(20);
     expect(differs).toEqual([]);
   });
@@ -148,9 +154,10 @@ function cases() {
   const edit = (id: string, text: string) => editRequirement(db, { rfp_id, requirement_id: id, actor_id: "former.writer", text, mandatory_level: "mandatory", kind: "instruction" });
   ok(edit(words, "Provide proof of insurance."));
   const made = db.select().from(requirements).where(eq(requirements.requirement_id, words)).get()!;
+  const first = db.select({ event_id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.event_type, "requirement.edited"), eq(workflow_events.related_object_id, words))).orderBy(desc(workflow_events.sequence)).get()!;
   // The edit taken back, as Undo writes it.
   db.update(requirements).set({ requirement_text: "Provide a certificate of insurance." }).where(eq(requirements.requirement_id, words)).run();
-  recordEvent(db, { rfp_id, event_type: "requirement.edited", actor_type: "user", actor_id: "former.writer", correlation_id: "u", related_object_type: "requirement", related_object_id: words, metadata: { changed: ["requirement_text"], before: { requirement_text: made.requirement_text }, after: { requirement_text: "Provide a certificate of insurance." }, reverses: "none", reverses_type: "requirement.edited" } });
+  recordEvent(db, { rfp_id, event_type: "requirement.edited", actor_type: "user", actor_id: "former.writer", correlation_id: "u", related_object_type: "requirement", related_object_id: words, metadata: { changed: ["requirement_text"], before: { requirement_text: made.requirement_text }, after: { requirement_text: "Provide a certificate of insurance." }, reverses: first.event_id, reverses_type: "requirement.edited" } });
   ok(joinRows(db, { rfp_id, requirement_ids: [join1, join2], actor_id: "former.writer" }));
   ok(splitRow(db, { rfp_id, requirement_id: split, at: "Name a manager. ".length, first_kind: "instruction", second_kind: "instruction", actor_id: "former.writer" }));
   return { db, rfp_id, a, b, risk, words, scan, edit };
