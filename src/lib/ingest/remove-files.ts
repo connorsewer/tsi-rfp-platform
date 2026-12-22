@@ -151,14 +151,14 @@ export function removeFiles(db: Db, principal: Principal, input: { rfp_id: strin
   return { ok: true, message: parts.filter(Boolean).join(" "), batch: principal.correlation_id };
 }
 
-/** The questions that stay, in one sentence: up to three by name with why, more as a count. Requirements has Remove on each row. */
+/** The questions that stay, in one sentence: up to three by name with why, more as a count. Files and checks offers Remove from the list for them. */
 function keptWords(kept: RemovePlan["kept"]): string {
   if (!kept.length) return "";
   const one = kept.length === 1;
   const byWhy = new Map<string, string[]>();
   for (const k of kept) byWhy.set(k.why, [...(byWhy.get(k.why) ?? []), k.label]);
   const names = kept.length <= 3 ? [...byWhy].map(([why, labels]) => `${labels.join(", ")} (${why})`).join(", ") : `${kept.length} questions with someone's work on them`;
-  return `${names} ${one ? "stays" : "stay"} on the list. Remove ${one ? "it" : "them"} on Requirements if ${one ? "it" : "they"} should go.`;
+  return `${names} ${one ? "stays" : "stay"} on the list. To take ${one ? "it" : "them"} off, use Remove from the list on Files and checks.`;
 }
 
 /**

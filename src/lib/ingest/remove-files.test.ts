@@ -1,7 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
-import { PAGE_ACTS } from "@/lib/actions/page-acts";
 import { reverserOf } from "@/lib/actions/reversers";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
@@ -10,6 +9,7 @@ import { document_chunks, document_passages, jobs, requirement_reads, package_it
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { hasReadFiles } from "@/lib/extract/run";
 import { listStates } from "@/lib/extract/list-confirm";
+import { droppedRows, takeOffList } from "@/lib/extract/not-in-new-version";
 import { sourcePages } from "@/lib/extract/source-pages";
 import { filesToRead, readBefore, requirementFilesOf } from "@/lib/extract/sources";
 import { packagePage } from "./package-page";
@@ -77,9 +77,9 @@ describe("Undo for adding files", () => {
     const r = removeFiles(db, writer("undo-add-1"), { rfp_id, batch: "add-1" });
     expect(r.ok).toBe(true);
     expect(r.message).toMatch(/^Removed 2 files and 2 questions that came only from them\. Signet reads the earlier copy again\./);
-    expect(r.message).toContain("A-3 (a person worked on its answer), A-4 (it has a gate), A-5 (it has an expert question) stay on the list. Remove them on Requirements if they should go.");
-    // The page the words name offers Remove on each row.
-    expect(PAGE_ACTS["/rfps/[rfp_id]/requirements"]).toContain("requirement_remove");
+    expect(r.message).toContain("A-3 (a person worked on its answer), A-4 (it has a gate), A-5 (it has an expert question) stay on the list. To take them off, use Remove from the list on Files and checks.");
+    // The act the words name takes all three off.
+    expect(droppedRows(db, rfp_id).map((d) => d.id).sort()).toEqual([s.personDraft, s.gated, s.asked].sort());
     expect(onFiles(db, rfp_id).sort()).toEqual([s.rfpDoc, s.priceV1].sort());
     for (const id of [s.untouched, s.signetDraft]) expect(status(db, id)).toBe(REMOVED_STATUS);
     for (const id of [s.fromRfp, s.personDraft, s.gated, s.asked]) expect(status(db, id)).not.toBe(REMOVED_STATUS);
@@ -87,6 +87,8 @@ describe("Undo for adding files", () => {
     expect(db.select().from(package_items).all()).toHaveLength(4);
     expect(db.select().from(response_items).where(eq(response_items.requirement_id, s.personDraft)).all()).toHaveLength(1);
     expect(removedFile(db, s.addendum)).toBe(true);
+    expect(takeOffList(db, writer("take-off"), { rfp_id, requirement_ids: [s.personDraft, s.gated, s.asked] }).ok).toBe(true);
+    for (const id of [s.personDraft, s.gated, s.asked]) expect(status(db, id)).toBe(REMOVED_STATUS);
   });
 
   it("is honored by the main readers: Files, what is read, Replaces, chunks, addendum offers", () => {
