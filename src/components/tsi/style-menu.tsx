@@ -51,8 +51,8 @@ export function StyleMenu({ editor, current, inList, alt }: { editor: Editor; cu
           picked.current = false;
           return back;
         }}>
-        {STYLE_GROUPS.map((group) => (
-          <DropdownMenuGroup key={group}>
+        {STYLE_GROUPS.map((group, i) => (
+          <DropdownMenuGroup key={group} className={cn(i > 0 && "mt-1 border-t border-divider pt-1")}>
             <DropdownMenuLabel>{group}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
               {PARAGRAPH_STYLES.filter((p) => p.group === group).map((p) => (
@@ -121,7 +121,7 @@ function StyleSheet({ editor, current, label, inList, pick }: { editor: Editor; 
         </div>
         <div className="min-h-0 overflow-y-auto overscroll-contain border-t border-border px-2 pb-4">
           {STYLE_GROUPS.map((group) => (
-            <RadioGroup key={group} aria-label={group} value={current} onValueChange={(v) => { pick(String(v)); setOpen(false); }} className="gap-0 pt-2">
+            <RadioGroup key={group} aria-label={group} value={current} onValueChange={(v) => { pick(String(v)); setOpen(false); }} className="gap-0 pt-2 [&+&]:mt-2 [&+&]:border-t [&+&]:border-divider">
               <p aria-hidden className="px-2 pb-1 text-meta text-muted-foreground">{group}</p>
               {PARAGRAPH_STYLES.filter((p) => p.group === group).map((p) => (
                 <Radio.Root

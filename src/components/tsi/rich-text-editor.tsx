@@ -486,7 +486,7 @@ function Toolbar({ editor, pictures, sticky }: { editor: Editor; pictures?: { bo
   const alt = isMac() ? "⌘⌥" : "Ctrl+Alt+";
   const chain = () => editor.chain().focus();
   return (
-    <div role="toolbar" aria-label="Formatting" className={cn("@container/toolbar flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-border px-1.5 py-1", sticky && "sticky top-0 z-10 rounded-t-sm bg-surface font-sans text-body")}>
+    <div role="toolbar" aria-label="Formatting" className={cn("@container/toolbar flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-border px-1.5 py-1", sticky && "sticky top-(--pin-top,0px) z-10 rounded-t-sm bg-surface font-sans text-body")}>
       <StyleMenu editor={editor} current={s.style} inList={s.bullets || s.numbers} alt={alt} />
       <span aria-hidden className="mx-1 hidden h-4 w-px bg-border @xs/toolbar:block" />
       <Tool editor={editor} label="Bold" keys={`${mod}B`} active={s.bold} onRun={() => chain().toggleBold().run()}>

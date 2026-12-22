@@ -230,7 +230,7 @@
   --animate-draw: tsi-draw var(--dur-4) var(--ease-out-ui);
 }
 
-[data-theme="light"], :root {
+:root {
   /* The page gutter: <main>'s side padding, 16 px on a phone and 28 px from sm up (D-206). A page that bleeds to the frame's edge uses the same value negated. */
   --page-gutter: 1rem;
   /* D-307: the one page edge. Everything that starts a line of the page (a title, a tab, a list's rows, a pane's
@@ -404,6 +404,105 @@
   [data-density="compact"] {
     --control-h: 44px;
   }
+}
+
+[data-theme="light"] {
+  /* D-653: a light island inside the dark theme (the As in Word paper) takes back only what the dark theme changes: colours, shadows and the like, never sizes or gutters. */
+  --gray-0: oklch(1 0 0);
+  --gray-25: oklch(0.988 0.002 257);
+  --gray-50: oklch(0.975 0.003 257);
+  --gray-100: oklch(0.955 0.004 257);
+  --gray-200: oklch(0.925 0.006 257);
+  --gray-300: oklch(0.87 0.008 257);
+  --gray-400: oklch(0.72 0.012 257);
+  --gray-500: oklch(0.54 0.015 257);
+  --gray-600: oklch(0.47 0.018 257);
+  --gray-700: oklch(0.37 0.022 257);
+  --gray-800: oklch(0.28 0.03 257);
+  --gray-900: oklch(0.21 0.04 257);
+  --ink: oklch(0.235 0.075 257);
+  --blue-50: oklch(0.97 0.013 256);
+  --blue-100: oklch(0.935 0.04 256);
+  --blue-500: oklch(0.66 0.165 256);
+  --blue-600: oklch(0.55 0.19 258);
+  --blue-700: oklch(0.48 0.18 259);
+  --canvas: oklch(0.965 0.005 257);
+  --paper: oklch(0.93 0.006 257);
+  --divider: oklch(0.94 0.005 257);
+  --blue-soft: oklch(0.95 0.024 256);
+  --blue-text: var(--blue-700);
+  --on-you-chip: var(--gray-0);
+  --bg: var(--canvas);
+  --surface: var(--gray-0);
+  --surface-raised: var(--surface);
+  --surface-subtle: var(--gray-50);
+  --surface-hover: var(--gray-100);
+  --surface-selected: var(--blue-50);
+  --border: oklch(0.905 0.007 257);
+  --border-strong: var(--gray-300);
+  --input: oklch(0.62 0.015 257);
+  --text: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-tertiary: oklch(0.5 0.015 257);
+  --primary: var(--ink);
+  --primary-hover: oklch(0.3 0.08 257);
+  --on-primary: var(--gray-0);
+  --link: var(--blue-600);
+  --focus: oklch(0.6 0.18 257);
+  --selection: var(--blue-100);
+  --activity: var(--blue-600);
+  --gov-supports: oklch(0.5 0.13 150);
+  --gov-supports-bg: oklch(0.965 0.035 150);
+  --gov-supports-border: oklch(0.83 0.08 150);
+  --gov-unverified: oklch(0.53 0.12 65);
+  --gov-unverified-bg: oklch(0.97 0.03 85);
+  --gov-unverified-border: oklch(0.85 0.09 80);
+  --gov-contradicts: oklch(0.52 0.19 27);
+  --gov-contradicts-bg: oklch(0.965 0.013 20);
+  --gov-contradicts-border: oklch(0.84 0.08 27);
+  --gov-blocked: oklch(0.3 0.09 27);
+  --on-gov-blocked: oklch(1 0 0);
+  --gov-neutral: var(--gray-600);
+  --gov-neutral-bg: var(--gray-100);
+  --gov-neutral-border: var(--gray-300);
+  --id-violet: oklch(0.47 0.13 290);
+  --id-violet-bg: oklch(0.955 0.023 290);
+  --id-violet-dot: oklch(0.62 0.13 290);
+  --id-teal: oklch(0.47 0.08 195);
+  --id-teal-bg: oklch(0.955 0.03 195);
+  --id-teal-dot: oklch(0.62 0.1 195);
+  --id-orchid: oklch(0.47 0.13 335);
+  --id-orchid-bg: oklch(0.955 0.03 335);
+  --id-orchid-dot: oklch(0.62 0.13 335);
+  --id-cyan: oklch(0.47 0.09 225);
+  --id-cyan-bg: oklch(0.955 0.029 225);
+  --id-cyan-dot: oklch(0.62 0.11 225);
+  --id-slate: oklch(0.47 0.03 257);
+  --id-slate-bg: oklch(0.955 0.008 257);
+  --id-slate-dot: oklch(0.62 0.03 257);
+  --shadow-raised: 0 1px 2px oklch(0.2 0.03 257 / 0.06);
+  --shadow-overlay: 0 1px 2px oklch(0.2 0.03 257 / 0.06), 0 8px 24px -4px oklch(0.2 0.03 257 / 0.14);
+  --tour-dim: oklch(0.2 0.03 257 / 0.28);
+  --track: var(--gray-100);
+  --fill-strong: var(--gray-700);
+  --tag: var(--gray-100);
+  --tag-foreground: var(--gray-700);
+  --avatar: var(--gray-200);
+  --avatar-foreground: var(--gray-700);
+  --attention: var(--gray-900);
+  --diff-add: oklch(0.95 0.03 150 / 0.7);
+  --diff-del: oklch(0.95 0.02 20 / 0.7);
+  --scrim: oklch(0.2 0.03 257 / 0.18);
+  --data-1: var(--ink);
+  --data-2: var(--gray-500);
+  --data-3: var(--gray-300);
+  --data-grid: var(--gray-200);
+  --chart-1: var(--ink);
+  --chart-2: var(--gray-700);
+  --chart-3: var(--blue-600);
+  --chart-4: var(--gray-500);
+  --chart-5: var(--gray-300);
+  color-scheme: light;
 }
 
 /*
@@ -632,14 +731,17 @@
     --paper-accent: oklch(0.55 0.16 256);
     background: oklch(1 0 0);
     color: oklch(0.21 0.04 257);
-    font-family: var(--font-print), var(--font-sans);
+    /* D-653: one paper font for the words, so the controls on the paper can keep the app's own type. */
+    --paper-font: var(--font-print), var(--font-sans);
+    font-family: var(--paper-font);
   }
   /* Template Normal: 10 pt, single spaced. */
   .paper .reading {
-    font-family: inherit;
+    font-family: var(--paper-font);
     /* D-575: a document format's smallest size raises the body text too (Sheet sets --paper-min). */
     font-size: max(13.5px, var(--paper-min, 0px));
-    line-height: 20px;
+    /* Word's single line for the body font: 20 px at 13.5 px, and in step when a format raises the size. */
+    line-height: calc(20 / 13.5);
   }
   .reading {
     font-family: var(--font-reading);

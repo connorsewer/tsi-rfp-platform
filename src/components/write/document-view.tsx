@@ -444,9 +444,12 @@ function Answer({
   const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? "bg-foreground" : "bg-tertiary";
   const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
   const drafting = useCommentDraft()?.requirementId === a.requirement_id;
-  // The margin holds the notes when there is room for them, and the comments always, out of As it prints;
-  // on the paper only a comment being written shows, under its answer (D-653).
-  const showThreads = print ? drafting : threads.length > 0 || drafting;
+  // On the paper the comments show under an answer once a comment was started there, and stay, so a
+  // comment just added shows and Undo has its form to return the words to (D-653).
+  const [commented, setCommented] = useState(false);
+  if (print && drafting && !commented) setCommented(true);
+  // The margin holds the notes when there is room for them, and the comments always, out of As it prints.
+  const showThreads = print ? drafting || commented : threads.length > 0 || drafting;
   const marked = useMemo(() => threads.flatMap((t) => (!t.resolved && t.words ? [{ phrase: t.words, thread: t.thread_id }] : [])), [threads]);
   // The row's one act when its mark asks for one; what waits on the row has its own buttons instead.
   const markAct = !!mark && !!MARK_WORDS[mark].act && canWrite && !editor && !waiting;
@@ -454,7 +457,8 @@ function Answer({
   const quietAct = markAct || !!waiting;
   // D-653: on the paper each answer keeps Writing's Comment and Edit, in the app's own type.
   const paperActs = print && canWrite && !editor && a.item && onEdit && (
-    <span className="ml-auto flex shrink-0 gap-3 pl-4 font-sans text-meta font-normal">
+    // A narrow paper gives them their own line, so the question keeps the width.
+    <span className="ml-auto flex shrink-0 basis-full gap-3 font-sans text-meta font-normal @xl/paper:basis-auto @xl/paper:pl-4">
       <button type="button" onClick={() => openCommentForm({ requirementId: a.requirement_id, responseItemId: a.item!.response_item_id, quote: "" })} className={LINK_ALONE}>
         Comment
       </button>
@@ -469,7 +473,7 @@ function Answer({
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
-        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-x-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "flex-wrap gap-y-1 text-meta text-tertiary")}>
+        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-x-2", print ? "flex-wrap gap-y-1 @xl/paper:flex-nowrap text-table font-semibold text-[color:var(--paper-ink)]" : "flex-wrap gap-y-1 text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           {/* The mark leads: it is what to read first, with its one act beside it (Design, 14 Nov). */}
           {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
@@ -543,7 +547,7 @@ function Answer({
         {!editor && waiting}
       </div>
       {(showMargin || showThreads) && (
-        <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">
+        <div className={cn("flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6", print && "font-sans text-body")}>
           {showMargin && <Margin label={a.label} notes={notes} about={a.about} />}
           {showThreads && <CommentThreads rfpId={rfpId} requirementId={a.requirement_id} label={a.label} threads={threads} canWrite={canWrite} me={me} people={people} />}
         </div>
