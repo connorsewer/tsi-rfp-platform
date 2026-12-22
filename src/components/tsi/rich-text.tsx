@@ -1,8 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import { AnswerFigure } from "@/components/exhibits/figure-slot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { parseBlocks, parseInline, rfpBlocks, type ListBlock, type TableBlock } from "@/lib/text/rich";
+import { headingStyle, paragraphStyle, parseBlocks, parseInline, rfpBlocks, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { rowSlots } from "@/lib/text/table-spans";
+import { styledLook } from "./style-looks";
+import { PaperParagraph } from "./paper";
 import { cn } from "@/lib/utils";
 
 /**
@@ -126,16 +128,16 @@ export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:
           </div>
         ) : b.type === "table" ? (
           <RichTable key={i} table={b} leaf={leaf} className={blockClassName} />
-        ) : b.type === "lead" ? (
-          // D-278: an opening line, a step up from the body text.
-          <p key={i} data-lead="" className={cn("font-sans text-title text-foreground", blockClassName)}>
+        ) : b.type === "styled" ? (
+          // D-278, D-653: a paragraph in an offered style; the paper draws each as the template does.
+          <PaperParagraph key={i} word={paragraphStyle(b.style).word} data-style={b.style} className={cn(styledLook(b.style), blockClassName)}>
             <RichInline text={b.text} leaf={leaf} />
-          </p>
+          </PaperParagraph>
         ) : b.type === "heading" ? (
           // D-276: a heading inside the text. A paragraph, not an <h1>, so the page's own headings keep their order.
-          <p key={i} data-heading={b.level} className={cn("font-sans font-semibold text-foreground", b.level === 1 ? "text-title" : b.level === 2 ? "text-title-sm" : "text-body", blockClassName)}>
+          <PaperParagraph key={i} word={headingStyle(b.level).word} data-heading={b.level} className={cn("font-sans font-semibold text-foreground", b.level === 1 ? "text-title" : b.level === 2 ? "text-title-sm" : "text-body", blockClassName)}>
             <RichInline text={b.text} leaf={leaf} />
-          </p>
+          </PaperParagraph>
         ) : b.type === "p" ? (
           paragraph ? (
             <Fragment key={i}>{paragraph(b.text, String(i))}</Fragment>
