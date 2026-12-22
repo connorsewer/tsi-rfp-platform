@@ -497,6 +497,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
 | D-652 | 2026-12-21 | Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave | here | Lite gap plan (Connor, 11-18): Undo for the add stays on the page |
 | D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
+| D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it) | here | Nikki call 11-11; Connor approved 11-11 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4416,6 +4417,13 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Not covered.** Scanned pages, pages printed sideways, tables with no drawn borders (still read by text that lines up), and what is typed in a PDF's form fields.
 - **Next, each its own PR.** What a table is for (fill in, one answer a row, or information), the drafter filling it in, and drawing it in the answer.
 - Tests: `pdf-table-rows.test.ts`, `office.test.ts` ("Word tables whole"), both in `src/lib/ingest/passages`.
+
+## D-653 · 2026-12-22 · The TSI Style Template is the one source of TSI's Word styles (PR 1 of 3: the style list, and the templates follow it)
+- **Why.** Nikki's team formats in Word with the TSI Style Template, and asked to format in Signet too, in the same styles (call 11-11). Signet's copies of those styles had drifted: the five proposal templates differed from the Style Template and from each other in a few places (6 pt above TSI Table Text in the TSI template, letter spacing on TSI Eyebrow Grey in the TSI and TSI Canada templates, dark grey table text in VetVantage, where the Style Template has black, the indent of TSI Body Text Numbered Header in all five and of TSI Bullet List 1 in DebtNext), two templates lacked the DebtNext Eyebrow styles, and VetVantage lacked TSI Table Style. Connor decided on 11-11 that the Style Template sets the styles, spacing included. TSI uses it for every bid, DebtNext included.
+- **The source.** `assets/style-template/styles.xml`, the styles part of the Style Template (the rest of that file is not needed). `npm run styles:sync` writes `src/lib/export/styles/catalog.generated.ts` from it and copies each TSI style into the five proposal templates. A style a template has is replaced; one it lacks is added. A list style keeps the template's own list numbering. A space before or after that a style takes from the file's defaults is written into the style, because each file has its own defaults (the Style Template's space after is 8 pt, the templates' 10 pt). Styles only a template has (cover, résumé) and Word's own styles stay as they are.
+- **The guard.** `style-template.test.ts` fails while the catalog or a template is out of date, while a list style points at a list its file does not define, or while a style the Style menu offers has another name in the Style Template.
+- **Not changed.** What a writer can choose, what is stored, the working copy's own look, and the document format (D-575), which still runs on the finished file. No migration.
+- **Next.** PR 2: edit an answer on the As in Word paper, in the template's styles and the bid's document font, with the Style menu offering the Style Template's writer styles. PR 3: the two word styles, Dark Blue and Light Blue.
 
 ### D-651, part 2 · 2026-12-21 · A table to fill in is one question
 
