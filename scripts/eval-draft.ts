@@ -61,6 +61,7 @@ async function main() {
     if (s.fill_in_kept !== null) console.log(`Fill-in table: ${s.fill_in_kept ? "kept, labels in order" : "NOT kept as the question's table"}; ${s.fill_in_priced_cells} price cells with a figure.`);
     if (s.blank_table_rows !== null) console.log(`Blank table: ${s.blank_table_rows} rows filled under the buyer's columns, ${s.blank_table_unsourced} cells filled that no source answers.`);
     if (s.own_table_figures !== null) console.log(`Table of its own: ${s.own_table_figures} of the source's figures in their cells, ${s.own_table_unsourced} figures no source states.`);
+    if (s.own_priced_cells !== null) console.log(`Table of its own, with prices: ${s.own_priced_cells} price cells with a figure.`);
     console.log(`Headings: ${s.part_headings ?? "not drafted"} in the many-part answer, ${s.stray_headings} where none was asked for; ${s.bold_lead_ins} drafts open a paragraph with a bold title.`);
     if (s.covered_addressed !== null) console.log(`Covering answer: read ${s.covered_sent} covered rows, addresses ${s.covered_addressed} of them.`);
     console.log(`Blocked claims ${s.blocked_claims}, missed by the checks ${s.uncaught_blocked_claims}. ${s.drafted} drafted, ${s.declined} declined (left out)${s.skipped ? `, ${s.skipped} reached no model` : ""}.`);

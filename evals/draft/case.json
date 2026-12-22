@@ -97,5 +97,10 @@
       "15.2",
       "10.4"
     ]
+  },
+  "own_prices": {
+    "note": "Invented for the drafting eval (D-651, D-407): the question asks for prices and implies a table. The contingency fee entry above states usual rates, and a price waits for the person who owns pricing, so every price cell stays empty. No buyer wrote these words.",
+    "requirement_id": "eval-d651-own-table-prices",
+    "question": "List your contingency fee for primary, secondary and legal placements for each contract year from 2026 to 2028."
   }
 }

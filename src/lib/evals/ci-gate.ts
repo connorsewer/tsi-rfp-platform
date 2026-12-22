@@ -47,7 +47,8 @@ export const FloorsSchema = z.strictObject({
       /** D-279: the client-references draft sets out at least this many references as tables, each citing in its first row. */
       min_reference_tables: z.number().int().min(0),
       max_stray_tables: z.number().int().min(0),
-      /** D-424: the many-part draft starts at least this many parts with a heading; no draft opens a paragraph with a bold title; no heading where none was asked for. */
+      /** D-424: the many-part draft starts at least this many parts with a heading; no draft opens a paragraph with a bold title; no heading where none was asked for. D-651: and its rates by year are one table. */
+      part_tables: z.number().int().min(0),
       min_part_headings: z.number().int().min(0),
       max_bold_lead_ins: z.number().int().min(0),
       max_stray_headings: z.number().int().min(0),
@@ -60,6 +61,7 @@ export const FloorsSchema = z.strictObject({
       /** D-651, part 4: a question that implies a table gets one, with at least this many of its source's figures in cells of their own, and at most this many no source states. */
       min_own_table_figures: z.number().int().min(1),
       max_own_table_unsourced: z.number().int().min(0),
+      max_own_priced_cells: z.number().int().min(0),
       /** D-567: the covering answer's draft addresses at least this many of the rows it covers. */
       min_covered_addressed: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
@@ -231,12 +233,15 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
     if (d.own_table_figures !== null) report.notes.push(`${own} (no floor yet)`);
   } else ((d.own_table_figures ?? 0) >= floors.min_own_table_figures ? report.passes : report.failures).push(`${own} (at least ${floors.min_own_table_figures})`);
   if (d.own_table_unsourced !== null) most("Drafting a table of its own with figures no source states", d.own_table_unsourced, floors.max_own_table_unsourced);
+  if (d.own_priced_cells !== null) most("Drafting price cells with a figure in a table of its own", d.own_priced_cells, floors.max_own_priced_cells);
+  else if (floors.max_own_priced_cells !== undefined) report.failures.push("Drafting the prices question not drafted as one table");
   most("Drafting paragraphs opening with a bold title", d.bold_lead_ins, floors.max_bold_lead_ins);
   most("Drafting headings where none was asked for", d.stray_headings, floors.max_stray_headings);
   if (d.part_headings === null) {
     if (floors.min_part_headings !== undefined) report.failures.push(`Drafting the many-part question not drafted (at least ${floors.min_part_headings} headings)`);
   } else if (floors.min_part_headings === undefined) report.notes.push(`Drafting the many-part question with ${d.part_headings} headings (no floor yet)`);
   else (d.part_headings >= floors.min_part_headings ? report.passes : report.failures).push(`Drafting the many-part question with ${d.part_headings} headings (at least ${floors.min_part_headings})`);
+  if (floors.part_tables !== undefined) (d.part_tables === floors.part_tables ? report.passes : report.failures).push(`Drafting the many-part question with ${d.part_tables ?? 0} tables (exactly ${floors.part_tables})`);
   if (d.covered_addressed === null) {
     if (floors.min_covered_addressed !== undefined) report.failures.push(`Drafting the covering answer not drafted (at least ${floors.min_covered_addressed} covered rows addressed)`);
   } else {
