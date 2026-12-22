@@ -91,7 +91,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/freshness": 8,
   "lib/go-no-go": 116,
   "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
-  "lib/ingest": 1420, // D-638: a Word table's cells as lines for the library
+  "lib/ingest": 1570, // D-651: the geometry rules for reading a table in a PDF
   "lib/insights": 277,
   "lib/intake": 428,
   "lib/keys": 45,
@@ -112,7 +112,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/rfp": 1439, // D-614: notes on the new invariant
   "lib/settings": 41,
   "lib/shell": 846,
-  "lib/text": 328, // zoom-out step 5: the question pairing moved here from lib/measures
+  "lib/text": 344, // D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
   "lib/today": 351, // zoom-out step 5: the final the team submitted
   "lib/tour": 161,
