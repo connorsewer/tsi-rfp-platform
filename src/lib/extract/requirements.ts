@@ -4,6 +4,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, required_artifacts, requirement_reads, requirements, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
+import type { PassageClass } from "@/lib/ai-gateway/task-schemas";
 import { GenerateError } from "@/lib/ai-gateway/gateway";
 import { lanes } from "@/lib/concurrency";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
@@ -18,6 +19,7 @@ import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { lessonsFor } from "./learned";
+import { fillTables, startWhole, type FillTable } from "./fill-tables";
 import { rowWords, withoutStrayBullets, type RowPassage } from "./row-words";
 import { rowsAsWords } from "@/lib/text/rich";
 import { staysFurniture } from "./page-furniture";
@@ -236,14 +238,30 @@ export async function decomposeRequirements(
       // One row per requirement: a passage, with the passages that carry it on. Ids first, so a parent
       // further down the file still resolves.
       const order = candidates.map(shortId);
-      const starts = rowStarts(order, classes);
+      let starts = rowStarts(order, classes);
       // D-347: furniture the passage's own words don't bear out becomes a row, as boilerplate.
       const offList = new Set([...staysFurniture(candidates, (p) => classes.get(shortId(p))?.kind === "furniture")].map(shortId));
-      const groups = new Map<string, string[]>();
-      for (const id of order) {
-        const s = starts.get(id);
-        if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
-      }
+      const grouped = (starts: ReadonlyMap<string, string>, whole: ReadonlyMap<string, FillTable>) => {
+        const groups = new Map<string, string[]>();
+        for (const id of order) {
+          const s = starts.get(id);
+          if (s && (whole.has(s) || !offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
+        }
+        return groups;
+      };
+      // D-651: a table the buyer wants filled in is one question, with the whole table as its words. Not one a part of
+      // which is not read yet, or whose rows are on the list already: those rows keep their work.
+      const asRead = grouped(starts, new Map());
+      const said = (id: string) => [classes.get(id)?.kind, second.get(id)];
+      const onList = (ids: string[]) => byWords.has(sameKey(rowText(ids))) || ids.some((id) => owner.has(byShort.get(id)!.passage_id));
+      const rowText = (ids: string[]) => bodyOf(ids.map((id) => byShort.get(id)!));
+      const tables = fillTables(candidates, { asks: (id) => said(id).includes("question"), surelyAsks: (id) => said(id).every((k) => k === "question"), parent: (id) => classes.get(id)?.parent ?? null }).filter(
+        (t) => t.ids.every((id) => starts.has(id)) && (byWords.has(sameKey(t.words)) || !t.ids.some((id) => onList(asRead.get(starts.get(id)!) ?? [id]))),
+      );
+      const wholeTables = new Map(tables.map((t) => [t.ids[0], t] as const));
+      starts = startWhole(starts, tables);
+      const groups = grouped(starts, wholeTables);
+      const wordsOf = (start: string, ids: string[]) => wholeTables.get(start)?.words ?? rowText(ids);
       const sheets = await sheetsFor(db, item.package_item_id, item.name);
       stillHoldsRows(db);
       // A file taken off the RFP while it was read (Undo of adding it) writes no rows.
@@ -255,12 +273,12 @@ export async function decomposeRequirements(
       for (const [start, ids] of groups) {
         const passage_ids = ids.map((id) => byShort.get(id)!.passage_id);
         const held = passage_ids.map((p) => owner.get(p)).find(Boolean);
-        const words = held ? undefined : byWords.get(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
+        const words = held ? undefined : byWords.get(sameKey(wordsOf(start, ids)));
         const existing = held ?? words;
         if (existing) {
           already_listed += ids.length;
           if (words) {
-            byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
+            byWords.delete(sameKey(wordsOf(start, ids)));
             db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
           }
           // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
@@ -291,7 +309,7 @@ export async function decomposeRequirements(
         // a cell to answer in.
         const head = byShort.get(start)!;
         const cut =
-          ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head], head.label, sheets, item.checksum)
+          ids.length === 1 && !wholeTables.has(start) && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head], head.label, sheets, item.checksum)
             ? titleSplit(runInTitle(head.style), bodyOf([head]))
             : null;
         const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
@@ -307,12 +325,13 @@ export async function decomposeRequirements(
           written.push(null);
           continue;
         }
-        const c = classes.get(start)!;
+        const whole = wholeTables.get(start);
+        const c = whole ? tableClass(whole, classes) : classes.get(start)!;
         const ps = ids.map((id) => byShort.get(id)!);
         const head = ps[0];
         const other = second.get(start);
         if (other === undefined) readOnce++;
-        const split = disagree(c.kind, other);
+        const split = !whole && disagree(c.kind, other);
         if (split) fileDisagreements++;
         // Where the reads differ, the row is a question until a person says otherwise: a question left
         // off Draft costs more than one a writer skips.
@@ -320,7 +339,7 @@ export async function decomposeRequirements(
         if (answer_slot) answer_slots_set++;
         // D-427: a row with a cell to answer in was never planned a title.
         const title = planned;
-        const text = title ? title.rest : bodyOf(ps);
+        const text = title ? title.rest : wordsOf(start, ids);
         // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
         // with a cell to answer in stays a question.
         const taught = answer_slot ? undefined : lessons.kinds.get(sameKey(text));
@@ -515,6 +534,16 @@ export async function decomposeRequirements(
     unread,
     ...(opts.replacing ? { seen_again } : {}),
   };
+}
+
+/**
+ * What a table to fill in is: a question, with what the read said of the passage that asks for it. A buyer's own form is
+ * filled in as that form; any other table is part of the response, whatever type the read gave its title.
+ */
+function tableClass(t: FillTable, classes: ReadonlyMap<string, PassageClass>): PassageClass {
+  const first = classes.get(t.ids[0])!;
+  const c = classes.get(t.ids.find((id) => classes.get(id)!.kind === "question") ?? t.ids[0])!;
+  return { ...c, kind: "question", heading_level: null, parent: first.parent, response_type: c.response_type === "form" && !t.own_document ? "narrative" : c.response_type };
 }
 
 /** "every passage of RFP.pdf and Appendix A.xlsx" or "212 of 215 passages of RFP.pdf; 3 not read yet". */
