@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { labelFixer } from "./source-label";
+import { labelFixer, restoreByFile } from "./source-label";
 
 describe("labelFixer (Write test pass: SGI 1.10 read as 1.1)", () => {
   it("restores the zero for every reader of one RFP, and leaves other RFPs alone", () => {
@@ -16,5 +16,16 @@ describe("labelFixer (Write test pass: SGI 1.10 read as 1.1)", () => {
     expect(labelFixer(db, sgi)("1.1")).toBe("1.10");
     expect(labelFixer(db, sgi)(null)).toBeNull();
     expect(labelFixer(db, other)("1.1")).toBe("1.1");
+  });
+});
+
+describe("restoreByFile on a long list", () => {
+  it("restores 40,000 labels of one file in well under a second", () => {
+    const rows = Array.from({ length: 40_000 }, (_, i) => ({ label: `${Math.floor(i / 9) + 1}.0${(i % 9) + 1}`, file: "f" }));
+    rows.push({ label: "7.1", file: "f" });
+    const start = performance.now();
+    const out = restoreByFile(rows);
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(out.get("7.1")).toBe("7.10");
   });
 });
