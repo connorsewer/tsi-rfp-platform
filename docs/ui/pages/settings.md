@@ -38,7 +38,7 @@ Connor (admin), rarely; Nikki once to load demo data. Acts: save model tiers, lo
 | Models | Provider per tier | `Select` | `settings-forms.tsx` `ModelForm` | `getTiers(db)`, `AI_PROVIDER`, `MODEL_TIER` | Help per tier: "Extraction and classification" / "Drafting, triage synthesis, verification" |
 | Models | Model id per tier | `Input` with default hint | `ModelForm` | `defaultModelFor(provider, tier)` | Placeholder shows the default |
 | Models | Save models | `Button` primary | `ModelForm` | `saveTiers` | Toast "Models saved." |
-| Keys | Key presence | list with `StatePill` | settings page | `process.env[KEY_ENV_VAR[provider]]` presence only | "Key present" / "No key", neutral (was green). Values never render (AGENTS.md Keys) |
+| Keys | Key presence | list with `StatePill` | settings page | `process.env[KEY_ENV_VAR[provider]]` presence only | "Key present" / "No key", neutral (was green). Values never render (`CONVENTIONS.keys`) |
 | Spend | Spend table | `DataTable` compact | settings page | `ceilingFor(provider)`, `costSummary(db).by_provider`, `total_usd` | Money right-aligned, two decimals |
 | Spend | Ceiling status | `PendingApproval` | settings page | `policy.spend.ceilings_usd` approver | Not amber |
 | Spend | By RFP | `DataTable` compact | new | `sum(ai_runs.cost_usd)` by `rfp_id` | SGI $0.71 over 21 runs; links to Activity with AI detail on |

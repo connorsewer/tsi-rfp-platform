@@ -6,7 +6,7 @@ import { classifyIntake, flagDuplicates } from "./intake";
 
 /**
  * Each new intake item is classified in the background, so a person confirms a suggestion. The
- * outcome still waits for a person (AGENTS.md rule 12). One process serves the site, so an
+ * outcome still waits for a person (rules.ts rule 12). One process serves the site, so an
  * in-memory set keeps two requests from classifying one item; items run one at a time.
  */
 const inFlight = new Set<string>();

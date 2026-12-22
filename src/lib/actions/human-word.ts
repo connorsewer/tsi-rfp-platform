@@ -5,7 +5,7 @@
  * a person's word by rule 12 or D-181's line never moves by accident.
  */
 
-/** AGENTS.md rule 12: the always-human list. Each is a form a person submits, with their rationale. */
+/** rules.ts rule 12: the always-human list. Each is a form a person submits, with their rationale. */
 export const RULE_12 = {
   pursue_decision: "Decide whether TSI pursues an RFP.",
   executive_override: "Change a decision already recorded, over the person who made it.",

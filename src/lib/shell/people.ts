@@ -9,7 +9,7 @@ export const FORMER_PREFIX = "former.";
 export const isErased = (p: { name: string; email: string | null }) => p.name.startsWith(`${FORMER_COLLEAGUE} `) && !p.email;
 
 /**
- * Display names for actor ids. Humans are `first.last` (AGENTS.md); people rows
+ * Display names for actor ids. Humans are `first.last` (CONVENTIONS.actorIds); people rows
  * use uuids, so a roster lookup comes first and the id is prettified otherwise.
  * Signet's own ids (`module.function`, `actor-ids.ts`) read as "Signet"; an agent or the CRM keeps its id.
  */

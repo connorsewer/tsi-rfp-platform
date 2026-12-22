@@ -49,7 +49,7 @@ A UI pull request is ready when every answer is yes, shown with whole-page shots
 5. **Rhythm.** Spacing comes from the scale; nothing is placed by eye; edges line up across sections.
 6. **Both themes, both hands.** Dark is designed, not inverted. The phone layout is a layout, not the desktop stacked.
 7. **Motion explains.** Every change of state a person might miss has a transition; nothing moves for its own sake; reduced motion is respected.
-8. **Words.** The glossary's words, one name per thing, no id or enum, no em dash (`patterns/words.md`).
+8. **Words.** The words in `patterns/words.md`, one name per thing, no id or enum, no em dash (`patterns/words.md`).
 9. **Better than the bench.** The reviewer names the bench screen (section 1) and says where this one is as good or better. "Compliant" is not the bar.
 
 A Design review still ends with "Page fit: holds / strains / breaks" against the page's charter (`docs/ui/pages/charters.md`).
@@ -100,7 +100,7 @@ Numbers are in `docs/ui/foundations.md`. This section says what each scale is fo
 | A ruling on one screen (which state carries the primary, a cookie, a file path) | the PR and `docs/DECISIONS.md`, never this file |
 | Ask's conversation design | `docs/ui/patterns/ask.md` |
 | Keyboard and feedback | `docs/ui/interaction.md` |
-| Voice | VoiceDNA, `docs/GLOSSARY.md`, and the short list in `patterns/words.md` |
+| Voice | VoiceDNA and the short list in `patterns/words.md` |
 
 ## 7. From v2 to v3
 

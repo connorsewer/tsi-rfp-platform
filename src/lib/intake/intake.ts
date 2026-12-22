@@ -60,7 +60,7 @@ export interface CreateIntakeEventInput {
   portal_package?: PortalPackage;
 }
 
-/** Notes and staged files ride in the created event's metadata: the schema has no column for them (AGENTS.md rule 7). */
+/** Notes and staged files ride in the created event's metadata: the schema has no column for them (rules.ts rule 7). */
 export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): IntakeEventRow {
   const intake_event_id = crypto.randomUUID();
   const correlation_id = input.correlation_id ?? `intake-${intake_event_id}`;
@@ -184,7 +184,7 @@ export function stagedText(files: StagedFile[], limit: number): string {
 }
 
 /**
- * AI-TASK-001. `human_review_required` is forced true whatever the model says (AGENTS.md rule 12).
+ * AI-TASK-001. `human_review_required` is forced true whatever the model says (rules.ts rule 12).
  * A provider failure is a state, not a crash: the row stays unclassified and the attempt is recorded.
  */
 export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id: string, correlation_id: string): Promise<ClassifyIntakeResult> {

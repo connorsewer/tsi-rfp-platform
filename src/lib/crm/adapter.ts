@@ -5,7 +5,7 @@ import type { ZohoRow } from "@/lib/rfp/zoho-import";
  * reads it (D-135); an adapter is where the vendor lives. Zoho is the first. A Salesforce one
  * returns the same rows, so the import's plan and apply rules stay as they are.
  *
- * D-139: it writes back only the fields the app owns, through `updateRfps` (AGENTS.md rule 8).
+ * D-139: it writes back only the fields the app owns, through `updateRfps` (rules.ts rule 8).
  */
 
 /** The actor the five-minute sync writes as, in the app and in the CRM's own history. */

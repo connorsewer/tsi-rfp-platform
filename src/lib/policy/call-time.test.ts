@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * AGENTS.md rule 9 (D-090): a super admin changes a policy value on /policy while the app runs, so code reads
+ * rules.ts rule 9 (D-090): a super admin changes a policy value on /policy while the app runs, so code reads
  * `policy.x.y` when it runs. A module-level constant keeps the value the file saw when it loaded.
  */
 const files = (dir: string): string[] =>

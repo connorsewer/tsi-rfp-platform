@@ -1,6 +1,7 @@
 ---
 name: baseline-ui
 description: Quickly deslop UI code by fixing spacing, hierarchy, typography, and small layout issues. Use when the interface needs a fast cleanup or polish pass.
+disable-model-invocation: true
 ---
 
 # Baseline UI

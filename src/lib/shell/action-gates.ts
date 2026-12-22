@@ -630,7 +630,7 @@ export const ADMIN_ONLY: Record<string, AdminReason> = {
   "app/work/delete-actions.ts deleteRfpAction": "cannot_undo",
   // What TSI vouches for.
   library_add_approved_proposal: "trust",
-  // AGENTS.md rule 12.
+  // rules.ts rule 12.
   bid_decision_revise: "always_human",
   // People, accounts and the directory.
   person_add: "people",

@@ -2218,7 +2218,7 @@ export const agent_keys = sqliteTable("agent_keys", {
 });
 
 /**
- * D-079. An agent's ask for something only a person may do (AGENTS.md rule 12). It shows in
+ * D-079. An agent's ask for something only a person may do (rules.ts rule 12). It shows in
  * Today; the person does the act there, and the request records how it ended.
  */
 export const agent_requests = sqliteTable(

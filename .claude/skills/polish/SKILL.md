@@ -1,6 +1,7 @@
 ---
 name: polish
 description: "Final quality pass for spacing, alignment, states and consistency before a UI ships. Use after a change works, to finish it to the system's bar."
+disable-model-invocation: true
 ---
 
 Installed from ui-skills (`npx ui-skills get polish`, source pbakaus/polish) on 14 Oct 2026. In this repo `docs/DESIGN.md` (the screen rules, D-198) wins where they differ.
