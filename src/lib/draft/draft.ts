@@ -51,6 +51,8 @@ import { speedFor } from "./speed";
 import { draftingRuleLines } from "./drafting-rule";
 import { certificationsForRfp } from "@/lib/governance/certifications-fact";
 import { clipAtWord } from "@/lib/text/clip";
+import { fitTable, holdsTable, tableToFill } from "./fill-table";
+import { asksForTable, tablesElsewhere } from "./rfp-tables";
 import { COVERED_SEARCH_MOST, coveredRows, coveredWords } from "@/lib/response/covers";
 
 /**
@@ -353,6 +355,11 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
   // D-567: the RFP rows this answer covers are part of what it answers, for retrieval and for the drafter.
   const covered = coveredWords(coveredRows(db, input.rfp_id, requirement));
+  // D-651: a table the buyer wants filled in is the answer's shape, unless the answer goes in one cell or is a matrix note.
+  const table = input.note || requirement.answer_slot ? null : tableToFill(requirement.requirement_text);
+  const asks = table ? asksForTable(db, requirement, table) : [];
+  const elsewhere = table ? [] : tablesElsewhere(db, requirement);
+  const also = [...asks, ...covered.texts].map((t) => t.text);
   const base =
     kept ??
     (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
@@ -360,7 +367,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       await retrieveForRequirement(db, gateway, {
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        requirement_text: covered.read ? clipAtWord([requirement.requirement_text, ...covered.texts.map((t) => t.text)].join("\n"), COVERED_SEARCH_MOST) : requirement.requirement_text,
+        requirement_text: also.length ? clipAtWord([requirement.requirement_text, ...also].join("\n"), COVERED_SEARCH_MOST) : requirement.requirement_text,
         lob: scope.lob,
         excludeLob: scope.excludeLob,
         sharedIfNeutral: scope.sharedIfNeutral,
@@ -397,6 +404,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       requirement_text: requirement.requirement_text,
       parent_context: parent?.requirement_text ?? null,
       ...(covered.read ? { covered_requirements: covered.texts } : {}),
+      ...(table ? { table_to_fill: { grows: table.grows, asked_in: asks } } : {}),
+      ...(elsewhere.length ? { tables_elsewhere: elsewhere.map((text) => ({ source_object_type: "table_elsewhere", source_object_id: requirement.requirement_id, text })) } : {}),
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: scope.bidder, lob: rfp.line_of_business }),
@@ -447,7 +456,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const drafted = revising && /^#{1,3} \S/m.test(revising.response_text) ? titled.text : withoutShortHeadings(titled.text).text;
   // D-233: the drafter never adds or drops a graphic; each one the answer has stays after the same paragraph.
   const standing = currentResponse(db, input.requirement_id);
-  const response_text = standing ? keepFigures(standing.response_text, drafted) : drafted;
+  // D-651: the buyer's table, whole. A revision of an answer where a person changed the table leaves it as they made it.
+  const fitted = table && !(revising && !holdsTable(table, revising.response_text)) ? fitTable(table, drafted) : { text: drafted, notes: [] };
+  const response_text = standing ? keepFigures(standing.response_text, fitted.text) : fitted.text;
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const asides = metaTalkIn(response_text).map((m) => `The draft talks about its sources instead of to the buyer: "${m}"`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
@@ -458,7 +469,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     locator_value: byId.get(content_item_id)?.title ?? content_item_id,
     checksum: byId.get(content_item_id)?.content_hash ?? null,
   }));
-  const unsupported_inferences = [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides];
+  const unsupported_inferences = [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides, ...fitted.notes];
 
   if (input.note) {
     const written = writeNoteVersion(db, {

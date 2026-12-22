@@ -150,7 +150,16 @@ describe("openActs", () => {
     });
     const off = openActs(db, teamViewer(), NOW);
     expect(off.filter(hiddenHref)).toEqual([]);
-    expect(off.length).toBe(on.filter((a) => !hiddenHref(a)).length);
+    expect(off.length).toBe(on.filter((a) => !hiddenHref(a) && a.kind !== "assign_owner").length);
+  });
+  it("D-650: with the team features off, nobody is asked to assign a deal owner and lead", () => {
+    const { db } = seed();
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "assign_owner")).toBe(true);
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.kind === "assign_owner")).toEqual([]);
   });
   it("D-619: with the team features off, a bid can still be marked as sent", () => {
     vi.stubEnv("TEAM_FEATURES", "off");

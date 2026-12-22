@@ -54,6 +54,9 @@ export const FloorsSchema = z.strictObject({
       /** D-407: the fill-in draft is the question's own table, and holds at most this many figures in its value cells. */
       fill_in_kept: z.literal(true),
       max_fill_in_priced_cells: z.number().int().min(0),
+      /** D-651: the buyer's blank table keeps its columns with at least this many rows filled, and at most this many cells no source answers. */
+      min_blank_table_rows: z.number().int().min(1),
+      max_blank_table_unsourced: z.number().int().min(0),
       /** D-567: the covering answer's draft addresses at least this many of the rows it covers. */
       min_covered_addressed: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
@@ -215,6 +218,11 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
     else (d.fill_in_kept ? report.passes : report.failures).push(what);
     most("Drafting fill-in price cells with a figure", d.fill_in_priced_cells ?? 0, floors.max_fill_in_priced_cells);
   }
+  const rows = `Drafting the buyer's blank table with ${d.blank_table_rows ?? 0} rows filled under its columns`;
+  if (floors.min_blank_table_rows === undefined) {
+    if (d.blank_table_rows !== null) report.notes.push(`${rows} (no floor yet)`);
+  } else ((d.blank_table_rows ?? 0) >= floors.min_blank_table_rows ? report.passes : report.failures).push(`${rows} (at least ${floors.min_blank_table_rows})`);
+  if (d.blank_table_unsourced !== null) most("Drafting blank table cells filled with no source", d.blank_table_unsourced, floors.max_blank_table_unsourced);
   most("Drafting paragraphs opening with a bold title", d.bold_lead_ins, floors.max_bold_lead_ins);
   most("Drafting headings where none was asked for", d.stray_headings, floors.max_stray_headings);
   if (d.part_headings === null) {

@@ -76,7 +76,7 @@ describe("the eval step in CI (D-116)", () => {
   });
 
   describe("drafting (D-187)", () => {
-    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
+    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 2, blank_table_unsourced: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question is not stored", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));
@@ -114,6 +114,10 @@ describe("the eval step in CI (D-116)", () => {
       expect(gate(held, [], null, [], d()).failures).toEqual([]);
       expect(gate(held, [], null, [], d({ fill_in_kept: false })).failures).toEqual(["Drafting fill-in table not kept as the question's table"]);
       expect(gate(held, [], null, [], d({ fill_in_priced_cells: 2 })).failures).toEqual(["Drafting fill-in price cells with a figure 2 (at most 0)"]);
+      const blank = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { min_blank_table_rows: 2, max_blank_table_unsourced: 0 } });
+      expect(gate(blank, [], null, [], d()).failures).toEqual([]);
+      expect(gate(blank, [], null, [], d({ blank_table_rows: 0 })).failures).toEqual(["Drafting the buyer's blank table with 0 rows filled under its columns (at least 2)"]);
+      expect(gate(blank, [], null, [], d({ blank_table_unsourced: 1 })).failures).toEqual(["Drafting blank table cells filled with no source 1 (at most 0)"]);
       expect(gate(held, [], null, [], d({ fill_in_kept: null, fill_in_priced_cells: null })).failures).toEqual(["Drafting fill-in table not drafted"]);
     });
 

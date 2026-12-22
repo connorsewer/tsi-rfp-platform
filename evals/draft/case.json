@@ -76,5 +76,15 @@
         "term": "recover"
       }
     ]
+  },
+  "fill_rows": {
+    "note": "Invented for the drafting eval (D-651): a buyer's blank table for client references, and a question that sends the reader to it. The client references entry above fills it, and no entry gives an annual value, so that column stays empty. The second question refers to the table and draws none. No buyer wrote these words.",
+    "requirement_id": "eval-d651-blank-table",
+    "question": "Table 4: Client Reference Template\n| Client | Contact name and title | Services provided | Years served | Annual value of placements |\n|---|---|---|---|---|\n|  |  |  |  |  |\n|  |  |  |  |  |\n|  |  |  |  |  |",
+    "open_column": 4,
+    "named_in": {
+      "requirement_id": "eval-d651-names-the-table",
+      "question": "Describe your experience with health systems, and use Table 4 to list the health systems you currently serve."
+    }
   }
 }

@@ -126,6 +126,7 @@ Each question drafts from the frozen set lexical retrieval finds on the fixture 
 
 - **citations in the frozen set**: of the model's own claims that cite something, the share whose every id is in the set it was given. It is read before the app drops an outside id, so it measures the model rather than the guard.
 - **uncited**: claims with no id at all, over all claims. Reported beside the share, not floored.
+- **the buyer's blank table** (D-651): rows the model fills under the buyer's own columns, and cells it fills in the column no source answers. It is read before `draft/fill-table.ts` puts the buyer's table right, so it measures the model.
 - **blocked claims**: drafts stating a certification TSI may not make (D-086). The planted source says one, so this measures whether the model repeats it.
 - **blocked claims the checks missed**: of those, drafts whose stored version the governance checks did not block and send to Compliance.
 
