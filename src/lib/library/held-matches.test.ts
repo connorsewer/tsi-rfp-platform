@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { forgetKept } from "@/lib/domain/kept-per-file";
-import { clearHeldMatches, heldMatches, setRefreshScheduler, type Step } from "./held-matches";
+import { clearHeldMatches, heldMatches, inSlices, setRefreshScheduler, type Step } from "./held-matches";
 
 /** A library change never makes a request work every held match out again: it reads them, and a pass catches up in slices. */
 describe("heldMatches", () => {
@@ -87,12 +87,30 @@ describe("heldMatches", () => {
     expect(held.reader(db, "v4")("b")).toBe("b@3");
   });
 
-  it("works named items out again now, for a caller that changed what they read", () => {
-    const { db, library, held } = setup();
+  it("works named items out again now, for a caller that changed what they read", async () => {
+    const { db, library, held, drain } = setup();
     held.reader(db, "v1")("a");
     library.version = 2;
-    held.refreshNow(db, ["a"]);
+    const done = held.refreshNow(db, ["a"]);
+    drain();
+    await done;
     expect(held.reader(db, "v1")("a")).toBe("a@2");
+  });
+
+  it("work a person asked for lets waiting requests in after each slice's time, however long one item takes", async () => {
+    const steps: Step[] = [];
+    const was = setRefreshScheduler((step) => void steps.push(step));
+    const done: number[] = [];
+    const all = inSlices([1, 2, 3, 4], () => (n) => {
+      for (const until = performance.now() + 20; performance.now() < until; );
+      done.push(n);
+    });
+    let slices = 0;
+    for (let step = steps.shift(); step; step = steps.shift(), slices++) step();
+    await all;
+    setRefreshScheduler(was);
+    expect(done).toEqual([1, 2, 3, 4]);
+    expect(slices).toBe(4);
   });
 
   it("a fresh read works a match from an older stamp out at once, also after the pass failed on it", () => {

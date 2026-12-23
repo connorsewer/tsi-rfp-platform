@@ -202,6 +202,7 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
   const ids = only ?? [...finals.sent.keys()].filter((id) => !finals.replaced.has(id));
   if (!ids.length) return [];
   const proof = withCurrentProof(db);
+  const questions = db.select({ id: response_items.requirement_id }).from(response_items).where(inArray(response_items.response_item_id, ids));
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
     .select({
@@ -213,7 +214,8 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
     // D-132: practice RFPs stay out. Their answers are never offered to the library. D-145: nor are a duplicate's.
     // D-566: the sent list ranks among the sent versions, so a version made after the receipt does not hide the one sent.
-    .where(and(only ? undefined : inArray(response_items.response_item_id, ids), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
+    // Named answers rank among all versions of their own questions, never among every answer there is.
+    .where(and(only ? inArray(response_items.requirement_id, questions) : inArray(response_items.response_item_id, ids), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .as("ranked");
   const rows = db
     .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
@@ -478,10 +480,17 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: Certifi
  * whether or not a person already decided it. Null when it isn't the requirement's latest approved
  * version, is a practice or duplicate RFP's, or reads as no real answer.
  */
-export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
-  const raw = approvedAnswers(db, [response_item_id])[0];
-  if (!raw || qualityFlags(raw.text).length) return null;
-  return { ...asCandidate(raw, closestFor(db, true)(raw), readCertificationSet(db)), cited: raw.cited };
+export const approvedCandidate = (db: Db, response_item_id: string): ApprovedCandidate | null => approvedCandidates(db, [response_item_id]).get(response_item_id) ?? null;
+
+export type ApprovedCandidate = InboxCandidate & { cited: string[] };
+
+/** `approvedCandidate` for many answers in one read, by answer id. */
+export function approvedCandidates(db: Db, response_item_ids: string[], fresh: Fresh = true): Map<string, ApprovedCandidate> {
+  const raws = approvedAnswers(db, response_item_ids).filter((raw) => !qualityFlags(raw.text).length);
+  if (!raws.length) return new Map();
+  const closest = closestFor(db, fresh);
+  const certifications = readCertificationSet(db);
+  return new Map(raws.map((raw) => [raw.id.slice("response_item:".length), { ...asCandidate(raw, closest(raw), certifications), cited: raw.cited }]));
 }
 
 /** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */
@@ -499,20 +508,14 @@ export function warmInboxMatches(db: Db): Promise<number> {
   return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
 }
 
-/** How many picked answers a bulk Add works out fresh between two yields to waiting requests. */
-const FRESH_SLICE = 25;
-
 /**
- * Works out fresh the closest entry of each picked answer, a slice at a time, so the decision that follows reads every
- * one at the library as it stands without holding the server for the whole pick (D-566).
+ * Works out fresh, in slices, the closest entry of each picked answer, or of every one waiting, so what follows reads
+ * them at the library as it stands without holding the server for all of them (D-566).
  */
-export function freshenCandidates(db: Db, ids: readonly string[]): Promise<void> {
-  const picked = new Set(ids);
-  const raws = inboxRaws(db, decidedIds(db)).filter((r) => picked.has(r.id));
-  return inSlices(raws, FRESH_SLICE, (slice) => {
-    const read = closestFor(db, true);
-    for (const raw of slice) read(raw);
-  });
+export function freshenCandidates(db: Db, ids?: readonly string[]): Promise<void> {
+  const picked = ids && new Set(ids);
+  const raws = inboxRaws(db, decidedIds(db)).filter((r) => !picked || picked.has(r.id));
+  return inSlices(raws, () => closestFor(db, true));
 }
 
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
@@ -524,6 +527,20 @@ interface Offered {
   in_library: number;
 }
 
+/**
+ * Right after an Undo a held match can still name what was put back. One that names an entry no longer in the library
+ * is worked out again at once, and so is one that takes its answer off the list for an entry in other words by now.
+ */
+function standing(db: Db, found: Offered["offered"]): Offered["offered"] {
+  const named = found.flatMap(({ match }) => (match && match.similarity >= JUDGE_BAND_MIN ? [match.content_item_id] : []));
+  if (!named.length) return found;
+  const entries = db.select({ id: content_items.content_item_id, version: content_items.version, trust: content_items.trust_status }).from(content_items).where(inArray(content_items.content_item_id, named)).all();
+  const versions = new Map(entries.filter((e) => !isRetired(e.trust)).map((e) => [e.id, e.version] as const));
+  const stands = (m: InboxMatch) => m.similarity < JUDGE_BAND_MIN || (m.similarity < FOLD_LEXICAL ? versions.has(m.content_item_id) : versions.get(m.content_item_id) === m.version);
+  const closest = closestFor(db, true);
+  return found.map((f) => (f.match && !stands(f.match) ? { raw: f.raw, match: closest(f.raw) } : f));
+}
+
 function offered(db: Db, fresh: Fresh = false): Offered {
   const decided = decidedIds(db);
   // Zoom-out step 5: what the finals override, worked out once for this read.
@@ -533,8 +550,7 @@ function offered(db: Db, fresh: Fresh = false): Offered {
   let unread = 0;
   const out: Offered["offered"] = [];
   const closest = closestFor(db, fresh);
-  for (const raw of raws) {
-    const match = closest(raw);
+  for (const { raw, match } of standing(db, raws.map((raw) => ({ raw, match: closest(raw) })))) {
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
       in_library++;
       continue;
@@ -637,6 +653,7 @@ export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
 
 export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
   // The reads are paid for and stored against the entry's words, so they pair each answer with its entry as it is now.
+  await freshenCandidates(db);
   const todo = inboxReadTodo(db, true);
   let read = 0;
   let failed = 0;
@@ -657,7 +674,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
   // The stored reads change what these matches say, so they are worked out again before the page reads them.
   try {
-    matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
+    await matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
   } catch (err) {
     // The reads are stored; the background pass works these matches out at the next library change.
     log.error("library", "inbox matches not worked out after the reads", { err });

@@ -49,19 +49,22 @@ export function setRefreshScheduler(next: (step: Step) => void): (step: Step) =>
 }
 
 /**
- * Runs `each` on `items` a few at a time, yielding to waiting requests between slices as a pass does, so a long piece
- * of work a person asked for (a bulk Add's fresh matches) keeps the server answering.
+ * Works through every item, yielding to waiting requests after each slice's time as a pass does, so a long piece of
+ * work a person asked for (a bulk Add's fresh matches) keeps the server answering. Slices are by time, because one
+ * match can take 5 ms or 100. `begin` runs at the start of each slice, since the library may change between two.
  */
-export function inSlices<T>(items: readonly T[], size: number, each: (slice: T[]) => void): Promise<void> {
+export function inSlices<T>(items: readonly T[], begin: () => (item: T) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     let i = 0;
     const step: Step = () => {
       try {
-        each(items.slice(i, i + size));
+        const until = performance.now() + SLICE_MS;
+        const each = begin();
+        do each(items[i++]);
+        while (i < items.length && performance.now() < until);
       } catch (e) {
         return reject(e);
       }
-      i += size;
       if (i >= items.length) resolve();
       else scheduler()(step);
     };
@@ -158,8 +161,8 @@ export interface HeldMatches<R, M> {
    * at once instead.
    */
   reader(db: Db, stamp: string, opts?: { fresh?: boolean | ((raw: R) => boolean) }): (raw: R) => M;
-  /** Works these items out again now, for a caller that just changed what their matches read. */
-  refreshNow(db: Db, raws: readonly R[]): void;
+  /** Works these items out again, in slices, for a caller that just changed what their matches read. */
+  refreshNow(db: Db, raws: readonly R[]): Promise<void>;
   /** Moves whenever a held match changes; a value kept from the held matches is good while it stays the same. */
   generation(db: Db): number;
   /**
@@ -304,9 +307,11 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
     },
     refreshNow(db, raws) {
       const s = storeOf(db);
-      const match = opts.matcher(db);
-      const now = Date.now();
-      for (const raw of raws) put(db, s, opts.key(raw), { raw, match: match(raw), stamp: s.stamp, used: now });
+      return inSlices(raws, () => {
+        const match = opts.matcher(db);
+        const now = Date.now();
+        return (raw) => put(db, s, opts.key(raw), { raw, match: match(raw), stamp: s.stamp, used: now });
+      });
     },
     generation(db) {
       return storeOf(db).generation;
