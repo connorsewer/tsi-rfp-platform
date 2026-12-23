@@ -168,6 +168,8 @@ export interface Act {
   kind: ActKind;
   title: string;
   objectLabel: string;
+  /** Who asks, when the title is an agent's own words: "agent.<name> asks". */
+  asks?: string;
   rfpId: string | null;
   rfpName: string | null;
   dueAt: string | null;
@@ -1379,6 +1381,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, w
       kind: "agent_request",
       title: r.summary,
       objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
+      asks: `agent.${r.agent_name} asks`,
       rfpId: r.rfp_id,
       rfpName: r.rfp_name,
       dueAt: null,

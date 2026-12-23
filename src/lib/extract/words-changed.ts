@@ -1,5 +1,5 @@
 import { diffWords } from "diff";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { DiffPart } from "@/lib/export/changes-view";
 import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
@@ -34,12 +34,12 @@ export const byReread = (metadata: unknown): boolean => typeof (metadata as { ca
 type Meta = { changed?: unknown; split_into?: unknown; joined?: unknown; via?: unknown; before?: { requirement_text?: unknown }; after?: { requirement_text?: unknown } };
 
 /** Each row's word changes, by row id, for the rows whose words differ from the file's now. */
-export function wordsChanged(db: Db, rfp_id: string, current: ReadonlyMap<string, string>, roster?: Map<string, string>): Map<string, WordsChange> {
+export function wordsChanged(db: Db, rfp_id: string, current: ReadonlyMap<string, string>, roster?: Map<string, string>, only?: readonly string[]): Map<string, WordsChange> {
   const events = withoutReversed(
     db
       .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, actor_id: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
       .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.edited")))
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.edited"), only ? inArray(workflow_events.related_object_id, [...only]) : undefined))
       .orderBy(asc(workflow_events.sequence))
       .all(),
   );

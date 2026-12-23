@@ -1,31 +1,23 @@
-import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { removedRows, type RemovedRowView } from "./removed-rows";
-import { madeByPerson } from "./gate-mark";
-import { carriedKind, lessonsHeld, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { departments, document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
+import { document_passages, package_items, required_artifacts, requirement_reads, requirements } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
-import { OWNABLE_KINDS } from "@/lib/write/ownable";
-import { questionExperts, type QuestionExpert } from "@/lib/write/experts";
-import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
+import { type QuestionExpert } from "@/lib/write/experts";
+import { type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { passageCoverage } from "@/lib/ingest/passages/store";
 import { lostWords } from "@/lib/text/lost-letters";
-import { textOpenRows } from "./text-check";
-import { latestStepJob } from "@/lib/chain/steps";
-import { headingPathLine, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { inDocumentOrder, isHeading, REMOVED_STATUS } from "./outline";
 import { listStates, type RowsRead } from "./list-confirm";
-import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
-import { checkedRows } from "./checked";
 import { splits } from "@/lib/log/timed";
-import { wordsChanged, type WordsChange } from "./words-changed";
+import { type WordsChange } from "./words-changed";
 
 /**
  * WO-UI-23 Package › Requirements. One read for the table, the gate sheet and the artifacts,
@@ -292,63 +284,18 @@ export interface RequirementsData {
   coverage: { counts: Record<CoverageLevel, number>; unchecked: number; at: string | null; running: boolean } | null;
 }
 
-import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
-import { headingPrints, type HeadingPrintView } from "./heading-print";
-import { printsQuestion, questionPrintSetters } from "./question-print";
+import { saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
+import { type HeadingPrintView } from "./heading-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
-import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/review/gate-verdicts";
-import { joinNames } from "@/lib/review/verdict-words";
-import { passedByExperts } from "./gates";
+import { type Verdict } from "@/lib/review/gate-verdicts";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
 import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
-import { outlineHeld } from "./outline-held";
-
-/**
- * Loads the source references behind `ids` (and their files) once, and returns a lookup that
- * turns a row's reference ids into citations: "Solicitation.pdf · page 7" with the excerpt.
- */
-export function citer(db: Db, ids: string[]): (ids: string[]) => CitationRef[] {
-  const refIds = [...new Set(ids)];
-  const refs = refIds.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, refIds)).all() : [];
-  const itemIds = [...new Set(refs.filter((r) => r.source_object_type === "package_item").map((r) => r.source_object_id))];
-  const files = new Map(
-    itemIds.length
-      ? db.select({ id: package_items.package_item_id, name: package_items.original_filename }).from(package_items).where(inArray(package_items.package_item_id, itemIds)).all().map((f) => [f.id, f.name] as const)
-      : [],
-  );
-  const refById = new Map(refs.map((r) => [r.source_reference_id, r] as const));
-  return (ids) =>
-    ids
-      .map((id) => refById.get(id))
-      .filter((r) => r !== undefined)
-      .map((r) => ({
-        id: r.source_reference_id,
-        package_item_id: r.source_object_id,
-        locator: r.locator_value,
-        label: [files.get(r.source_object_id), r.locator_value ? readableLocator(r.locator_value) : null].filter(Boolean).join(" · "),
-        excerpt: r.evidence_text,
-      }));
-}
-
-/** D-235: the expert questions on each row that went out, oldest first. A draft, one waiting to be approved and a withdrawn one aren't the expert's yet. */
-function expertsByRow(db: Db, rfp_id: string, roster: Parameters<typeof actorName>[1]): Map<string, GateExpert[]> {
-  const out = new Map<string, GateExpert[]>();
-  const rows = db
-    .select()
-    .from(sme_questions)
-    .where(and(eq(sme_questions.rfp_id, rfp_id), inArray(sme_questions.status, ["approved_for_dispatch", "awaiting_response", "answered"])))
-    .all()
-    .sort((a, b) => a.created_at.localeCompare(b.created_at));
-  for (const q of rows) {
-    if (!q.requirement_id || !q.sme_person_id) continue;
-    const list = out.get(q.requirement_id) ?? [];
-    list.push({ person_id: q.sme_person_id, name: actorName(q.sme_person_id, roster), status: q.status === "answered" ? "answered" : "out", due_at: q.due_at, answered_at: q.answered_at, answer: q.status === "answered" ? q.answer_text : null, verdict: q.verdict ?? null, via: "row" });
-    out.set(q.requirement_id, list);
-  }
-  return out;
-}
+import { listFrame, passagesGone } from "./list-frame";
+import { citer, rowParts } from "./row-parts";
+import { rowView } from "./row-view";
+export { citer, passagesGone };
 
 /** A list read this slow logs each part's time, so a slow list on live says which part to fix. */
 const SLOW_LIST_MS = 150;
@@ -357,179 +304,17 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const s = splits();
   // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
   const reqs = s.part("order", () => inDocumentOrder(db, rfp_id));
-  const live = new Set(reqs.map((r) => r.requirement_id));
-  const gates = s.part("gates", () => db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id)));
+  const f = listFrame(db, rfp_id, reqs, s);
+  const p = rowParts(db, f, reqs, s);
+  const rows: RequirementView[] = s.part("build", () => reqs.map((r) => rowView(f, p, r)));
+  const gates = [...p.gateByReq.values()];
   // D-150: a row merged into another never shows.
   const artifacts = s.part("forms", () => db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into));
   const libraryStates = s.part("form_files", () => new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l])));
   const personnel = s.part("personnel", () => personnelStates(db, rfp_id));
-
-  const cite = s.part("citations", () => citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids)));
-
-  const roster = s.part("people", () => peopleNames(db));
-  const expertOf = s.part("experts", () => questionExperts(db, rfp_id));
-  const sentSections = new Set(
-    db.select({ id: expert_documents.heading_requirement_id }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all().flatMap((d) => (d.id ? [d.id] : [])),
-  );
-  const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
-  // D-584: every department a gate's group names, archived ones too, so an archived group keeps its name.
-  const groupDepts = s.part("gate_groups", () => {
-    const ids = [...new Set(gates.map((g) => g.department_id).filter((id): id is string => !!id))];
-    return new Map((ids.length ? db.select().from(departments).where(inArray(departments.department_id, ids)).all() : []).map((d) => [d.department_id, d] as const));
-  });
-  const read = s.part("coverage", () => latestCoverage(db, rfp_id));
-  const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
-  const coverageJob = latestStepJob(db, rfp_id, "coverage");
-  // D-585: a row's name is the one every page uses ("#69a" for a row a person added below #69). The number
-  // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
-  // D-587: labels are restored file by file.
-  const outline = s.part("outline", () => outlineHeld(db, rfp_id, reqs));
-  const { fileOf, restored, names } = outline;
-  const byId = new Map(reqs.map((r) => [r.requirement_id, r] as const));
-  const pathOf = (id: string) => (outline.pathIds.get(id) ?? []).map((h) => byId.get(h)!);
-  const listRows: RowsRead = { rows: reqs, fileOf, labels: restored, paths: new Map(reqs.map((r) => [r.requirement_id, pathOf(r.requirement_id)] as const)) };
-  const labelOf = (r: (typeof reqs)[number]) => (isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!);
-  const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
-
-  const proposals = s.part("proposals", () => openProposalsByGate(db, rfp_id));
-  const made = s.part("made_by", () => madeByPerson(db, rfp_id));
-  const lessons = s.part("lessons", () => lessonsHeld(db, rfp_id));
-  const experts = s.part("row_experts", () => expertsByRow(db, rfp_id, roster));
-  // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
-  const asked = s.part("asked", () => askedByGate(db, rfp_id));
-  // D-271, D-448: a pass every expert asked cleared is stored under the last of them, but reads as theirs together,
-  // by name. Only those who said "meets" are named (D-447: a name only with proof), even when someone asked since
-  // has not said yet and the gate is not settled again.
-  const decidedBy = (g: typeof requirement_gates.$inferSelect): Pick<GateView, "decided_by" | "deciders" | "by_experts"> => {
-    if (!g.decided_by) return { decided_by: null, deciders: [], by_experts: false };
-    const meets = (asked.get(g.gate_id) ?? []).filter((a) => a.verdict === "meets");
-    const said = meets.length && g.final_disposition === "pass" && passedByExperts(db, g) ? meets : [];
-    // Named as the Asked list under the gate names them, one entry per person or department.
-    const byExperts = [...new Map(said.map((a) => [a.department_id ?? a.person_id, { name: a.department_id ? a.name : actorName(a.person_id, roster), department: !!a.department_id }])).values()];
-    const deciders = byExperts.length ? byExperts : [{ name: actorName(g.decided_by, roster), department: false }];
-    return { decided_by: joinNames(deciders.map((d) => d.name)), deciders, by_experts: byExperts.length > 0 };
-  };
-  const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
-    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
-  // D-402: a one-choice gate's choices, who named which, and the gate each choice row belongs to.
-  const textById = new Map(reqs.map((r) => [r.requirement_id, r.requirement_text] as const));
-  const liveRow = new Set(reqs.filter((r) => r.status !== REMOVED_STATUS).map((r) => r.requirement_id));
-  const keptOf = new Map(gates.flatMap((g) => (g.choice_requirement_ids ?? []).filter((id) => id !== g.requirement_id).map((id) => [id, g.requirement_id] as const)));
-  const choicesView = (g: typeof requirement_gates.$inferSelect) => {
-    const list = asked.get(g.gate_id);
-    const ids = (g.choice_requirement_ids ?? []).filter((id) => liveRow.has(id));
-    const live = ids.length >= 2 ? ids : [];
-    const named = live.length && verdictState(list, live) === "meets" ? (list!.find((a) => a.verdict === "meets")?.choice ?? null) : null;
-    const kept = keptOf.get(g.requirement_id);
-    return {
-      // D-455: read with the gate's choices, as the settle reads it.
-      redirected: verdictState(list, live) === "redirected",
-      choices: live.length ? live.map((id) => ({ name: names.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
-      split: live.length ? choiceSplit(list).map((c) => ({ choice: textById.get(c.choice) ?? "", names: c.names })) : [],
-      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: names.get(kept) ?? "" } : null,
-      chosen: named ? (textById.get(named) ?? null) : null,
-    };
-  };
-  const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, reqs, fileOf));
-  const scanOf = s.part("scans", () => scansOfRows(db, reqs, textOpenRows(db, rfp_id, listRows)));
-  const gone = s.part("gone", () => passagesGone(db, reqs));
-  // D-393: a row typed by hand has no file words, so a change to it is not marked.
-  const changedWords = s.part("words_changed", () => wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster));
-  const ticked = s.part("checked", () => checkedRows(db, rfp_id));
-  const goes = s.part("places", () => destinations(db, rfp_id, roster, listRows));
-  const prints = s.part("prints", () => headingPrints(db, rfp_id, { rows: reqs, paths: listRows.paths, roster }));
-  const wordsSetBy = s.part("question_words", () => reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>());
-  const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
-    if (r.kind !== "question") return null;
-    // A person sent the answer outside the Word response, so the setting has nothing to change there.
-    if (printsQuestion(r)) return leavesWord(goes.get(r.requirement_id) ?? undefined) ? null : { print: true, by: null, at: null, heading: null };
-    const w = wordsSetBy.get(r.requirement_id);
-    return { print: false, by: w?.by ?? null, at: w?.at ?? null, heading: pathOf(r.requirement_id).at(-1)?.requirement_text ?? null };
-  };
-
-  const rows: RequirementView[] = s.part("build", () =>
-    reqs.map((r) => {
-    const g = gateByReq.get(r.requirement_id);
-    return {
-      id: r.requirement_id,
-      label: labelOf(r),
-      source_label: r.source_label,
-      text: r.requirement_text,
-      kind: r.kind,
-      heading_level: isHeading(r) ? levelOf(r) : null,
-      mandatory: r.mandatory_level,
-      response: r.response_type,
-      category: r.category,
-      character_limit: r.character_limit,
-      page_limit: r.page_limit,
-      evaluation_weight: r.evaluation_weight,
-      answer_slot: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
-      slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
-      goes: goes.get(r.requirement_id) ?? null,
-      prints: prints.get(r.requirement_id) ?? null,
-      question_words: questionWordsOf(r),
-      parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
-      citations: cite(r.source_reference_ids),
-      reads_differ: r.second_read_kind ?? null,
-      kind_from: carriedKind(lessons, { text: r.requirement_text, kind: r.kind }, (id) => actorName(id, roster), shortDay),
-      taught: taughtLines(lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
-      // D-509: a question's own writer; an instruction's person is its expert.
-      owner: r.proposed_domain_owner_id && r.kind === "question" ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
-      expert: OWNABLE_KINDS.includes(r.kind) ? expertOf(r) : null,
-      file: fileOf.get(r.requirement_id) ?? null,
-      passages: r.passage_ids ?? [],
-      sent_section: sentSections.has(r.requirement_id),
-      passage_gone: gone.has(r.requirement_id),
-      scan: scanOf.get(r.requirement_id) ?? null,
-      words: changedWords.get(r.requirement_id) ?? null,
-      twin_of: twinOf.get(r.requirement_id) ?? null,
-      checked: (() => {
-        const t = ticked.get(r.requirement_id);
-        return t ? { by: actorName(t.by, roster), at: t.at } : null;
-      })(),
-      library: (() => {
-        const c = libraryByReq.get(r.requirement_id);
-        return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
-      })(),
-      gate: g
-        ? {
-            gate_id: g.gate_id,
-            category: g.gate_category,
-            classification: g.system_classification,
-            rationale: g.system_rationale,
-            confidence: g.confidence,
-            disposition: g.final_disposition,
-            ...decidedBy(g),
-            decided_at: g.decided_at,
-            notes: g.decision_notes,
-            citations: cite(g.source_reference_ids),
-            proposable: proposable(g, r.category),
-            proposed: (() => {
-              const p = proposals.get(g.gate_id);
-              return p ? { statement: p.statement, by: actorName(p.by, roster), at: p.at } : null;
-            })(),
-            made_by: (() => {
-              const m = made.get(g.gate_id);
-              return m ? { name: actorName(m.by, roster), at: m.at, via: m.via } : null;
-            })(),
-            removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
-            experts: gateExperts(g),
-            ...choicesView(g),
-            under: headingPathLine(pathOf(r.requirement_id), r.requirement_id),
-            signet_reason: g.ai_run_id || !made.has(g.gate_id) ? g.gate_category.replace(/[_/]+/g, " ").replace(/\s+/g, " ").trim() || null : null,
-            group: (() => {
-              const d = g.department_id ? groupDepts.get(g.department_id) : undefined;
-              return d ? { department_id: d.department_id, key: d.key, name: d.name, archived: !!d.archived_at, by: g.department_set_by ? actorName(g.department_set_by, roster) : null, at: g.department_set_at } : null;
-            })(),
-          }
-        : null,
-    };
-  }),
-  );
-
-  // D-429: the list reads the stored order on every RFP, as the Word response, Draft and Move do, so a row a
-  // person splits, adds or moves sits where they put it. (It sorted RFPs with no headings by label before.)
-
+  const cite = citer(db, artifacts.flatMap((a) => a.source_reference_ids));
+  const { roster, goes, read, coverageJob } = f;
+  const listRows: RowsRead = { rows: reqs, fileOf: f.fileOf, labels: f.labels, paths: f.paths };
   const copies = s.part("form_copies", () => formCopies(db, rfp_id));
   const works = s.part("form_work", () => formWorkViews(db, rfp_id, new Date(), listRows));
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
@@ -578,38 +363,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, unchecked: read?.unchecked ?? 0, at: read?.at ?? null, running: isJobLive(coverageJob) }
         : null,
   };
-}
-
-/** The rows whose passages are all gone from their file's current read (a kept row after Read again cut it differently). */
-export function passagesGone(db: Db, reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>): Set<string> {
-  const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
-  const found = new Set<string>();
-  for (let k = 0; k < ids.length; k += 500)
-    for (const p of db.select({ id: document_passages.passage_id }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) found.add(p.id);
-  return new Set(reqs.filter((r) => (r.passage_ids ?? []).length > 0 && !(r.passage_ids ?? []).some((id) => found.has(id))).map((r) => r.requirement_id));
-}
-
-/** Each row read from a scanned page: how, how clearly, the doubtful words, and whether its words still wait on a person. */
-function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?: string[] | null }>, open: ReadonlyMap<string, string | null>): Map<string, NonNullable<RequirementView["scan"]>> {
-  const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
-  const style = new Map<string, NonNullable<(typeof document_passages.$inferSelect)["style"]["ocr"]>>();
-  for (let k = 0; k < ids.length; k += 500) {
-    for (const p of db.select({ id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) if (p.style.ocr) style.set(p.id, p.style.ocr);
-  }
-  const out = new Map<string, NonNullable<RequirementView["scan"]>>();
-  if (!style.size) return out;
-  for (const r of reqs) {
-    const found = (r.passage_ids ?? []).flatMap((id) => (style.has(id) ? [style.get(id)!] : []));
-    if (!found.length) continue;
-    const sure = found.filter((o) => o.confidence != null);
-    out.set(r.requirement_id, {
-      source: found.some((o) => o.source === "picture") ? "picture" : "layer",
-      confidence: sure.length ? Math.round(sure.reduce((n, o) => n + o.confidence!, 0) / sure.length) : null,
-      doubtful: found.flatMap((o) => o.doubtful),
-      open: open.has(r.requirement_id),
-    });
-  }
-  return out;
 }
 
 /** How many passages a "not read" list names before it says how many more. D-376: the Left off the list view lists them (was 20, a fold). */
