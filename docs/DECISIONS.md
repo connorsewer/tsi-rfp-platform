@@ -4484,7 +4484,7 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Open work too.** `revisionOf` includes the outline's number, because open work reads a row's file for its label. `document_reads` is no longer read there; its triggers from 0132 stay, so the code before this still works on this database.
 - **Citations.** `source_references` is read and has no trigger: a citation is written before the row that names it and goes only with that row or its RFP.
 - **Rows on live.** None changes.
-- **Measured** on a made-up file of that size, after one answer edit: open work 345 ms before and 176 ms after, the compliance matrix in it 302 and 91, Draft's list of answers 95 and 23, the frame around every RFP page 55 and 21. Changing the place of all 10,712 rows takes about 58 ms with these triggers and 48 ms without. The kept outline of that RFP takes about 8 MB.
+- **Measured** on a made-up file of that size, after one answer edit: open work 345 ms before and 176 ms after, the compliance matrix in it 302 and 91, Draft's list of answers 95 and 23, the frame around every RFP page 55 and 21. Changing the place of all 10,712 rows takes about 58 ms with these triggers and 48 ms without. Replacing 12,000 passages when a file is read again takes about 425 ms with them and 295 ms without, in the background. The kept outline of that RFP takes about 8 MB.
 - **Test.** `src/lib/extract/rfp-outline.test.ts` changes every column of a row, one at a time, and compares what is kept with a read from an empty memory.
 
 ## D-655 · 2026-12-23 · Open work is kept until the RFP's record changes
