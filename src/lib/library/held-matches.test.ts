@@ -169,6 +169,18 @@ describe("heldMatches", () => {
     expect(held.generation(routes)).toBe(held.generation(pages));
   });
 
+  it("stores through the connection that asks, so a read inside its open change never waits on the other one", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "held-")), "t.sqlite");
+    const [pages, routes] = [openDb(file), openDb(file)];
+    pages.$client.pragma("busy_timeout = 0");
+    const { held } = setup();
+    held.reader(pages, "v1")("a");
+    routes.$client.exec("BEGIN IMMEDIATE");
+    held.reader(routes, "v1")("b");
+    routes.$client.exec("COMMIT");
+    expect(pages.$client.prepare("SELECT count(*) AS n FROM held_matches").get()).toEqual({ n: 2 });
+  });
+
   it("the next process reads the stored matches and works none out", () => {
     const { db, calls, held } = setup();
     const items = Array.from({ length: 50 }, (_, i) => `answer ${i}`);
