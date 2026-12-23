@@ -472,7 +472,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/extract/join.test.ts:name": 50,
   "src/lib/extract/learned-held.test.ts:name": 32,
   "src/lib/extract/learned.test.ts:name": 70,
-  "src/lib/extract/learned.ts:name": 1,
   "src/lib/extract/list-confirm.test.ts:name": 20,
   "src/lib/extract/list-gate.test.ts:name": 5,
   "src/lib/extract/metadata.test.ts:name": 17,

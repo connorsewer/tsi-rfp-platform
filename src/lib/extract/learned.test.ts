@@ -192,7 +192,7 @@ describe("rowLessons", () => {
 
   it("names who gave the kind even while the two reads differ, and nothing for a row with another kind", () => {
     const l = lessons({ kinds: new Map([[sameKey(VISIT), { ...from, kind: "instruction", heading_level: null }]]) });
-    expect(rowLessons(l, { text: VISIT, kind: "instruction", reads_differ: "question", gate: null }, name, day)).toEqual({ kind_from: "Nikki Parker marked the same words that way on FAU Custodial, Oct 14", taught: [] });
+    expect(rowLessons(l, { text: VISIT, kind: "instruction", reads_differ: "question", gate: null }, name, day)).toEqual({ kind_from: `${name(from.by)} marked the same words that way on ${from.rfp_name}, ${day(from.at)}`, taught: [] });
     expect(rowLessons(l, { text: VISIT, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual({ kind_from: null, taught: [] });
   });
 
