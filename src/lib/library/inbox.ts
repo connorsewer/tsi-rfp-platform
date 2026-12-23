@@ -485,10 +485,10 @@ export const approvedCandidate = (db: Db, response_item_id: string): ApprovedCan
 export type ApprovedCandidate = InboxCandidate & { cited: string[] };
 
 /** `approvedCandidate` for many answers in one read, by answer id. */
-export function approvedCandidates(db: Db, response_item_ids: string[]): Map<string, ApprovedCandidate> {
+export function approvedCandidates(db: Db, response_item_ids: string[], fresh: Fresh = true): Map<string, ApprovedCandidate> {
   const raws = approvedAnswers(db, response_item_ids).filter((raw) => !qualityFlags(raw.text).length);
   if (!raws.length) return new Map();
-  const closest = closestFor(db, true);
+  const closest = closestFor(db, fresh);
   const certifications = readCertificationSet(db);
   return new Map(raws.map((raw) => [raw.id.slice("response_item:".length), { ...asCandidate(raw, closest(raw), certifications), cited: raw.cited }]));
 }

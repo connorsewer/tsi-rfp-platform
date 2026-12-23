@@ -358,7 +358,8 @@ export interface ApprovalBatch {
   items: Array<{ response_item_id: string; requirement_id: string; label: string; text: string; kind: CarryKind }>;
 }
 
-export function othersApprovals(db: Db, viewer_id: string): ApprovalBatch[] {
+/** `fresh: false` for a page, which only shows the batches: Confirm reads them again at the library as it stands. */
+export function othersApprovals(db: Db, viewer_id: string, { fresh = true }: { fresh?: boolean } = {}): ApprovalBatch[] {
   const answers = dueAnswers(db, {});
   if (!answers.length) return [];
   const decided = decidedIds(db);
@@ -366,7 +367,7 @@ export function othersApprovals(db: Db, viewer_id: string): ApprovalBatch[] {
   const personOf = new Map(db.select({ a: accounts.actor_id, p: accounts.person_id }).from(accounts).all().map((x) => [x.a, x.p]));
   const others = answers.filter((a) => a.r.owner_approved_by !== viewer_id);
   // Read once for all of them: a decided answer is never taken again, so only the others need an offer.
-  const offers = approvedCandidates(db, others.filter((a) => !decided.has(`response_item:${a.r.response_item_id}`) && !heldForPerson(db, a.r)).map((a) => a.r.response_item_id));
+  const offers = approvedCandidates(db, others.filter((a) => !decided.has(`response_item:${a.r.response_item_id}`) && !heldForPerson(db, a.r)).map((a) => a.r.response_item_id), fresh);
   const batches = new Map<string, ApprovalBatch>();
   for (const a of others) {
     const approver_id = a.r.owner_approved_by!;

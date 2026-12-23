@@ -59,7 +59,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
   const facts = factEdits(db);
   const factCount = facts.reduce((n, g) => n + g.edits.length, 0);
   const taken = takenFromRfps(db);
-  const batches = canWrite ? othersApprovals(db, await actorId()) : [];
+  const batches = canWrite ? othersApprovals(db, await actorId(), { fresh: false }) : [];
   const sweep = lastSweep(db);
   const sent = sentBidsToAdd(db);
   const buyers = canWrite ? knownBuyers(db) : [];
