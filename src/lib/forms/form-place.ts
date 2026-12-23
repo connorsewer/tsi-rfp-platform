@@ -271,8 +271,8 @@ export function formOn(db: Db, rfp_id: string, required_artifact_id: string): Fo
  * Whether the place a form was linked to is still in the RFP: its heading not removed, its file not
  * replaced. A place gone says so on the row, with Link to choose again.
  */
-export function placeGone(db: Db, rfp_id: string, place: FormPlace, rows: ReadonlyArray<{ requirement_id: string }> = inDocumentOrder(db, rfp_id)): boolean {
-  return goneFrom(place, pdfFiles(db, rfp_id), new Set(rows.map((r) => r.requirement_id)));
+export function placeGone(db: Db, rfp_id: string, place: FormPlace): boolean {
+  return goneFrom(place, pdfFiles(db, rfp_id), new Set(inDocumentOrder(db, rfp_id).map((r) => r.requirement_id)));
 }
 function goneFrom(place: FormPlace, files: ReadonlyMap<string, unknown>, ids: ReadonlySet<string>): boolean {
   if (!files.has(place.package_item_id)) return true;
