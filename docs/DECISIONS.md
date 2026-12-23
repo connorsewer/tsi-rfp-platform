@@ -502,6 +502,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-654 | 2026-12-22 | RFPs and an RFP's Overview add up AI cost from an index, without opening the AI results; what waits in Ask and on an RFP has indexes too | here | Connor 12-22: Signet is slow, RFPs most of all; continues D-555 |
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-655 | 2026-12-23 | An RFP's open work is worked out again only when that RFP's record, or the team's, has changed; triggers count the changes | here | Connor 12-22: Signet is slow, RFPs most of all; approved 12-23 |
+| D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4473,6 +4474,18 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Order.** The Overview still adds the costs in the order they were written. A new index changes the read order, and a sum of fractions can then differ in its last digit, which Ask sends to the model as it is.
 - **Test.** `src/lib/domain/big-row-reads.test.ts` asks SQLite how it runs the statements these pages send. It fails on the old indexes.
 - **Not here.** Open work is computed again each minute for every open RFP: the next PR.
+
+## D-656 · 2026-12-23 · An RFP's outline is kept until the outline changes
+
+- **Why.** Each answer press on an RFP of 10,712 rows worked out the row names, the restored labels, the sections and the section gates again, though no requirement had changed. Draft on the longest RFP took 2 to 6 seconds on live. D-655's number could not help: it moves on every act on the RFP.
+- **What.** Migration 0133 counts changes to the outline alone, in `record_revisions` under `outline:<rfp_id>`. It moves when a row is added, deleted, taken off or put back, when a column in `OUTLINE_COLUMNS` really changes, and when a passage of the RFP is written or deleted. `keptAtOutline` (`src/lib/domain/revisions.ts`) keeps a read by it, with D-655's rules. `src/lib/extract/rfp-outline.ts` reads the rows, their files and their headings once for everybody.
+- **One outline.** The Requirements list, row names, labels, sections and section gates had three ways to keep the same facts (`outlineHeld`, `heldByContent`, `keptUntilWrite`). All three are gone.
+- **Fault fixed.** The Requirements list kept a row's old file when two files were read at once and the one that started first was saved last, and after the retention purge. It relied on the time a read started. Passages now move the number themselves.
+- **Open work too.** `revisionOf` includes the outline's number, because open work reads a row's file for its label. `document_reads` is no longer read there; its triggers from 0132 stay, so the code before this still works on this database.
+- **Citations.** `source_references` is read and has no trigger: a citation is written before the row that names it and goes only with that row or its RFP.
+- **Rows on live.** None changes.
+- **Measured** on a made-up file of that size, after one answer edit: open work 345 ms before and 176 ms after, the compliance matrix in it 302 and 91, Draft's list of answers 95 and 23, the frame around every RFP page 55 and 21. Changing the place of all 10,712 rows takes about 58 ms with these triggers and 48 ms without. The kept outline of that RFP takes about 8 MB.
+- **Test.** `src/lib/extract/rfp-outline.test.ts` changes every column of a row, one at a time, and compares what is kept with a read from an empty memory.
 
 ## D-655 · 2026-12-23 · Open work is kept until the RFP's record changes
 

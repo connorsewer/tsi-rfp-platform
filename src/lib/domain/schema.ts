@@ -2155,10 +2155,10 @@ export const declared_change = sqliteTable("declared_change", {
 
 /**
  * D-655: how often the record under one RFP, or under the whole team, has changed. Triggers write it
- * (drizzle/0132) and nothing else may; `revisions.ts` reads it and names the tables that move it.
+ * (drizzle/0132, 0133) and nothing else may; `revisions.ts` reads it and names the tables that move it.
  */
 export const record_revisions = sqliteTable("record_revisions", {
-  /** An rfp_id, or "team". */
+  /** An rfp_id, "team", or "outline:" and an rfp_id (D-656). */
   scope: text().primaryKey(),
   revision: integer().notNull(),
 });

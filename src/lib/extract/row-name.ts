@@ -2,11 +2,11 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { requirements } from "@/lib/domain/schema";
-import { keptUntilWrite } from "@/lib/domain/write-mark";
+import { keptAtOutline } from "@/lib/domain/revisions";
 import { restoreByFile } from "@/lib/rfp/source-label";
 import { clipAtWord } from "@/lib/text/clip";
 import { headingWords } from "./heading-words";
-import { contentKey, heldByContent } from "./held-by-content";
+import { outlineFiles, outlineRows } from "./rfp-outline";
 import { rowFiles } from "./row-file";
 import { headingPaths, isHeading, REMOVED_STATUS } from "./outline";
 
@@ -122,10 +122,6 @@ function filesOf(db: Reader, rows: readonly ReadRow[]): RowFileOf | undefined {
   return filesMatter(labelled) ? rowFiles(db as Db, labelled) : undefined;
 }
 
-/** The RFP's rows in the order the page shows them, with only the columns a name needs. */
-const rowsOf = (db: Reader, rfp_id: string): ReadRow[] =>
-  db.select(COLUMNS).from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
-
 /**
  * D-585. One read of the RFP's rows, then any row's name. Every path that names more than one row
  * takes this once and passes it down (Code MUST: never `rowName` in a loop). An id the RFP lacks
@@ -136,17 +132,12 @@ export function rowNamer(db: Reader, rfp_id: string): (row: string | { requireme
   return (row) => names.get(typeof row === "string" ? row : row.requirement_id) ?? GONE;
 }
 
-/**
- * Every row's name in one RFP, by requirement id. Speed: one page names the same RFP's rows from many places
- * (the matrices, open work, the lists), so the names are kept while what they rest on stays the same. Read only.
- */
-export function rowNames(db: Reader, rfp_id: string): ReadonlyMap<string, RowName> {
-  return keptUntilWrite(db, `row-names|${rfp_id}`, () => {
-    const rows = rowsOf(db, rfp_id);
-    const key = contentKey(db, rfp_id, rows, (r) => [r.requirement_id, r.ordinal, r.kind, r.heading_level ?? "", r.source_label ?? "", r.status, r.requirement_text, (r.passage_ids ?? []).join(","), r.source_reference_ids.join(",")], filesMatter(labelledOf(rows)));
-    return heldByContent(db, `row-names|${rfp_id}`, key, () => nameRows(rows, filesOf(db, rows)));
+/** Every row's name in one RFP, by requirement id, removed rows too. Kept until the RFP's outline changes (D-656). Read only. */
+export const rowNames = (db: Reader, rfp_id: string): ReadonlyMap<string, RowName> =>
+  keptAtOutline(db, "names", rfp_id, () => {
+    const rows = outlineRows(db, rfp_id);
+    return nameRows(rows, filesMatter(labelledOf(rows)) ? outlineFiles(db, rfp_id, rows) : undefined);
   });
-}
 
 /** The name of a row the RFP no longer has. */
 const GONE = "That row" as RowName;

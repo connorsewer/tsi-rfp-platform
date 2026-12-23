@@ -3,6 +3,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import { latestCoverage } from "@/lib/library/coverage";
 import { splits } from "@/lib/log/timed";
 import { peopleNames } from "@/lib/people/roster";
+import { restoredLabelsOf } from "@/lib/rfp/source-label";
 import { twinsOfRows } from "./answer-cell-twins";
 import { destinations } from "./destinations";
 import { headingPrints } from "./heading-print";
@@ -11,7 +12,8 @@ import { goneOf, passageFacts } from "./passage-facts";
 import type { PassageOcr } from "@/lib/ingest/passages/types";
 import type { RowsRead } from "./list-confirm";
 import { inDocumentOrder, isHeading, levelOf } from "./outline";
-import { outlineHeld } from "./outline-held";
+import { outlineFiles, outlinePaths } from "./rfp-outline";
+import { rowNames } from "./row-name";
 import type { RequirementView } from "./requirements-view";
 
 export type ListRow = ReturnType<typeof inDocumentOrder>[number];
@@ -31,10 +33,14 @@ export function listFrame(db: Db, rfp_id: string, reqs: readonly ListRow[] = inD
   // D-585: a row's name is the one every page uses ("#69a" for a row a person added below #69). The number
   // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
   // D-587: labels are restored file by file.
-  const outline = s.part("outline", () => outlineHeld(db, rfp_id, order));
-  const { fileOf, restored, names } = outline;
+  const { fileOf, restored, names, pathIds } = s.part("outline", () => ({
+    fileOf: outlineFiles(db, rfp_id),
+    restored: restoredLabelsOf(db, rfp_id),
+    names: rowNames(db, rfp_id),
+    pathIds: outlinePaths(db, rfp_id),
+  }));
   const byId = new Map(order.map((r) => [r.requirement_id, r] as const));
-  const pathOf = (id: string) => (outline.pathIds.get(id) ?? []).map((h) => byId.get(h)!);
+  const pathOf = (id: string) => (pathIds.get(id) ?? []).map((h) => byId.get(h)!);
   const listRows: RowsRead = { rows: order, fileOf, labels: restored, paths: new Map(order.map((r) => [r.requirement_id, pathOf(r.requirement_id)] as const)) };
   const labelOf = (r: Pick<ListRow, "requirement_id" | "kind" | "heading_level" | "source_label">) =>
     isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!;

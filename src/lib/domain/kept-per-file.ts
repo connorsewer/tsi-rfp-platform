@@ -15,7 +15,7 @@ const stores = () => ((globalThis as { [KEPT]?: { files: Map<string, Kept>; memo
  * One value per name for each database file, for the whole process. The server loads a module once for pages and
  * once for API routes, each with its own connection, so a value in a module or keyed by connection is worked out
  * twice. A stamp beside what is kept must come from the file, never from one connection's write counters
- * (`write-mark.ts`), which differ between connections. An in-memory database is its own.
+ * (`libraryListFingerprint`), which differ between connections. An in-memory database is its own.
  */
 export function keptPerFile<T>(db: Db | Tx, name: string, make: () => T): T {
   const c = client(db);
