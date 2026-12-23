@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { expert_documents, expert_file_reads, people, required_artifacts, sme_questions } from "@/lib/domain/schema";
 import { stepLateWords } from "@/lib/rfp/deadline-state";
 import { copiesInBid } from "@/lib/review/expert-copy";
-import { pagesWords, placeChoices, placeGone, placeSite, type FormPlace, type PlaceChoice, type PlaceSite } from "./form-place";
+import { foundPages, pagesWords, placeSite, rankPlaces, type FormPlace, type PlaceChoice, type PlaceSite } from "./form-place";
 import type { RowsRead } from "@/lib/extract/list-confirm";
 
 /**
@@ -43,8 +43,9 @@ export interface FormWork {
   place: (FormPlace & { title: string; pages: string; gone: boolean }) | null;
 }
 
-export function formWork(db: Db, rfp_id: string, now: Date = new Date(), site: PlaceSite = placeSite(db, rfp_id)): Map<string, FormWork> {
-  const forms = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into && a.kind !== "requirement");
+const formsOn = (db: Db, rfp_id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into && a.kind !== "requirement");
+
+export function formWork(db: Db, rfp_id: string, now: Date = new Date(), site: PlaceSite = placeSite(db, rfp_id), forms = formsOn(db, rfp_id)): Map<string, FormWork> {
   const out = new Map<string, FormWork>();
   if (!forms.length) return out;
   const sends = db
@@ -84,7 +85,7 @@ export function formWork(db: Db, rfp_id: string, now: Date = new Date(), site: P
     if (a.form_place) {
       const p = a.form_place;
       const title = site.base().find((c) => c.package_item_id === p.package_item_id && c.requirement_id === p.requirement_id)?.title;
-      place = { ...p, title: title ?? "its place in the RFP", pages: pagesWords(p), gone: !title || placeGone(db, rfp_id, p, site.rows()) };
+      place = { ...p, title: title ?? "its place in the RFP", pages: pagesWords(p), gone: !title || site.gone(p) };
     }
     out.set(a.required_artifact_id, {
       required_artifact_id: a.required_artifact_id,
@@ -129,10 +130,15 @@ export interface FormWorkView {
 /** The work list's view of every form on the RFP, by id. `read` is the RFP's rows when the caller has read them. */
 export function formWorkViews(db: Db, rfp_id: string, now: Date = new Date(), read?: RowsRead): Map<string, FormWorkView> {
   const site = placeSite(db, rfp_id, read);
-  const work = formWork(db, rfp_id, now, site);
+  const forms = formsOn(db, rfp_id);
+  const work = formWork(db, rfp_id, now, site, forms);
+  const linkable = (w: FormWork) => w.state !== "in_bid" && !w.with;
+  const linkables = forms.filter((f) => linkable(work.get(f.required_artifact_id)!));
+  const toLink = linkables.length && site.base().length ? linkables : [];
+  const found = foundPages(db, toLink);
+  const places = new Map(toLink.map((f) => [f.required_artifact_id, rankPlaces(f, found.get(f.required_artifact_id)!, site.base(), 12)] as const));
   const out = new Map<string, FormWorkView>();
   for (const [id, w] of work) {
-    const linkable = w.state !== "in_bid" && !w.with;
     out.set(id, {
       state: w.state,
       words: stateWords(w),
@@ -140,7 +146,7 @@ export function formWorkViews(db: Db, rfp_id: string, now: Date = new Date(), re
       copies: w.copies.map((c) => ({ id: c.expert_file_read_id, file_name: c.file_name, person: c.person, sent_at: c.sent_at })),
       place: w.place ? { title: w.place.title, pages: w.place.pages, gone: w.place.gone, package_item_id: w.place.package_item_id, requirement_id: w.place.requirement_id, from_page: w.place.from_page, to_page: w.place.to_page } : null,
       declined: w.declined,
-      places: linkable && site.base().length ? placeChoices(db, rfp_id, id, site.base(), 12) : [],
+      places: places.get(id) ?? [],
     });
   }
   return out;

@@ -4,7 +4,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_passages, expert_documents, package_items, people, required_artifacts, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { document_passages, expert_documents, package_items, people, required_artifacts, requirements, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { touchedRequirementIds } from "@/lib/extract/reread";
 import { copyCheck, copyChoices } from "@/lib/review/expert-copy";
 import { addDocumentFile } from "@/lib/review/expert-document-files";
@@ -87,6 +87,21 @@ describe("linking a form to its pages (D-412)", () => {
     expect([pages(attD.requirement_id).from_page, pages(attD.requirement_id).to_page]).toEqual([45, 54]);
     expect([pages(d1.requirement_id).from_page, pages(d1.requirement_id).to_page]).toEqual([47, 49]);
     expect([pages(d2.requirement_id).from_page, pages(d2.requirement_id).to_page]).toEqual([50, 54]);
+  });
+
+  it("puts the heading where a form was found first when no title shares its words, then the rest in the RFP's order", () => {
+    const { db, rfp, file, scope, attC, attD, form, other } = seed();
+    const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: file.package_item_id, locator_type: "page", locator_value: "46", captured_by: "former.writer" }).returning().get();
+    const pricing = db.insert(required_artifacts).values({ rfp_id: rfp.rfp_id, name: "Pricing sheet", kind: "form", source_reference_ids: [ref.source_reference_id] }).returning().get();
+    const choices = placeChoices(db, rfp.rfp_id, pricing.required_artifact_id);
+    expect(choices.map((c) => [c.requirement_id, c.best])).toEqual([
+      [attD.requirement_id, true],
+      [scope.requirement_id, false],
+      [attC.requirement_id, false],
+      [null, false],
+    ]);
+    const views = formWorkViews(db, rfp.rfp_id, NOW);
+    for (const f of [form, other, pricing]) expect(views.get(f.required_artifact_id)!.places).toEqual(placeChoices(db, rfp.rfp_id, f.required_artifact_id).slice(0, 12));
   });
 
   it("gives the Requirements list the same forms from the rows it read as from its own read", () => {

@@ -1,6 +1,4 @@
-import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages } from "@/lib/domain/schema";
 import { latestStepJob } from "@/lib/chain/steps";
 import { latestCoverage } from "@/lib/library/coverage";
 import { splits } from "@/lib/log/timed";
@@ -73,15 +71,6 @@ export function listFrame(db: Db, rfp_id: string, reqs: readonly ListRow[] = inD
   };
 }
 export type ListFrame = ReturnType<typeof listFrame>;
-
-/** The rows whose passages are all gone from their file's current read (a kept row after Read again cut it differently). */
-export function passagesGone(db: Db, reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>): Set<string> {
-  const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
-  const found = new Set<string>();
-  for (let k = 0; k < ids.length; k += 500)
-    for (const p of db.select({ id: document_passages.passage_id }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) found.add(p.id);
-  return goneOf(reqs, found);
-}
 
 /** Each row read from a scanned page: how, how clearly and the doubtful words. Whether its words still wait on a person is `rowParts`'s. */
 function scanStyles(reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>, style: ReadonlyMap<string, PassageOcr>): Map<string, Omit<Scan, "open">> {
