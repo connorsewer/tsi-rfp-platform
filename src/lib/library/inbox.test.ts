@@ -289,7 +289,8 @@ describe("libraryInbox", () => {
       db.update(content_items).set({ content_text_or_reference: MFA_NEWER, version: 2 }).where(eq(content_items.content_item_id, s.entry.content_item_id)).run();
       expect(libraryStamp(db)).not.toBe(stamp);
       expect(libraryInbox(db).open.find((c) => c.id === newerId)?.match?.version).toBe(1);
-      expect(railCounts(db, teamViewer()).inbox).toBe(3);
+      // The answer that was word for word in the library no longer is, so it is offered at once, not after the pass.
+      expect(railCounts(db, teamViewer()).inbox).toBe(4);
       expect(steps).toHaveLength(1);
       // The carry into the library acts with no person looking, so it reads the entry as it is now.
       expect(approvedCandidate(db, s.newer.response_item_id)?.match?.version).toBe(2);

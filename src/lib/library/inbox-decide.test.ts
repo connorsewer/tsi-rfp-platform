@@ -6,6 +6,7 @@ import { content_items, people, requirements, response_items, rfp_opportunities,
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { decideCandidate, decidedIds, libraryInbox } from "./inbox";
+import { setRefreshScheduler } from "./held-matches";
 import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
 
 /**
@@ -59,6 +60,35 @@ const offered = (db: Db) => libraryInbox(db).open.map((c) => c.id).sort();
 const item = (db: Db, id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get();
 
 describe("decideCandidates", () => {
+  it.each(["sme", "newer"] as const)("after Undo the page offers the %s answer at once, before the background pass has run", async (which) => {
+    const db = openDb(":memory:");
+    const id = seed(db).ids[which];
+    const r = await decideCandidates(db, { ids: [id], as: "add", actor_id: "writer.one", anyway: true });
+    // The pass works the answer's match out against the library with the add in it.
+    expect(offered(db)).not.toContain(id);
+    const restore = setRefreshScheduler(() => {});
+    try {
+      undoCandidateBatch(db, WRITER, { batch_id: r.ok ? r.batch_id : "" });
+      expect(offered(db)).toContain(id);
+    } finally {
+      setRefreshScheduler(restore);
+    }
+  });
+
+  it("never offers an answer as the next version of an entry that has left the library", () => {
+    const db = openDb(":memory:");
+    const { entry, ids } = seed(db);
+    const candidate = () => libraryInbox(db).open.find((c) => c.id === ids.newer);
+    expect(candidate()?.kind).toBe("revise");
+    const restore = setRefreshScheduler(() => {});
+    try {
+      db.update(content_items).set({ trust_status: "archived" }).where(eq(content_items.content_item_id, entry.content_item_id)).run();
+      expect(candidate()).toMatchObject({ kind: "create", match: null });
+    } finally {
+      setRefreshScheduler(restore);
+    }
+  });
+
   it("rejects many in one batch, says where they stay, and one Undo offers them all again", async () => {
     const db = openDb(":memory:");
     const s = seed(db);

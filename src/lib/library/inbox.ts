@@ -527,6 +527,20 @@ interface Offered {
   in_library: number;
 }
 
+/**
+ * Right after an Undo a held match can still name what was put back. One that names an entry no longer in the library
+ * is worked out again at once, and so is one that takes its answer off the list for an entry in other words by now.
+ */
+function standing(db: Db, found: Offered["offered"]): Offered["offered"] {
+  const named = found.flatMap(({ match }) => (match && match.similarity >= JUDGE_BAND_MIN ? [match.content_item_id] : []));
+  if (!named.length) return found;
+  const entries = db.select({ id: content_items.content_item_id, version: content_items.version, trust: content_items.trust_status }).from(content_items).where(inArray(content_items.content_item_id, named)).all();
+  const versions = new Map(entries.filter((e) => !isRetired(e.trust)).map((e) => [e.id, e.version] as const));
+  const stands = (m: InboxMatch) => m.similarity < JUDGE_BAND_MIN || (m.similarity < FOLD_LEXICAL ? versions.has(m.content_item_id) : versions.get(m.content_item_id) === m.version);
+  const closest = closestFor(db, true);
+  return found.map((f) => (f.match && !stands(f.match) ? { raw: f.raw, match: closest(f.raw) } : f));
+}
+
 function offered(db: Db, fresh: Fresh = false): Offered {
   const decided = decidedIds(db);
   // Zoom-out step 5: what the finals override, worked out once for this read.
@@ -536,8 +550,7 @@ function offered(db: Db, fresh: Fresh = false): Offered {
   let unread = 0;
   const out: Offered["offered"] = [];
   const closest = closestFor(db, fresh);
-  for (const raw of raws) {
-    const match = closest(raw);
+  for (const { raw, match } of standing(db, raws.map((raw) => ({ raw, match: closest(raw) })))) {
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
       in_library++;
       continue;
