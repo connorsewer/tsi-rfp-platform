@@ -292,10 +292,10 @@ import { type Verdict } from "@/lib/review/gate-verdicts";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
 import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
-import { listFrame, passagesGone } from "./list-frame";
+import { listFrame } from "./list-frame";
 import { citer, rowParts } from "./row-parts";
 import { rowView } from "./row-view";
-export { citer, passagesGone };
+export { citer };
 
 /** A list read this slow logs each part's time, so a slow list on live says which part to fix. */
 const SLOW_LIST_MS = 150;
