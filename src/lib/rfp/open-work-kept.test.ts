@@ -15,13 +15,14 @@ import { openWork } from "./open-work";
  * after every act, every write with no event, and each midnight it depends on.
  */
 
-const NIKKI = "nikki.parker";
+const OWNER = "deal.owner";
 const NOW = new Date("2026-11-20T15:00:10.000Z");
 
 function seed() {
   const db: Db = openDb(":memory:");
-  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Held", issuer_name: "Buyer", lifecycle_state: "drafting", opportunity_owner_id: NIKKI, submission_deadline: "2026-12-01T20:00:00.000Z" }).returning().get();
-  const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Buyer", lifecycle_state: "drafting", opportunity_owner_id: NIKKI, submission_deadline: "2026-12-01T20:00:00.000Z" }).returning().get();
+  db.insert(S.people).values({ person_id: OWNER, name: "Deal Owner" }).run();
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Held", issuer_name: "Buyer", lifecycle_state: "drafting", opportunity_owner_id: OWNER, submission_deadline: "2026-12-01T20:00:00.000Z" }).returning().get();
+  const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Buyer", lifecycle_state: "drafting", opportunity_owner_id: OWNER, submission_deadline: "2026-12-01T20:00:00.000Z" }).returning().get();
   const question = (rfp_id: string, label: string) =>
     db.insert(S.requirements).values({ rfp_id, requirement_text: `Question ${label}`, normalized_requirement: label, category: "general", source_label: label, ordinal: 1, mandatory_level: "requested" }).returning().get();
   const req = question(rfp.rfp_id, "1.01");
@@ -48,26 +49,26 @@ describe("openWork, kept until the record changes", () => {
     const before = kinds(db, rfp_id);
 
     // Approve.
-    const approved = approveResponse(db, { response_item_id: item.response_item_id, actor_id: NIKKI });
+    const approved = approveResponse(db, { response_item_id: item.response_item_id, actor_id: OWNER });
     expect(approved.ok).toBe(true);
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
     expect(kinds(db, rfp_id)).not.toEqual(before);
 
     // Edit an answer.
     const approvedWork = kinds(db, rfp_id);
-    const edited = editResponse(db, { response_item_id: item.response_item_id, response_text: "TSI serves [ClientName] well.", actor_id: NIKKI, actor_type: "user" });
+    const edited = editResponse(db, { response_item_id: item.response_item_id, response_text: "TSI serves [ClientName] well.", actor_id: OWNER, actor_type: "user" });
     expect(edited.ok).toBe(true);
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
     expect(kinds(db, rfp_id)).not.toEqual(approvedWork);
 
     // Undo of the edit: the earlier words come back as the next version.
-    const restored = restoreVersion(db, { response_item_id: item.response_item_id, actor_id: NIKKI });
+    const restored = restoreVersion(db, { response_item_id: item.response_item_id, actor_id: OWNER });
     expect(restored.ok).toBe(true);
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
 
     // Decide a gate.
     const withGate = kinds(db, rfp_id);
-    const decided = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: NIKKI });
+    const decided = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: OWNER });
     expect(decided.ok).toBe(true);
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
     expect(kinds(db, rfp_id)).not.toEqual(withGate);
@@ -77,14 +78,14 @@ describe("openWork, kept until the record changes", () => {
     const { db, rfp_id, other, item } = seed();
     const kept = openWork(db, other, NOW);
     openWork(db, rfp_id, NOW);
-    approveResponse(db, { response_item_id: item.response_item_id, actor_id: NIKKI });
+    approveResponse(db, { response_item_id: item.response_item_id, actor_id: OWNER });
     expect(openWork(db, other, NOW)).toBe(kept);
   });
 
   it("a write that leaves no event shows on the next read", () => {
     const { db, rfp_id, gate } = seed();
     const before = kinds(db, rfp_id);
-    db.update(S.requirement_gates).set({ final_disposition: "pass", decided_by: NIKKI, decided_at: NOW.toISOString() }).where(eq(S.requirement_gates.gate_id, gate.gate_id)).run();
+    db.update(S.requirement_gates).set({ final_disposition: "pass", decided_by: OWNER, decided_at: NOW.toISOString() }).where(eq(S.requirement_gates.gate_id, gate.gate_id)).run();
     expect(kinds(db, rfp_id)).toEqual(fresh(db, rfp_id));
     expect(kinds(db, rfp_id)).not.toEqual(before);
   });
@@ -124,7 +125,7 @@ describe("openWork, kept until the record changes", () => {
     const [page, route] = [openDb(path.join(dir, "db.sqlite")), openDb(path.join(dir, "db.sqlite"))];
     const kept = openWork(page, rfp_id, NOW);
     expect(openWork(route, rfp_id, NOW)).toBe(kept);
-    approveResponse(route, { response_item_id: item.response_item_id, actor_id: NIKKI });
+    approveResponse(route, { response_item_id: item.response_item_id, actor_id: OWNER });
     page.$client.prepare("VACUUM INTO ?").run(path.join(dir, "copy.sqlite"));
     const copy = openDb(path.join(dir, "copy.sqlite"));
     expect(kinds(page, rfp_id)).toEqual(kinds(copy, rfp_id));
