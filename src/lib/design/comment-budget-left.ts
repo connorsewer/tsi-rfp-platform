@@ -59,7 +59,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
   "lib": 30, // D-635: shared lanes for model calls; rules.ts: the rules every change follows
-  "lib/actions": 886,
+  "lib/actions": 890, // act inputs for the tests that run every act, moved out of a test file
   "lib/activity": 84, // zoom-out step 5: the final the team submitted
   "lib/agent": 550, // D-652: Undo of adding files
   "lib/ai-gateway": 1040, // D-651: a draft holds the buyer's table; D-615: notes on the new invariant
@@ -83,7 +83,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
   "lib/export": 2080, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
-  "lib/extract": 2900, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows
+  "lib/extract": 2910, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows; the list frame keeps no row a view reads
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,
