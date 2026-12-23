@@ -6,7 +6,7 @@ import { content_items, people, requirements, response_items, rfp_opportunities,
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { decideCandidate, decidedIds, libraryInbox } from "./inbox";
-import { setRefreshScheduler } from "./held-matches";
+import { setRefreshScheduler, type Step } from "./held-matches";
 import { decideCandidates, undoCandidateBatch } from "./inbox-decide";
 
 /**
@@ -70,6 +70,31 @@ describe("decideCandidates", () => {
     try {
       undoCandidateBatch(db, WRITER, { batch_id: r.ok ? r.batch_id : "" });
       expect(offered(db)).toContain(id);
+    } finally {
+      setRefreshScheduler(restore);
+    }
+  });
+
+  it("after Undo the page offers an answer in the same words, also when the background pass had matched it with the add in it", async () => {
+    const db = openDb(":memory:");
+    const { entry, rfp, ids } = seed(db);
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 9, requirement_text: "Where is your secondary data center located?", normalized_requirement: "where", category: "security", source_label: "3.9" }).returning().get();
+    const twin = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: SITE, status: "approved", owner_approved_by: "writer.one", owner_approved_at: "2026-09-20T15:00:00Z", source_content_item_ids: [] }).returning().get();
+    const receipt = db.select().from(submission_receipts).get()!;
+    db.update(submission_receipts).set({ shipped_response_item_ids: [...(receipt.shipped_response_item_ids ?? []), twin.response_item_id] }).run();
+    const twinId = `response_item:${twin.response_item_id}`;
+    expect(offered(db)).toContain(twinId);
+    const steps: Step[] = [];
+    const restore = setRefreshScheduler((step) => steps.push(step));
+    try {
+      // Another change starts a pass, and the add comes before the pass has run.
+      db.update(content_items).set({ title: "Is multi-factor authentication required?" }).where(eq(content_items.content_item_id, entry.content_item_id)).run();
+      offered(db);
+      const r = decideCandidate(db, { candidate_id: ids.sme, decision: { as: "new" }, actor_id: "writer.one" });
+      expect(r.ok).toBe(true);
+      steps.shift()!();
+      undoCandidateBatch(db, WRITER, { batch_id: r.ok ? r.batch_id : "" });
+      expect(offered(db)).toContain(twinId);
     } finally {
       setRefreshScheduler(restore);
     }
