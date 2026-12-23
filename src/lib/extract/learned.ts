@@ -189,31 +189,27 @@ export function lessonsHeld(db: Db, rfp_id: string, now: Date = new Date()): Les
 
 const A_KIND: Record<string, string> = { question: "a question", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading" };
 
-/** Who gave the row its kind on another RFP, as "Nikki Parker marked the same words that way on …", when the row has that kind. */
-export function carriedKind(lessons: Lessons, row: { text: string; kind: string }, name: (id: string) => string, day: (iso: string) => string): string | null {
-  const k = lessons.kinds.get(sameKey(row.text));
-  return k && k.kind === row.kind ? `${name(k.by)} marked the same words that way on ${k.rfp_name}, ${day(k.at)}` : null;
-}
-
 /**
- * The sentences a row shows for the calls it carries from other RFPs: its kind when it is the kind a
- * person gave the same words, and its gate when a person's call put it on the gates or kept it off.
+ * The calls a row carries from other RFPs, from one key of its words: who gave it its kind when it has the kind a
+ * person gave the same words, and the sentences for that kind and for a gate a person's call put on or kept off.
  */
-export function taughtLines(
+export function rowLessons(
   lessons: Lessons,
   row: { text: string; kind: string; reads_differ: string | null; gate: { system: boolean } | null },
   name: (id: string) => string,
   day: (iso: string) => string,
-): string[] {
+): { kind_from: string | null; taught: string[] } {
+  if (!lessons.kinds.size && !lessons.gates.size) return { kind_from: null, taught: [] };
   const key = sameKey(row.text);
-  const out: string[] = [];
+  const taught: string[] = [];
   const on = (l: Learned) => `on ${l.rfp_name}, ${day(l.at)}`;
-  const k = carriedKind(lessons, row, name, day);
-  if (k && !row.reads_differ && A_KIND[row.kind]) out.push(`Marked ${A_KIND[row.kind]} because ${k}.`);
+  const c = lessons.kinds.get(key);
+  const k = c && c.kind === row.kind ? `${name(c.by)} marked the same words that way on ${c.rfp_name}, ${day(c.at)}` : null;
+  if (k && !row.reads_differ && A_KIND[row.kind]) taught.push(`Marked ${A_KIND[row.kind]} because ${k}.`);
   const g = lessons.gates.get(key);
-  if (g && !g.gate && !row.gate) out.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "removed the same words as a gate" : "recorded the same words as not a gate"} ${on(g)}.`);
-  if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a decision on the same words"} ${on(g)}.`);
-  return out;
+  if (g && !g.gate && !row.gate) taught.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "removed the same words as a gate" : "recorded the same words as not a gate"} ${on(g)}.`);
+  if (g && g.gate && row.gate?.system) taught.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a decision on the same words"} ${on(g)}.`);
+  return { kind_from: k, taught };
 }
 
 export interface LearnedPrint extends Learned {

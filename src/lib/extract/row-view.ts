@@ -3,7 +3,7 @@ import { joinNames } from "@/lib/review/verdict-words";
 import { proposable } from "@/lib/facts/propose";
 import { actorName } from "@/lib/shell/people";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
-import { carriedKind, taughtLines } from "./learned";
+import { rowLessons } from "./learned";
 import { leavesWord } from "./destinations";
 import type { ListFrame, ListRow } from "./list-frame";
 import { headingPathLine, isHeading, levelOf } from "./outline";
@@ -77,8 +77,7 @@ export function rowView(f: ListFrame, p: RowParts, r: ListRow): RequirementView 
       parent_label: r.parent_requirement_id ? (f.labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: p.cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,
-      kind_from: carriedKind(f.lessons, { text: r.requirement_text, kind: r.kind }, (id) => actorName(id, roster), shortDay),
-      taught: taughtLines(f.lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
+      ...rowLessons(f.lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
       // D-509: a question's own writer; an instruction's person is its expert.
       owner: r.proposed_domain_owner_id && r.kind === "question" ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
       expert: OWNABLE_KINDS.includes(r.kind) ? (p.expertOf.get(r.requirement_id) ?? null) : null,

@@ -5,7 +5,7 @@ import { practice_rfps, requirement_gates, requirements, rfp_opportunities, work
 import { changeRequirementKinds } from "./edit";
 import { assessGates, decideGate } from "./gates";
 import { gateFollowsOwner, markGate, unmarkGate } from "./gate-mark";
-import { lessonsFor, taughtLines } from "./learned";
+import { lessonsFor, rowLessons } from "./learned";
 import { sameKey } from "./requirements";
 import { requirementsView } from "./requirements-view";
 import { createExtractStubGateway } from "./stub-gateway";
@@ -178,15 +178,22 @@ describe("a carried call never makes or takes off a gate on its own", () => {
   });
 });
 
-describe("taughtLines", () => {
+describe("rowLessons", () => {
   const lessons = (over: Partial<ReturnType<typeof lessonsFor>> = {}) => ({ kinds: new Map(), gates: new Map(), ...over });
   const from = { rfp_id: "r", rfp_name: "FAU Custodial", by: NIKKI, at: "2026-10-14T15:00:00Z" };
+  const taughtLines = (...a: Parameters<typeof rowLessons>) => rowLessons(...a).taught;
 
   it("says the kind only when the row has it and nothing is left to confirm", () => {
     const l = lessons({ kinds: new Map([[sameKey(VISIT), { ...from, kind: "instruction", heading_level: null }]]) });
     expect(taughtLines(l, { text: VISIT, kind: "instruction", reads_differ: null, gate: null }, name, day)).toEqual(["Marked an instruction because Nikki Parker marked the same words that way on FAU Custodial, Oct 14."]);
     expect(taughtLines(l, { text: VISIT, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual([]);
     expect(taughtLines(l, { text: VISIT, kind: "instruction", reads_differ: "question", gate: null }, name, day)).toEqual([]);
+  });
+
+  it("names who gave the kind even while the two reads differ, and nothing for a row with another kind", () => {
+    const l = lessons({ kinds: new Map([[sameKey(VISIT), { ...from, kind: "instruction", heading_level: null }]]) });
+    expect(rowLessons(l, { text: VISIT, kind: "instruction", reads_differ: "question", gate: null }, name, day)).toEqual({ kind_from: "Nikki Parker marked the same words that way on FAU Custodial, Oct 14", taught: [] });
+    expect(rowLessons(l, { text: VISIT, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual({ kind_from: null, taught: [] });
   });
 
   it("says Not suggested only while the row has no gate, and a made gate only on the system's gate", () => {
