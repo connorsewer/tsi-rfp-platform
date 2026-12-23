@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
@@ -85,7 +85,8 @@ export function aiWork(runList: Array<typeof ai_runs.$inferSelect>, runs: Map<st
 
 export function activityView(db: Db, rfp_id: string): ActivityView {
   const events = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(asc(workflow_events.sequence)).all();
-  const runList = db.select().from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
+  // In the order written: costs are added up, and a sum of fractions depends on its order (D-654).
+  const runList = db.select().from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).orderBy(sql`${ai_runs}.rowid`).all();
   const runs = new Map(runList.map((r) => [r.ai_run_id, r] as const));
   const roster = peopleNames(db);
   const persons = actorKinds(db);
