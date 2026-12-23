@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ASK_FIXTURE_NOW, seedAskFixture } from "@/lib/ask/eval/fixture";
+import { entryRows } from "@/lib/library/load";
 import { openWork } from "@/lib/rfp/open-work";
 import { openDb, type Db } from "./db";
 import { keptAtRevision, REVISED_BY_RFP, REVISED_BY_TEAM, revisionOf } from "./revisions";
@@ -68,6 +69,13 @@ describe("the record's revisions (D-655)", () => {
       }
     read.delete("record_revisions");
     expect([...read].sort()).toEqual([...REVISED_BY_RFP, ...REVISED_BY_TEAM].sort());
+  });
+
+  it("covers every table the Library list's kept entries read", () => {
+    const db = openDb(":memory:", seeded);
+    const read = tablesRead(db, () => entryRows(db));
+    read.delete("record_revisions");
+    expect([...read]).toEqual(["content_items"]);
   });
 
   it("moves the right revision for every row added, changed, deleted or moved, with no event", () => {

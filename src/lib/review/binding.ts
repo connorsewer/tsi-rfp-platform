@@ -4,6 +4,7 @@ import type { AiGateway, JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/cont
 import { currentJevModel, judgePromptHash } from "@/lib/ai-gateway/judge";
 import { ai_runs } from "@/lib/domain/schema";
 import { advisory, readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
+import { sha256Hex } from "@/lib/text/hash";
 import { plainText } from "@/lib/text/rich";
 import { COVERAGE_JUDGE_QUESTION, type CoverageRead } from "@/lib/draft/coverage";
 import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "@/lib/retrieve/domains";
@@ -91,6 +92,23 @@ export async function draftCheck(gateway: Pick<AiGateway, "judge">, requirement:
 }
 
 /**
+ * Both hashes of a pair, held by its words: Draft asks for every answer's three times a page, and they never change
+ * for the same words. Only hashes are held, never the words.
+ */
+const heldHashes = new Map<string, { joint: string; alone: string }>();
+const HELD_PAIRS = 5000;
+function readHashes(requirement: string, answer: string): { joint: string; alone: string } {
+  const key = sha256Hex(JSON.stringify([requirement, answer]));
+  const hit = heldHashes.get(key);
+  const hashes = hit ?? { joint: draftReadHash(requirement, answer), alone: bindingPromptHash(requirement, answer) };
+  // Most recently read last, so the oldest pair goes first.
+  if (hit) heldHashes.delete(key);
+  heldHashes.set(key, hashes);
+  if (heldHashes.size > HELD_PAIRS) heldHashes.delete(heldHashes.keys().next().value!);
+  return hashes;
+}
+
+/**
  * The stored read per key, from `ai_runs`, of these very words. An edited version
  * never borrows the read of the version it came from. Until its own read lands it has none, so
  * it isn't marked as committing TSI and bulk approve leaves it out. Words read before (a
@@ -98,9 +116,8 @@ export async function draftCheck(gateway: Pick<AiGateway, "judge">, requirement:
  */
 export function storedBinding(db: Db, entries: Array<{ key: string; requirement: string; answer: string }>): Map<string, number> {
   // The joint read first; a read made before it (binding alone) still counts.
-  const joint = entries.map((e) => draftReadHash(e.requirement, e.answer));
-  const alone = entries.map((e) => bindingPromptHash(e.requirement, e.answer));
-  const all = [...new Set([...joint, ...alone])];
+  const hashes = entries.map((e) => readHashes(e.requirement, e.answer));
+  const all = [...new Set(hashes.flatMap((h) => [h.joint, h.alone]))];
   const out = new Map<string, number>();
   if (!all.length) return out;
   const found = new Map<string, number>();
@@ -118,7 +135,7 @@ export function storedBinding(db: Db, entries: Array<{ key: string; requirement:
     if (read?.kind === "noul" && typeof read.probability === "number") found.set(row.hash, read.probability);
   }
   entries.forEach((e, i) => {
-    const p = found.get(joint[i]) ?? found.get(alone[i]);
+    const p = found.get(hashes[i].joint) ?? found.get(hashes[i].alone);
     if (p !== undefined) out.set(e.key, p);
   });
   return out;
