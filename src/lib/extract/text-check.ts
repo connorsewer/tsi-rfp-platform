@@ -32,16 +32,11 @@ const byPerson = (e: { actor_type: string; metadata: unknown }) => {
 };
 
 /** The live rows read from a scanned page whose words no person has checked yet, each with its file. */
-export function textOpenRows(db: Db, rfp_id: string, read?: RowsRead): Map<string, string | null> {
+export function textOpenRows(db: Db, rfp_id: string, read?: RowsRead, scannedRow?: (requirement_id: string) => boolean): Map<string, string | null> {
   const rows = (read?.rows ?? inDocumentOrder(db, rfp_id)).filter((r) => !isHeading(r) && r.passage_ids?.length);
   const out = new Map<string, string | null>();
   if (!rows.length) return out;
-  const scanned = new Set<string>();
-  const ids = [...new Set(rows.flatMap((r) => r.passage_ids!))];
-  for (let k = 0; k < ids.length; k += 500) {
-    for (const p of db.select({ id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) if (p.style.ocr) scanned.add(p.id);
-  }
-  const open = rows.filter((r) => r.passage_ids!.some((id) => scanned.has(id)));
+  const open = scannedRow ? rows.filter((r) => scannedRow(r.requirement_id)) : scannedRows(db, rows);
   if (!open.length) return out;
 
   const events = withoutReversed(
@@ -63,6 +58,16 @@ export function textOpenRows(db: Db, rfp_id: string, read?: RowsRead): Map<strin
   const files = read?.fileOf ?? fileOfRows(db, rfp_id, rows);
   for (const r of open) if (!edited.has(r.requirement_id) && !checked.has(key(r.passage_ids!))) out.set(r.requirement_id, files.get(r.requirement_id) ?? null);
   return out;
+}
+
+/** The rows with a passage read off a scan. */
+function scannedRows<R extends { passage_ids: string[] | null }>(db: Db, rows: readonly R[]): R[] {
+  const scanned = new Set<string>();
+  const ids = [...new Set(rows.flatMap((r) => r.passage_ids!))];
+  for (let k = 0; k < ids.length; k += 500) {
+    for (const p of db.select({ id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) if (p.style.ocr) scanned.add(p.id);
+  }
+  return rows.filter((r) => r.passage_ids!.some((id) => scanned.has(id)));
 }
 
 export function textOpenByFile(db: Db, rfp_id: string, read?: RowsRead): Map<string, number> {
