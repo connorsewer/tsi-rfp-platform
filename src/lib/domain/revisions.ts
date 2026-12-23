@@ -74,3 +74,9 @@ export function keptAtOutline<T>(db: Db | Tx, name: string, rfp_id: string, read
   const row = client(db).prepare("SELECT revision FROM record_revisions WHERE scope = ?").get(`outline:${rfp_id}`) as { revision: number } | undefined;
   return keptAt(db, `outline|${name}|${rfp_id}`, String(row?.revision ?? 0), read);
 }
+
+/** `read()` once per revision of the team's record, by the rules of `keptAtRevision`. It may read only `REVISED_BY_TEAM`. */
+export function keptAtTeam<T>(db: Db | Tx, name: string, read: () => T): T {
+  const row = client(db).prepare("SELECT revision FROM record_revisions WHERE scope = 'team'").get() as { revision: number } | undefined;
+  return keptAt(db, `team|${name}`, String(row?.revision ?? 0), read);
+}
