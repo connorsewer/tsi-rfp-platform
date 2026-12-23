@@ -508,20 +508,14 @@ export function warmInboxMatches(db: Db): Promise<number> {
   return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
 }
 
-/** How many picked answers a bulk Add works out fresh between two yields to waiting requests. */
-const FRESH_SLICE = 25;
-
 /**
- * Works out fresh the closest entry of each picked answer, a slice at a time, so the decision that follows reads every
- * one at the library as it stands without holding the server for the whole pick (D-566).
+ * Works out fresh, in slices, the closest entry of each picked answer, or of every one waiting, so what follows reads
+ * them at the library as it stands without holding the server for all of them (D-566).
  */
-export function freshenCandidates(db: Db, ids: readonly string[]): Promise<void> {
-  const picked = new Set(ids);
-  const raws = inboxRaws(db, decidedIds(db)).filter((r) => picked.has(r.id));
-  return inSlices(raws, FRESH_SLICE, (slice) => {
-    const read = closestFor(db, true);
-    for (const raw of slice) read(raw);
-  });
+export function freshenCandidates(db: Db, ids?: readonly string[]): Promise<void> {
+  const picked = ids && new Set(ids);
+  const raws = inboxRaws(db, decidedIds(db)).filter((r) => !picked || picked.has(r.id));
+  return inSlices(raws, () => closestFor(db, true));
 }
 
 /** The candidates the Inbox offers, with each one's closest entry, and its counts: everything but the words it shows. */
@@ -646,6 +640,7 @@ export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
 
 export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
   // The reads are paid for and stored against the entry's words, so they pair each answer with its entry as it is now.
+  await freshenCandidates(db);
   const todo = inboxReadTodo(db, true);
   let read = 0;
   let failed = 0;
@@ -666,7 +661,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
   // The stored reads change what these matches say, so they are worked out again before the page reads them.
   try {
-    matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
+    await matches.refreshNow(db, slice.filter((x) => !x.rewording).map((x) => x.raw));
   } catch (err) {
     // The reads are stored; the background pass works these matches out at the next library change.
     log.error("library", "inbox matches not worked out after the reads", { err });
