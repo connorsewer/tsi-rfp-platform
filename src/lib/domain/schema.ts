@@ -502,7 +502,8 @@ export const ai_runs = sqliteTable(
     generated_at: now().notNull(),
   },
   (t) => [
-    index("ai_runs_rfp_idx").on(t.rfp_id),
+    // D-654: holds every column the RFPs list and Overview add costs from, so neither opens a row and its `output`.
+    index("ai_runs_rfp_cost_idx").on(t.rfp_id, t.task_id, t.generated_at, t.cost_usd),
     // The spend check (D-182): a provider's pool since the week started, every call.
     index("ai_runs_provider_idx").on(t.provider, t.generated_at),
     // D-182: a person's week, and an agent's day.
@@ -1938,7 +1939,13 @@ export const proposed_changes = sqliteTable(
     created_by: text().notNull(),
     created_at: now().notNull(),
   },
-  (t) => [index("proposed_changes_batch_idx").on(t.batch_id), index("proposed_changes_target_idx").on(t.target_id, t.decision)],
+  (t) => [
+    index("proposed_changes_batch_idx").on(t.batch_id),
+    index("proposed_changes_target_idx").on(t.target_id, t.decision),
+    // D-654: what waits on an RFP, and what waits in a person's Ask on every page.
+    index("proposed_changes_rfp_idx").on(t.rfp_id, t.source, t.decision),
+    index("proposed_changes_waiting_idx").on(t.created_by, t.source, t.decision, t.batch_id),
+  ],
 );
 
 export const submission_authorizations = sqliteTable("submission_authorizations", {

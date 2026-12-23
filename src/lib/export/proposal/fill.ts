@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { headingStyle, leadStyle, parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
+import { headingStyle, paragraphStyle, parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { rowSlots } from "@/lib/text/table-spans";
 import { PLACEHOLDER, formatFieldTag } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
@@ -574,8 +574,9 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
       out.push(answerTable(block));
       continue;
     }
-    if (block.type === "lead") {
-      out.push(protoParagraph(styleProto(leadStyle.word), runsOf(block.text)));
+    if (block.type === "styled") {
+      // D-653: every template holds every Style Template style (npm run styles:sync).
+      out.push(protoParagraph(styleProto(paragraphStyle(block.style).word), runsOf(block.text)));
       continue;
     }
     if (block.type === "heading") {

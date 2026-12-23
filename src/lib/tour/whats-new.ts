@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
   { date: "2026-12-22", place: "Today", text: "In Signet Lite, what an agent asks you to do now comes first under Asked of you, with the name of the agent. The last line of the page says how many items wait on you in the full list.", href: "/today", ...writers },
+  { date: "2026-12-22", place: "Draft › Document", text: "In As in Word you can now edit an answer on the page. The Style menu has every style of the TSI Style Template, such as Eyebrow blue and KPI number, and the Word file keeps each one.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Draft › Proposal", text: "In the Word proposal, the question above a filled table now shows only the title of the table. It no longer repeats the names of the columns.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Draft › Answers", text: "Draft now answers with a table when a question asks for the same facts about several things, such as staff by role and month. A figure with no source is a blank to confirm in its own cell.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Draft › Answers", text: "When a question holds a table to fill in, Draft now fills in that table: every column and row of the RFP stays, and blank rows grow as needed. A cell with no source stays empty, and so does a price.", href: "/rfps", ...writers },

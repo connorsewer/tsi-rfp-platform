@@ -31,7 +31,11 @@ export function restoreLabels(labels: string[]): Map<string, string> {
  */
 export function restoreByFile(rows: readonly { label: string; file: string | null }[]): Map<string, string> {
   const groups = new Map<string | null, string[]>();
-  for (const r of rows) groups.set(r.file, [...(groups.get(r.file) ?? []), r.label]);
+  for (const r of rows) {
+    const group = groups.get(r.file);
+    if (group) group.push(r.label);
+    else groups.set(r.file, [r.label]);
+  }
   const out = new Map<string, string>();
   const kept = new Set<string>();
   for (const labels of groups.values())
