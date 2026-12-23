@@ -1,5 +1,9 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
+import { forgetKept } from "@/lib/domain/kept-per-file";
 import { clearHeldMatches, heldMatches, setRefreshScheduler, type Step } from "./held-matches";
 
 /** A library change never makes a request work every held match out again: it reads them, and a pass catches up in slices. */
@@ -151,16 +155,27 @@ describe("heldMatches", () => {
     expect(items.map(read).every((m) => m.endsWith("@2"))).toBe(true);
   });
 
-  /**
-   * Each part of the server (pages, API routes, instrumentation) has its own copy of the module, and a deploy starts a
-   * new process. A second store with the same name over the same database stands for either.
-   */
-  it("another copy of the module, or the next process, reads the stored matches and works none out", () => {
+  it("pages and API routes, each with its own connection, share one set of matches and one pass", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "held-")), "t.sqlite");
+    const [pages, routes] = [openDb(file), openDb(file)];
+    const { library, calls, held, drain } = setup();
+    held.reader(pages, "v1")("a");
+    library.version = 2;
+    calls.length = 0;
+    held.reader(pages, "v2");
+    held.reader(routes, "v2");
+    drain();
+    expect(calls).toEqual(["a"]);
+    expect(held.generation(routes)).toBe(held.generation(pages));
+  });
+
+  it("the next process reads the stored matches and works none out", () => {
     const { db, calls, held } = setup();
     const items = Array.from({ length: 50 }, (_, i) => `answer ${i}`);
     items.forEach(held.reader(db, "v1"));
     expect(calls).toHaveLength(50);
     let other = 0;
+    forgetKept(db);
     const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
     expect(items.map(copy.reader(db, "v1"))[7]).toBe("answer 7@1");
     expect(other).toBe(0);
@@ -169,17 +184,18 @@ describe("heldMatches", () => {
     expect(elsewhere.reader(db, "v1")("answer 7")).toBe("answer 7@x");
   });
 
-  it("a pass takes the match another copy already worked out at the new stamp", () => {
+  it("a pass takes the match the warm-up already stored at the new stamp", async () => {
     const { db, library, calls, held, drain } = setup();
     held.reader(db, "v1")("a");
-    const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@copy` });
-    copy.reader(db, "v2", { fresh: true })("a");
     library.version = 2;
+    const warmed = held.warm(db, () => "v2", ["a"]);
+    drain();
+    await warmed;
     calls.length = 0;
     held.reader(db, "v2");
     drain();
     expect(calls).toEqual([]);
-    expect(held.reader(db, "v2")("a")).toBe("a@copy");
+    expect(held.reader(db, "v2")("a")).toBe("a@2");
   });
 
   it("warm-up stores the matches the items lack at the stamp, in slices, and leaves stored ones alone", async () => {
@@ -192,16 +208,18 @@ describe("heldMatches", () => {
     expect(await warmed).toBe(2);
     expect(calls).toEqual(["b", "c"]);
     let other = 0;
+    forgetKept(db);
     const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@other${++other}` });
     expect(["a", "b", "c"].map(copy.reader(db, "v1"))).toEqual(["a@1", "b@1", "c@1"]);
     expect(other).toBe(0);
   });
 
-  it("a copy that holds nothing reads an older stored match as it is, and the pass works it out again", () => {
+  it("a process that holds nothing reads an older stored match as it is, and the pass works it out again", () => {
     const { db, library, calls, held, steps, drain } = setup();
     held.reader(db, "v1")("a");
     library.version = 2;
     calls.length = 0;
+    forgetKept(db);
     const copy = heldMatches<string, string>({ name: "test", version: 1, key: (raw) => raw, matcher: () => (raw) => `${raw}@copy${library.version}` });
     // Idle for an hour, then the library changes: the page still gets an answer without working it out.
     expect(copy.reader(db, "v2")("a")).toBe("a@1");

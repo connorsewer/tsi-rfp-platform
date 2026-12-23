@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
@@ -154,6 +157,26 @@ describe("railActs with defer (the root layout)", () => {
     expect(fresh.held).toBe(false);
     expect(fresh.acts.filter((a) => a.group !== "waiting").length).toBe(before.filter((a) => a.group !== "waiting").length - 1);
     expect(runs()).toBe(1);
+  });
+
+  it("the shell's own read, on another connection to the same file, takes the acts a page worked out after its response", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rail-")), "t.sqlite");
+    const [pages, routes] = [openDb(file), openDb(file)];
+    const { defer, flush } = deferred();
+    const record = () => pages.insert(S.workflow_events).values({ correlation_id: "c", event_type: "content.edited", actor_type: "system", actor_id: "test", related_object_type: "content_item", related_object_id: "x" }).run();
+    railActs(pages, teamViewer(), NOW, defer);
+    record();
+    railActs(pages, teamViewer(), NOW, defer);
+    base = openActs.mock.calls.length;
+    flush();
+    expect(railActs(routes, teamViewer(), NOW).held).toBe(false);
+    expect(runs()).toBe(1);
+    // The other way round: the shell read first, so the page's own work after the response has nothing left to do.
+    record();
+    railActs(pages, teamViewer(), NOW, defer);
+    railActs(routes, teamViewer(), NOW);
+    flush();
+    expect(runs()).toBe(2);
   });
 
   it("works the acts out in the request when a job or a row changed, not only events", () => {

@@ -1,6 +1,7 @@
 import { notPracticeRaw } from "@/lib/tour/practice-scope";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { keptPerFile } from "@/lib/domain/kept-per-file";
 import { inboxCount } from "@/lib/library/inbox";
 import { libraryToReview } from "@/lib/library/review-progress";
 import { openActs, type Act, type Viewer } from "@/lib/today/acts";
@@ -56,9 +57,10 @@ interface Held {
   acts: Act[];
 }
 
-const memo = new WeakMap<Db, Map<string, Held>>();
+/** By viewer. One for pages and /api/shell, so the acts a page works out after its response are the ones the shell reads next. */
+const heldActs = (db: Db) => keptPerFile(db, "rail_acts", () => new Map<string, Held>());
 /** The viewers whose acts are already set to be worked out after a response, so presses in a row queue one run, not one each. */
-const pending = new WeakMap<Db, Set<string>>();
+const pendingActs = (db: Db) => keptPerFile(db, "rail_acts_pending", () => new Set<string>());
 
 /** Runs work after the response is sent: `after` from next/server, handed in by a caller inside a request. */
 export type Defer = (work: () => void) => void;
@@ -81,29 +83,31 @@ export function railActs(db: Db, viewer: Viewer, now: Date = new Date(), defer?:
   const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.role ?? ""}:${viewer.ids.join(",")}`;
   const stamp = actsStamp(db);
   const minute = now.toISOString().slice(0, 16);
-  let byViewer = memo.get(db);
-  if (!byViewer) memo.set(db, (byViewer = new Map()));
+  const byViewer = heldActs(db);
   const hit = byViewer.get(whoKey);
-  if (hit && hit.events === stamp.events && hit.rest === stamp.rest && hit.minute === minute) return { acts: hit.acts, held: false };
+  const current = (h: Held | undefined, s: { events: string; rest: string }, min: string) => !!h && h.events === s.events && h.rest === s.rest && h.minute === min;
+  if (hit && current(hit, stamp, minute)) return { acts: hit.acts, held: false };
   const work = (at: Date, s: { events: string; rest: string }) => {
     const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at), () => ({ deferred: !!defer }), SLOW_READ_MS);
     byViewer.set(whoKey, { events: s.events, rest: s.rest, minute: at.toISOString().slice(0, 16), acts });
     return acts;
   };
   if (!defer || !hit || hit.rest !== stamp.rest) return { acts: work(now, stamp), held: false };
-  let waiting = pending.get(db);
-  if (!waiting) pending.set(db, (waiting = new Set()));
+  const waiting = pendingActs(db);
   if (!waiting.has(whoKey)) {
     waiting.add(whoKey);
     defer(() => {
       waiting.delete(whoKey);
-      work(new Date(), actsStamp(db));
+      const at = new Date();
+      const s = actsStamp(db);
+      // The shell may have worked them out while this waited.
+      if (!current(byViewer.get(whoKey), s, at.toISOString().slice(0, 16))) work(at, s);
     });
   }
   return { acts: hit.acts, held: true };
 }
 
-const fixMemo = new WeakMap<Db, { key: string; n: number }>();
+const heldFix = (db: Db) => keptPerFile(db, "fix_count", (): { key: string; n: number } => ({ key: "", n: 0 }));
 
 /**
  * The Data to fix total for the Insights tab, worked out again only when an RFP, an outcome or a
@@ -116,11 +120,9 @@ export function fixCount(db: Db, now: Date = new Date()): number {
     (select max(updated_at) from rfp_opportunities) as touched,
     (select max(rowid) from outcome_records) as outcomes`);
   const key = `${Object.values(r ?? {}).join("|")}|${now.toISOString().slice(0, 16)}`;
-  const hit = fixMemo.get(db);
-  if (hit && hit.key === key) return hit.n;
-  const n = dataToFix(db, now).total;
-  fixMemo.set(db, { key, n });
-  return n;
+  const held = heldFix(db);
+  if (held.key !== key) Object.assign(held, { n: dataToFix(db, now).total, key });
+  return held.n;
 }
 
 export const todayCount = (db: Db, viewer: Viewer, now: Date = new Date()): number => dueCount(railActs(db, viewer, now).acts);
