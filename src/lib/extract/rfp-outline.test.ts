@@ -70,26 +70,25 @@ const same = (db: Db, rfp_id: string, why?: string) => {
 };
 
 describe("an RFP's outline, kept until it changes (D-656)", () => {
-  it("is right after a change to any one column of a row, so a rule that reads a new column needs it in the trigger", () => {
-    const { db, rfp_id, other, h31, q2, gate } = setup();
+  it.each(["h31", "q2", "gate"] as const)("is right after a change to any one column of a row (%s), so a rule that reads a new column needs it in the trigger", (row) => {
+    const { db, rfp_id, other, [row]: id } = setup();
     const values: Record<string, unknown> = {
       ordinal: 40, kind: "heading", heading_level: 1, heading_level_by: "a.person", source_label: "9.9", requirement_text: "Other words", passage_ids: '["pb"]', source_reference_ids: '["none"]', status: "not_applicable", rfp_id: other,
     };
     expect(Object.keys(values).sort()).toEqual([...OUTLINE_COLUMNS].sort());
     db.$client.pragma("foreign_keys = OFF");
     db.$client.pragma("ignore_check_constraints = ON");
-    for (const id of [h31, q2, gate])
-      for (const [column, { dataType }] of Object.entries(getTableColumns(requirements)).filter(([c]) => c !== "requirement_id")) {
-        const before = db.$client.prepare(`SELECT "${column}" AS v FROM requirements WHERE requirement_id = ?`).get(id) as { v: unknown };
-        const set = (v: unknown) => db.$client.prepare(`UPDATE requirements SET "${column}" = ? WHERE requirement_id = ?`).run(v, id);
-        kept(db, rfp_id);
-        kept(db, other);
-        set(values[column] ?? (typeof before.v === "number" ? before.v + 1 : dataType.includes("json") ? "[]" : `${before.v ?? ""}x`));
-        same(db, rfp_id, column);
-        same(db, other, column);
-        set(before.v);
-        same(db, rfp_id, `${column} back`);
-      }
+    for (const [column, { dataType }] of Object.entries(getTableColumns(requirements)).filter(([c]) => c !== "requirement_id")) {
+      const before = db.$client.prepare(`SELECT "${column}" AS v FROM requirements WHERE requirement_id = ?`).get(id) as { v: unknown };
+      const set = (v: unknown) => db.$client.prepare(`UPDATE requirements SET "${column}" = ? WHERE requirement_id = ?`).run(v, id);
+      kept(db, rfp_id);
+      kept(db, other);
+      set(values[column] ?? (typeof before.v === "number" ? before.v + 1 : dataType.includes("json") ? "[]" : `${before.v ?? ""}x`));
+      same(db, rfp_id, column);
+      same(db, other, column);
+      set(before.v);
+      same(db, rfp_id, `${column} back`);
+    }
   });
 
   it("is not worked out again after an answer, its approval, a gate's decision or a writer", () => {
