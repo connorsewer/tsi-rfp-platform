@@ -202,6 +202,7 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
   const ids = only ?? [...finals.sent.keys()].filter((id) => !finals.replaced.has(id));
   if (!ids.length) return [];
   const proof = withCurrentProof(db);
+  const questions = db.select({ id: response_items.requirement_id }).from(response_items).where(inArray(response_items.response_item_id, ids));
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
     .select({
@@ -213,7 +214,8 @@ function approvedAnswers(db: Db, only?: string[], finals: Finals = NO_FINALS): R
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
     // D-132: practice RFPs stay out. Their answers are never offered to the library. D-145: nor are a duplicate's.
     // D-566: the sent list ranks among the sent versions, so a version made after the receipt does not hide the one sent.
-    .where(and(only ? undefined : inArray(response_items.response_item_id, ids), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
+    // Named answers rank among all versions of their own questions, never among every answer there is.
+    .where(and(only ? inArray(response_items.requirement_id, questions) : inArray(response_items.response_item_id, ids), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .as("ranked");
   const rows = db
     .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
@@ -478,10 +480,17 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: Certifi
  * whether or not a person already decided it. Null when it isn't the requirement's latest approved
  * version, is a practice or duplicate RFP's, or reads as no real answer.
  */
-export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
-  const raw = approvedAnswers(db, [response_item_id])[0];
-  if (!raw || qualityFlags(raw.text).length) return null;
-  return { ...asCandidate(raw, closestFor(db, true)(raw), readCertificationSet(db)), cited: raw.cited };
+export const approvedCandidate = (db: Db, response_item_id: string): ApprovedCandidate | null => approvedCandidates(db, [response_item_id]).get(response_item_id) ?? null;
+
+export type ApprovedCandidate = InboxCandidate & { cited: string[] };
+
+/** `approvedCandidate` for many answers in one read, by answer id. */
+export function approvedCandidates(db: Db, response_item_ids: string[]): Map<string, ApprovedCandidate> {
+  const raws = approvedAnswers(db, response_item_ids).filter((raw) => !qualityFlags(raw.text).length);
+  if (!raws.length) return new Map();
+  const closest = closestFor(db, true);
+  const certifications = readCertificationSet(db);
+  return new Map(raws.map((raw) => [raw.id.slice("response_item:".length), { ...asCandidate(raw, closest(raw), certifications), cited: raw.cited }]));
 }
 
 /** Every answer the Inbox could offer and nobody decided: approved, an expert's, and an added proposal's new ones. */

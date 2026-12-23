@@ -18,7 +18,7 @@ import { notDuplicate } from "@/lib/rfp/duplicates";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { createContentItem, editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
-import { approvedCandidate, decidedIds } from "./inbox";
+import { approvedCandidate, approvedCandidates, decidedIds, type ApprovedCandidate } from "./inbox";
 import { undoneDecisionIds } from "./inbox-undo";
 import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
@@ -213,11 +213,12 @@ function heldForPerson(db: Db, r: typeof response_items.$inferSelect): boolean {
   return addedWordsOn(db, r).length > 0;
 }
 
-type Target = { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry; text: string; client: string | null };
+/** The answer as the Inbox would offer it, or null when the library never takes it on its own. */
+const offerOf = (db: Db, r: typeof response_items.$inferSelect): ApprovedCandidate | null => (heldForPerson(db, r) ? null : approvedCandidate(db, r.response_item_id));
 
-function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id = r.owner_approved_by): Target | null {
-  if (heldForPerson(db, r)) return null;
-  const c = approvedCandidate(db, r.response_item_id);
+type Target = { c: ApprovedCandidate; e: Entry; text: string; client: string | null };
+
+function reviseTarget(db: Db, r: typeof response_items.$inferSelect, c: ApprovedCandidate | null, decided: Set<string>, actor_id = r.owner_approved_by): Target | null {
   if (!c || decided.has(c.id) || c.kind !== "revise" || !c.match || !c.cited.includes(c.match.content_item_id)) return null;
   if (typeof c.match.same !== "number" || c.match.same < policy.library.fold_accept.value) return null;
   if (c.flags.length || !actor_id) return null;
@@ -234,10 +235,10 @@ function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Se
   return split.kind === "split" ? { c, e, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, e, text: c.text, client: null };
 }
 
-function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): boolean {
+function revise(db: Db, a: Answer, offer: ApprovedCandidate | null, decided: Set<string>, report: CarryReport, by: By): boolean {
   const { r, rfp_name, label } = a;
   const { actor_id } = by;
-  const target = reviseTarget(db, r, decided, actor_id);
+  const target = reviseTarget(db, r, offer, decided, actor_id);
   if (!target) return false;
   const { c, e, text, client } = target;
   const edited = editContentItem(db, {
@@ -268,11 +269,9 @@ export const firstUsedFor = (rfp_name: string) => `First used for ${rfp_name}. C
  * approver owns its subject area or is a super admin. The client's lines stay on the RFP (step 3);
  * an answer written for the client throughout stays in the Inbox.
  */
-type NewTarget = { c: NonNullable<ReturnType<typeof approvedCandidate>>; text: string; client: string | null };
+type NewTarget = { c: ApprovedCandidate; text: string; client: string | null };
 
-function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id = r.owner_approved_by): NewTarget | null {
-  if (heldForPerson(db, r)) return null;
-  const c = approvedCandidate(db, r.response_item_id);
+function addTarget(db: Db, r: typeof response_items.$inferSelect, c: ApprovedCandidate | null, decided: Set<string>, actor_id = r.owner_approved_by): NewTarget | null {
   if (!c || decided.has(c.id) || c.kind !== "create" || c.flags.length || !actor_id) return null;
   // A close entry Jev hasn't read may be the same answer: a person decides, or the read does.
   if (c.match && typeof c.match.same !== "number") return null;
@@ -286,10 +285,10 @@ function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<s
   return split.kind === "split" ? { c, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, text: c.text, client: null };
 }
 
-function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): void {
+function add(db: Db, a: Answer, offer: ApprovedCandidate | null, decided: Set<string>, report: CarryReport, by: By): void {
   const { r, rfp_name, label } = a;
   const { actor_id } = by;
-  const target = addTarget(db, r, decided, actor_id);
+  const target = addTarget(db, r, offer, decided, actor_id);
   if (!target) return;
   const { c, text, client } = target;
   const created = createContentItem(db, {
@@ -324,17 +323,19 @@ export function carryApprovals(db: Db, opts: { response_item_ids?: string[]; rfp
 }
 
 function carryOne(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): void {
-  if (!recheck(db, a, report, by) && !revise(db, a, decided, report, by)) add(db, a, decided, report, by);
+  if (recheck(db, a, report, by)) return;
+  const offer = offerOf(db, a.r);
+  if (!revise(db, a, offer, decided, report, by)) add(db, a, offer, decided, report, by);
 }
 
 /** What a person's approval would do with an answer, read without writing anything. */
 export type CarryKind = "recheck" | "revise" | "add";
 
-function carryKind(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id: string): CarryKind | null {
+function carryKind(db: Db, r: typeof response_items.$inferSelect, offer: ApprovedCandidate | null, decided: Set<string>, actor_id: string): CarryKind | null {
   const { matched, entries } = recheckTargets(db, r, actor_id);
   if (matched) return entries.length ? "recheck" : null;
-  if (reviseTarget(db, r, decided, actor_id)) return "revise";
-  return addTarget(db, r, decided, actor_id) ? "add" : null;
+  if (reviseTarget(db, r, offer, decided, actor_id)) return "revise";
+  return addTarget(db, r, offer, decided, actor_id) ? "add" : null;
 }
 
 /**
@@ -363,11 +364,15 @@ export function othersApprovals(db: Db, viewer_id: string): ApprovalBatch[] {
   const decided = decidedIds(db);
   const roster = peopleNames(db);
   const personOf = new Map(db.select({ a: accounts.actor_id, p: accounts.person_id }).from(accounts).all().map((x) => [x.a, x.p]));
+  const others = answers.filter((a) => a.r.owner_approved_by !== viewer_id);
+  // Read once for all of them: a decided answer is never taken again, so only the others need an offer.
+  const offers = approvedCandidates(db, others.filter((a) => !decided.has(`response_item:${a.r.response_item_id}`) && !heldForPerson(db, a.r)).map((a) => a.r.response_item_id));
   const batches = new Map<string, ApprovalBatch>();
-  for (const a of answers) {
+  for (const a of others) {
     const approver_id = a.r.owner_approved_by!;
-    if (approver_id === viewer_id || carryKind(db, a.r, decided, approver_id)) continue;
-    const kind = carryKind(db, a.r, decided, viewer_id);
+    const offer = offers.get(a.r.response_item_id) ?? null;
+    if (carryKind(db, a.r, offer, decided, approver_id)) continue;
+    const kind = carryKind(db, a.r, offer, decided, viewer_id);
     if (!kind) continue;
     const key = `${approver_id}\u0000${a.r.rfp_id}`;
     const person_id = personOf.get(approver_id);
@@ -624,9 +629,10 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
   }
   // D-566: an unsent answer waits for its package; a sent one is taken at the next pass.
   const sent = sentAnswerIds(db, { rfp_id: r.rfp_id }).has(response_item_id);
-  const target = reviseTarget(db, r, new Set());
+  const offer = offerOf(db, r);
+  const target = reviseTarget(db, r, offer, new Set());
   if (target) return { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, client: target.client, sent };
-  const fresh = addTarget(db, r, new Set());
+  const fresh = addTarget(db, r, offer, new Set());
   if (!fresh) return null;
   const rfp_name = db.select({ n: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get()?.n ?? "";
   return { state: "will_add", title: entryTitle(fresh.c.question), candidate_id, client: fresh.client, condition: firstUsedFor(rfp_name), sent };
