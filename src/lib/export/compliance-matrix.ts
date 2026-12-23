@@ -112,7 +112,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
     return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: g ? "Gate not decided" : "Nobody has confirmed how the response meets it" };
   });
 
-  const personnel = personnelStates(db, rfp_id);
+  const personnel = personnelStates(db, rfp_id, now);
   for (const a of artifactLibraryStates(db, rfp_id, now)) {
     const team = personnel.get(a.required_artifact_id);
     const stale = team?.attached.filter((f) => f.state !== "current") ?? [];

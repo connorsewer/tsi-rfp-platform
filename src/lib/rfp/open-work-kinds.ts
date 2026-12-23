@@ -53,7 +53,7 @@ const tally = (people: (string | null)[]): ByPerson => {
 export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
   // Rows are read only for an answer with blanks or an open gate; experts (the subject-area covers) only for an open gate.
   let experts: ReturnType<typeof questionExperts> | null = null;
-  const expertLookup = () => (experts ??= questionExperts(db, rfp_id));
+  const expertLookup = () => (experts ??= questionExperts(db, rfp_id, now));
   const cols = { requirement_id: requirements.requirement_id, proposed_domain_owner_id: requirements.proposed_domain_owner_id, category: requirements.category, requirement_text: requirements.requirement_text, expert_person_id: requirements.expert_person_id, expert_department_id: requirements.expert_department_id, expert_set_by: requirements.expert_set_by };
   let byId: Map<string, { [K in keyof typeof cols]: (typeof requirements.$inferSelect)[K] }> | null = null;
   const reqs = () => (byId ??= new Map(db.select(cols).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const)));
@@ -127,7 +127,7 @@ export function buyerForms(r: OpenWorkReads) {
   // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
   const outdated = dueNow.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
   // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
-  const staleTeam = [...personnelStates(r.db, r.rfp_id)]
+  const staleTeam = [...personnelStates(r.db, r.rfp_id, r.now)]
     .filter(([id]) => dueIds.has(id))
     .flatMap(([, p]) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
   const items = r.db.select().from(package_items).where(onPackage(r.rfp_id)).all();

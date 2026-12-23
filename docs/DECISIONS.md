@@ -497,9 +497,9 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
 | D-652 | 2026-12-21 | Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave | here | Lite gap plan (Connor, 11-18): Undo for the add stays on the page |
 | D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
-| D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-654 | 2026-12-22 | RFPs and an RFP's Overview add up AI cost from an index, without opening the AI results; what waits in Ask and on an RFP has indexes too | here | Connor 12-22: Signet is slow, RFPs most of all; continues D-555 |
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style) | here | Nikki call 11-11; Connor approved 11-11 |
+| D-655 | 2026-12-23 | An RFP's open work is worked out again only when that RFP's record, or the team's, has changed; triggers count the changes | here | Connor 12-22: Signet is slow, RFPs most of all; approved 12-23 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4471,6 +4471,18 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Order.** The Overview still adds the costs in the order they were written. A new index changes the read order, and a sum of fractions can then differ in its last digit, which Ask sends to the model as it is.
 - **Test.** `src/lib/domain/big-row-reads.test.ts` asks SQLite how it runs the statements these pages send. It fails on the old indexes.
 - **Not here.** Open work is computed again each minute for every open RFP: the next PR.
+
+## D-655 · 2026-12-23 · Open work is kept until the RFP's record changes
+
+- **Why.** Connor, 22 Dec: Signet is very slow, RFPs most of all. RFPs, Today and the side menu work out what is open on every open RFP. That was kept for one request, and for the side menu for at most a minute, so most page loads worked out every RFP again. Connor approved this design on 23 Dec.
+- **What.** Migration 0132 adds `record_revisions`: one number for each RFP and one for the team. Triggers add one on every row written, changed or deleted in a table open work reads, whoever writes and whether or not an event is recorded. A row moved to another RFP moves both. `keptAtRevision` (`src/lib/domain/revisions.ts`) keeps a read while the RFP's number and the team's stand; `openWork` uses it.
+- **Exact, not nearly.** The kept value also names the days open work depends on (TSI's day for documents, the team's day for people who are away) and the two switches for the final read and the send checks. So Send, sign-off, Today and the side menu read one value. The side menu's `openWorkHeld`, which could be a minute old, and the memo for each request are removed.
+- **Rules.** Nothing is kept inside a transaction, because a rollback takes the number back and a later write would reach the same number. A revision row is never deleted. The number is in the file, so every connection of the server to one file shares what is kept. A migration that rebuilds one of these tables must create its triggers again.
+- **Rows on live.** None changes. The new table starts empty, and an RFP with no row reads as 0.
+- **Measured** on a made-up file (one RFP of 12,500 requirements, one of 750): the RFPs read 430 ms the first time, then 8 ms, also after the minute turns; 17 ms after a change to a small RFP; 314 ms after a change to the longest one. Changing all 12,500 rows at once takes about 25 ms with the triggers and about 18 ms without.
+- **Test.** `src/lib/domain/revisions.test.ts` asks SQLite which tables open work opens and fails when one has no place in the lists; then it adds, changes, deletes and moves a row in each. `open-work-kept.test.ts` compares the kept read with a fresh one.
+- **Also.** An RFP's Activity adds AI cost in the order it was written, as the Overview does (D-654).
+
 ### D-653, part 2 · 2026-12-22 · Edit on the As in Word paper, in every TSI style
 
 - **Offered styles** (`src/lib/export/styles/offered.ts`). The Style menu offers twelve styles from the Style Template, in three groups: Text (Body text, Lead, Instruction), Headings (1 to 3), Labels and figures (Eyebrow blue and grey, DebtNext eyebrow blue and light blue, KPI number and label). TSI uses the one template for every bid, so every bid offers all twelve. Lists, tables, questions and the spacing variants stay set by Signet at export. Each style's id is stored and is permanent: ids are added, never renamed or removed.
