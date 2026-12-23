@@ -441,6 +441,7 @@ const matches = heldMatches<Raw, InboxMatch | null>({
   // Move this whenever closestNow, its thresholds or InboxMatch change, so a deploy never reads the older code's rows.
   version: 1,
   key: (raw) => createHash("sha1").update(JSON.stringify([raw.id, raw.question, raw.text, raw.cited])).digest("hex"),
+  stamp: libraryStamp,
   matcher: (db) => {
     let signals: Map<string, OutcomeSignal> | null = null;
     return (raw) => closestNow(db, raw, (signals ??= outcomeSignals(db)));
@@ -452,7 +453,7 @@ const matches = heldMatches<Raw, InboxMatch | null>({
  * bulk approval, and a decision, which acts on the one candidate it decides.
  */
 type Fresh = boolean | ((raw: Raw) => boolean);
-const closestFor = (db: Db, fresh: Fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, libraryStamp(db), { fresh });
+const closestFor = (db: Db, fresh: Fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, { fresh });
 
 function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
@@ -505,7 +506,7 @@ function inboxRaws(db: Db, decided: Set<string>, finals: Finals = finalOverrides
  * pages after a deploy read them instead of working them all out inside a request.
  */
 export function warmInboxMatches(db: Db): Promise<number> {
-  return matches.warm(db, () => libraryStamp(db), inboxRaws(db, decidedIds(db)));
+  return matches.warm(db, inboxRaws(db, decidedIds(db)));
 }
 
 /**

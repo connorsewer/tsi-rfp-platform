@@ -83,8 +83,6 @@ const SWEEP_MS = 5 * 60_000;
 const STORED_DROP_MS = 14 * DAY_MS;
 /** Matches worked out inside one read for at least this long are logged, with how many. */
 const SLOW_INLINE_MS = 200;
-/** How often a warm-up checks that the library has not moved under it. */
-const WARM_RECHECK_MS = 1_000;
 
 /** Every stored match goes: erasing a person or deleting an RFP or entry clears them, inside its own transaction. */
 export function clearHeldMatches(db: Db): void {
@@ -160,7 +158,7 @@ export interface HeldMatches<R, M> {
    * the background. With `fresh` (every item, or the items it names), a match from an older stamp is worked out again
    * at once instead.
    */
-  reader(db: Db, stamp: string, opts?: { fresh?: boolean | ((raw: R) => boolean) }): (raw: R) => M;
+  reader(db: Db, opts?: { fresh?: boolean | ((raw: R) => boolean) }): (raw: R) => M;
   /** Works these items out again, in slices, for a caller that just changed what their matches read. */
   refreshNow(db: Db, raws: readonly R[]): Promise<void>;
   /** Moves whenever a held match changes; a value kept from the held matches is good while it stays the same. */
@@ -169,10 +167,10 @@ export interface HeldMatches<R, M> {
    * Works out, in the background in short slices, the stored matches these items lack at the current stamp, so the
    * first requests after a start find them stored. Stops if the stamp moves. Resolves with how many it worked out.
    */
-  warm(db: Db, stamp: () => string, raws: readonly R[]): Promise<number>;
+  warm(db: Db, raws: readonly R[]): Promise<number>;
 }
 
-export function heldMatches<R, M>(opts: { name: string; version: number; key: (raw: R) => string; matcher: (db: Db) => (raw: R) => M }): HeldMatches<R, M> {
+export function heldMatches<R, M>(opts: { name: string; version: number; key: (raw: R) => string; stamp: (db: Db) => string; matcher: (db: Db) => (raw: R) => M }): HeldMatches<R, M> {
   const name = `${opts.name}@${opts.version}`;
   const storeOf = (db: Db): Store<R, M> =>
     keptPerFile(db, `held_matches|${name}`, (): Store<R, M> => ({ stamp: "", byKey: new Map(), running: false, generation: 0, swept: Date.now(), pending: new Map() }));
@@ -215,6 +213,8 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
     const step: Step = () => {
       const until = performance.now() + SLICE_MS;
       const now = Date.now();
+      // Read in the slice that works the matches out: an Undo brings an earlier stamp back, and a match made in between must not carry it.
+      s.stamp = opts.stamp(db);
       while (performance.now() < until) {
         if (i >= todo.length) {
           todo = stale();
@@ -263,8 +263,9 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
   }
 
   return {
-    reader(db, stamp, { fresh = false } = {}) {
+    reader(db, { fresh = false } = {}) {
       const s = storeOf(db);
+      const stamp = opts.stamp(db);
       if (s.stamp !== stamp) {
         s.stamp = stamp;
         if (s.byKey.size) refresh(db, s);
@@ -309,17 +310,17 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
       const s = storeOf(db);
       return inSlices(raws, () => {
         const match = opts.matcher(db);
+        const stamp = opts.stamp(db);
         const now = Date.now();
-        return (raw) => put(db, s, opts.key(raw), { raw, match: match(raw), stamp: s.stamp, used: now });
+        return (raw) => put(db, s, opts.key(raw), { raw, match: match(raw), stamp, used: now });
       });
     },
     generation(db) {
       return storeOf(db).generation;
     },
-    warm(db, stampNow, raws) {
+    warm(db, raws) {
       const s = storeOf(db);
-      const stamp = stampNow();
-      let checked = performance.now();
+      const stamp = opts.stamp(db);
       let match: ((raw: R) => M) | null = null;
       let i = 0;
       let done = 0;
@@ -331,6 +332,8 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
           resolve(done);
         };
         const step: Step = () => {
+          // The library moved: the pass and the requests work out the rest at the new stamp.
+          if (opts.stamp(db) !== stamp) return end();
           const until = performance.now() + SLICE_MS;
           while (performance.now() < until) {
             if (i >= raws.length) return end();
@@ -347,11 +350,6 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
             }
           }
           flush(db, s);
-          if (performance.now() - checked > WARM_RECHECK_MS) {
-            checked = performance.now();
-            // The library moved: the pass and the requests work out the rest at the new stamp.
-            if (stampNow() !== stamp) return end();
-          }
           scheduler()(step);
         };
         scheduler()(step);
