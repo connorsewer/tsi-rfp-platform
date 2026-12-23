@@ -33,6 +33,8 @@ const RULES: Array<[RegExp, (m: RegExpExecArray, cited: Cited) => Inline | null]
   [/^`([^`\n]+)`/, (m) => ({ t: "code", v: m[1] })],
   // An image never loads: its alt text stays, as words.
   [/^!\[([^\]\n]*)\]\(([^)\s]*)[^)]*\)/, (m) => (m[1] ? { t: "text", v: m[1] } : null)],
+  // D-653: an answer's word style draws as its words; its marks are not citations.
+  [/^(?:\[\[run:[^\]\n]{0,60}\]\]|\[\[\/run\]\])/, () => null],
   [/^(?:\[\[[^[\]\s]{1,300}\]\])+/, (m, cited) => {
     const marked = [...m[0].matchAll(/\[\[([^[\]\s]{1,300})\]\]/g)].map((x) => x[1]);
     const ids = cited === "all" ? marked.map(citeId) : marked.filter((id) => cited.has(id) || cited.has(id.toLowerCase()));

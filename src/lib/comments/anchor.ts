@@ -1,3 +1,5 @@
+import { RUN_TOKEN } from "@/lib/text/rich";
+
 /**
  * D-204: where a comment's words are in an answer's words now. A comment keeps the words it was
  * written on as they stood at one version; a page finds them again in the latest words, folded the
@@ -21,7 +23,8 @@ function foldChar(c: string): string {
 /** The folded words, and for each folded character the offset in `text` it came from. */
 function folded(text: string): { s: string; at: number[] } {
   const skip = new Set<number>();
-  for (const m of text.matchAll(MARKER)) for (let i = m.index!; i < m.index! + m[0].length; i++) skip.add(i);
+  // D-653: a word style's marks read as nothing, as bold and italic do.
+  for (const m of [...text.matchAll(MARKER), ...text.matchAll(RUN_TOKEN)]) for (let i = m.index!; i < m.index! + m[0].length; i++) skip.add(i);
   let s = "";
   const at: number[] = [];
   for (let i = 0; i < text.length; i++) {

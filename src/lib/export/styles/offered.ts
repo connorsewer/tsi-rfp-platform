@@ -12,6 +12,8 @@ import { STYLE_CATALOG } from "./catalog.generated";
 
 export const STYLE_GROUPS = ["Text", "Headings", "Labels and figures"] as const;
 export type StyleGroup = (typeof STYLE_GROUPS)[number];
+/** The Style menu's last group: the word styles, set on selected words. */
+export const WORD_STYLE_GROUP = "Selected words";
 
 export const OFFERED_STYLES = [
   { id: "body", label: "Body text", group: "Text", word: "TSIBodyText", key: 0 },
@@ -31,11 +33,25 @@ export const OFFERED_STYLES = [
 export type OfferedStyle = (typeof OFFERED_STYLES)[number];
 export type OfferedStyleId = OfferedStyle["id"];
 
+/**
+ * D-653: the word (character) styles writers set on selected words, stored as
+ * `[[run:<id>]]Words[[/run]]` (lib/text/rich.ts). Their ids are permanent in the same way; a
+ * retired one moves to RETIRED_STYLE_IDS and its words read with no colour.
+ */
+export const CHARACTER_STYLES = [
+  { id: "dark-blue", label: "Dark blue", word: "TSICharacterStyleDarkBlue" },
+  { id: "light-blue", label: "Light blue", word: "TSICharacterStyleLightBlue" },
+] as const satisfies ReadonlyArray<{ id: string; label: string; word: string }>;
+
+export type CharacterStyle = (typeof CHARACTER_STYLES)[number];
+export type CharacterStyleId = CharacterStyle["id"];
+export const characterStyle = (id: string): CharacterStyle | undefined => CHARACTER_STYLES.find((s) => s.id === id);
+
 /** Ids once offered and now read as Body text, so a stored answer never shows its mark. */
 export const RETIRED_STYLE_IDS: readonly string[] = [];
 
 /** The Word name of an offered style, as the Style Template names it. */
-export function wordName(style: Pick<OfferedStyle, "word">): string {
+export function wordName(style: { word: string }): string {
   return STYLE_CATALOG.find((s) => s.id === style.word)?.name ?? style.word;
 }
 

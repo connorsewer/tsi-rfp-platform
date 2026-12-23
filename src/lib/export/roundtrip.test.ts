@@ -13,10 +13,12 @@ import { libraryCopyOutcome, rfpCopyOutcome } from "./upload-lines";
 import { PLACEHOLDER, citedOrder, formatTag, normalizeText, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
 import { wordsHash } from "./proposal/word-fields";
 import { answerTable } from "./proposal/fill";
+import { buildProposal } from "./proposal/build";
 import { parseBlocks, type TableBlock } from "@/lib/text/rich";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const B = "1ed2ea1f-3e4a-4363-ad69-85a2ac5d3584";
+const WRITER = "nikki.parker";
 
 function seed() {
   const db: Db = openDb(":memory:");
@@ -89,7 +91,7 @@ describe("Word round trip", () => {
       [q3.requirement_id, 0, "w"],
     ]);
     expect(items[0].text).toBe("We use RBAC. [S1; S2]\n\nAccess is reviewed quarterly. [S2]");
-    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: WRITER });
     expect(r).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
 
@@ -101,7 +103,7 @@ describe("Word round trip", () => {
     expect(xml).toContain('<w:pStyle w:val="TSIHeading1"/>');
     expect(xml).not.toContain("# Access");
     expect((await readTaggedDocx(buffer)).items[1].text).toBe("# Access\n\n## Keys\n\nMFA for every account.");
-    const same = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" });
+    const same = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: WRITER });
     expect(same).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
     // A person sets "Keys" in Word's own Heading 1 instead.
     const restyled = await editInWord(buffer, [['<w:pStyle w:val="TSIHeading2"/>', '<w:pStyle w:val="Heading1"/>']]);
@@ -119,7 +121,7 @@ describe("Word round trip", () => {
     expect(xml).not.toContain("# myTSI");
     expect(xml).toContain("# of FTEs: 40");
     expect((await readTaggedDocx(buffer)).items[1].text).toBe(text);
-    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: WRITER })).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
     // A copy downloaded before D-425 printed the line as body text with its "#": it reads as the same words.
     const older = await editInWord(buffer, [
       ['<w:pStyle w:val="TSIHeading1"/>', ""],
@@ -129,7 +131,7 @@ describe("Word round trip", () => {
     expect(read).toBe(text);
     expect(normalizeText(read)).toBe(normalizeText(text));
     expect(wordsHash(read)).toBe(wordsHash(text));
-    expect(await importEditedDocument(db, { rfp_id, file_name: "older copy.docx", buffer: older, actor_id: "nikki.parker" })).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "older copy.docx", buffer: older, actor_id: WRITER })).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
   });
 
   it("refuses to accept a Word heading that starts small, says what to change in its row, and takes it once fixed (D-425)", async () => {
@@ -137,15 +139,15 @@ describe("Word round trip", () => {
     db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: "# Access\n\nMFA for every account." }).run();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
     const edited = await editInWord(buffer, [[">Access<", ">overview<"]]);
-    const r = await importEditedDocument(db, { rfp_id, file_name: "edits.docx", buffer: edited, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "edits.docx", buffer: edited, actor_id: WRITER });
     if (!r.ok) throw new Error(r.message);
     const change = documentImport(db, r.document_import_id)!.changes.find((c) => c.target_id === q2.requirement_id)!;
     expect(change.proposed_text).toBe("# overview\n\nMFA for every account.");
     const line = 'A heading must start with a capital letter: change "overview" to "Overview".';
     expect(changeRows(db, [change])[0].heading_problem).toBe(line);
-    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toEqual({ ok: false, message: line, code: "invalid_input" });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: WRITER })).toEqual({ ok: false, message: line, code: "invalid_input" });
     expect(currentVersion(db, q2.requirement_id)!.version).toBe(3);
-    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", edited_text: "# Overview\n\nMFA for every account." })).toMatchObject({ ok: true, version: 4 });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: WRITER, edited_text: "# Overview\n\nMFA for every account." })).toMatchObject({ ok: true, version: 4 });
     expect(currentVersion(db, q2.requirement_id)!.response_text).toBe("# Overview\n\nMFA for every account.");
   });
 
@@ -170,7 +172,7 @@ describe("Word round trip", () => {
     expect(xml).toContain("<w:tbl>");
     expect(xml).not.toContain("| Client name");
     expect((await readTaggedDocx(buffer)).items[1].text).toBe(text);
-    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: WRITER })).toMatchObject({ ok: true, changed: 0 });
     // A writer changes a cell in Word: the change comes back as table lines.
     const edited = await editInWord(buffer, [[">ChristianaCare<", ">ChristianaCare Health<"]]);
     expect((await readTaggedDocx(edited)).items[1].text).toBe(text.replace("ChristianaCare |", "ChristianaCare Health |"));
@@ -230,7 +232,7 @@ describe("Word round trip", () => {
     const { items } = await readTaggedDocx(file);
     expect(items.map((i) => i.pictures.length)).toEqual([0, 0, 0]);
     expect(items[1].text).toBe("MFA for every account.");
-    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: WRITER });
     expect(r).toMatchObject({ ok: true, unchanged: 3, changed: 0, pictures: 0 });
   });
 
@@ -256,7 +258,7 @@ describe("Word round trip", () => {
     zip.file("word/document.xml", xml);
     const file = await zip.generateAsync({ type: "nodebuffer" });
 
-    const r = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: WRITER });
     if (!r.ok) throw new Error(r.message);
     expect(r).toMatchObject({ found: 3, unchanged: 0, changed: 3 });
     const { changes } = documentImport(db, r.document_import_id)!;
@@ -268,21 +270,21 @@ describe("Word round trip", () => {
     // Nothing changed yet.
     expect(currentVersion(db, q1.requirement_id)!.version).toBe(1);
 
-    expect(decideChange(db, { change_id: byReq.get(q1.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
+    expect(decideChange(db, { change_id: byReq.get(q1.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: WRITER })).toMatchObject({ ok: true, version: 2 });
     expect(currentVersion(db, q1.requirement_id)!.response_text).toContain(`role-based access control. [${A}; ${B}]`);
     // The approved answer's edit clears the approval, like any edit.
-    expect(decideChange(db, { change_id: byReq.get(q2.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 3 });
+    expect(decideChange(db, { change_id: byReq.get(q2.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: WRITER })).toMatchObject({ ok: true, version: 3 });
     expect(currentVersion(db, q2.requirement_id)!.status).toBe("needs_domain_review");
-    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.proposed_change_id, decision: "rejected", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: null });
+    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.proposed_change_id, decision: "rejected", actor_id: WRITER })).toMatchObject({ ok: true, version: null });
     expect(currentVersion(db, q3.requirement_id)).toBeUndefined();
-    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: WRITER }).ok).toBe(false);
 
     const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, `import-${r.document_import_id}`)).all();
     // The new version shares the upload's correlation, so the timeline reads each accept as one act.
     expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "proposed_change.proposed", "response_item.edited", "proposed_change.accepted", "response_item.edited", "proposed_change.accepted", "proposed_change.rejected"]);
  
     // The same file again lists nothing it already listed.
-    const again = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });
+    const again = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: WRITER });
     expect(again).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
 
@@ -291,14 +293,14 @@ describe("Word round trip", () => {
     const { buffer } = await answersWorkingCopy(db, rfp_id, { requirement_ids: [q2.requirement_id] });
     const latest = currentVersion(db, q2.requirement_id)!;
     db.insert(S.response_items).values({ ...latest, response_item_id: crypto.randomUUID(), version: 3, response_text: "MFA for all accounts, edited in the app." }).run();
-    const r = await importEditedDocument(db, { rfp_id, file_name: "one.docx", buffer: await editInWord(buffer, [["MFA for every account.", "MFA for every account, edited in Word."]]), actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "one.docx", buffer: await editInWord(buffer, [["MFA for every account.", "MFA for every account, edited in Word."]]), actor_id: WRITER });
     if (!r.ok) throw new Error(r.message);
     const [change] = documentImport(db, r.document_import_id)!.changes;
     expect(change).toMatchObject({ base_version: 2, current_version: 3 });
     // Another app edit while the change waits: the row names the version there now, not the one at upload.
     db.insert(S.response_items).values({ ...latest, response_item_id: crypto.randomUUID(), version: 4, response_text: "MFA for all accounts, edited again." }).run();
     expect(changeRows(db, [change])[0]).toMatchObject({ current_version: 4, current_text: "MFA for all accounts, edited again." });
-    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 5 });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: WRITER })).toMatchObject({ ok: true, version: 5 });
   });
 
   it("gives an empty box placeholder words that read back as empty", async () => {
@@ -339,10 +341,10 @@ describe("Word round trip", () => {
   it("round-trips a library entry as its next version, via document_import", async () => {
     const { db, entry } = seed();
     const { buffer } = await libraryWorkingCopy(db, [entry.content_item_id]);
-    const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: await editInWord(buffer, [["Mail, phone and online.", "Mail, phone, online and ACH."]]), actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: await editInWord(buffer, [["Mail, phone and online.", "Mail, phone, online and ACH."]]), actor_id: WRITER });
     if (!r.ok) throw new Error(r.message);
     const [change] = documentImport(db, r.document_import_id)!.changes;
-    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: WRITER })).toMatchObject({ ok: true, version: 2 });
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
   });
 
@@ -375,11 +377,44 @@ describe("Word round trip", () => {
 
     const { items } = await readTaggedDocx(file);
     expect(items.map((i) => [i.pictures.length, i.unshown])).toEqual([[2, 2], [2, 0], [0, 0]]);
-    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: WRITER });
     // 4.02's two pictures (the VML one, and the one Word kept twice) and 4.01's two in text boxes wait to be decided; 4.01's EMF and chart are named, not offered.
     expect(r).toMatchObject({ ok: true, pictures: 4, pictures_left: 0, pictures_unshown: 1 });
     if (!r.ok) throw new Error(r.message);
     expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture.");
+  });
+
+  it("says how many paragraphs came in as Body text from a Word style Signet does not keep (D-653)", async () => {
+    const { db, rfp_id } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const zip = await JSZip.loadAsync(buffer);
+    const xml = await zip.file("word/document.xml")!.async("string");
+    // A person sets one answer's paragraph in Word's Quote style and changes its words.
+    zip.file("word/document.xml", xml.replace(/<w:p>(<w:pPr>(?:(?!<\/w:pPr>)[\s\S])*<\/w:pPr>)((?:(?!<\/w:p>)[\s\S])*?)MFA for every account\./, (_m, pPr: string, runs: string) => `<w:p>${pPr.replace("<w:pPr>", '<w:pPr><w:pStyle w:val="Quote"/>')}${runs}MFA for every account and every app.`));
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: WRITER });
+    expect(r).toMatchObject({ ok: true, changed: 1, restyled: 1 });
+    if (!r.ok) throw new Error(r.message);
+    expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 paragraph was in a Word style that Signet does not keep. It came in as Body text.");
+  });
+
+  it("counts a style set in Word with no word changed, and never the styles Signet writes for lists and tables (D-653)", async () => {
+    const { db, rfp_id, q3 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q3.requirement_id, version: 1, response_text: "Steps:\n\n• Notice\n• Call\n\n| Step | Days |\n| --- | --- |\n| Notice | 30 |" }).run();
+    for (const [n, build] of [answersWorkingCopy, async (d: Db, id: string) => ({ buffer: (await buildProposal(d, id)).buffer })].entries()) {
+      const { buffer } = await build(db, rfp_id);
+      const zip = await JSZip.loadAsync(buffer);
+      const xml = await zip.file("word/document.xml")!.async("string");
+      // One word changed in the list: nothing in a style Signet does not keep.
+      expect(xml).toMatch(/>(?:• )?Call</);
+      zip.file("word/document.xml", xml.replace(/>(• )?Call</, `>$1Phone call ${n}<`));
+      const edited = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: await zip.generateAsync({ type: "nodebuffer" }), actor_id: WRITER });
+      expect(edited).toMatchObject({ ok: true, changed: 1, restyled: 0 });
+      // Only a style set, no word changed: still said.
+      zip.file("word/document.xml", xml.replace(/(<w:p>)(<w:pPr>(?:(?!<\/w:pPr>)[\s\S])*<\/w:pPr>)?((?:(?!<\/w:p>)[\s\S])*?>MFA for every account\.<)/, (_m, p: string, pPr: string | undefined, rest: string) => `${p}${pPr ? pPr.replace(/<w:pStyle w:val="[^"]+"\/>/, "").replace("<w:pPr>", '<w:pPr><w:pStyle w:val="Quote"/>') : '<w:pPr><w:pStyle w:val="Quote"/></w:pPr>'}${rest}`));
+      const restyled = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: await zip.generateAsync({ type: "nodebuffer" }), actor_id: WRITER });
+      expect(restyled).toMatchObject({ ok: true, restyled: 1 });
+    }
   });
 
   it("exports a library entry's own rows as a table and reads an unchanged file back as no change (D-278)", async () => {
@@ -389,7 +424,7 @@ describe("Word round trip", () => {
     const { buffer } = await libraryWorkingCopy(db, [legacy.content_item_id]);
     const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
     expect(xml).toContain("<w:tbl>");
-    expect(await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer, actor_id: WRITER })).toMatchObject({ ok: true, changed: 0 });
   });
 
   it("says when a new answer came back with a picture, on the page and on Ask's card alike (D-236)", async () => {
@@ -407,7 +442,7 @@ describe("Word round trip", () => {
     zip.file("word/document.xml", xml);
     const file = await zip.generateAsync({ type: "nodebuffer" });
 
-    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: WRITER });
     expect(r).toMatchObject({ ok: true, changed: 1, pictures: 0, pictures_left: 1 });
     if (!r.ok) throw new Error(r.message);
     // One line for the Upload edited copy and for Ask's card, which both say rfpCopyOutcome.
@@ -420,7 +455,7 @@ describe("Word round trip", () => {
     const picture = await pastedPicture(buffer);
     const file = await editInWord(buffer, [["Mail, phone and online.</w:t></w:r>", `Mail, phone and online.</w:t></w:r>${picture}`]]);
     expect((await readTaggedDocx(file)).items.find((i) => i.tag.target_id === entry.content_item_id)?.pictures).toHaveLength(1);
-    const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: file, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: file, actor_id: WRITER });
     expect(r).toMatchObject({ ok: true, unchanged: 1, changed: 0, pictures: 0, pictures_left: 1 });
     if (!r.ok) throw new Error(r.message);
     expect(libraryCopyOutcome(r).message).toBe("No entry changed, 1 unchanged. 1 entry in the file had a picture the app did not keep. Keep the Word file for it.");
@@ -447,7 +482,7 @@ describe("Word round trip", () => {
     const sameBody = body.replace("payments.\n", "payments.\n\n");
     const { items } = await readTaggedDocx(buffer);
     expect(items.find((i) => i.tag.target_id === entry.content_item_id)?.text).toBe(sameBody);
-    expect(await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, unchanged: 1, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer, actor_id: WRITER })).toMatchObject({ ok: true, unchanged: 1, changed: 0 });
     // Someone bolds a word in Word: it comes back as marks.
     const edited = await editInWord(buffer, [["<w:t xml:space=\"preserve\">, </w:t>", "<w:t xml:space=\"preserve\">, </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>now</w:t></w:r><w:r><w:t xml:space=\"preserve\"> </w:t>"]]);
     const back = (await readTaggedDocx(edited)).items.find((i) => i.tag.target_id === entry.content_item_id)?.text;
@@ -456,11 +491,11 @@ describe("Word round trip", () => {
 
   it("refuses a file with no markers and one that is not a .docx", async () => {
     const { db, rfp_id } = seed();
-    expect(await importEditedDocument(db, { rfp_id, file_name: "x.docx", buffer: Buffer.from("not a zip"), actor_id: "nikki.parker" })).toMatchObject({ ok: false });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "x.docx", buffer: Buffer.from("not a zip"), actor_id: WRITER })).toMatchObject({ ok: false });
     const zip = new JSZip();
     zip.file("word/document.xml", `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Retyped</w:t></w:r></w:p></w:body></w:document>`);
     const plain = await zip.generateAsync({ type: "nodebuffer" });
-    const r = await importEditedDocument(db, { rfp_id, file_name: "retyped.docx", buffer: plain, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "retyped.docx", buffer: plain, actor_id: WRITER });
     expect(r.ok).toBe(false);
     expect(db.select().from(S.document_imports).all()).toHaveLength(0);
   });

@@ -31,6 +31,6 @@ const code = [
 describe("link rules guard (D-085)", () => {
   it("the code that decides fact links is the code LINK_RULES was recorded for", () => {
     const fingerprint = createHash("sha256").update(code.join("\u0000")).digest("hex").slice(0, 16);
-    expect({ rules: LINK_RULES, code: fingerprint }).toEqual({ rules: 4, code: "1a2195ce66a00ad7" });
+    expect({ rules: LINK_RULES, code: fingerprint }).toEqual({ rules: 5, code: "fb822e0a8e07ae1e" });
   });
 });

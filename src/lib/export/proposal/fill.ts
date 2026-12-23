@@ -27,6 +27,7 @@ import type { PrintedMatrixRow } from "../matrix";
 import { asClause } from "./clause";
 import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
+import { characterStyle } from "@/lib/export/styles/offered";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
 import { solicitationWord } from "@/lib/rfp/rfx-type";
 
@@ -353,7 +354,8 @@ function letterControl(rfp_id: string | undefined, body: string, protos: Protos,
 /** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
 function runsOf(text: string): Run[] {
   const spans = parseInline(text.replace(/\n/g, " "));
-  return (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
+  // D-653: a word style prints in its TSI character style.
+  return (spans.length ? spans : [{ text: "" }]).map((s): Run => ({ text: s.text, bold: s.bold, italic: s.italic, ...(s.run ? { style: characterStyle(s.run)!.word } : {}) }));
 }
 
 /** D-278: a table cell's runs. A line break inside a cell (stored "<br>") stays a w:br, as agreed for D-280. */

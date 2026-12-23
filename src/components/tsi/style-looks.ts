@@ -1,3 +1,6 @@
+import type { CSSProperties } from "react";
+import { characterStyle, type CharacterStyleId } from "@/lib/export/styles/offered";
+import { wordStyleColours } from "@/lib/export/styles/paper-look";
 import { PARAGRAPH_STYLES, type MarkedStyleId, type ParagraphStyle } from "@/lib/text/rich";
 
 /**
@@ -20,3 +23,15 @@ export const styledLook = (style: MarkedStyleId): string => LOOKS[style];
 /** The offered styles stored with a "[[style:<id>]] " mark (lib/text/rich.ts). */
 export const MARKED = PARAGRAPH_STYLES.filter((p) => p.mark.startsWith("[[")) as Array<ParagraphStyle & { id: MarkedStyleId }>;
 export const markedId = (id: string | undefined): MarkedStyleId | null => MARKED.find((p) => p.id === id)?.id ?? null;
+
+/**
+ * D-653: words in a word style (Dark blue, Light blue) draw in its colour: the Style Template's on the
+ * paper and in the light theme, a lighter one of the same hue in the dark theme (wordStyleColours).
+ */
+export const RUN_CLASS = "text-(color:--run) dark:text-(color:--run-dark)";
+export function runVars(id: CharacterStyleId): CSSProperties {
+  const c = wordStyleColours(characterStyle(id)!.word);
+  return { "--run": c.light, "--run-dark": c.dark } as CSSProperties;
+}
+/** The same colours as an inline style attribute, for the editor's marks. */
+export const runCss = (id: CharacterStyleId) => Object.entries(runVars(id)).map(([k, v]) => `${k}: ${v}`).join("; ");

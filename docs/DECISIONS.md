@@ -497,6 +497,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-649 | 2026-12-21 | A popup that is closing no longer takes the keyboard | here | Retro 12-21 pick 4: the expert-questions Escape flake; amends D-100 |
 | D-652 | 2026-12-21 | Undo on the Add files result takes every file of that press off the RFP, with the rows only they gave | here | Lite gap plan (Connor, 11-18): Undo for the add stays on the page |
 | D-651 | 2026-12-21 | Signet reads a table in an RFP whole: every row and column, blank ones too | here | Connor 12-21, from a fill-in table the drafter could not see; PR 1 of 4 |
+| D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style; PR 3: Dark blue and Light blue on selected words) | here | Nikki call 11-11; Connor approved 11-11 |
+| D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-654 | 2026-12-22 | RFPs and an RFP's Overview add up AI cost from an index, without opening the AI results; what waits in Ask and on an RFP has indexes too | here | Connor 12-22: Signet is slow, RFPs most of all; continues D-555 |
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-655 | 2026-12-23 | An RFP's open work is worked out again only when that RFP's record, or the team's, has changed; triggers count the changes | here | Connor 12-22: Signet is slow, RFPs most of all; approved 12-23 |
@@ -4492,3 +4494,10 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Editing.** Each answer on the paper has Comment and Edit, as in Writing. Edit opens the same editor and the same save (`saveEdit`), in the paper's looks, with its toolbar in view while the answer scrolls. Save returns to reading with the toast. One answer is open at a time. On a phone the Style menu is the bottom sheet.
 - **Not changed.** The Word desk keeps its place on the page. Teaching the drafter to use the new styles is a later AI task; the drafter sets no styles (D-514).
 - **Next.** PR 3: the two word styles, Dark Blue and Light Blue.
+
+### D-653, part 3 · 2026-12-22 · Dark blue and Light blue on selected words
+
+- **Stored mark.** A word style is a pair of marks around the words, inside one line: `[[run:dark-blue]]Words[[/run]]` (`lib/text/rich.ts`). The ids are in `offered.ts` (`CHARACTER_STYLES`) and are permanent, as paragraph style ids are. The marks are taken out before bold and italic are read, so a colour never changes how bold and italic are stored. A broken, unknown or cut mark only goes; no mark ever shows, in the page, Ask, search results or a heading check.
+- **Word.** Each prints in its TSI character style (`w:rStyle`, no colour of the run's own) in every template and the working copy, and an upload reads it back. An upload says how many paragraphs were in a Word style that Signet does not keep.
+- **Colours.** On the paper and in the light theme, the template's colour (D-261). In the dark theme, the same hue made lighter until it reads on the dark page as it reads on white, from 4.5 to 9.5 to 1.
+- **Fact links.** The certification check reads past the marks, so `LINK_RULES` goes from 4 to 5 (D-085). No stored answer has a mark yet, so no link changes.

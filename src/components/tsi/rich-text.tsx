@@ -3,7 +3,7 @@ import { AnswerFigure } from "@/components/exhibits/figure-slot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { headingStyle, paragraphStyle, parseBlocks, parseInline, rfpBlocks, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { rowSlots } from "@/lib/text/table-spans";
-import { styledLook } from "./style-looks";
+import { RUN_CLASS, runVars, styledLook } from "./style-looks";
 import { PaperParagraph } from "./paper";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,15 @@ export function RichInline({ text, leaf = plain }: { text: string; leaf?: Leaf }
   return (
     <>
       {parseInline(text).map((s, i) => {
-        const inner = leaf(s.text, String(i));
+        const words = leaf(s.text, String(i));
+        // D-653: a word style's colour around the words, inside their bold and italic.
+        const inner = s.run ? (
+          <span data-run={s.run} style={runVars(s.run)} className={RUN_CLASS}>
+            {words}
+          </span>
+        ) : (
+          words
+        );
         if (s.bold && s.italic)
           return (
             <strong key={i} className="font-semibold">
