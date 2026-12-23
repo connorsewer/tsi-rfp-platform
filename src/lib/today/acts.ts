@@ -1,7 +1,8 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
-import { latestLiveReceipt } from "@/lib/export/receipts";
+import { latestLiveReceipts, type Receipt } from "@/lib/export/receipts";
+import { untimed, type Part } from "@/lib/log/timed";
 import { currentTierAssignment } from "@/lib/decide/tier";
 import { onPackage } from "@/lib/domain/package-files";
 import { count } from "@/lib/format/count";
@@ -372,9 +373,10 @@ export function openRfps(db: Db, viewer: Viewer): OpenRfps {
 const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && isViewerId(viewer, id);
 
 /** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these. */
-export function openActs(db: Db, viewer: Viewer, now: Date = new Date()): Act[] {
-  const open = openRfps(db, viewer);
-  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now), ...teamDrafts(db, viewer, open.rfps, now)], now);
+export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), part: Part = untimed): Act[] {
+  const open = part("rfps", () => openRfps(db, viewer));
+  const drafts = [...rfpDrafts(db, viewer, open.rfps, now, part), ...part("team", () => teamDrafts(db, viewer, open.rfps, now))];
+  return part("finish", () => finishActs(db, viewer, open, drafts, now));
 }
 
 /**
@@ -413,7 +415,7 @@ function carried(l: OpenLine, k: Kept): boolean {
   return l.check === "answers_checked" && k.rechecked;
 }
 
-function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, part: Part = untimed): Draft[] {
   const isMe = isMeFor(viewer);
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
@@ -439,8 +441,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   const crm = crmSays(db, rfps);
   // Zoom-out step 5: the finals already in, and the bids whose final someone skipped, read once for all of them.
   const finals = { in: rfpsWithFinal(db, rfpIds), skipped: skippedBids(db) };
+  const receipts = latestLiveReceipts(db, rfpIds);
   // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
-  const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now });
+  const openFor = part("open_work", () => openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now }));
   const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
 
   for (const rfp of rfps) {
@@ -454,9 +457,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for, and the
     // result when the CRM already has one (D-497: the CRM never records it here by itself).
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
-      const receipt = receiptAct(db, rfp, base, short, root);
+      const receipt = receiptAct(receipts, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
-      const final = finalAct(db, rfp, base, short, root, finals);
+      const final = finalAct(receipts, rfp, base, short, root, finals);
       if (final) drafts.push(final);
       if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
@@ -1186,9 +1189,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         });
       }
     }
-    const receipt = receiptAct(db, rfp, base, short, root);
+    const receipt = receiptAct(receipts, rfp, base, short, root);
     if (receipt) drafts.push(receipt);
-    const final = finalAct(db, rfp, base, short, root, finals);
+    const final = finalAct(receipts, rfp, base, short, root, finals);
     if (final) drafts.push(final);
 
     // approve_dispatch, waiting_sme
@@ -1871,9 +1874,9 @@ function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */
-function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
+function receiptAct(receipts: ReadonlyMap<string, Receipt>, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
   if (rfp.lifecycle_state !== "submitted" && rfp.submission_state !== "submitted_unconfirmed") return null;
-  if (latestLiveReceipt(db, rfp.rfp_id)) return null;
+  if (receipts.get(rfp.rfp_id)) return null;
   return {
     ...base,
     id: `record_receipt:${rfp.rfp_id}`,
@@ -1894,9 +1897,9 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
  * add_final (zoom-out step 5): the receipt is on the record and the final the team submitted is not, so the Library
  * would learn only the words in Signet, not the last edits made in Word. It leaves when the final is added or skipped.
  */
-function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
+function finalAct(receipts: ReadonlyMap<string, Receipt>, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
   if (finals.in.has(rfp.rfp_id) || finals.skipped.has(rfp.rfp_id)) return null;
-  const receipt = latestLiveReceipt(db, rfp.rfp_id);
+  const receipt = receipts.get(rfp.rfp_id);
   // A bid sent before the Library was seeded is in it already: the same floor as Sent bids to add.
   const sent_on = receipt && sentDay(receipt.submitted_at);
   if (!sent_on || sent_on < LIBRARY_SEEDED_ON) return null;
