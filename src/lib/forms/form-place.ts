@@ -58,14 +58,18 @@ function terms(s: string): Map<string, number> {
   });
   return out;
 }
-/** Each place's title words, worked out once for a base that ranks many forms. */
-const titlesHeld = new WeakMap<PlaceBase, Array<Map<string, number>>>();
-function titleTerms(base: PlaceBase): Array<Map<string, number>> {
+/** The places whose title has each word, worked out once for a base that ranks many forms. */
+const titlesHeld = new WeakMap<PlaceBase, Map<string, number[]>>();
+function placesByTerm(base: PlaceBase): Map<string, number[]> {
   let out = titlesHeld.get(base);
-  if (!out) titlesHeld.set(base, (out = base.map((c) => terms(c.title))));
+  if (!out) {
+    titlesHeld.set(base, (out = new Map()));
+    base.forEach((c, i) => {
+      for (const t of terms(c.title).keys()) (out!.get(t) ?? out!.set(t, []).get(t)!).push(i);
+    });
+  }
   return out;
 }
-const shared = (a: Map<string, number>, b: Map<string, number>) => [...a].reduce((n, [t, w]) => n + (b.has(t) ? w : 0), 0);
 
 /** The PDFs on the RFP, by id, with their names and page counts: only a PDF has pages to cut. */
 function pdfFiles(db: Db, rfp_id: string) {
@@ -86,8 +90,14 @@ export type PlaceBase = Array<PlaceChoice & { order: number }>;
 export function placeSite(db: Db, rfp_id: string, read?: RowsRead) {
   let held = read;
   let base: PlaceBase | undefined;
+  let files: ReturnType<typeof pdfFiles> | undefined;
+  let ids: Set<string> | undefined;
   const rows = () => (held ??= rowsRead(db, rfp_id));
-  return { rows: () => rows().rows, base: () => (base ??= placeBase(db, rfp_id, rows())) };
+  return {
+    rows: () => rows().rows,
+    base: () => (base ??= placeBase(db, rfp_id, rows())),
+    gone: (place: FormPlace) => goneFrom(place, (files ??= pdfFiles(db, rfp_id)), (ids ??= new Set(rows().rows.map((r) => r.requirement_id)))),
+  };
 }
 export type PlaceSite = ReturnType<typeof placeSite>;
 
@@ -129,22 +139,39 @@ export function placeBase(db: Db, rfp_id: string, { rows, fileOf, labels }: Rows
 export function placeChoices(db: Db, rfp_id: string, required_artifact_id: string, base: PlaceBase = placeBase(db, rfp_id), limit = Infinity): PlaceChoice[] {
   const form = db.select().from(required_artifacts).where(and(eq(required_artifacts.required_artifact_id, required_artifact_id), eq(required_artifacts.rfp_id, rfp_id))).get();
   if (!form) return [];
-  // Where the form was first found: a page in a file, from its citations.
-  const found = form.source_reference_ids.length
-    ? db
-        .select()
-        .from(source_references)
-        .where(inArray(source_references.source_reference_id, form.source_reference_ids))
-        .all()
-        .filter((r) => r.source_object_type === "package_item" && r.locator_type === "page")
-        .map((r) => ({ file: r.source_object_id, page: Number.parseInt(r.locator_value, 10) }))
-        .filter((r) => Number.isFinite(r.page))
-    : [];
-  const name = terms(form.name);
-  const titles = titleTerms(base);
-  const scored = base.map((c, i) => ({ c, score: shared(name, titles[i]) * 2 + (found.some((f) => f.file === c.package_item_id && f.page >= c.from_page && f.page <= c.to_page && c.requirement_id) ? 1 : 0) }));
-  scored.sort((a, b) => b.score - a.score || a.c.order - b.c.order);
-  return scored.slice(0, limit).map(({ c: { order: _order, ...c }, score }, i) => ({ ...c, best: i === 0 && score > 0 }));
+  return rankPlaces(form, foundPages(db, [form]).get(form.required_artifact_id) ?? [], base, limit);
+}
+
+type FoundPage = { file: string; page: number };
+/** Where each form was first found: a page in a file, from its citations, read once for all the forms. */
+export function foundPages(db: Db, forms: ReadonlyArray<{ required_artifact_id: string; source_reference_ids: string[] }>): Map<string, FoundPage[]> {
+  const ids = [...new Set(forms.flatMap((f) => f.source_reference_ids))];
+  const page = new Map<string, FoundPage>();
+  for (let k = 0; k < ids.length; k += 500)
+    for (const r of db.select().from(source_references).where(inArray(source_references.source_reference_id, ids.slice(k, k + 500))).all()) {
+      const n = Number.parseInt(r.locator_value, 10);
+      if (r.source_object_type === "package_item" && r.locator_type === "page" && Number.isFinite(n)) page.set(r.source_reference_id, { file: r.source_object_id, page: n });
+    }
+  return new Map(forms.map((f) => [f.required_artifact_id, f.source_reference_ids.flatMap((id) => (page.has(id) ? [page.get(id)!] : []))] as const));
+}
+
+/** The places for one form, the closest first. */
+export function rankPlaces(form: { name: string }, found: readonly FoundPage[], base: PlaceBase, limit = Infinity): PlaceChoice[] {
+  // Twice the weight of the title words the form's name shares with a place, plus one for a heading where it was found.
+  const score = new Map<number, number>();
+  const byTerm = placesByTerm(base);
+  for (const [t, w] of terms(form.name)) for (const i of byTerm.get(t) ?? []) score.set(i, (score.get(i) ?? 0) + w * 2);
+  if (found.length)
+    base.forEach((c, i) => {
+      if (c.requirement_id && found.some((f) => f.file === c.package_item_id && f.page >= c.from_page && f.page <= c.to_page)) score.set(i, (score.get(i) ?? 0) + 1);
+    });
+  // The rest score nothing and keep the RFP's order, which is the base's order.
+  const ranked = [...score].sort(([a, x], [b, y]) => y - x || base[a].order - base[b].order).map(([i]) => i);
+  for (let i = 0; i < base.length && ranked.length < limit; i++) if (!score.has(i)) ranked.push(i);
+  return ranked.slice(0, limit).map((i, k) => {
+    const { order: _order, ...c } = base[i];
+    return { ...c, best: k === 0 && (score.get(i) ?? 0) > 0 };
+  });
 }
 
 /**
@@ -248,8 +275,9 @@ export function formOn(db: Db, rfp_id: string, required_artifact_id: string): Fo
  * replaced. A place gone says so on the row, with Link to choose again.
  */
 export function placeGone(db: Db, rfp_id: string, place: FormPlace, rows: ReadonlyArray<{ requirement_id: string }> = inDocumentOrder(db, rfp_id)): boolean {
-  const files = pdfFiles(db, rfp_id);
+  return goneFrom(place, pdfFiles(db, rfp_id), new Set(rows.map((r) => r.requirement_id)));
+}
+function goneFrom(place: FormPlace, files: ReadonlyMap<string, unknown>, ids: ReadonlySet<string>): boolean {
   if (!files.has(place.package_item_id)) return true;
-  if (!place.requirement_id) return false;
-  return !rows.some((r) => r.requirement_id === place.requirement_id);
+  return !!place.requirement_id && !ids.has(place.requirement_id);
 }
