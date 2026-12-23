@@ -7,7 +7,7 @@ import { libraryToReview } from "@/lib/library/review-progress";
 import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
 import { dataToFix } from "@/lib/insights/data-fix";
-import { SLOW_READ_MS, timed } from "@/lib/log/timed";
+import { SLOW_READ_MS, splits, untimed, type Part } from "@/lib/log/timed";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
 export interface RailCounts {
@@ -88,7 +88,9 @@ export function railActs(db: Db, viewer: Viewer, now: Date = new Date(), defer?:
   const current = (h: Held | undefined, s: { events: string; rest: string }, min: string) => !!h && h.events === s.events && h.rest === s.rest && h.minute === min;
   if (hit && current(hit, stamp, minute)) return { acts: hit.acts, held: false };
   const work = (at: Date, s: { events: string; rest: string }) => {
-    const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at), () => ({ deferred: !!defer }), SLOW_READ_MS);
+    const t = splits();
+    const acts = openActs(db, viewer, at, t.part);
+    t.log("shell", "rail acts worked out", { deferred: !!defer }, SLOW_READ_MS);
     byViewer.set(whoKey, { events: s.events, rest: s.rest, minute: at.toISOString().slice(0, 16), acts });
     return acts;
   };
@@ -126,10 +128,6 @@ export function fixCount(db: Db, now: Date = new Date()): number {
 }
 
 export const todayCount = (db: Db, viewer: Viewer, now: Date = new Date()): number => dueCount(railActs(db, viewer, now).acts);
-
-/** Runs one named part of a read: the shell's state read passes its own, to time each count. */
-type Part = <T>(name: string, f: () => T) => T;
-const untimed: Part = (_name, f) => f();
 
 /** `acts` is the request's own Today list and `inbox` its Inbox count, when the caller already has them. */
 export function railCounts(db: Db, viewer: Viewer, now: Date = new Date(), acts?: Act[], part: Part = untimed, inbox?: number): RailCounts {

@@ -96,7 +96,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/intake": 195,
   "lib/keys": 45,
   "lib/library": 2860, // a match that hides an answer must hold now, also right after an Undo; the Inbox count is shared by pages and the shell; D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
-  "lib/log": 129,
+  "lib/log": 130, // Part moved here from lib/shell
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
   "lib/outcomes": 220,

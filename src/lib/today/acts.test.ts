@@ -306,6 +306,8 @@ describe("openActs", () => {
     const { db } = seed();
     const { rfp_id } = db.insert(S.rfp_opportunities).values({ rfp_name: "Sent bid", issuer_name: "Lakeview Agency", lifecycle_state: "awaiting_outcome", submission_state: "confirmed" }).returning().get();
     db.insert(S.submission_receipts).values({ rfp_id, submitted_by: "writer.one", submitted_at: "2026-10-01T15:00:00.000Z", submission_method: "email", confirmation_type: "portal_email" }).run();
+    // A bid sent twice counts from the newer receipt, whichever was recorded first.
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: "writer.one", submitted_at: "2026-09-24T15:00:00.000Z", submission_method: "email", confirmation_type: "portal_email" }).run();
     const read = (now: Date) => {
       const act = openActs(db, teamViewer(), now).find((a) => a.kind === "add_final" && a.rfpId === rfp_id)!;
       const listed = sentBidsToAdd(db, { now }).find((b) => b.rfp_id === rfp_id)!;

@@ -25,6 +25,10 @@ export function timed<T>(scope: string, message: string, f: () => T, fields: (re
  */
 export const SLOW_READ_MS = 250;
 
+/** Runs one named part of a read. `splits().part` times it; `untimed` is for a caller that logs nothing. */
+export type Part = <T>(name: string, f: () => T) => T;
+export const untimed: Part = (_name, f) => f();
+
 /**
  * Times the named parts of one read, then logs them on one line when the whole read took at least `atLeast` ms, so a
  * slow read says which part was slow without a line per part on every page.
