@@ -21,7 +21,7 @@ export const REVISED_BY_RFP = [
   "exhibit_ties",
   "rfp_opportunities",
   "workflow_events",
-  "document_reads",
+  "document_passages",
   "matrix_notes",
   "requirement_links",
 ] as const;
@@ -32,12 +32,22 @@ const client = (db: Db | Tx): BetterSqlite3.Database => {
   return (d.$client ?? d.session?.client)!;
 };
 
-/** The revision of one RFP's record and of the team's, as one string to compare. One small read. */
+/** The revision of one RFP's record, of its outline (D-656: the only one passages move) and of the team's, as one string to compare. One small read. */
 export function revisionOf(db: Db | Tx, rfp_id: string): string {
   const row = client(db)
-    .prepare("SELECT (SELECT revision FROM record_revisions WHERE scope = ?) AS mine, (SELECT revision FROM record_revisions WHERE scope = 'team') AS team")
-    .get(rfp_id) as { mine: number | null; team: number | null };
-  return `${row.mine ?? 0}:${row.team ?? 0}`;
+    .prepare("SELECT (SELECT revision FROM record_revisions WHERE scope = ?) AS mine, (SELECT revision FROM record_revisions WHERE scope = ?) AS outline, (SELECT revision FROM record_revisions WHERE scope = 'team') AS team")
+    .get(rfp_id, `outline:${rfp_id}`) as { mine: number | null; outline: number | null; team: number | null };
+  return `${row.mine ?? 0}:${row.outline ?? 0}:${row.team ?? 0}`;
+}
+
+/** `read()` once for each `stamp`, a number from the file. Inside a transaction a kept value may be given back, and nothing new is kept. */
+function keptAt<T>(db: Db | Tx, key: string, stamp: string, read: () => T): T {
+  const kept = keptPerFile(db, "at_revision", () => new Map<string, { stamp: string; value: unknown }>());
+  const hit = kept.get(key);
+  if (hit?.stamp === stamp) return hit.value as T;
+  const value = read();
+  if (!client(db).inTransaction) kept.set(key, { stamp, value });
+  return value;
 }
 
 /**
@@ -47,14 +57,20 @@ export function revisionOf(db: Db | Tx, rfp_id: string): string {
  * transaction nothing new is kept: a rollback takes the revision back, and a later write would reach the same
  * number with a different record.
  */
-export function keptAtRevision<T>(db: Db | Tx, name: string, rfp_id: string, also: string, read: () => T): T {
-  const c = client(db);
-  const stamp = `${revisionOf(db, rfp_id)}|${also}`;
-  const kept = keptPerFile(db, "at_revision", () => new Map<string, { stamp: string; value: unknown }>());
-  const key = `${name}|${rfp_id}`;
-  const hit = kept.get(key);
-  if (hit?.stamp === stamp) return hit.value as T;
-  const value = read();
-  if (!c.inTransaction) kept.set(key, { stamp, value });
-  return value;
+export const keptAtRevision = <T>(db: Db | Tx, name: string, rfp_id: string, also: string, read: () => T): T =>
+  keptAt(db, `${name}|${rfp_id}`, `${revisionOf(db, rfp_id)}|${also}`, read);
+
+/**
+ * D-656: the columns of `requirements` that make an RFP's outline, meaning its rows' order, headings, labels and
+ * files. The outline's number (drizzle/0133) moves when one of them really changes, when a row is added, taken off
+ * or put back, and when a passage of the RFP is written or deleted, since a row's file comes from its passages.
+ * An answer, a gate or a writer never moves it. `source_references` is read too and has no trigger: a citation
+ * is written before the row that names it and goes only with that row or its RFP.
+ */
+export const OUTLINE_COLUMNS = ["rfp_id", "ordinal", "kind", "heading_level", "heading_level_by", "source_label", "requirement_text", "passage_ids", "source_reference_ids", "status"] as const;
+
+/** `read()` once per number of the RFP's outline, by the rules of `keptAtRevision`. It may read only the outline. */
+export function keptAtOutline<T>(db: Db | Tx, name: string, rfp_id: string, read: () => T): T {
+  const row = client(db).prepare("SELECT revision FROM record_revisions WHERE scope = ?").get(`outline:${rfp_id}`) as { revision: number } | undefined;
+  return keptAt(db, `outline|${name}|${rfp_id}`, String(row?.revision ?? 0), read);
 }

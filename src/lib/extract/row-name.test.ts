@@ -132,7 +132,7 @@ describe("D-585: one name for a row", () => {
       for (const id of s.ids) named(id);
     });
     expect(reads).toBe(1);
-    // Kept until the next write: the next list reads nothing.
+    // Kept until the outline changes: the next list reads nothing.
     expect(countReads(s.db, () => rowNamer(s.db, s.rfp_id))).toBe(0);
     expect(countReads(s.db, () => rowNamesFor(s.db, s.ids))).toBe(2);
   });
@@ -164,13 +164,13 @@ describe("D-585: one name for a row", () => {
   });
 });
 
-/** How many reads the work runs on this connection; the write mark a kept read checks (write-mark.ts) is not one. */
+/** How many reads the work runs on this connection; the outline's number a kept read checks (revisions.ts) is not one. */
 function countReads(db: Db, work: () => void): number {
   const sqlite = (db as unknown as { $client: { prepare: (sql: string) => unknown } }).$client;
   const prepare = sqlite.prepare.bind(sqlite);
   let n = 0;
   sqlite.prepare = (sql: string) => {
-    if (/^\s*select/i.test(sql) && !/total_changes\(\)/.test(sql)) n++;
+    if (/^\s*select/i.test(sql) && !/record_revisions/.test(sql)) n++;
     return prepare(sql);
   };
   try {

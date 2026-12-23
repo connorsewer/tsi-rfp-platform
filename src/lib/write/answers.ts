@@ -14,7 +14,9 @@ import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { withCurrentProof } from "@/lib/governance/registry";
-import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
+import { isHeading } from "@/lib/extract/outline";
+import { liveRows, outlinePaths, outlineRows } from "@/lib/extract/rfp-outline";
+import { keptAtOutline } from "@/lib/domain/revisions";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
 import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
@@ -83,24 +85,34 @@ export function outlineFor(db: Db, rfpId: string): {
   headed: boolean;
   section: (q: { requirement_id: string; source_label: string | null }) => string;
   subsection: (q: { requirement_id: string }) => string | null;
-  place: Map<string, number>;
+  place: ReadonlyMap<string, number>;
 } {
-  const rows = inDocumentOrder(db, rfpId);
-  const headed = rows.some(isHeading);
-  const paths = headed ? headingPaths(rows) : new Map<string, typeof rows>();
-  const sections = headed ? new Map<string, string>() : labelSections(rows);
+  const o = keptAtOutline(db, "sections", rfpId, () => sectionsOf(db, rfpId));
   return {
-    headed,
-    section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : (sections.get(q.requirement_id) ?? sectionOf(q.source_label))),
-    subsection: (q) => {
-      const path = paths.get(q.requirement_id) ?? [];
-      const h = path.length > 1 ? path[path.length - 1] : null;
-      if (!h) return null;
-      const label = h.source_label?.trim();
-      return label && !h.requirement_text.startsWith(label) ? `${label} ${h.requirement_text}` : h.requirement_text;
-    },
-    place: new Map(rows.map((r, i) => [r.requirement_id, i] as const)),
+    headed: o.headed,
+    section: (q) => o.section.get(q.requirement_id) ?? (o.headed ? "Before the first heading" : sectionOf(q.source_label)),
+    subsection: (q) => o.subsection.get(q.requirement_id) ?? null,
+    place: o.place,
   };
+}
+
+function sectionsOf(db: Db, rfpId: string) {
+  const all = outlineRows(db, rfpId);
+  const rows = liveRows(all);
+  const headed = rows.some(isHeading);
+  const place = new Map(rows.map((r, i) => [r.requirement_id, i] as const));
+  const subsection = new Map<string, string>();
+  if (!headed) return { headed, section: labelSections(rows), subsection, place };
+  const section = new Map<string, string>();
+  for (const [id, path] of outlinePaths(db, rfpId, all)) {
+    if (!path.length) continue;
+    section.set(id, rows[place.get(path[0])!].requirement_text);
+    if (path.length < 2) continue;
+    const h = rows[place.get(path.at(-1)!)!];
+    const label = h.source_label?.trim();
+    subsection.set(id, label && !h.requirement_text.startsWith(label) ? `${label} ${h.requirement_text}` : h.requirement_text);
+  }
+  return { headed, section, subsection, place };
 }
 
 /**

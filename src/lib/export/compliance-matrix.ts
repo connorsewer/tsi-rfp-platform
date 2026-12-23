@@ -12,8 +12,9 @@ import { recordEvent } from "./paths";
 import { textForMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
-import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
-import { fileOfRows } from "@/lib/extract/list-confirm";
+import { inDocumentOrder } from "@/lib/extract/outline";
+import { outlineFiles, outlinePaths } from "@/lib/extract/rfp-outline";
+import { keptAtOutline } from "@/lib/domain/revisions";
 import { sectionGates } from "@/lib/review/section-gate";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { rowName, rowNamer } from "@/lib/extract/row-name";
@@ -74,9 +75,8 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   const roster = peopleNames(db);
   const confirmed = confirmations(db, rfp_id);
 
-  const fix = labelFixer(db, rfp_id);
   const named = rowNamer(db, rfp_id);
-  const cover = sectionCover(db, rfp_id, (x) => fix(x.source_label));
+  const cover = sectionCover(db, rfp_id);
   const rows: MatrixRow[] = reqs.map((r) => {
     const ref = named(r);
     const base = { id: r.requirement_id, ref, requirement: rowsAsWords(r.requirement_text), limit: limitOf(r) };
@@ -143,28 +143,30 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
  * D-353: the section gate row each row sits under, if any: the nearest heading above it that holds a row
  * "Accept <heading> as written" (D-312, D-353). That row's gate stands for the rows in its section.
  */
-function sectionCover(db: Db, rfp_id: string, label: (r: typeof requirements.$inferSelect) => string | null): Map<string, { gate_row: string; words: string }> {
-  const all = inDocumentOrder(db, rfp_id);
-  const found = sectionGates(all, label);
-  const out = new Map<string, { gate_row: string; words: string }>();
-  if (!found.size) return out;
-  const paths = headingPaths(all);
-  // The outline runs on across files; a section's gate covers only rows from its heading's own file.
-  const files = fileOfRows(db, rfp_id, all);
-  const byHeading = new Map<string, { gate_row: string; words: string }>();
-  for (const [id, words] of found) {
-    const h = paths.get(id)?.at(-1);
-    if (h && !byHeading.has(h.requirement_id)) byHeading.set(h.requirement_id, { gate_row: id, words });
-  }
-  for (const r of all) {
-    if (found.has(r.requirement_id)) continue;
-    const near = [...(paths.get(r.requirement_id) ?? [])].reverse().find((h) => byHeading.has(h.requirement_id));
-    const file = files.get(r.requirement_id);
-    // A hand-added row has no file of its own: it is in the section it was put in.
-    if (near && (!file || file === files.get(near.requirement_id))) out.set(r.requirement_id, byHeading.get(near.requirement_id)!);
-  }
-  return out;
-}
+const sectionCover = (db: Db, rfp_id: string): ReadonlyMap<string, { gate_row: string; words: string }> =>
+  // D-656: kept until the outline changes; which gate stands for a row does not depend on what was decided.
+  keptAtOutline(db, "section_gates", rfp_id, () => {
+    const fix = labelFixer(db, rfp_id);
+    const found = sectionGates(inDocumentOrder(db, rfp_id), (x) => fix(x.source_label));
+    const out = new Map<string, { gate_row: string; words: string }>();
+    if (!found.size) return out;
+    const paths = outlinePaths(db, rfp_id);
+    // The outline runs on across files; a section's gate covers only rows from its heading's own file.
+    const files = outlineFiles(db, rfp_id);
+    const byHeading = new Map<string, { gate_row: string; words: string }>();
+    for (const [id, words] of found) {
+      const h = paths.get(id)?.at(-1);
+      if (h && !byHeading.has(h)) byHeading.set(h, { gate_row: id, words });
+    }
+    for (const [id, path] of paths) {
+      if (found.has(id)) continue;
+      const near = path.findLast((h) => byHeading.has(h));
+      const file = files.get(id);
+      // A hand-added row has no file of its own: it is in the section it was put in.
+      if (near && (!file || file === files.get(near))) out.set(id, byHeading.get(near)!);
+    }
+    return out;
+  });
 
 /** The latest confirmation per instruction: who said how the response meets it. D-130: an addendum reopening it since clears it. */
 function confirmations(db: Db, rfp_id: string): Map<string, { by: string; how: string } | { reopened: string }> {
