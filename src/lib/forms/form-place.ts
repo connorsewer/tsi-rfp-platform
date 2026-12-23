@@ -58,7 +58,6 @@ function terms(s: string): Map<string, number> {
   });
   return out;
 }
-/** The places whose title has each word, worked out once for a base that ranks many forms. */
 const titlesHeld = new WeakMap<PlaceBase, Map<string, number[]>>();
 function placesByTerm(base: PlaceBase): Map<string, number[]> {
   let out = titlesHeld.get(base);
