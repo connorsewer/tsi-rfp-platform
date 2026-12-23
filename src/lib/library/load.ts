@@ -76,7 +76,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
  * (D-655). It reads only `content_items`. `openings` keeps each entry's first words by what they are made from, so
  * one changed entry does not work out the others' again; it holds the last build's alone.
  */
-const entryRows = (db: Db): readonly LibraryRow[] =>
+export const entryRows = (db: Db): readonly LibraryRow[] =>
   keptAtTeam(db, "library_entries", () => {
     const held = keptPerFile(db, "library_openings", () => ({ openings: new Map<string, string | null>() }));
     const openings = new Map<string, string | null>();
