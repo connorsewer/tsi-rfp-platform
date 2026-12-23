@@ -43,7 +43,6 @@ export interface FormWork {
   place: (FormPlace & { title: string; pages: string; gone: boolean }) | null;
 }
 
-/** The RFP's forms: not merged into another, and not a requirement row. */
 const formsOn = (db: Db, rfp_id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into && a.kind !== "requirement");
 
 export function formWork(db: Db, rfp_id: string, now: Date = new Date(), site: PlaceSite = placeSite(db, rfp_id), forms = formsOn(db, rfp_id)): Map<string, FormWork> {

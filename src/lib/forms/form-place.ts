@@ -155,9 +155,8 @@ export function foundPages(db: Db, forms: ReadonlyArray<{ required_artifact_id: 
   return new Map(forms.map((f) => [f.required_artifact_id, f.source_reference_ids.flatMap((id) => (page.has(id) ? [page.get(id)!] : []))] as const));
 }
 
-/** The places for one form, the closest first. */
 export function rankPlaces(form: { name: string }, found: readonly FoundPage[], base: PlaceBase, limit = Infinity): PlaceChoice[] {
-  // Twice the weight of the title words the form's name shares with a place, plus one for a heading where it was found.
+  // Twice the weight of the title words the form's name shares with a place, plus one for a heading where it was found; the rest keep the RFP's order.
   const score = new Map<number, number>();
   const byTerm = placesByTerm(base);
   for (const [t, w] of terms(form.name)) for (const i of byTerm.get(t) ?? []) score.set(i, (score.get(i) ?? 0) + w * 2);
@@ -165,7 +164,6 @@ export function rankPlaces(form: { name: string }, found: readonly FoundPage[], 
     base.forEach((c, i) => {
       if (c.requirement_id && found.some((f) => f.file === c.package_item_id && f.page >= c.from_page && f.page <= c.to_page)) score.set(i, (score.get(i) ?? 0) + 1);
     });
-  // The rest score nothing and keep the RFP's order, which is the base's order.
   const ranked = [...score].sort(([a, x], [b, y]) => y - x || base[a].order - base[b].order).map(([i]) => i);
   for (let i = 0; i < base.length && ranked.length < limit; i++) if (!score.has(i)) ranked.push(i);
   return ranked.slice(0, limit).map((i, k) => {

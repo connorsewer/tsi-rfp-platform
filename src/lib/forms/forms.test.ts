@@ -100,7 +100,6 @@ describe("linking a form to its pages (D-412)", () => {
       [attC.requirement_id, false],
       [null, false],
     ]);
-    // The list ranks every form the same way, and shows its first 12.
     const views = formWorkViews(db, rfp.rfp_id, NOW);
     for (const f of [form, other, pricing]) expect(views.get(f.required_artifact_id)!.places).toEqual(placeChoices(db, rfp.rfp_id, f.required_artifact_id).slice(0, 12));
   });
