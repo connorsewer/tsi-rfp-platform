@@ -9,6 +9,8 @@ import { twinsOfRows } from "./answer-cell-twins";
 import { destinations } from "./destinations";
 import { headingPrints } from "./heading-print";
 import { lessonsHeld } from "./learned";
+import { goneOf, passageFacts } from "./passage-facts";
+import type { PassageOcr } from "@/lib/ingest/passages/types";
 import type { RowsRead } from "./list-confirm";
 import { inDocumentOrder, isHeading, levelOf } from "./outline";
 import { outlineHeld } from "./outline-held";
@@ -41,8 +43,9 @@ export function listFrame(db: Db, rfp_id: string, reqs: readonly ListRow[] = inD
   const labelById = new Map(order.map((r) => [r.requirement_id, labelOf(r)] as const));
   const lessons = s.part("lessons", () => lessonsHeld(db, rfp_id));
   const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, order, fileOf));
-  const scanOf = s.part("scans", () => scanStyles(db, order));
-  const gone = s.part("gone", () => passagesGone(db, order));
+  const passages = s.part("scans", () => passageFacts(db, rfp_id, order));
+  const scanOf = s.part("scans", () => scanStyles(order, passages.ocr));
+  const gone = s.part("gone", () => goneOf(order, passages.found));
   const goes = s.part("places", () => destinations(db, rfp_id, roster, listRows));
   const prints = s.part("prints", () => headingPrints(db, rfp_id, { rows: order, paths: listRows.paths, roster }));
   return {
@@ -77,16 +80,11 @@ export function passagesGone(db: Db, reqs: ReadonlyArray<{ requirement_id: strin
   const found = new Set<string>();
   for (let k = 0; k < ids.length; k += 500)
     for (const p of db.select({ id: document_passages.passage_id }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) found.add(p.id);
-  return new Set(reqs.filter((r) => (r.passage_ids ?? []).length > 0 && !(r.passage_ids ?? []).some((id) => found.has(id))).map((r) => r.requirement_id));
+  return goneOf(reqs, found);
 }
 
 /** Each row read from a scanned page: how, how clearly and the doubtful words. Whether its words still wait on a person is `rowParts`'s. */
-function scanStyles(db: Db, reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>): Map<string, Omit<Scan, "open">> {
-  const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
-  const style = new Map<string, NonNullable<(typeof document_passages.$inferSelect)["style"]["ocr"]>>();
-  for (let k = 0; k < ids.length; k += 500) {
-    for (const p of db.select({ id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) if (p.style.ocr) style.set(p.id, p.style.ocr);
-  }
+function scanStyles(reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>, style: ReadonlyMap<string, PassageOcr>): Map<string, Omit<Scan, "open">> {
   const out = new Map<string, Omit<Scan, "open">>();
   if (!style.size) return out;
   for (const r of reqs) {

@@ -57,7 +57,7 @@ export function rowParts(db: Db, f: ListFrame, rows: readonly ListRow[], s: Spli
   );
   const ticked = s.part("checked", () => checkedRows(db, rfp_id));
   const wordsSetBy = s.part("question_words", () => (rows.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>()));
-  const scanOpen = s.part("scans_open", () => textOpenRows(db, rfp_id, { rows: [...rows], fileOf: f.fileOf }));
+  const scanOpen = s.part("scans_open", () => textOpenRows(db, rfp_id, { rows: [...rows], fileOf: f.fileOf }, (id) => f.scanOf.has(id)));
   return { gateByReq, keptOf, textById, liveRow, cite, expertOf, sentSections, groupDepts, proposals, made, experts, asked, passed, changedWords, ticked, wordsSetBy, scanOpen };
 }
 export type RowParts = ReturnType<typeof rowParts>;
