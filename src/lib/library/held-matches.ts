@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { keptPerFile } from "@/lib/domain/kept-per-file";
 import { log } from "@/lib/log/logger";
 import { DAY_MS } from "@/lib/time/day";
 import { rawClient } from "@/lib/retrieve/fts";
@@ -10,11 +11,11 @@ import { rawClient } from "@/lib/retrieve/fts";
  * nobody held yet is worked out at once, so a new item is never without a match. A caller that acts on a match
  * without a person looking (the carry into the library, a paid read) asks for it fresh.
  *
- * The matches are kept in the database (`held_matches`) as well as in memory. Each part of the server (pages, API
- * routes, instrumentation) has its own copy of this module, and a deploy starts a new process; with memory alone, each
- * copy worked out every item again inside its first request (live, 23 Nov: about 1,500 Inbox candidates, 27 to 35 s,
- * with every other request waiting). An item this copy does not hold is read from its stored row: at the current stamp
- * it is taken as it is, and at an older one it is held as older and the pass works it out again. Only the key, the
+ * The matches are kept in the database (`held_matches`) as well as in memory. Pages, API routes and instrumentation
+ * share the memory (`keptPerFile`), and a deploy starts a new process; with memory alone, its first request worked
+ * out every item again (live, 23 Nov: about 1,500 Inbox candidates, 27 to 35 s, with every other request waiting).
+ * An item not in memory is read from its stored row: at the current stamp it is taken as it is, and at an older one
+ * it is held as older and the pass works it out again. Only the key, the
  * stamp and the match are stored, never the item, so nothing a person erases stays behind in it; erasing and deleting
  * clear the table (`clearHeldMatches`). A match must be plain JSON, and `version` moves whenever the matcher or the
  * match's shape changes, so a deploy never reads rows the code before it worked out.
@@ -171,12 +172,8 @@ export interface HeldMatches<R, M> {
 
 export function heldMatches<R, M>(opts: { name: string; version: number; key: (raw: R) => string; matcher: (db: Db) => (raw: R) => M }): HeldMatches<R, M> {
   const name = `${opts.name}@${opts.version}`;
-  const stores = new WeakMap<Db, Store<R, M>>();
-  const storeOf = (db: Db): Store<R, M> => {
-    let s = stores.get(db);
-    if (!s) stores.set(db, (s = { stamp: "", byKey: new Map(), running: false, generation: 0, swept: Date.now(), rows: rowsOf(db, opts.name, name), pending: new Map() }));
-    return s;
-  };
+  const storeOf = (db: Db): Store<R, M> =>
+    keptPerFile(db, `held_matches|${name}`, (): Store<R, M> => ({ stamp: "", byKey: new Map(), running: false, generation: 0, swept: Date.now(), rows: rowsOf(db, opts.name, name), pending: new Map() }));
   const flush = (s: Store<R, M>) => {
     const puts = [...s.pending].map(([k, [stamp, match]]): [string, string, string] => [k, stamp, match]);
     s.pending.clear();

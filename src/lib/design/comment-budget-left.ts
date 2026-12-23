@@ -76,7 +76,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
   "lib/design": 190, // D-653: where the token doc reads the colours and the sizes
-  "lib/domain": 1200, // D-655: what a read kept by revision may rely on
+  "lib/domain": 1210, // keptPerFile: one kept value for pages and API routes; D-655: what a read kept by revision may rely on
   "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
   "lib/evals": 580, // D-651: a draft holds the buyer's table
@@ -95,7 +95,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/insights": 277,
   "lib/intake": 195,
   "lib/keys": 45,
-  "lib/library": 2840, // D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
+  "lib/library": 2850, // the Inbox count is shared by pages and the shell; D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
   "lib/log": 129,
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
@@ -111,7 +111,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
   "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
-  "lib/shell": 846,
+  "lib/shell": 850, // the rail's acts are shared by pages and the shell
   "lib/text": 380, // D-653: the general style mark and the word-style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
   "lib/today": 351, // zoom-out step 5: the final the team submitted

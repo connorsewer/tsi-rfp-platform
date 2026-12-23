@@ -37,6 +37,7 @@ import { heldMatches, inSlices } from "./held-matches";
 import { flagNames, mentionOf } from "./inbox-hold";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
+import { keptPerFile } from "@/lib/domain/kept-per-file";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
 import { APPROVED_STATUSES } from "@/lib/review/approved";
@@ -664,8 +665,8 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   return { read, failed, left: Math.max(0, todo.length - slice.length) + failed };
 }
 
-const counted = new WeakMap<Db, { sequence: number; rest: string; n: number }>();
-const recounting = new WeakSet<Db>();
+/** One for pages and /api/shell, as the rail's acts are (shell/counts.ts). */
+const inboxHeld = (db: Db) => keptPerFile(db, "inbox_count", (): { count: { sequence: number; rest: string; n: number } | null; recounting: boolean } => ({ count: null, recounting: false }));
 
 /**
  * The rail's Inbox count. Every write that can change the inbox (an approval, an expert answer,
@@ -681,20 +682,22 @@ export function inboxCountHeld(db: Db, now: Date = new Date(), defer?: (work: ()
     rest: `${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}:${matches.generation(db)}`,
   });
   const at = stamp();
-  const hit = counted.get(db);
+  const held = inboxHeld(db);
+  const hit = held.count;
   if (hit && hit.sequence === at.sequence && hit.rest === at.rest) return { n: hit.n, held: false };
   const count = (s: { sequence: number; rest: string }) => {
     const o = offered(db);
     const n = o.offered.length + o.rewordings.length + editProposals(db, now).proposals.length + factEditCount(db);
-    counted.set(db, { ...s, n });
+    held.count = { ...s, n };
     return n;
   };
   if (!defer || !hit || hit.rest !== at.rest) return { n: count(at), held: false };
-  if (!recounting.has(db)) {
-    recounting.add(db);
+  if (!held.recounting) {
+    held.recounting = true;
     defer(() => {
-      recounting.delete(db);
-      count(stamp());
+      held.recounting = false;
+      const s = stamp();
+      if (held.count?.sequence !== s.sequence || held.count.rest !== s.rest) count(s);
     });
   }
   return { n: hit.n, held: true };
