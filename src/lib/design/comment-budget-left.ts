@@ -60,7 +60,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "instrumentation.ts": 42,
   "lib": 30, // D-635: shared lanes for model calls; rules.ts: the rules every change follows
   "lib/actions": 890, // act inputs for the tests that run every act, moved out of a test file
-  "lib/activity": 84, // zoom-out step 5: the final the team submitted
+  "lib/activity": 90, // D-655: why costs are read in the order written
   "lib/agent": 550, // D-652: Undo of adding files
   "lib/ai-gateway": 1040, // D-651: a draft holds the buyer's table; D-615: notes on the new invariant
   "lib/ask": 2290, // D-637: fact sections; D-653: word styles are never citations
@@ -76,7 +76,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/decide": 275,
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
   "lib/design": 190, // D-653: where the token doc reads the colours and the sizes
-  "lib/domain": 1180, // D-652: removed files and the onPackage rule
+  "lib/domain": 1200, // D-655: what a read kept by revision may rely on
   "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
   "lib/evals": 580, // D-651: a draft holds the buyer's table
