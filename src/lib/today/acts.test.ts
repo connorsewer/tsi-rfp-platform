@@ -624,6 +624,25 @@ describe("owners and final QA", () => {
   });
 });
 
+it("a press on one RFP never reads another RFP's answers again, and shows on the list at once", () => {
+  const db = openDb(":memory:");
+  const [pressed, other] = ["Pressed", "Other"].map((name) => {
+    const { rfp_id } = db.insert(S.rfp_opportunities).values({ rfp_name: name, issuer_name: name, lifecycle_state: "drafting", submission_deadline: at(20) }).returning().get();
+    const { requirement_id } = db.insert(S.requirements).values({ rfp_id, ordinal: 1, requirement_text: "How?", normalized_requirement: "how", category: "service", kind: "question" }).returning().get();
+    const { response_item_id } = db.insert(S.response_items).values({ rfp_id, requirement_id, response_text: "So.", status: "drafted" }).returning().get();
+    return { rfp_id, response_item_id };
+  });
+  const toReview = () => openActs(db, teamViewer(), NOW).filter((a) => a.kind === "review_answers").map((a) => a.rfpId);
+  expect(toReview().sort()).toEqual([pressed.rfp_id, other.rfp_id].sort());
+
+  db.update(S.response_items).set({ status: "approved", owner_approved_by: "a.writer", owner_approved_at: at(0) }).where(eq(S.response_items.response_item_id, pressed.response_item_id)).run();
+  const sent = vi.spyOn(db.$client, "prepare");
+  onTestFinished(() => sent.mockRestore());
+  expect(toReview()).toEqual([other.rfp_id]);
+  const reads = sent.mock.calls.filter(([q]) => /"governance_flags".* from "response_items" where "response_items"\."rfp_id" = \?/.test(q));
+  expect(reads).toHaveLength(1);
+});
+
 describe("recheck_override", () => {
   it("still asks for a recheck when a later version was approved over flags before its checks ran", () => {
     const { db, sgi } = seed();

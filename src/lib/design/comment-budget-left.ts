@@ -114,7 +114,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/shell": 850, // the rail's acts are shared by pages and the shell
   "lib/text": 380, // D-653: the general style mark and the word-style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
-  "lib/today": 351, // zoom-out step 5: the final the team submitted
+  "lib/today": 360, // why the acts never read an answer's words; zoom-out step 5: the final the team submitted
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,

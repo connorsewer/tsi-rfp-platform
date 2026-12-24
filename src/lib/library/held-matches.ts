@@ -43,7 +43,7 @@ const inServer = (how: (step: Step) => void): ((step: Step) => void) => schedule
 /** The next slice of work a person waits for: after the waiting requests. Outside the server, at once. */
 const scheduler = () => inServer((step) => void setImmediate(step));
 /** The next slice of work nobody waits for: once the server is quiet. Outside the server, at once. */
-const background = () => inServer(whenQuiet);
+const background = () => inServer((step) => whenQuiet(step));
 
 /** Tests hold the slices to read what a request sees before the pass. Returns the scheduler it replaced. */
 export function setRefreshScheduler(next: (step: Step) => void): (step: Step) => void {
