@@ -34,6 +34,7 @@ import {
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import type { Role } from "@/lib/auth/accounts";
 import { isViewerId, type Viewer } from "./viewer";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
@@ -415,6 +416,36 @@ function carried(l: OpenLine, k: Kept): boolean {
   return l.check === "answers_checked" && k.rechecked;
 }
 
+type AnswerVersion = Pick<typeof response_items.$inferSelect, "response_item_id" | "requirement_id" | "status" | "governance_flags" | "owner_approved_by">;
+
+/** One RFP's answer versions and approvals, newest approval first. The words stay unread: a long RFP has megabytes of them, and this runs after every press. */
+export const answerRecord = (db: Db, rfp_id: string) =>
+  keptAtRevision(db, "answer_record", rfp_id, "", () => {
+    const versions: AnswerVersion[] = db
+      .select({
+        response_item_id: response_items.response_item_id,
+        requirement_id: response_items.requirement_id,
+        status: response_items.status,
+        governance_flags: response_items.governance_flags,
+        owner_approved_by: response_items.owner_approved_by,
+      })
+      .from(response_items)
+      .where(eq(response_items.rfp_id, rfp_id))
+      .orderBy(asc(response_items.version))
+      .all();
+    const approvals = db
+      .select({ related_object_id: workflow_events.related_object_id, metadata: workflow_events.metadata, reason: workflow_events.reason, actor_id: workflow_events.actor_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.approved")))
+      .orderBy(desc(workflow_events.sequence))
+      .all();
+    return {
+      versionById: new Map(versions.map((v) => [v.response_item_id, v] as const)),
+      latestAnswer: new Map(versions.map((v) => [v.requirement_id, v] as const)),
+      approvals,
+    };
+  });
+
 function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, part: Part = untimed): Draft[] {
   const isMe = isMeFor(viewer);
   const drafts: Draft[] = [];
@@ -700,9 +731,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
     }
 
     // review_answers and recheck_override read the latest version per requirement.
-    const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfp.rfp_id)).orderBy(asc(response_items.version)).all();
-    const latestAnswer = new Map(versions.map((v) => [v.requirement_id, v] as const));
-    const waitingApproval = (v: (typeof versions)[number] | undefined): v is (typeof versions)[number] =>
+    const { versionById, latestAnswer, approvals } = answerRecord(db, rfp.rfp_id);
+    const waitingApproval = (v: AnswerVersion | undefined): v is AnswerVersion =>
       !!v && (v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
 
     // Writer view W1: a section marked ready is one review, read in document order from its first answer.
@@ -821,19 +851,13 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
       }
     }
 
-    const approvals = db
-      .select()
-      .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp.rfp_id), eq(workflow_events.event_type, "response_item.approved")))
-      .orderBy(desc(workflow_events.sequence))
-      .all();
     const seenReq = new Set<string>();
     // D-481 step 3 (Code, 18 Nov): the answers a recheck row names; open work's not-checked line for them is that row's.
     const rechecked = new Set<string>();
     let named: ReturnType<typeof rowNamer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
-      const item = versions.find((v) => v.response_item_id === ev.related_object_id);
+      const item = ev.related_object_id ? versionById.get(ev.related_object_id) : undefined;
       if (!item || seenReq.has(item.requirement_id)) continue;
       seenReq.add(item.requirement_id);
       if (overridden.length === 0) continue;

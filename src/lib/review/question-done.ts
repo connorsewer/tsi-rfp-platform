@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestStatuses } from "@/lib/domain/latest-version";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import { requirements } from "@/lib/domain/schema";
 import { firstTiedAt } from "@/lib/exhibits/read";
 import { destinations, pointsToForm } from "@/lib/extract/destinations";
@@ -38,7 +39,9 @@ export interface QuestionState {
 }
 
 /** Every question of one RFP, in one read, with where it stands. */
-export function questionStates(db: Db, rfp_id: string): QuestionState[] {
+export const questionStates = (db: Db, rfp_id: string): readonly QuestionState[] => keptAtRevision(db, "question_states", rfp_id, "", () => readStates(db, rfp_id));
+
+function readStates(db: Db, rfp_id: string): QuestionState[] {
   const questions = db
     .select({ id: requirements.requirement_id, type: requirements.response_type, owner: requirements.proposed_domain_owner_id })
     .from(requirements)
