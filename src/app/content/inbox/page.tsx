@@ -18,7 +18,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
-import { approvalsAwaitingReceipt, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
+import { approvalsAwaitingReceipt, asShown, inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
 import { FROM_RFPS_SENTENCE } from "@/lib/library/from-rfps";
 import { countLocale } from "@/lib/format/count";
 import { addProposal, compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandidate, decideInboxCandidates, decideRepeatedEdit, readInboxWithJev, skipSentBid, undoCarried, undoInboxDecision } from "../actions";
@@ -123,7 +123,7 @@ export default async function LibraryInboxPage({ searchParams }: PageProps<"/con
               // Kept for a bid whose answers are all decided, so it can name the bid and its Undo puts them back here.
               <InboxReview
                 key={bidKey}
-                candidates={picked?.items ?? []}
+                candidates={picked?.items.map(asShown) ?? []}
                 decide={decideInboxCandidate}
                 decideMany={decideInboxCandidates}
                 undo={undoInboxDecision}

@@ -4,7 +4,7 @@ import type { InboxCandidate } from "./inbox";
  * D-627. From RFPs is a list of bids, each opened to decide its answers. One grouping serves the list, the header
  * count and the open bid's cards, so a row's count is always the cards it opens (D-156, D-254 keys).
  */
-export interface InboxBid {
+export interface InboxBid<C extends InboxCandidate = InboxCandidate> {
   /** The bid's key in `?bid=`. */
   key: string;
   rfp_id: string | null;
@@ -14,7 +14,7 @@ export interface InboxBid {
   sent_at: string | null;
   /** The newest answer's day, for the order. */
   latest: string | null;
-  items: InboxCandidate[];
+  items: C[];
 }
 
 /** A bid opened on From RFPs; `scroll` goes to its answers, for a pick (the page's first load starts at the top). */
@@ -31,8 +31,8 @@ export const addedBidRow = (bid: string, rfp_id: string | null) => rfp_id ?? `bi
 const keyOf = (c: InboxCandidate) => (c.bid ? addedBidRow(c.bid, c.rfp_id) : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id));
 
 /** The bids with answers to decide, newest first, each with its answers in the bid's order (D-618). */
-export function inboxBids(candidates: readonly InboxCandidate[]): InboxBid[] {
-  const by = new Map<string, InboxBid>();
+export function inboxBids<C extends InboxCandidate>(candidates: readonly C[]): InboxBid<C>[] {
+  const by = new Map<string, InboxBid<C>>();
   for (const c of candidates) {
     const key = keyOf(c);
     const g = by.get(key) ?? { key, rfp_id: c.bid || c.source !== "shipped_answer" ? c.rfp_id : null, name: c.source === "shipped_answer" && !c.bid ? SHIPPED_NAME : c.rfp_name, sent_at: null, latest: null, items: [] };

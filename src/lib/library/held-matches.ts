@@ -3,11 +3,12 @@ import { keptPerFile } from "@/lib/domain/kept-per-file";
 import { log } from "@/lib/log/logger";
 import { DAY_MS } from "@/lib/time/day";
 import { rawClient } from "@/lib/retrieve/fts";
+import { whenQuiet } from "./when-quiet";
 
 /**
  * A match that is slow to work out (a library search per item) is kept per item, and a change to what it was matched
  * against never works every item out again inside a request. A page reads the match it holds; one pass in the
- * background works the held ones out again in short slices, so the server keeps answering while it runs. An item
+ * background works the held ones out again in short slices, when the server is quiet, so no page waits for it. An item
  * nobody held yet is worked out at once, so a new item is never without a match. A caller that acts on a match
  * without a person looking (the carry into the library, a paid read) asks for it fresh.
  *
@@ -37,9 +38,12 @@ function runNow(step: Step): void {
   }
 }
 
-/** How a pass runs its next slice: in the server, after the waiting requests (setImmediate); elsewhere at once. */
 let schedule: ((step: Step) => void) | null = null;
-const scheduler = (): ((step: Step) => void) => (schedule ??= process.env.NEXT_RUNTIME === "nodejs" ? (step) => void setImmediate(step) : runNow);
+const inServer = (how: (step: Step) => void): ((step: Step) => void) => schedule ?? (process.env.NEXT_RUNTIME === "nodejs" ? how : runNow);
+/** The next slice of work a person waits for: after the waiting requests. Outside the server, at once. */
+const scheduler = () => inServer((step) => void setImmediate(step));
+/** The next slice of work nobody waits for: once the server is quiet. Outside the server, at once. */
+const background = () => inServer(whenQuiet);
 
 /** Tests hold the slices to read what a request sees before the pass. Returns the scheduler it replaced. */
 export function setRefreshScheduler(next: (step: Step) => void): (step: Step) => void {
@@ -145,7 +149,7 @@ interface Store<R, M> {
   stamp: string;
   byKey: Map<string, Entry<R, M>>;
   running: boolean;
-  /** Moves each time a held match is worked out, so a count kept from the held matches knows to read them again. */
+  /** Moves each time a held match turns out different, so a count kept from the held matches knows to read them again. */
   generation: number;
   swept: number;
   /** Rows waiting to be written, by key. */
@@ -188,16 +192,16 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
   };
   /** Holds a match worked out here, and stores it once the current work is done. */
   const put = (db: Db, s: Store<R, M>, k: string, e: Entry<R, M>) => {
-    s.byKey.set(k, e);
-    s.generation++;
+    take(s, k, e);
     const first = s.pending.size === 0;
     s.pending.set(k, [e.stamp, JSON.stringify(e.match)]);
     if (first) writeLater(() => flush(db, s));
   };
   /** Holds a match read from its stored row, without writing it back. */
   const take = (s: Store<R, M>, k: string, e: Entry<R, M>) => {
+    const was = s.byKey.get(k);
     s.byKey.set(k, e);
-    s.generation++;
+    if (!was || JSON.stringify(was.match) !== JSON.stringify(e.match)) s.generation++;
   };
 
   /** One pass over the held items whose stamp is not the store's; it goes round again for any that went stale meanwhile. */
@@ -250,9 +254,9 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
           s.byKey.set(k, { ...e, failed: stamp });
         }
       }
-      scheduler()(step);
+      background()(step);
     };
-    scheduler()(step);
+    background()(step);
   }
 
   function sweep(db: Db, s: Store<R, M>, now: number): void {
@@ -350,9 +354,9 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
             }
           }
           flush(db, s);
-          scheduler()(step);
+          background()(step);
         };
-        scheduler()(step);
+        background()(step);
       });
     },
   };

@@ -18,7 +18,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import type { InboxCandidate } from "@/lib/library/inbox";
+import type { ShownCandidate } from "@/lib/library/inbox";
 import { holdOf } from "@/lib/library/inbox-hold";
 import { inboxBids } from "@/lib/library/inbox-bids";
 import { BidDone, type BidRow } from "./inbox-bids";
@@ -58,7 +58,7 @@ const shortDate = (iso: string | null) => (iso ? monthDay(iso) : null);
 /** Inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: InboxCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking; trust: AddTrust }) {
+function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: ShownCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking; trust: AddTrust }) {
   const router = useRouter();
   const { offer } = useUndo();
   const [pending, start] = useTransition();
@@ -100,9 +100,12 @@ function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: In
         else decidedToast(r, (href) => router.push(href));
         // The card leaves with the toast, not a beat later when the refreshed list lands.
         onDone(c.id);
-      } else toast.error(r.message);
+      } else {
+        toast.error(r.message);
+        // Somebody else may have decided it. A decision that went through already sent the page again.
+        router.refresh();
+      }
       setBusy(null);
-      router.refresh();
     });
   };
 
@@ -362,7 +365,7 @@ export function InboxReview({
   batched,
   done,
 }: {
-  candidates: InboxCandidate[];
+  candidates: ShownCandidate[];
   decide: Decide;
   decideMany: DecideMany;
   undo: UndoDecision;
@@ -372,11 +375,10 @@ export function InboxReview({
   /** D-627: one open bid. Once its answers are all decided it says so, named while this view still knows it, with the next bid. */
   done?: { name: string | null; next: BidRow | null };
 }) {
-  const router = useRouter();
   const { offer } = useUndo();
   // The answers decided here, hidden until the server's list catches up. A new list (after a refresh) starts empty,
   // so an Undo that brings an answer back shows it again.
-  const [hidden, setHidden] = useState<{ of: InboxCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
+  const [hidden, setHidden] = useState<{ of: ShownCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
   const gone = hidden.of === candidates ? hidden.ids : NONE;
   const setGone = (next: (was: ReadonlySet<string>) => ReadonlySet<string>) => setHidden((h) => ({ of: candidates, ids: next(h.of === candidates ? h.ids : NONE) }));
   const [shown, setShown] = useState(PAGE);
@@ -407,7 +409,7 @@ export function InboxReview({
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const order = groups.flatMap((g) => [...g.items.filter((c) => c.kind === "revise"), ...g.items.filter((c) => c.kind === "create")]);
   const live = new Map(order.map((c) => [c.id, c] as const));
-  const chosen = [...picked].map((id) => live.get(id)).filter((c): c is InboxCandidate => !!c);
+  const chosen = [...picked].map((id) => live.get(id)).filter((c): c is ShownCandidate => !!c);
   const addable = chosen.filter((c) => !holdOf(c)).length;
   const onPick = (id: string, range: boolean) => {
     setPicked((was) => {
@@ -425,7 +427,7 @@ export function InboxReview({
     });
     last.current = id;
   };
-  const pickGroup = (items: InboxCandidate[]) =>
+  const pickGroup = (items: ShownCandidate[]) =>
     setPicked((was) => {
       const all = items.every((c) => was.has(c.id));
       const next = new Set(was);
@@ -449,7 +451,6 @@ export function InboxReview({
       const batch_id = r.id;
       if (r.changed && batch_id) offer({ message: r.message, undo: () => undo({ batch_id }) });
       else toast(r.message);
-      router.refresh();
     });
   };
   if (total === 0 && done) return <BidDone name={inboxBids(hidden.of)[0]?.name ?? done.name} next={done.next} />;
@@ -524,7 +525,7 @@ export function InboxReview({
 }
 
 /** The first `shown` answers, in order across the cards, each card split into updates and new answers. */
-function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: number) {
+function drawUpTo<G extends { items: ShownCandidate[] }>(groups: G[], shown: number) {
   let left = shown;
   return groups.flatMap((g) => {
     if (left <= 0) return [];
@@ -544,7 +545,7 @@ function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: num
 }
 
 /** A card's head: every answer from this RFP picked at once, or none. */
-function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
+function PickAll({ items, picked, name, onPick }: { items: ShownCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
   const n = items.filter((c) => picked.has(c.id)).length;
   const all = n === items.length;
   const named = `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
@@ -640,8 +641,8 @@ export function InboxRead({ unread, estimate, read }: { unread: number; estimate
         onClick={() =>
           start(async () => {
             const r = await read();
-            if (r.ok) toast(r.message);
-            else toast.error(r.message);
+            if (r.ok) return void toast(r.message);
+            toast.error(r.message);
             router.refresh();
           })
         }

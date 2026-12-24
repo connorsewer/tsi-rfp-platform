@@ -20,8 +20,8 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
     start(async () => {
       // Only the answers shown: one approved after the page loaded waits for the next look.
       const r = await confirm({ person_id: b.person_id, rfp_id: b.rfp_id, response_item_ids: b.items.map((i) => i.response_item_id) });
-      if (r.ok) toast(r.message);
-      else toast.error(r.message);
+      if (r.ok) return void toast(r.message);
+      toast.error(r.message);
       router.refresh();
     });
   return (
