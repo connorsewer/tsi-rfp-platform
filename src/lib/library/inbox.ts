@@ -109,8 +109,6 @@ export interface InboxCandidate {
   /** `revise` when an entry is close enough that this reads as its next version. */
   kind: "create" | "revise";
   match: InboxMatch | null;
-  /** The entry's words against the candidate's, for `revise`. */
-  parts: DiffPart[] | null;
   sent?: SentTo | null;
   /** The issuer's name appears in the text, so it may be written for this client only. */
   names_client: string | null;
@@ -121,6 +119,12 @@ export interface InboxCandidate {
    * certification, or a figure the facts list disagrees with that the answer was approved over.
    */
   flags: GovernanceFlag[];
+}
+
+/** A candidate as a card shows it. */
+export interface ShownCandidate extends InboxCandidate {
+  /** The entry's words against the candidate's, for `revise`. */
+  parts: DiffPart[] | null;
 }
 
 export interface Inbox {
@@ -162,7 +166,7 @@ export function decidedIds(db: Db): Set<string> {
   return new Set(rows.filter((r) => !undone.has(r.id)).map((r) => r.c));
 }
 
-type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "domains" | "flags"> & { cited: string[]; issuer: string; stored: GovernanceFlag[] };
+type Raw = Omit<InboxCandidate, "kind" | "match" | "names_client" | "domains" | "flags"> & { cited: string[]; issuer: string; stored: GovernanceFlag[] };
 
 
 /**
@@ -455,8 +459,10 @@ const matches = heldMatches<Raw, InboxMatch | null>({
 type Fresh = boolean | ((raw: Raw) => boolean);
 const closestFor = (db: Db, fresh: Fresh = false): ((raw: Raw) => InboxMatch | null) => matches.reader(db, { fresh });
 
-function diffParts(from: string, to: string): DiffPart[] {
-  return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
+/** For the cards on screen only: comparing two long answers word by word can take a third of a second. */
+export function asShown(c: InboxCandidate): ShownCandidate {
+  const parts = c.kind === "revise" && c.match ? diffWords(c.match.body, c.text).map((p): DiffPart => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value })) : null;
+  return { ...c, parts };
 }
 
 const pick = ({ id, source, rfp_id, rfp_name, bid, changed_in_word, requirement_id, label, place, question, text, by, at, lob, sent }: Raw) => ({ id, source, rfp_id, rfp_name, bid, ...(changed_in_word && { changed_in_word }), requirement_id, label, place, question, text, by, at, lob, sent: sent ?? null });
@@ -469,7 +475,6 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: Certifi
     ...pick(raw),
     kind: revise ? "revise" : "create",
     match: match && match.similarity >= JUDGE_BAND_MIN ? match : null,
-    parts: revise ? diffParts(match.body, raw.text) : null,
     names_client: issuerNamedIn(raw.issuer, raw.text),
     domains: domainTagsFor("", `${raw.question} ${raw.text}`),
     flags: openClaimFlags(raw.text, raw.stored, certifications),
@@ -609,7 +614,6 @@ export function libraryInbox(db: Db, opts: { fresh?: Fresh } = {}): Inbox {
       ...pick(raw),
       kind: "revise",
       match,
-      parts: diffParts(match.body, raw.text),
       names_client: issuerNamedIn(raw.issuer, raw.text),
       domains: domainTagsFor("", `${raw.question} ${raw.text}`),
       flags: openClaimFlags(raw.text, [], certifications),

@@ -7,7 +7,7 @@ import { bidName } from "./inbox-bid-name";
 
 const c = (id: string, over: Partial<InboxCandidate>): InboxCandidate => ({
   id, source: "approved_answer", rfp_id: null, rfp_name: "", bid: null, requirement_id: null, label: null, place: null,
-  question: id, text: id, by: null, at: null, kind: "create", match: null, parts: null, names_client: null, domains: [], lob: "arm", flags: [],
+  question: id, text: id, by: null, at: null, kind: "create", match: null, names_client: null, domains: [], lob: "arm", flags: [],
   ...over,
 });
 

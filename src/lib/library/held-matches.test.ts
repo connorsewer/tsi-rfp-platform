@@ -178,6 +178,30 @@ describe("heldMatches", () => {
     expect(held.generation(db)).toBeGreaterThan(g);
   });
 
+  it("its generation stays when the pass finds the matches it already held, so a count kept from them is not read again", () => {
+    const db = openDb(":memory:");
+    let stamp = "v1";
+    const held = heldMatches<string, { entry: string }>({ name: "same", version: 1, key: (raw) => raw, stamp: () => stamp, matcher: () => (raw) => ({ entry: raw === "a" ? stamp : "other" }) });
+    const steps: Step[] = [];
+    restore = setRefreshScheduler((step) => steps.push(step));
+    const drain = () => {
+      while (steps.length) steps.shift()!();
+    };
+    ["b", "c", "d"].forEach(held.reader(db));
+    const g = held.generation(db);
+    stamp = "v2";
+    held.reader(db);
+    drain();
+    expect(held.generation(db)).toBe(g);
+    // One match that did change is told.
+    held.reader(db)("a");
+    const with_a = held.generation(db);
+    stamp = "v3";
+    held.reader(db);
+    drain();
+    expect(held.generation(db)).toBe(with_a + 1);
+  });
+
   it("outside the server a pass runs to its end at once, in a loop, so scripts and evals read the same every run", () => {
     const db = openDb(":memory:");
     let version = 1;
