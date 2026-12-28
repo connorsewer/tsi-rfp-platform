@@ -191,8 +191,10 @@ const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent c
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
 // PECO (D-461): "QUESTION NUMBER".
 const ID_HEADER = /^(id|#|no\.?|ref|item(\s*(#|no\.?|number))?|question\s*(#|no\.?|number)|number)$/i;
-/** A column that lists the buyer's choices (PECO: "RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") describes the answer; it is never where the answer goes. */
-const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b/i;
+/**
+ * A column that lists the buyer's choices ("RESPONSE OPTIONS") or names the kind of answer ("Response Type", as the whole
+ * header) describes the answer; it is never where the answer goes. */
+const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b|^\s*(?:response|answer)\s+(?:type|format)\s*$/i;
 /** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
 const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|additional cost/i;
 
@@ -258,10 +260,11 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
     const notAnswers = candidates.filter((c) => !ANSWER_HEADER.test(header[c - 1]) && !MARK_HEADER.test(header[c - 1]));
     // D-561: the question header can name a section ("A - Setup") or be empty, so the only question words left on
     // the header may be a mark column's ("Meets Requirement"). The mark is never the question:
-    // the question is then the column with the most words that no header names as an id, answer, mark or choice.
+    // the question is then the column with the most words that no header names as an id, answer or choice.
+    // Mark and yes/no words do not rule a column out: "Minimum Qualifications" can head the questions, and a mark column's X has few words.
     const sideColumn = (c: number) => {
       const h = header[c - 1];
-      return c === id_column || (!!h && (ANSWER_HEADER.test(h) || MARK_HEADER.test(h) || YES_NO_HEADER.test(h) || OPTIONS_HEADER.test(h)));
+      return c === id_column || (!!h && (ANSWER_HEADER.test(h) || OPTIONS_HEADER.test(h)));
     };
     const byWords = Array.from({ length: maxCol }, (_, i) => i + 1).filter((c) => !sideColumn(c) && totalLen[c] > 0);
     const pool = notAnswers.length ? notAnswers : byWords.length ? byWords : candidates;
