@@ -35,7 +35,7 @@ function sendState(db: Db, rfp_id: string, now: Date) {
   };
 }
 
-/** D-636 (E-48), D-650 (X-59): Export's one ink button is the next step: the download, then Authorize, then It went out (at once when the receipt is next); none after the receipt. `exportTakes`: that button opens this act (`kind:rfp_id`), so the header's chip is no second link to it (D-657). */
+/** D-636 (E-48), D-650 (X-59): Export's one ink button is the next step: the download, then Authorize, then It went out (at once when the receipt is next); none after the receipt. `exportTakes`: that button opens this act (`kind:rfp_id`), so the header's chip is no second link to it (D-657). Not while the CRM says TSI passed before the deadline: It went out would answer the opposite. */
 export type ExportPrimary = "download" | "authorize" | "went_out" | null;
 export function exportPrimary(send: { exported: boolean; authorized: boolean; received: boolean; receiptNext?: boolean } | null): ExportPrimary {
   if (!send || send.received) return null;
@@ -54,7 +54,6 @@ export function exportTakes(db: Db, rfp_id: string, act_id: string, now: Date = 
   const kind = act_id.split(":")[0];
   if (!Object.values(PRIMARY_ACTS).some((kinds) => kinds.includes(kind))) return false;
   const send = sendState(db, rfp_id, now);
-  // Before the deadline, "The CRM says TSI passed" is a confirm_sent too, and "It went out" would answer the opposite.
   if (kind === "confirm_sent" && !send.receiptNext && crmPassed(db, rfp_id)) return false;
   const primary = exportPrimary(send);
   return !!primary && !!PRIMARY_ACTS[primary]?.includes(kind);

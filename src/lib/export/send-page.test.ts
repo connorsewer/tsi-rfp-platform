@@ -132,7 +132,7 @@ describe("D-636 (E-48): Export's one ink button is the next step", () => {
   it("D-657 (S-60): the chip stays a link while the CRM says TSI passed, because It went out says the opposite", () => {
     const authorized = (status: string) => {
       const { db, rfp_id } = seed();
-      db.insert(S.submission_authorizations).values({ rfp_id, package_version: "1", package_checksum: "c", submission_method: "portal", authorized_by: NIKKI }).run();
+      db.insert(S.submission_authorizations).values({ rfp_id, package_version: "1", package_checksum: "c", submission_method: "portal", authorized_by: "Pat Doe" }).run();
       db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id, status }).run();
       return (now: Date) => exportTakes(db, rfp_id, `confirm_sent:${rfp_id}`, now);
     };
