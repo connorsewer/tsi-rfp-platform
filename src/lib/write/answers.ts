@@ -16,7 +16,7 @@ import { encodeFlag } from "@/lib/tsi/governance-map";
 import { withCurrentProof } from "@/lib/governance/registry";
 import { isHeading } from "@/lib/extract/outline";
 import { liveRows, outlinePaths, outlineRows } from "@/lib/extract/rfp-outline";
-import { keptAtOutline } from "@/lib/domain/revisions";
+import { keptAtOutline, keptAtRevision } from "@/lib/domain/revisions";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
 import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
@@ -121,7 +121,16 @@ function sectionsOf(db: Db, rfpId: string) {
  * (`reviewRanks` in review/triage.ts), passed in so this file stays safe for the list to import.
  */
 export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
-  const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
+  const isMe = (id: string | null) => !!id && ids.includes(id);
+  return keptAtRevision(db, "answer_rows", rfpId, "", () => readRows(db, rfpId)).map(({ row, people, response_item_id }) => ({
+    ...row,
+    mine: people.some(isMe),
+    risk_rank: response_item_id ? (ranks.get(response_item_id) ?? null) : null,
+  }));
+}
+
+/** The list for no one yet: `answerRows` fills in `mine` and `risk_rank`, from the ids beside each row. */
+function readRows(db: Db, rfpId: string): Array<{ row: AnswerRow; people: Array<string | null>; response_item_id: string | null }> {
   const questions = db
     .select()
     .from(requirements)
@@ -140,7 +149,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   const ordered = [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? Infinity) - (outline.place.get(b.requirement_id) ?? Infinity));
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
-    return {
+    const row: AnswerRow = {
       requirement_id: q.requirement_id,
       label: named(q),
       text: rowsAsWords(q.requirement_text),
@@ -151,14 +160,15 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
       flags: (d?.governance_flags ?? []).map((f) => ({ kind: f.kind, verdict: f.verdict })),
       owner_id: q.proposed_domain_owner_id ?? null,
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
-      mine: isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by) || isMe(d?.owner_approved_by),
+      mine: false,
       flagged: (d?.governance_flags ?? []).some((f) => {
         const family = encodeFlag(f).family;
         return family === "blocked" || family === "contradicts";
       }),
-      risk_rank: d ? (ranks.get(d.response_item_id) ?? null) : null,
+      risk_rank: null,
       slot: filled.has(q.requirement_id) ? "filled" : q.response_type === "file_upload" ? "empty" : null,
     };
+    return { row, people: [q.proposed_domain_owner_id, d?.edited_by ?? null, d?.owner_approved_by ?? null], response_item_id: d?.response_item_id ?? null };
   });
 }
 
