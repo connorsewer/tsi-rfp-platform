@@ -79,7 +79,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/domain": 1210, // keptPerFile: one kept value for pages and API routes; D-655: what a read kept by revision may rely on
   "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
-  "lib/evals": 580, // D-651: a draft holds the buyer's table
+  "lib/evals": 590, // the drafting eval holds the age of the library's last-used dates
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
   "lib/export": 2100, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
