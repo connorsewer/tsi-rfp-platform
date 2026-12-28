@@ -113,3 +113,45 @@ test("Reject, then Reject another change at once: the first is written now, and 
   await reload(page);
   await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(1);
 });
+
+/** The page's own reads after a press. The answer to a press carries the page, so asking for it again makes every press wait for two. */
+function pageReads(page: Page) {
+  const reads: string[] = [];
+  const path = new URL(page.url()).pathname;
+  page.on("request", (q) => {
+    if (q.method() === "GET" && new URL(q.url()).pathname === path && !q.headers()["next-router-prefetch"]) reads.push(q.url());
+  });
+  return reads;
+}
+
+test("a held Reject, once written, does not ask for the page a second time", async ({ page }) => {
+  await document(page);
+  const reject = page.getByRole("button", { name: "Reject", exact: true });
+  const before = await reject.count();
+  const reads = pageReads(page);
+  await reject.first().scrollIntoViewIfNeeded();
+  await reject.first().click();
+  await expect(toast(page)).toContainText("Change rejected");
+  const written = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/drafting/document"));
+  await page.clock.runFor(6_100);
+  await (await written).finished();
+  await expect(reject).toHaveCount(before - 1);
+  await expect(page.getByText("Rejecting. Undo keeps the change waiting.")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  expect(reads).toEqual([]);
+});
+
+test("Send back on the Draft page shows the answer sent back without asking for the page a second time", async ({ page }) => {
+  const rfp = await document(page);
+  await open(page, `/rfps/${rfp}/drafting`);
+  await page.locator("[data-rid]").filter({ hasText: "H-2" }).first().click();
+  await expect(page).toHaveURL(/requirement=/);
+  await page.waitForLoadState("networkidle");
+  const reads = pageReads(page);
+  await page.getByRole("button", { name: "Send back", exact: true }).click();
+  await page.getByRole("textbox", { name: /missing|Why|reason/i }).fill("Say how long the review takes.");
+  await page.getByRole("button", { name: "Send back", exact: true }).last().click();
+  await expect(page.getByText(/^Sent back by/).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(reads).toEqual([]);
+});

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { UNDO_TOAST_MS } from "@/components/shell/undo";
@@ -62,7 +61,6 @@ export function AnswerFields({
   takeOff: (rfp_id: string, requirement_id: string, cell: string) => Promise<Said & { batch?: string }>;
   putBack: (rfp_id: string, batch: string) => Promise<Said>;
 }) {
-  const router = useRouter();
   // The version a save goes on: the newest the page or a save has seen. The server sets the value on the newest version
   // whatever this says, so the last write wins; it is kept current so the card's words name the right version.
   const newest = useRef(version);
@@ -97,7 +95,6 @@ export function AnswerFields({
               },
             },
           });
-        router.refresh();
         return written;
       });
       queue.current = done;
@@ -123,12 +120,11 @@ export function AnswerFields({
                   onClick: () =>
                     void putBack(rfpId, batch)
                       .catch((): Said => ({ ok: false, message: "That did not save. Check the connection and try again." }))
-                      .then((b) => (b.ok ? router.refresh() : toast.error(b.message))),
+                      .then((b) => void (b.ok || toast.error(b.message))),
                 },
               }
             : { duration: UNDO_TOAST_MS },
         );
-        router.refresh();
       });
   };
 

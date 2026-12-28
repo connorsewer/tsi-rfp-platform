@@ -314,8 +314,7 @@ function useAct(onDone?: () => void) {
           url.searchParams.delete("version");
           router.replace(`${url.pathname}?${url.searchParams}`, { scroll: false });
         }
-        if (onOk) onOk(result);
-        else router.refresh();
+        onOk?.(result);
         onDone?.();
       });
     },
@@ -440,9 +439,9 @@ export function ActionBar(props: ActionBarProps) {
   const runChecks = useCallback(() => {
     startChecks(async () => {
       const result = await props.runChecks(rfpId, responseItemId);
-      if (result.ok) toast(result.message);
-      else toast.error(result.message);
       clearEvidenceCache();
+      if (result.ok) return void toast(result.message);
+      toast.error(result.message);
       router.refresh();
     });
   }, [props, rfpId, responseItemId, router]);
@@ -477,7 +476,7 @@ export function ActionBar(props: ActionBarProps) {
       return;
     }
     // The last answer to read: approving stays here, so it is written now and the bar shows the result.
-    act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, () => false);
+    act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() });
   }, [canApprove, doubted.length, mode, reason, act, props.approve, props.label, props.checked, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
   // Signet Lite B5: approve, and close the questions sent for it, with the person's reason. Held 6 s with Undo (D-522),
@@ -495,13 +494,10 @@ export function ActionBar(props: ActionBarProps) {
       message: `Approved without ${expertNames(withoutExpert.asks)}\u2019s input`,
       back: `${window.location.pathname}${window.location.search}`,
       commit: () => run(fd),
-      onCommitted: () => {
-        clearEvidenceCache();
-        router.refresh();
-      },
+      onCommitted: clearEvidenceCache,
     });
     idle();
-  }, [withoutExpert, reason, responseItemId, hold, props.requirementId, router, idle]);
+  }, [withoutExpert, reason, responseItemId, hold, props.requirementId, idle]);
 
   // D-560: Approve never waits on the checks (D-545). Before they have read this version, the
   // button still approves, and the approval records that they had not.
@@ -908,7 +904,6 @@ export function AskExpertSheet({
   /** Asked from Expert questions, not from an answer, the sheet asks which question it is about. */
   requirements?: Array<{ id: string; label: string; main?: boolean }>;
 }) {
-  const router = useRouter();
   const open = prefill !== null;
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
@@ -1006,7 +1001,6 @@ export function AskExpertSheet({
                   onClick={() =>
                     linking.run(link, { sme_question_id: drafted.id, due: due || usualDue }, undefined, (r) => {
                       if (r.path) setMade({ path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
-                      router.refresh();
                     })
                   }
                 >
@@ -1047,7 +1041,6 @@ export function AskExpertSheet({
               act.run(action, { ...fields, ...(requirements ? { requirement_id: requirement } : {}), open_question: question, ...(domain ? { domain } : {}) }, undefined, (r) => {
                 if (r.question) setDrafted(r.question);
                 else close();
-                router.refresh();
               });
             }}
             onKeyDown={(e) => {
@@ -1181,7 +1174,7 @@ export function DraftThisAnswer({
       const r = await run(rfpId, requirementId);
       setResult(r);
       if (r.ok) toast(r.message);
-      router.refresh();
+      else router.refresh();
     });
   }, [run, rfpId, requirementId, router]);
   const askNow = useMemo(() => (ask ? () => ask(declined ? { question: DECLINED_ASK } : undefined) : null), [ask, declined]);

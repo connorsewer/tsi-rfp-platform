@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,7 +19,6 @@ const LONG = 40;
  * marks as words. A mark whose box has left the question's words stays until someone clears it.
  */
 export function QuestionBoxes({ rfpId, requirementId, boxes, canWrite, mark }: { rfpId: string; requirementId: string; boxes: Boxes; canWrite: boolean; mark: Mark }) {
-  const router = useRouter();
   // The marks as pressed, ahead of the page's next read; the ref is the latest set, so a second press
   // before the first save returns builds on the first.
   const [marked, setMarked] = useState(boxes.marked);
@@ -46,7 +44,6 @@ export function QuestionBoxes({ rfpId, requirementId, boxes, canWrite, mark }: {
         return;
       }
       if (said) toast(said, { action: { label: "Undo", onClick: undo } });
-      router.refresh();
     });
   };
 
