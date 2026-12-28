@@ -24,7 +24,7 @@ The workspace switch `team_features` is off. This map and the charters still des
 | RFP name, tier, line of business, deadline with countdown, owner, decision word, "The RFP" | RFP header (values only; the tier act and the SLA are Decision's) | Never restated as a card or tile. A section repeats one only to add who, when or what changed. The header holds no counts. |
 | Stage progress; the one Your next step chip (D-289) | Stage bar; the header's second row, beside the late chip and "not confirmed", at 1280 and at 400 (#851, D-354) | Overview may show the move as a card (rule 3). The page that owns the act says it as plain text. No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
-| The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
+| Signet's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as Signet's and as a suggestion. |
 | Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", `REVIEW_COUNT_WORDS`). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
 | A person's queue | Today | The rail's badge counts the same queue. Overview links to it; it never lists the rows. |
 | Drafted count | Stage bar | Other Draft pages say what is left ("82 not drafted"), never "x of y" again. |
@@ -50,7 +50,7 @@ Nikki and the writers. The job is to see what needs me and clear it without losi
 
 A notice arrives and someone decides whether it is an RFP.
 
-1. **[Intake](charters.md#intake--intake)** owns what arrived and what the system read of it, shown as a suggestion. Its primary act is deciding the oldest waiting item. Adding an item by hand is a secondary act. The waiting queue is oldest first, in the same order on Today, Intake and Intake item.
+1. **[Intake](charters.md#intake--intake)** owns what arrived and what Signet read of it, shown as a suggestion. Its primary act is deciding the oldest waiting item. Adding an item by hand is a secondary act. The waiting queue is oldest first, in the same order on Today, Intake and Intake item.
 2. **[Intake item](charters.md#intake-item--intakeintake_event_id)** owns the intake outcome form (convert, add to an RFP, route, park, close) and the source file. This is the only intake form. Today embeds it.
 3. **Convert** creates the RFP and lands on its Overview.
 4. **Intake settings** (mailbox, portal watch) are reached from the Mailbox menu on Intake. Their configuration lives in Settings › System.

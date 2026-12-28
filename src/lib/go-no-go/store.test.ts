@@ -190,7 +190,7 @@ describe("summary words", () => {
     const made = makeGoNoGo(db, { rfp_id, actor_id: "neil.brooks", now: new Date("2026-10-09T12:00:00.000Z") });
     if (!made.ok) throw new Error("not made");
     const w = summaryWords(made.version.summary, { at: "2026-10-09T12:00:00.000Z", by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
-    expect(w.headline).toBe("The system suggests pursue.");
+    expect(w.headline).toBe("Signet suggests pursue.");
     expect(w.sub).toBe("High confidence. Not decided yet. Decision due Oct 10 from Neil Brooks.");
     // Oct 9 to Oct 19 on the deadline's clock: 10 calendar days, as the header says (it was 11, hours over 24 rounded up).
     expect(w.glance[0]).toMatchObject({ label: "Responses due", note: "Due in 10 days" });
@@ -206,7 +206,7 @@ describe("summary words", () => {
     if (!made.ok) throw new Error("not made");
     expect(made.version.summary.rfp.entity).toBe("DEBTNEXT");
     const w = summaryWords(made.version.summary, { at: "2026-10-09T12:00:00.000Z", by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
-    expect(w.headline).toBe("The system suggests pursue.");
+    expect(w.headline).toBe("Signet suggests pursue.");
     expect(w.about).toBe("Unity Health · DebtNext bid");
   });
 });
@@ -237,7 +237,7 @@ describe("the Word file", () => {
     const w = summaryWords(cleanedIn(made.version.summary), { at: made.version.made_at, by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
     const xml = await (await JSZip.loadAsync(await goNoGoDocx(w))).file("word/document.xml")!.async("string");
     const words = xml.replace(/<[^>]+>/g, "");
-    expect(words).toContain("The system suggests pursue.");
+    expect(words).toContain("Signet suggests pursue.");
     expect(words).toContain("Pricing weighted 40%.");
     expect(words).toContain("Solicitation.pdf, page 22");
     expect(words).toContain("Made from decision package version 1 of Oct 8, 2026.");

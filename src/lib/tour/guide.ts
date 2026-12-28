@@ -100,7 +100,7 @@ export const GUIDE_PLACES: GuidePlace[] = [
   { chapter: "people", label: "People", why: "Who owns each subject, and who covers while they are away. Expert questions follow this." },
   { chapter: "crm", label: "CRM", why: "Every RFP is linked to its CRM record. When the CRM says a bid your team works on went out or has a result, Today asks you to record it." },
   { chapter: "insights", label: "Insights", why: "Win rate, what is due, library health and where work waits, for leaders and the team." },
-  { chapter: "admin", label: "Settings", why: "The team and roles, the rules the AI works to, the CRM connection, agents and the system." },
+  { chapter: "admin", label: "Settings", why: "The team and roles, the rules the AI works to, the CRM connection, agents, and how Signet runs." },
 ];
 
 /** A tour step from anywhere: Today picks the RFP to walk when the chapter needs one. */

@@ -29,7 +29,7 @@ Requirements with the Gates filter on, a gate open in the side sheet and a citat
 |        | 1.03  | Accepts the terms in Schedule A ... | Q    | ◌ Conditional (suggested)    |
 |        |-------------------------------------------------------------|                      |
 |        | Gate sheet: 1.02 · Regulatory/compliance                     |                      |
-|        | System suggests: Unresolved  ▮▮▮ High 0.82  [1] [2]         |                      |
+|        | Signet suggests: Unresolved  ▮▮▮ High 0.82  [1] [2]         |                      |
 |        | Disposition ( ) Pass ( ) Fail ( ) Exception approved ...    |                      |
 |        | Rationale [                     ]  Records as Nikki Parker  |                      |
 |        | [Record gate decision ⌘↵]                                |                      |
@@ -99,7 +99,7 @@ Gate dispositions of `exception_approved` or `equivalent_control_accepted` on le
 - Buttons: "Run inventory", "Run extraction", "Attest this package", "Confirm value", "Record gate decision", "Show text".
 - Completeness line: "Extraction can start." / "Extraction starts after a person attests the package."
 - Artifacts empty: "No artifact named yet. Signed forms and pricing sheets appear here once the instructions name them."
-- Gate help: "The system suggests. A person decides, with a reason."
+- Gate help: "Signet suggests. A person decides, with a reason."
 
 ## Open questions
 - `recordGateDisposition` accepts empty notes today; the spec makes rationale required. Confirm the action should refuse empty notes.

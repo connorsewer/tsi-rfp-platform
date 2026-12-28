@@ -35,11 +35,12 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "cadence", pattern: /\b[Cc]adences?\b/, use: "“schedule”, “how often it is checked again”" },
   { name: "page furniture", pattern: /\bpage furniture\b/i, use: "“page numbers or headers”" },
   { name: "run extraction", pattern: /\bRun extraction\b/, use: "“Read the files”" },
+  { name: "the system", pattern: /\bthe system\b|\bsystem (?:suggest|recommend|read|noticed)\w*/i, use: "“Signet” (D-657; the page Settings › System keeps its name)" },
   { name: "sure", pattern: /\bsure\b/i, use: "say what happens; never ask if someone is sure" },
 ];
 
-/** Where a person reads the text: the app, its pages and the lines its acts write. Prompts and context a model reads, and the agent API, are left out. */
-const SKIP = /^lib\/(?:ai-gateway\/|agent\/|ask\/eval\/|ask\/manual\.ts$|extract\/passage-read\.ts$|decide\/context\.ts$|design\/plain-words(?:-left)?\.ts$)/;
+/** Where a person reads the text: the app, its pages and the lines its acts write. Prompts and context a model reads, test fixtures and the agent API are left out. */
+const SKIP = /\/__fixtures__\/|^lib\/(?:ai-gateway\/|agent\/|ask\/eval\/|ask\/manual\.ts$|extract\/passage-read\.ts$|decide\/context\.ts$|design\/plain-words(?:-left)?\.ts$)/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

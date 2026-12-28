@@ -2970,7 +2970,7 @@
      "group": "CRM",
      "topics": [
       "How do I see how an RFP links to the CRM?",
-      "How do I answer Same RFP??",
+      "How do I answer the Same RFP question?",
       "How do I add an RFP deleted here again from the CRM?"
      ]
     },
@@ -16994,7 +16994,7 @@
    "done": [
     {
      "what": "Drafting started",
-     "who": "The system",
+     "who": "Signet",
      "at": "2026-10-02T16:06:00.000Z",
      "opens": "/rfps/<id 1>/timeline"
     },
@@ -17207,7 +17207,7 @@
     "word": "Not yet recorded",
     "by": "Nikki Parker decides",
     "system_says": {
-     "recommendation": "The system suggests pursue with conditions",
+     "recommendation": "Signet suggests pursue with conditions",
      "confidence": 0.82,
      "band": "high",
      "undecided": true
@@ -17381,7 +17381,7 @@
     "word": "Pursue",
     "by": "Recorded by Nikki Parker, Sep 21",
     "system_says": {
-     "recommendation": "The system recommended needs more diligence",
+     "recommendation": "Signet recommended needs more diligence",
      "confidence": 0.64,
      "band": "medium",
      "undecided": false
@@ -17649,7 +17649,7 @@
    "done": [
     {
      "what": "Drafting started",
-     "who": "The system",
+     "who": "Signet",
      "at": "2026-09-22T04:50:00.000Z",
      "opens": "/rfps/<id 1>/timeline"
     },
@@ -17667,7 +17667,7 @@
     },
     {
      "what": "Decision package generated",
-     "who": "The system",
+     "who": "Signet",
      "at": "2026-09-22T04:47:00.000Z",
      "opens": "/rfps/<id 1>/timeline"
     },
@@ -30944,7 +30944,7 @@
     {
      "id": "record_decision:<id 4>",
      "title": "Record the pursue decision",
-     "why": "The decision package is ready. The system suggests pursue with conditions (high confidence, 0.82). Final decision: not yet recorded.",
+     "why": "The decision package is ready. Signet suggests pursue with conditions (high confidence, 0.82). Final decision: not yet recorded.",
      "rfp_id": "<id 4>",
      "rfp": "Denver Health RFP No. 1190 AR Outsourcing",
      "stage": "Triage › Decision",
@@ -31132,7 +31132,7 @@
     {
      "id": "decide_gates:<id 9>",
      "title": "Decide 2 gates",
-     "why": "2 requirements can make TSI not eligible if they are not met. The system suggests 2 unresolved. None counts as decided until a person records a decision with a reason.",
+     "why": "2 requirements can make TSI not eligible if they are not met. Signet suggests 2 unresolved. None counts as decided until a person records a decision with a reason.",
      "rfp_id": "<id 9>",
      "rfp": "City of Maple Ridge RFP-2026-118 Accounts Receivable Collection Services",
      "stage": "Triage › Requirements",

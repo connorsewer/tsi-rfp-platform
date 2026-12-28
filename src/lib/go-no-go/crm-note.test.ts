@@ -89,7 +89,7 @@ describe("the go/no-go note's stops (D-179)", () => {
     if (!p.ok) throw new Error(p.message);
     expect(p.preview.targets).toEqual({ record_id: RECORD, deal_id: DEAL });
     expect(p.preview.title).toBe("Go/no-go summary, Oct 9, 2026");
-    expect(p.preview.body).toContain("The system suggests pursue.");
+    expect(p.preview.body).toContain("Signet suggests pursue.");
     expect(p.preview.body).toContain(`See the summary in the app: https://app.example/rfps/${rfp_id}/decision/summary`);
     expect(p.preview.body).not.toMatch(/\/r\//);
   });
@@ -127,7 +127,7 @@ describe("adding the note", () => {
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, NOTE_ADDED)).all();
     expect(events).toHaveLength(2);
     expect(events[0]!.metadata).toMatchObject({ sequence: version.sequence, hash: version.hash });
-    expect(JSON.stringify(events)).not.toContain("The system suggests");
+    expect(JSON.stringify(events)).not.toContain("Signet suggests");
     expect(previewGoNoGoNote(db, { rfp_id, env: ENV })).toMatchObject({ ok: true, preview: { before: "The CRM has the Oct 9, 2026 summary; this adds the Oct 9, 2026 one." } });
   });
 

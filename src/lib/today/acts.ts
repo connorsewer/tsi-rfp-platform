@@ -582,7 +582,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
         objectLabel: `${short} · suggested ${suggestion}`,
         dueAt: gateMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${count(gates.length, "requirement")} can make TSI not eligible if they are not met. The system suggests ${suggestion}. None counts as decided until a person records a decision with a reason.`,
+        evidenceSummary: `${count(gates.length, "requirement")} can make TSI not eligible if they are not met. Signet suggests ${suggestion}. None counts as decided until a person records a decision with a reason.`,
         href: `${root}/requirements`,
         stage: "Triage › Requirements",
         formKind: "decide_gates",
@@ -677,7 +677,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
         dueAt: pkg.decision_due_at ?? blockerDue,
         dueLabel: null,
         evidenceSummary:
-          `The decision package is ready. The system suggests ${label(pkg.recommended_decision).toLowerCase()} (${bandFor(pkg.recommendation_confidence)} confidence, ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
+          `The decision package is ready. Signet suggests ${label(pkg.recommended_decision).toLowerCase()} (${bandFor(pkg.recommendation_confidence)} confidence, ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
           (rfp.work_started_before_decision ? " Work has already started ahead of it." : ""),
         href: `${root}/decision`,
         stage: "Triage › Decision",
@@ -701,7 +701,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
         objectLabel: `${short} · ${label(decision.decision).toLowerCase()} recorded`,
         dueAt: blockerDue,
         dueLabel: null,
-        evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} ${planLine(rfpMilestones[0])} The tier and the plan are confirmed together.`,
+        evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` Signet suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} ${planLine(rfpMilestones[0])} The tier and the plan are confirmed together.`,
         href: `${root}/plan#confirm-h`,
         stage: "Plan & assign",
         formKind: "stage_form",

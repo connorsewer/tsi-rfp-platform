@@ -4,7 +4,7 @@ import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openWork, stopping } from "@/lib/rfp/open-work";
 import { finalQaCards } from "./final-qa-start";
-import { exportPrimary, sendPage } from "./send-page";
+import { exportPrimary, exportTakes, sendPage } from "./send-page";
 import { submissionChecklist } from "./submission";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -118,5 +118,15 @@ describe("D-636 (E-48): Export's one ink button is the next step", () => {
     const { db, rfp_id } = seed();
     expect(sendPage(db, rfp_id, NOW).receiptNext).toBe(false);
     expect(sendPage(db, rfp_id, new Date("2026-12-02T00:00:00.000Z")).receiptNext).toBe(true);
+  });
+  it("D-657 (S-60): takes the next step only when its ink button opens that act", () => {
+    const { db, rfp_id } = seed();
+    const past = new Date("2026-12-02T00:00:00.000Z");
+    expect(exportTakes(db, rfp_id, `confirm_sent:${rfp_id}`, past)).toBe(true);
+    expect(exportTakes(db, rfp_id, `authorize_submission:${rfp_id}`, past)).toBe(false);
+    expect(exportTakes(db, rfp_id, `review_answers:${rfp_id}`, past)).toBe(false);
+    // Before the due day the ink button is the download, so the chip still leads to the act.
+    expect(exportTakes(db, rfp_id, `confirm_sent:${rfp_id}`, NOW)).toBe(false);
+    expect(exportTakes(db, rfp_id, `authorize_submission:${rfp_id}`, NOW)).toBe(false);
   });
 });
