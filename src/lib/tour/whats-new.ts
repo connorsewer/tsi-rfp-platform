@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-28", place: "Draft › Proposal", text: "In the Word proposal, a question that starts with a typed bullet (•) is now a Word bullet, without the typed mark. To make a question you added a bullet, type • in front of its words.", topic: "proposal", ...writers },
   { date: "2026-12-22", place: "Draft › Document", text: "The Style menu now has Dark blue and Light blue for selected words, from the TSI Style Template. The Word file keeps the colour, and so does a Word file that comes back.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Today", text: "In Signet Lite, what an agent asks you to do now comes first under Asked of you, with the name of the agent. The last line of the page says how many items wait on you in the full list.", href: "/today", ...writers },
   { date: "2026-12-22", place: "Draft › Document", text: "In As in Word you can now edit an answer on the page. The Style menu has every style of the TSI Style Template, such as Eyebrow blue and KPI number, and the Word file keeps each one.", href: "/rfps", ...writers },

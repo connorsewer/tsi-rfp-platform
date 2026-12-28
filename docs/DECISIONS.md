@@ -503,6 +503,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-655 | 2026-12-23 | An RFP's open work is worked out again only when that RFP's record, or the team's, has changed; triggers count the changes | here | Connor 12-22: Signet is slow, RFPs most of all; approved 12-23 |
 | D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
+| D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452; built 2026-12-28 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4514,3 +4515,10 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Word.** Each prints in its TSI character style (`w:rStyle`, no colour of the run's own) in every template and the working copy, and an upload reads it back. An upload says how many paragraphs were in a Word style that Signet does not keep.
 - **Colours.** On the paper and in the light theme, the template's colour (D-261). In the dark theme, the same hue made lighter until it reads on the dark page as it reads on white, from 4.5 to 9.5 to 1.
 - **Fact links.** The certification check reads past the marks, so `LINK_RULES` goes from 4 to 5 (D-085). No stored answer has a mark yet, so no link changes.
+
+## D-458 · 2026-11-10 · A question that starts with a typed bullet prints in TSI Question Bullet
+
+- **What.** In the branded proposal, a question printed as one paragraph whose words start with a typed bullet (•, ●, ▪ and the rest of `TYPED_BULLET` in `src/lib/export/proposal/fill.ts`) prints in TSI Question Bullet, and the typed mark comes off, so Word shows one bullet. The label stays in front ("A.  words"). This is the rule D-452 already used for each line of a joined row; it now holds for every question, and for one sent to the buyer's form.
+- **Why.** Joana (10 Nov): an attachment was added by hand on Requirements. A question gets TSI Question Bullet only when its first RFP passage was a bullet (`bulletRows`), and a question a person adds has no passage, so it printed in TSI Question, with the "●" she typed as text and no indent. Connor said go on the decision card (10 Nov).
+- **Not a new setting.** No column and no control: a person bullets a question by typing a bullet in front of its words, as the RFP would. A question with no typed bullet prints as before.
+- **Not here.** The Word working copy, the approved export and Draft › Document show the question's words as they are.
