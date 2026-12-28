@@ -582,7 +582,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
         objectLabel: `${short} · suggested ${suggestion}`,
         dueAt: gateMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${count(gates.length, "requirement")} can make TSI not eligible if they are not met. Signet suggests ${suggestion}. None counts as decided until a person records a decision with a reason.`,
+        evidenceSummary: `${count(gates.length, "gate")} can make TSI not eligible if ${gates.length === 1 ? "it is" : "they are"} not met. Signet suggests ${suggestion}. None counts as decided until a person records a decision with a reason.`,
         href: `${root}/requirements`,
         stage: "Triage › Requirements",
         formKind: "decide_gates",

@@ -31,7 +31,7 @@ The bench we measure against, and what we take from each:
 
 When two principles pull apart, the higher one wins.
 
-1. **Truth first.** Evidence, verdicts and who decided are never ambiguous. A system suggestion never looks decided. Nothing on the screen looks approved unless a named person approved it.
+1. **Truth first.** Evidence, verdicts and who decided are never ambiguous. A suggestion from Signet never looks decided. Nothing on the screen looks approved unless a named person approved it.
 2. **The next move is obvious.** Every screen has one lead: the thing that needs this person now. A person who squints at a screenshot can point to it.
 3. **Calm by default, loud on purpose.** Surfaces stay quiet so the few loud things are heard: late, blocked, contradicted, yours. Loudness is a budget: besides the one primary act, each screen spends it on at most two marks, and when more compete, blocked and contradicted win over late, and late over yours.
 4. **Dense where people compare, generous where they read.** Tables and queues pack; answers, the Document and the expert page breathe.

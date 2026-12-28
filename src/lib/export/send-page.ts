@@ -3,6 +3,7 @@ import { latestAuthorization, latestReceipt, packageFiles } from "@/lib/export/s
 import { eq } from "drizzle-orm";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { linesStopping, rfpOpenWork } from "@/lib/rfp/open-work-lines";
+import { crmSays } from "@/lib/rfp/crm-says";
 import { receiptIsNext } from "@/lib/rfp/past-deadline";
 
 /** One thing that stops the send: what is wrong, in one line, and where a person fixes it. */
@@ -44,9 +45,17 @@ export function exportPrimary(send: { exported: boolean; authorized: boolean; re
 
 const PRIMARY_ACTS: Partial<Record<NonNullable<ExportPrimary>, readonly string[]>> = { authorize: ["authorize_submission"], went_out: ["confirm_sent", "record_receipt"] };
 
+function crmPassed(db: Db, rfp_id: string): boolean {
+  const rfps = db.select({ rfp_id: rfp_opportunities.rfp_id, lifecycle_state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).all();
+  return crmSays(db, rfps).get(rfp_id)?.word === "passed";
+}
+
 export function exportTakes(db: Db, rfp_id: string, act_id: string, now: Date = new Date()): boolean {
   const kind = act_id.split(":")[0];
   if (!Object.values(PRIMARY_ACTS).some((kinds) => kinds.includes(kind))) return false;
-  const primary = exportPrimary(sendState(db, rfp_id, now));
+  const send = sendState(db, rfp_id, now);
+  // Before the deadline, "The CRM says TSI passed" is a confirm_sent too, and "It went out" would answer the opposite.
+  if (kind === "confirm_sent" && !send.receiptNext && crmPassed(db, rfp_id)) return false;
+  const primary = exportPrimary(send);
   return !!primary && !!PRIMARY_ACTS[primary]?.includes(kind);
 }

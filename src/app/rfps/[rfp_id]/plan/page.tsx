@@ -151,7 +151,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const needsTier = canSetTier && !tier && !closed;
   // Before a pursue decision there is nothing to back-plan, so the plan's act is the way to one.
   const needsPursue = !pursued && !milestones.length && !approved && shownNow(`/rfps/${rfp_id}/decision`) !== null;
-  const needsOwner = canEdit && !rfp.opportunity_owner_id && !rfp.rfp_lead_id;
+  const needsOwner = canEdit && !rfp.opportunity_owner_id && !rfp.rfp_lead_id && !rfp.proposal_writer_ids.length;
   const primary = planPrimary({ canConfirm, needsTier, needsPursue, needsOwner: team && needsOwner, unassigned: load.unowned.questions, hasPlan: milestones.length > 0 });
 
   const kickoffForm = (
