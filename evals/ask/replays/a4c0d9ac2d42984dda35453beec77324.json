@@ -1,0 +1,77 @@
+{
+ "key": "a4c0d9ac2d42984dda35453beec77324",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bbeffa2d64aa493006b328c557f8087d196aebe4fb3ae34d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbeffa2d64aa493006b328c557f8087d196aebe4fb3ae34d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bbeffa2d64aa493006b328c557f8087d196aebe4fb3ae34d5",
+   "delta": "You can follow up with Xena directly about the recovery-plan question on **Expert questions**. The app records your dispatch approval, but says it sent nothing from the app. [[⟨id:12⟩]][[waiting_sme:⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bbeffa2d64aa493006b328c557f8087d196aebe4fb3ae34d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbeffa2d64aa493006b328c557f8087d196aebe4fb3ae34d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21124,
+     "noCache": 3,
+     "cacheRead": 20713,
+     "cacheWrite": 408
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21124,
+     "input_tokens_details": {
+      "cache_write_tokens": 408,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 408
+      },
+      "cached_tokens": 20713
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21219
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bbeffa2d64aa493006b328c54adcc87d1b3bc8f63bb008139",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
