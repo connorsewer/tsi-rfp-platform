@@ -115,7 +115,7 @@ export function railActs(db: Db, viewer: Viewer, now: Date = new Date(), defer?:
 
 /**
  * One RFP's acts for its own pages, worked out once per viewer until something is written, that RFP's record or the
- * team's moves (D-655), or `CLOCK_MS` passes. A page drawn after a write always works them out again.
+ * team's moves (D-655), or `CLOCK_MS` passes. Of all writes, only a running job's progress leaves them as they are.
  */
 export function heldRfpActs(db: Db, viewer: Viewer, rfp_id: string, now: Date = new Date()): Act[] {
   const byKey = keptPerFile(db, "rfp_acts", () => new Map<string, { stamp: string; acts: Act[] }>());
