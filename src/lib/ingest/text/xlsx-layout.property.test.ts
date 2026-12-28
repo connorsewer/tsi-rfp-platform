@@ -11,7 +11,7 @@ import { sheetLayout } from "./xlsx";
 const ID_HEADERS = ["ID", "#", "No.", "Item No.", "Item #", "Ref"];
 const QUESTION_HEADERS = ["Question", "Requirement", "Business Criteria and Other Information Requested", "Description of Requirement"];
 const ANSWER_HEADERS = ["Response", "Answer", "Comment", "Comments", "Vendor Comment", "Proponent Response"];
-/** A column that says what kind of answer the buyer wants, already filled on every row. */
+/** A column that says what kind of answer the buyer wants, filled by the buyer or left empty. */
 const KIND_HEADERS = ["Response Type", "Answer Type", "Response Format", "Answer Format"];
 const QUESTIONS = [
   "Provide a brief overview of your organization, including ownership over the last five years.",
@@ -26,6 +26,7 @@ const sheetShape = fc.record({
   question: fc.constantFrom(...QUESTION_HEADERS),
   answer: fc.constantFrom(...ANSWER_HEADERS),
   kind: fc.option(fc.constantFrom(...KIND_HEADERS), { nil: null }),
+  kindFilled: fc.boolean(),
   marks: fc.boolean(),
   title: fc.boolean(),
   rows: fc.uniqueArray(fc.integer({ min: 0, max: QUESTIONS.length - 1 }), { minLength: 2, maxLength: QUESTIONS.length }),
@@ -50,7 +51,7 @@ describe("sheetLayout", () => {
           const cells: string[] = header.map(() => "");
           if (s.id) cells[0] = `${i + 1}.0`;
           cells[col(s.question) - 1] = QUESTIONS[q];
-          if (s.kind) cells[col(s.kind) - 1] = "Narrative";
+          if (s.kind && s.kindFilled) cells[col(s.kind) - 1] = "Narrative";
           if (s.answered[i]) cells[col(s.answer) - 1] = `Our answer ${i}.`;
           sheet.addRow(cells);
         });

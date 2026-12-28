@@ -191,10 +191,12 @@ const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent c
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
 // PECO (D-461): "QUESTION NUMBER".
 const ID_HEADER = /^(id|#|no\.?|ref|item(\s*(#|no\.?|number))?|question\s*(#|no\.?|number)|number)$/i;
-/**
- * A column that lists the buyer's choices ("RESPONSE OPTIONS") or names the kind of answer ("Response Type", as the whole
- * header) describes the answer; it is never where the answer goes. */
-const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b|^\s*(?:response|answer)\s+(?:type|format)\s*$/i;
+/** A column that lists the buyer's choices ("RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") describes the answer; it is never where the answer goes. */
+const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b/i;
+/** The kind of answer the buyer wants, as the whole header ("Response Type" beside "Vendor Response"). It describes the answer too, unless it is the only place for one. */
+const KIND_HEADER = /^\s*(?:response|answer)\s+(?:type|format)\s*$/i;
+/** A cell that only numbers its row: "A", "1.2", "IV.", "Section 3". */
+const ROW_NUMBER = /^(?:section|part|item|tab)?\s*(?:[ivxlc]+|[a-z]?[\d.]*)[.)]?$/i;
 /** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
 const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|additional cost/i;
 
@@ -235,13 +237,14 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
 
   const totalLen = new Array<number>(maxCol + 1).fill(0);
   const filledCount = new Array<number>(maxCol + 1).fill(0);
+  const wordCount = new Array<number>(maxCol + 1).fill(0);
   let dataRows = 0;
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber <= header_row) return;
     let rowHasContent = false;
     for (let c = 1; c <= maxCol; c++) {
       const t = text(rowNumber, c);
-      if (t.trim()) { totalLen[c] += t.length; filledCount[c] += 1; rowHasContent = true; }
+      if (t.trim()) { totalLen[c] += t.length; filledCount[c] += 1; rowHasContent = true; if (!ROW_NUMBER.test(t.trim())) wordCount[c] += 1; }
     }
     if (rowHasContent) dataRows++;
   });
@@ -260,13 +263,13 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
     const notAnswers = candidates.filter((c) => !ANSWER_HEADER.test(header[c - 1]) && !MARK_HEADER.test(header[c - 1]));
     // D-561: the question header can name a section ("A - Setup") or be empty, so the only question words left on
     // the header may be a mark column's ("Meets Requirement"). The mark is never the question:
-    // the question is then the column with the most words that no header names as an id, answer or choice.
-    // Mark and yes/no words do not rule a column out: "Minimum Qualifications" can head the questions, and a mark column's X has few words.
-    const sideColumn = (c: number) => {
-      const h = header[c - 1];
-      return c === id_column || (!!h && (ANSWER_HEADER.test(h) || OPTIONS_HEADER.test(h)));
-    };
-    const byWords = Array.from({ length: maxCol }, (_, i) => i + 1).filter((c) => !sideColumn(c) && totalLen[c] > 0);
+    // the question is then the column with the most words that no header names as an id, answer, mark or choice.
+    // Only when no such column holds words, just section letters or numbers, may a mark or yes/no word head the questions
+    // ("Minimum Qualifications", "Statement of Compliance").
+    const named = (c: number, ...res: RegExp[]) => res.some((re) => re.test(header[c - 1]));
+    const unnamed = Array.from({ length: maxCol }, (_, i) => i + 1).filter((c) => c !== id_column && totalLen[c] > 0 && !named(c, ANSWER_HEADER, OPTIONS_HEADER));
+    const unmarked = unnamed.filter((c) => !named(c, MARK_HEADER, YES_NO_HEADER));
+    const byWords = unmarked.some((c) => wordCount[c] * 2 >= filledCount[c]) ? unmarked : unnamed;
     const pool = notAnswers.length ? notAnswers : byWords.length ? byWords : candidates;
     for (const c of pool) if (question_column === null || totalLen[c] > totalLen[question_column]) question_column = c;
   }
@@ -277,7 +280,9 @@ export function sheetLayout(sheet: ExcelJS.Worksheet, choices?: CellChoices): Qu
   }
   const yes_no_column = usingHeader ? findHeader(YES_NO_HEADER, [question_column]) : null;
   // Prefer the explicit "substantiation" column; a "Proponent Response (Yes/No)" header also matches ANSWER_HEADER, so exclude it.
-  const optionColumns = usingHeader ? header.flatMap((h, idx) => (h && OPTIONS_HEADER.test(h) ? [idx + 1] : [])) : [];
+  const answerNamed = header.some((h, idx) => idx + 1 !== question_column && idx + 1 !== yes_no_column && ANSWER_HEADER.test(h) && !KIND_HEADER.test(h) && !OPTIONS_HEADER.test(h));
+  const describesAnswer = (h: string, c: number) => OPTIONS_HEADER.test(h) || (KIND_HEADER.test(h) && (answerNamed || filledCount[c] * 2 >= dataRows));
+  const optionColumns = usingHeader ? header.flatMap((h, idx) => (h && describesAnswer(h, idx + 1) ? [idx + 1] : [])) : [];
   let answer_column: number | null = usingHeader ? (findHeader(/substantiation/i) ?? findHeader(ANSWER_HEADER, [question_column, ...(yes_no_column ? [yes_no_column] : []), ...optionColumns])) : null;
   const answerHeaders = usingHeader
     ? header.flatMap((h, idx) => {
