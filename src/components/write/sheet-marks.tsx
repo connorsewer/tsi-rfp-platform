@@ -116,7 +116,6 @@ export function SheetMarks({
         return;
       }
       if (undo) toast(r.message, { action: { label: "Undo", onClick: undo } });
-      router.refresh();
     });
   };
 
@@ -147,7 +146,8 @@ export function SheetMarks({
     setAsking(true);
     const r = await suggest(rfpId, requirementId).catch((): Said => ({ ok: false, message: "Signet could not suggest a mark. Try again." }));
     setAsking(false);
-    if (!r.ok) toast.error(r.message);
+    if (r.ok) return;
+    toast.error(r.message);
     router.refresh();
   };
 

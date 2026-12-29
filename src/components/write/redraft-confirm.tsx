@@ -26,7 +26,7 @@ function useRedraft(rfpId: string, requirementId: string, run: Run) {
       if (url.searchParams.has("version")) {
         url.searchParams.delete("version");
         router.replace(`${url.pathname}?${url.searchParams}`, { scroll: false });
-      } else router.refresh();
+      } else if (!r.ok) router.refresh();
     });
   return { pending, redraft };
 }

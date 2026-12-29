@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addCommentAction, editCommentAction, reopenCommentAction, replyCommentAction, resolveCommentAction, withdrawCommentAction } from "@/app/rfps/[rfp_id]/drafting/comment-actions";
@@ -163,7 +162,6 @@ function Composer({
   heldKey: string;
 }) {
   const { hold } = useUndo();
-  const router = useRouter();
   const [body, setBody] = useState(initial.body);
   const [forId, setForId] = useState(initial.forId);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -185,7 +183,6 @@ function Composer({
       data: { draft, body: words, forId: person?.id ?? NO_ONE },
       commit: async () => {
         const r = await addCommentAction(rfpId, draft.requirementId, draft.responseItemId, draft.quote || null, words, person?.id ?? null);
-        if (r.ok) router.refresh();
         return { ok: r.ok, message: r.message };
       },
     });
@@ -235,7 +232,6 @@ function Composer({
 
 function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string; label: string; t: ThreadView; canWrite: boolean; me: string; resolvedNow: boolean }) {
   const { hold } = useUndo();
-  const router = useRouter();
   const selected = useSelectedThread() === t.thread_id;
   const held = useHeldKeys();
   const [replying, setReplying] = useState(false);
@@ -252,7 +248,6 @@ function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string;
       message: act === "resolve" ? `Resolved the comment on ${label}` : `Opened the comment on ${label} again`,
       commit: async () => {
         const r = await (act === "resolve" ? resolveCommentAction : reopenCommentAction)(rfpId, t.thread_id);
-        if (r.ok) router.refresh();
         return { ok: r.ok, message: r.message };
       },
     });
@@ -268,7 +263,6 @@ function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string;
       data: words,
       commit: async () => {
         const r = await replyCommentAction(rfpId, t.thread_id, words);
-        if (r.ok) router.refresh();
         return { ok: r.ok, message: r.message };
       },
     });
@@ -284,7 +278,6 @@ function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string;
       message: "Withdrew your comment",
       commit: async () => {
         const r = await withdrawCommentAction(rfpId, commentId);
-        if (r.ok) router.refresh();
         return { ok: r.ok, message: r.message };
       },
     });
@@ -400,7 +393,6 @@ function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string;
 }
 
 function EditForm({ rfpId, commentId, body, onDone }: { rfpId: string; commentId: string; body: string; onDone: () => void }) {
-  const router = useRouter();
   const [words, setWords] = useState(body);
   const [pending, start] = useTransition();
   const missing = !words.trim() ? "Write the comment first." : words.trim() === body ? "Change the words first." : null;
@@ -416,7 +408,6 @@ function EditForm({ rfpId, commentId, body, onDone }: { rfpId: string; commentId
           if (!r.ok) return void toast.error(r.message);
           toast(r.message);
           onDone();
-          router.refresh();
         });
       }}
     >
