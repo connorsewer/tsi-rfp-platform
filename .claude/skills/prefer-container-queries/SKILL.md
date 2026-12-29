@@ -1,6 +1,7 @@
 ---
 name: prefer-container-queries
 description: "Enforce Tailwind container queries over viewport breakpoints for responsive components. Use when writing or reviewing responsive Tailwind code, when a component needs to adapt to its available space (cards, sidebars, lists, panels, anything reused in different layouts), or when migrating sm:/md:/lg: classes to @container variants."
+disable-model-invocation: true
 ---
 
 # Prefer Container Queries

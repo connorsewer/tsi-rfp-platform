@@ -66,7 +66,8 @@ export function LiteTodayView({ name, today }: { name: string; today: LiteToday 
         </Card>
       )}
       <p className="text-table text-muted-foreground">
-        Every other RFP is on <TextLink inline href="/rfps">All RFPs</TextLink>. Every act waiting on you is on <TextLink inline href="/today?view=needs">the full list</TextLink>.
+        Every other RFP is on <TextLink inline href="/rfps">All RFPs</TextLink>. {today.needs > 1 ? `All ${today.needs.toLocaleString()} items waiting on you are on ` : "Every item waiting on you is on "}
+        <TextLink inline href="/today?view=needs">the full list</TextLink>.
       </p>
     </div>
   );

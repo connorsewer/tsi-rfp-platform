@@ -1,4 +1,4 @@
-import { questionWords } from "@/lib/write/checkbox-options";
+import { questionAbove, questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -119,8 +119,8 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
-    children.push(heading([fix(requirement.source_label), questionWords(requirement)].filter(Boolean).join(" · "), questionLevel(path, levels)));
     const answer = answerOf.get(requirement.requirement_id);
+    children.push(heading([fix(requirement.source_label), questionAbove(requirement, answer?.response_text ?? "")].filter(Boolean).join(" · "), questionLevel(path, levels)));
     if (!answer) {
       children.push(para(FORM_LINE, { after: 120 }));
       continue;

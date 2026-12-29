@@ -5,7 +5,7 @@ import ts from "typescript";
 /**
  * D-305 PR 6: the words the plain-English audit (10-26) took out of the app, so they can't come back. Some readers
  * use English as a second language: an idiom, or a word with a second everyday meaning, reads as something else.
- * Each rule names the word a page uses instead. GLOSSARY and the Ask manual hold the same list.
+ * Each rule names the word a page uses instead. The Ask manual holds the same list.
  */
 export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> = [
   { name: "on its own", pattern: /\bon (?:its|their) own\b/i, use: "say who or what does it: “with no work from you”, “separately”" },

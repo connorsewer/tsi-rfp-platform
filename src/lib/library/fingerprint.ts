@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
+import { keptAtTeam } from "@/lib/domain/revisions";
 import { rawClient } from "@/lib/retrieve/fts";
 
 /**
@@ -11,19 +12,23 @@ import { rawClient } from "@/lib/retrieve/fts";
  * next change to the library works the matches out again.
  */
 export function libraryStamp(db: Db): string {
-  const r = rawClient(db)
-    .prepare(
-      `SELECT group_concat(
-          rowid || ':' || version || ':' || title || ':' || trust_status || ':' || content_type || ':' ||
-          coalesce(json_extract(metadata, '$.refine.duplicate_of'), '') || ':' ||
-          coalesce(json_extract(metadata, '$.refine.quality'), '') || ':' ||
-          (json_extract(metadata, '$.expert_hold') IS NOT NULL),
-          '|' ORDER BY rowid) AS rows,
-        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE event_type IN ('content.edited', 'content.import_completed')) AS e
-      FROM content_items`,
-    )
-    .get() as { rows: string | null; e: number };
-  return `${createHash("sha1").update(r.rows ?? "").digest("hex")}:${r.e}`;
+  // Kept until an entry is written (D-655), since every slice of a pass and every page asks for it.
+  const rows = keptAtTeam(db, "library_stamp", () => {
+    const r = rawClient(db)
+      .prepare(
+        `SELECT group_concat(
+            rowid || ':' || version || ':' || title || ':' || trust_status || ':' || content_type || ':' ||
+            coalesce(json_extract(metadata, '$.refine.duplicate_of'), '') || ':' ||
+            coalesce(json_extract(metadata, '$.refine.quality'), '') || ':' ||
+            (json_extract(metadata, '$.expert_hold') IS NOT NULL),
+            '|' ORDER BY rowid) AS rows
+        FROM content_items`,
+      )
+      .get() as { rows: string | null };
+    return createHash("sha1").update(r.rows ?? "").digest("hex");
+  });
+  const { e } = rawClient(db).prepare("SELECT coalesce(max(sequence), 0) AS e FROM workflow_events WHERE event_type IN ('content.edited', 'content.import_completed')").get() as { e: number };
+  return `${rows}:${e}`;
 }
 
 /**

@@ -37,7 +37,7 @@ export interface ChainStatus {
   /** The newest step that stopped, until it runs again or a person dismisses it. */
   failed: ChainJob | null;
   /** The act this RFP waits on a person for. */
-  waiting: { title: string; href: string } | null;
+  waiting: { id: string; title: string; href: string } | null;
   /** Every step job, so the line can tell which one just landed. */
   jobs: ChainJob[];
 }
@@ -50,7 +50,7 @@ export function chainStatus(db: Db, rfp_id: string, viewer: Viewer, now: Date = 
   const progress = chainProgress(db, rfp_id);
   const busy = !!progress.running || !!progress.drafting || progress.checking > 0;
   const act = busy ? null : (acts ?? openActs(db, viewer, now)).filter((a) => a.rfpId === rfp_id && isMyMove(a) && !isReminder(a)).sort(compareActs)[0];
-  return { ...progress, waiting: act ? { title: act.title, href: act.href } : null };
+  return { ...progress, waiting: act ? { id: act.id, title: act.title, href: act.href } : null };
 }
 
 export function chainProgress(db: Db, rfp_id: string): ChainProgress {

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { onPackage } from "@/lib/domain/package-files";
 import os from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
@@ -99,7 +100,7 @@ export async function loadDemoPackage(db: Db, name: DemoPackageName, opts: { cor
   // Idempotent: a second click in a rehearsal must not create a second RFP.
   const already = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_name, spec.rfp_name)).get();
   if (already) {
-    const ids = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, already.rfp_id)).all();
+    const ids = db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(already.rfp_id)).all();
     return { rfp_id: already.rfp_id, package_item_ids: ids.map((r) => r.id) };
   }
   const rfp = db

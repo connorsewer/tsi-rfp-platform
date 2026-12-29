@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { onPackage } from "@/lib/domain/package-files";
 import fs from "node:fs";
 import path from "node:path";
 import ExcelJS from "exceljs";
@@ -185,7 +186,7 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
   let copy = id ? copies.find((c) => c.copy_id === id) : undefined;
   if (id && !copy) return { ok: false, message: NOT_A_COPY };
   if (!copy) {
-    const items = db.select({ checksum: package_items.checksum }).from(package_items).where(eq(package_items.rfp_id, input.rfp_id)).all();
+    const items = db.select({ checksum: package_items.checksum }).from(package_items).where(onPackage(input.rfp_id)).all();
     if (items.some((i) => i.checksum === checksum)) return { ok: false, message: BLANK_ORIGINAL };
     if (finalFillNamed(db, input.rfp_id, input.file_name)) return { ok: false, message: FINAL_FILE };
     const theirs = wordsIn(back);
@@ -244,7 +245,7 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   const shorts = copy.cells.filter((c) => c.short);
   // A slot belongs to this workbook when its row was read from it, or its cell was read from these exact bytes (D-451).
   // D-243, as the fill reads it: a question read from another of the buyer's workbooks is that one's.
-  const files = db.select({ id: package_items.package_item_id, name: package_items.original_filename, checksum: package_items.checksum }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const files = db.select({ id: package_items.package_item_id, name: package_items.original_filename, checksum: package_items.checksum }).from(package_items).where(onPackage(rfp_id)).all();
   const otherBooks = new Set(files.filter((f) => f.id !== copy.package_item_id && /\.xls[xm]?$/i.test(f.name ?? "")).map((f) => f.id));
   const bytes = files.find((f) => f.id === copy.package_item_id)?.checksum;
   const ofThis = (r: (typeof all)[number]) => {

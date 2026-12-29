@@ -8,11 +8,7 @@ import { decisionItem } from "@/lib/intake/intake-view";
 import { routeStatus } from "@/lib/intake/route-link";
 import { peopleNames } from "@/lib/people/roster";
 
-/**
- * What an intake item's page shows: the page renders it, and Ask reads it
- * through the intake item's view. Null when the item doesn't exist. The queue beside it and the
- * outcome form's choices stay with the page.
- */
+/** What an intake item's page shows; Ask reads the same through the item's view. */
 export function intakeDetailPage(db: Db, intake_event_id: string) {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
   if (!row) return null;
@@ -28,19 +24,16 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const item = decisionItem(db, row, Boolean(failure));
   const routedTo = row.review_outcome === "routed" ? routedOwners(db, [intake_event_id]).get(intake_event_id) : undefined;
   const route = row.review_outcome === "routed" ? routeStatus(db, intake_event_id) : null;
-  // An outcome moves on to the next item still waiting, oldest first after this one, or back to the list.
   const waiting = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all().map((w) => w.id);
   const at = waiting.indexOf(intake_event_id);
   const nextId = [...waiting.slice(at + 1), ...waiting.slice(0, Math.max(at, 0))].find((id) => id !== intake_event_id);
-  // The step line above an item still waiting: where it stands in that queue, and the one before it.
   const step = at >= 0 ? { at, count: waiting.length, prevId: waiting[at - 1] ?? null, nextId: waiting[at + 1] ?? null } : null;
   const decided = row.converted_rfp_id || row.review_outcome;
   const documents = portalDocuments(detail.portal);
   const fileCount = detail.files.length + documents.length;
   const portalName = detail.portal?.source_name ?? row.portal_name ?? "the portal";
   const noticeUrl = detail.portal?.url ?? row.portal_url;
-  // Retention cleared this notice's staged files (the nightly purge lists the notices it cleared),
-  // so they read as cleared rather than missing from this copy of the site.
+  // Retention cleared these staged files (the nightly purge lists them): they read as cleared, not missing.
   const filesCleared = Boolean(
     db
       .select({ one: sql`1` })

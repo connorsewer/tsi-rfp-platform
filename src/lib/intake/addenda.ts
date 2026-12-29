@@ -11,14 +11,9 @@ import type { NoticeKind, TriageRead } from "./triage-judge";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * An addendum, amendment or Q&A sheet for an RFP already on file is not a new
- * opportunity: it belongs in that RFP's package, where the addenda tracker reads it. This
- * suggests which RFP an intake item names (no model: the words and numbers it carries) and
- * moves its files there when a person says so.
- *
- * What kind of notice it is comes from Jev's intake read when Jev was sure
- * (new work, an addendum, an award or regret). The word lists below decide only for items read
- * before that, or where Jev was unsure. Picking the RFP stays with the words and numbers.
+ * An addendum, amendment or Q&A sheet for an RFP on file belongs in that RFP's package, not in a
+ * new opportunity. No model picks the RFP: the item's words and numbers do. Jev's read says what
+ * kind of notice it is when Jev was sure; the word lists below decide only where it was not.
  */
 
 export interface RfpChoice {
@@ -28,7 +23,6 @@ export interface RfpChoice {
 }
 
 export interface AddendumTarget extends RfpChoice {
-  /** Why this RFP, in words a person can check. */
   why: string;
 }
 
@@ -55,11 +49,7 @@ export function openRfps(db: Db): RfpChoice[] {
 
 type IntakeRowRef = Pick<IntakeEventRow, "intake_event_id" | "subject_line" | "sender_name" | "sender_email" | "source_name">;
 
-/**
- * The open RFP an addendum-looking item names, or null. A solicitation number in the subject,
- * notes or file names wins; otherwise the issuer's distinctive words in the sender or subject,
- * with at least one more word from the RFP's name. Items that don't read as an addendum get none.
- */
+/** A solicitation number wins; otherwise the issuer's words plus one word of the RFP's name. */
 export function addendumTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
   const text = itemText(db, row);
   const kind = judgedKind(db, row.intake_event_id);
@@ -79,11 +69,7 @@ function judgedKind(db: Db, intake_event_id: string): NoticeKind | null {
   return kind && kind.probability >= policy.intake.triage_accept.value ? kind.label : null;
 }
 
-/**
- * D-126. The buyer's award or regret notice arrives in intake like anything else.
- * When an item reads as one (and not as an addendum) and names an RFP that went out and is waiting
- * on its result, this says which, so the decision can file it there and Debrief can read it (D-118).
- */
+/** D-126: an award or regret notice for an RFP that went out, filed there so Debrief reads it (D-118). */
 const NOTICE =
   /\b(notice of (intent(ion)? to )?award|intent(ion)? to award|award(ed)? (notice|notification|letter|recommendation)|contract (has been |was )?awarded|has been awarded|regret|unsuccessful|not (been )?(selected|successful)|successful (proponent|bidder|respondent|vendor)|preferred (proponent|bidder|respondent|vendor)|debrief(ing)?)\b/i;
 
@@ -94,11 +80,7 @@ export function noticeTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
   return notice ? rfpNamedIn(db, row, text, isAwaiting) : null;
 }
 
-/**
- * D-126: the words of a notice intake holds, for Debrief to read (D-118). The subject, the notes and
- * any plain-text file; once the item is filed on the RFP, the text read from its files there too
- * (a PDF notice is read when it joins the package). Null when the item isn't for this RFP.
- */
+/** D-126: a notice's words for Debrief (D-118). Null when the item is not for this RFP. */
 export function noticeText(db: Db, intake_event_id: string, rfp_id: string, limit = 20_000): string | null {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
   if (!row) return null;
@@ -118,13 +100,11 @@ export function noticeText(db: Db, intake_event_id: string, rfp_id: string, limi
   return text ? text.slice(0, limit) : null;
 }
 
-/** The subject, notes and file names: what a person sees before opening anything. */
 function itemText(db: Db, row: IntakeRowRef): string {
   const detail = intakeDetail(db, row.intake_event_id);
   return [row.subject_line, detail.notes, ...detail.files.map((f) => f.original_filename)].filter(Boolean).join(" ");
 }
 
-/** The best RFP in `states` the item names: its solicitation number, or the issuer's words and one of the name's. */
 function rfpNamedIn(db: Db, row: IntakeRowRef, text: string, inState: (state: string) => boolean): AddendumTarget | null {
   const haystack = ` ${[text, row.sender_name, row.sender_email, row.source_name].filter(Boolean).join(" ").toLowerCase()} `;
   const have = new Set(words(haystack));
@@ -161,11 +141,7 @@ export interface AddIntakeToRfpInput {
   reason?: string | null;
 }
 
-/**
- * A person routes an intake item to an RFP already on file: the review is recorded, the staged
- * files join that RFP's package (a same-named file chains onto the one it replaces), and the
- * item links to the RFP. Nothing is deleted and no new RFP is created.
- */
+/** A person routes an item to an RFP on file. Its files join that package; nothing is deleted or created. */
 export async function addIntakeToRfp(db: Db, input: AddIntakeToRfpInput): Promise<{ rfp_id: string; files: number }> {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, input.intake_event_id)).get();
   if (!row) throw new Error("That intake item is gone. Reload the page.");

@@ -1,4 +1,5 @@
 import type { PASSAGE_SHAPE } from "@/lib/domain/enums";
+import type { TablePlace } from "./tables";
 
 /**
  * The app owns the words. A passage is one piece of a file's
@@ -40,6 +41,8 @@ export interface PassageStyle {
   bullet?: boolean;
   /** A workbook row's dropdowns (D-461): the buyer's choices for each cell with a list, in column order. */
   choices?: PassageChoices[];
+  /** D-651: which table the passage is in and where, when the file draws or marks one (`tables.ts`). */
+  table?: TablePlace;
   /** The words came from a scanned page, so no one has seen them match the buyer's page yet. */
   ocr?: PassageOcr;
 }

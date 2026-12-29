@@ -8,6 +8,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { proposalSettings } from "@/lib/export/proposal/build";
 import { TEMPLATES } from "@/lib/export/proposal/templates";
+import { documentFormat } from "@/lib/response/format";
 import { shownMe as signedIn } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { documentOf } from "@/lib/write/document";
@@ -37,7 +38,8 @@ import { placementState } from "@/lib/export/compliance-suggest";
 import { suggestPlacementsAction } from "../../submission/actions";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As in Word". */
-const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "500", "600", "900"], display: "swap" });
+// D-653: the Style Template's weights (Medium, SemiBold, bold, Black) and italic.
+const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "500", "600", "700", "900"], style: ["normal", "italic"], display: "swap" });
 
 export const metadata = { title: "Document · Signet" };
 export const dynamic = "force-dynamic";
@@ -88,6 +90,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         sections={sections}
         files={files}
         template={template.brand}
+        paperFormat={paperFormat(documentFormat(db, rfp_id).format)}
         canWrite={canWrite}
         draftCost={cost}
         mineFirst={signed.role === "writer"}
@@ -109,6 +112,9 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
     </FiguresProvider>
   );
 }
+
+/** D-575: the paper draws in the response document's font and smallest size, as its Word file prints. */
+const paperFormat = ({ font, size_pt }: { font: string | null; size_pt: number | null }) => ({ font, size_pt });
 
 /** The selection bar, with who each answer's expert questions go to (as Answers' Ask an expert sheet says). */
 function Bar({ rfpId, sections, cost }: { rfpId: string; sections: ReturnType<typeof documentOf>["sections"]; cost: string | null }) {

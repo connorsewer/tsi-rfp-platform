@@ -39,7 +39,7 @@ export interface Held<D = unknown> {
   back?: string;
   /** What the form held, given back to `useRestore(key)` after Undo or a failed write. */
   data?: D;
-  /** After a successful write. The page refreshes either way. */
+  /** After a successful write, whose own answer carries the page again (`serverAction`). */
   onCommitted?: (r: Result) => void;
 }
 
@@ -156,9 +156,10 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     store.setAfterWrite((held, r) => {
-      if (r.ok) held.onCommitted?.(r);
-      else toast.error(r.message, { duration: 10_000, action: { label: "Open", onClick: () => goBack(held.back, held.key, held.data) } });
       clearEvidenceCache();
+      if (r.ok) return void held.onCommitted?.(r);
+      toast.error(r.message, { duration: 10_000, action: { label: "Open", onClick: () => goBack(held.back, held.key, held.data) } });
+      // A refused write sends no page, and what refused it may be on the record by now.
       router.refresh();
     });
   }, [store, router, goBack]);
@@ -229,7 +230,9 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
   // start, so the held act lands before the act pressed: an Accept, then a Save on the same answer, or a Reject, then
   // Accept all, land in that order. A press that only moves or opens keeps Undo: a link (the provider lives in the shell,
   // and leaving the page writes it), a tab, a control that opens a menu or a fold, and a shortcut that only moves
-  // (`onlyMoves`). The toast's own Undo is not a press elsewhere, nor is Cmd+Z.
+  // (`onlyMoves`). The toast's own Undo is not a press elsewhere, nor is Cmd+Z. It listens for click, not pointerdown:
+  // a flush on pointerdown refreshes the page before mouseup, the next card can move under the pointer, and the second
+  // press is lost. Click still runs before the pressed control's own handler, so the held act still starts first.
   useEffect(() => {
     const WRITES =
       "button:not([aria-expanded]):not([aria-haspopup]):not([role=tab]), [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio]";
@@ -243,12 +246,12 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     const off = onKeyAct(() => {
       if (store.queue.size) void flush();
     });
-    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("click", press, true);
     document.addEventListener("submit", press, true);
     document.addEventListener("keydown", key, true);
     return () => {
       off();
-      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("click", press, true);
       document.removeEventListener("submit", press, true);
       document.removeEventListener("keydown", key, true);
     };

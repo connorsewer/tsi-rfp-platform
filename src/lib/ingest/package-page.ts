@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
@@ -19,7 +20,7 @@ import { peopleNames } from "@/lib/people/roster";
 export function packagePage(db: Db, rfp_id: string) {
   const rfp = db.select({ state: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
-  const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).orderBy(asc(package_items.original_filename)).all();
+  const items = db.select().from(package_items).where(onPackage(rfp_id)).orderBy(asc(package_items.original_filename)).all();
   // Count and first locator per file; "Show text" opens the file at its first chunk.
   const chunkStats = new Map<string, { n: number; first: string }>();
   for (const c of db

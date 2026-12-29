@@ -694,6 +694,8 @@ const OWN_FILE: Record<string, string> = {
   exhibit_take_off: "../exhibits/exhibits.test.ts",
   exhibit_put_back: "../exhibits/exhibits.test.ts",
   exhibit_use_version: "../exhibits/exhibits.test.ts",
+  // The files and the rows of one Add files act, and the round trip of its Undo.
+  package_files_remove: "../ingest/remove-files.test.ts",
   // D-233: a graphic's act saves a version, which Undo this turn withdraws as it does a restore.
   answer_figure_insert: "../exhibits/figure-acts.test.ts",
   answer_figure_remove: "../exhibits/figure-acts.test.ts",

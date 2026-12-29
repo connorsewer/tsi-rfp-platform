@@ -1,4 +1,4 @@
-import { and, asc, inArray, ne } from "drizzle-orm";
+import { and, asc, inArray, ne, sql } from "drizzle-orm";
 import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -70,12 +70,60 @@ function events(db: Db, rfp_id: string, types: EventType[]): Ev[] {
     .map((e) => ({ ...e, metadata: (e.metadata ?? {}) as Record<string, unknown> }));
 }
 
+/**
+ * events() with only the metadata lessonsFor reads, since an edit's before and a join's rows can run to pages: of
+ * the edits, only kind edits and every Undo, so a kind edit Undo took back still counts as never made.
+ */
+function lessonEvents(db: Db, rfp_id: string, types: EventType[]): Ev[] {
+  const m = workflow_events.metadata;
+  const edits = types.includes("requirement.edited");
+  return db
+    .select({
+      event_id: workflow_events.event_id,
+      rfp_id: workflow_events.rfp_id,
+      type: workflow_events.event_type,
+      id: workflow_events.related_object_id,
+      by: workflow_events.actor_id,
+      actor_type: typeByRule(),
+      at: workflow_events.event_at,
+      new_state: workflow_events.new_state,
+      reason: workflow_events.reason,
+      reverses: sql<string | null>`json_extract(${m}, '$.reverses')`,
+      changed: sql<string | null>`CASE WHEN json_type(${m}, '$.changed') = 'array' THEN json_extract(${m}, '$.changed') END`,
+      after_kind: sql<string | null>`json_extract(${m}, '$.after.kind')`,
+      after_text: sql<string | null>`json_extract(${m}, '$.after.requirement_text')`,
+      after_level: sql<number | null>`json_extract(${m}, '$.after.heading_level')`,
+      via_gate: sql<string | null>`json_extract(${m}, '$.via_gate')`,
+      requirement_id: sql<string | null>`json_extract(${m}, '$.requirement_id')`,
+    })
+    .from(workflow_events)
+    .where(
+      and(
+        inArray(workflow_events.event_type, types),
+        ne(workflow_events.rfp_id, rfp_id),
+        notPractice(workflow_events.rfp_id),
+        edits ? sql`(json_extract(${m}, '$.reverses') IS NOT NULL OR EXISTS (SELECT 1 FROM json_each(${m}, '$.changed') WHERE value = 'kind'))` : undefined,
+      ),
+    )
+    .orderBy(asc(workflow_events.sequence))
+    .all()
+    .map(({ reverses, changed, after_kind, after_text, after_level, via_gate, requirement_id, ...e }) => {
+      const metadata: Record<string, unknown> = {};
+      if (reverses != null) metadata.reverses = reverses;
+      if (changed != null) metadata.changed = JSON.parse(changed);
+      if (after_kind != null || after_text != null || after_level != null) metadata.after = { kind: after_kind ?? undefined, requirement_text: after_text ?? undefined, heading_level: after_level ?? undefined };
+      if (via_gate != null) metadata.via_gate = via_gate;
+      if (requirement_id != null) metadata.requirement_id = requirement_id;
+      return { ...e, metadata };
+    });
+}
+
 /** What people settled on every other RFP that isn't a practice one. */
 export function lessonsFor(db: Db, rfp_id: string): Lessons {
   const kinds = new Map<string, LearnedKind>();
   const gates = new Map<string, LearnedGate>();
-  const edits = withoutReversed(events(db, rfp_id, ["requirement.edited"]));
-  const gateEvents = withoutReversed(events(db, rfp_id, GATE_EVENTS));
+  const edits = withoutReversed(lessonEvents(db, rfp_id, ["requirement.edited"]));
+  const gateEvents = withoutReversed(lessonEvents(db, rfp_id, GATE_EVENTS));
   const rfpIds = [...new Set([...edits, ...gateEvents].map((e) => e.rfp_id).filter((x): x is string => !!x))];
   if (!rfpIds.length) return { kinds, gates };
   const names = new Map(
@@ -189,31 +237,27 @@ export function lessonsHeld(db: Db, rfp_id: string, now: Date = new Date()): Les
 
 const A_KIND: Record<string, string> = { question: "a question", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading" };
 
-/** Who gave the row its kind on another RFP, as "Nikki Parker marked the same words that way on …", when the row has that kind. */
-export function carriedKind(lessons: Lessons, row: { text: string; kind: string }, name: (id: string) => string, day: (iso: string) => string): string | null {
-  const k = lessons.kinds.get(sameKey(row.text));
-  return k && k.kind === row.kind ? `${name(k.by)} marked the same words that way on ${k.rfp_name}, ${day(k.at)}` : null;
-}
-
 /**
- * The sentences a row shows for the calls it carries from other RFPs: its kind when it is the kind a
- * person gave the same words, and its gate when a person's call put it on the gates or kept it off.
+ * The calls a row carries from other RFPs, from one key of its words: who gave it its kind when it has the kind a
+ * person gave the same words, and the sentences for that kind and for a gate a person's call put on or kept off.
  */
-export function taughtLines(
+export function rowLessons(
   lessons: Lessons,
   row: { text: string; kind: string; reads_differ: string | null; gate: { system: boolean } | null },
   name: (id: string) => string,
   day: (iso: string) => string,
-): string[] {
+): { kind_from: string | null; taught: string[] } {
+  if (!lessons.kinds.size && !lessons.gates.size) return { kind_from: null, taught: [] };
   const key = sameKey(row.text);
-  const out: string[] = [];
+  const taught: string[] = [];
   const on = (l: Learned) => `on ${l.rfp_name}, ${day(l.at)}`;
-  const k = carriedKind(lessons, row, name, day);
-  if (k && !row.reads_differ && A_KIND[row.kind]) out.push(`Marked ${A_KIND[row.kind]} because ${k}.`);
+  const c = lessons.kinds.get(key);
+  const k = c && c.kind === row.kind ? `${name(c.by)} marked the same words that way on ${c.rfp_name}, ${day(c.at)}` : null;
+  if (k && !row.reads_differ && A_KIND[row.kind]) taught.push(`Marked ${A_KIND[row.kind]} because ${k}.`);
   const g = lessons.gates.get(key);
-  if (g && !g.gate && !row.gate) out.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "removed the same words as a gate" : "recorded the same words as not a gate"} ${on(g)}.`);
-  if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a decision on the same words"} ${on(g)}.`);
-  return out;
+  if (g && !g.gate && !row.gate) taught.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "removed the same words as a gate" : "recorded the same words as not a gate"} ${on(g)}.`);
+  if (g && g.gate && row.gate?.system) taught.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a decision on the same words"} ${on(g)}.`);
+  return { kind_from: k, taught };
 }
 
 export interface LearnedPrint extends Learned {

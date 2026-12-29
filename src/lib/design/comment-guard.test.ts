@@ -10,7 +10,7 @@ import {
 import { WORDS_LEFT } from "./comment-guard-left";
 
 /**
- * AGENTS.md "Conventions": a comment says what the code can't, and where a change came from (an audit id, a review
+ * CONVENTIONS.comments and CONVENTIONS.names: a comment says what the code can't, and where a change came from (an audit id, a review
  * round, a PR number, a date, who asked) goes in the commit and the PR. No team, client or buyer name goes in source,
  * tests or fixtures: use invented ones. The tags have a zero rule; the dates, PR numbers and names already in the tree
  * are counted in comment-guard-left.ts, which only goes down.

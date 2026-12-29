@@ -1,0 +1,58 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "d39be224f97f4b9803d862fba276590af56a482365764812774b72b7d73e1f58",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T03:28:35.125Z",
+  "cost_usd": 0.025300999999999997,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI serves health systems through early-out self-pay, bad debt and secondary delinquent-account placements.[eval-s2-132-client-references] TSI also provides healthcare clients with contingency placements, insurance and Medicaid recovery, and all tiers of self-pay recovery.[52fe21db-3f2e-450e-8cd5-e4518631ff80]\n\n| Client | Contact name and title | Services provided | Years served | Annual value of placements |\n|---|---|---|---|---|\n| Northwind Health System [eval-s2-132-client-references] | Dana Reyes, Director of Patient Financial Services [eval-s2-132-client-references] | Early-out self-pay and bad debt placements across 12 hospitals [eval-s2-132-client-references] | 6 years [eval-s2-132-client-references] |  |\n| Lakeside Medical Group [eval-s2-132-client-references] | Sam Ortiz, Revenue Cycle Manager [eval-s2-132-client-references] | Secondary placements of delinquent accounts for 40 clinics [eval-s2-132-client-references] | 3 years [eval-s2-132-client-references] |  |",
+      "claims": [
+        {
+          "claim_text": "TSI serves health systems through early-out self-pay, bad debt and secondary delinquent-account placements.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI provides healthcare clients with contingency placements, insurance and Medicaid recovery, and all tiers of self-pay recovery.",
+          "source_ids": [
+            "52fe21db-3f2e-450e-8cd5-e4518631ff80"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Northwind Health System; Dana Reyes, Director of Patient Financial Services; early-out self-pay and bad debt placements across 12 hospitals; 6 years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Lakeside Medical Group; Sam Ortiz, Revenue Cycle Manager; secondary placements of delinquent accounts for 40 clinics; 3 years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.8,
+        "freshness": 0.55,
+        "promise_risk": 0.1,
+        "overall": 0.75
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": [
+        "Annual value of placements for Northwind Health System.",
+        "Annual value of placements for Lakeside Medical Group."
+      ]
+    },
+    "failure": null
+  }
+}

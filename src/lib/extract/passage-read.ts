@@ -63,7 +63,8 @@ export function renderPart(passages: PassageRow[], inForce: InForce[]): string {
 
 /**
  * Cuts a file's passages into parts read in one call: at most `maxPassages` passages and about
- * `maxChars` characters each, never splitting a passage.
+ * `maxChars` characters each, never splitting a passage. A table that fits in one part is never cut in
+ * two (D-651), so its rows are read under their own headings.
  */
 export function parts(passages: PassageRow[], opts: { maxPassages?: number; maxChars?: number } = {}): PassageRow[][] {
   const maxPassages = opts.maxPassages ?? 120;
@@ -71,12 +72,19 @@ export function parts(passages: PassageRow[], opts: { maxPassages?: number; maxC
   const out: PassageRow[][] = [];
   let cur: PassageRow[] = [];
   let chars = 0;
+  const size = (p: PassageRow) => Math.min(p.text.length, READ_UP_TO) + 40;
+  const sizeOf = (ps: PassageRow[]) => ps.reduce((sum, p) => sum + size(p), 0);
+  const tables = new Map<number, PassageRow[]>();
+  for (const p of passages) if (p.style?.table) tables.set(p.style.table.n, [...(tables.get(p.style.table.n) ?? []), p]);
   for (const p of passages) {
-    const n = Math.min(p.text.length, READ_UP_TO) + 40;
+    const n = size(p);
     if (cur.length && (cur.length >= maxPassages || chars + n > maxChars)) {
+      const table = tables.get(p.style?.table?.n ?? -1);
+      const from = table && table.length <= maxPassages && sizeOf(table) <= maxChars ? cur.indexOf(table[0]) : -1;
+      const carried = from > 0 ? cur.splice(from) : [];
       out.push(cur);
-      cur = [];
-      chars = 0;
+      cur = carried;
+      chars = sizeOf(carried);
     }
     cur.push(p);
     chars += n;

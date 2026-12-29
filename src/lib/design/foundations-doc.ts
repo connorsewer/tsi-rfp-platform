@@ -28,7 +28,8 @@ const cell = (v: string | undefined) => (v === undefined ? "" : `\`${v.replace(/
 
 /** The generated section: themed tokens in light and dark, then the scales from `@theme inline`. */
 export function tokenTables(css: string): string {
-  const light = props(block(css, ":root"));
+  // D-653: the colours sit in "[data-theme=\"light\"], :root", the sizes and durations in a plain ":root" after it.
+  const light = new Map([...props(block(css, ":root")), ...props(block(css, "\n:root"))]);
   const dark = props(block(css, ':root[data-theme="dark"]'));
   const scale = props(block(css, "@theme inline"));
   // D-292 (PR 6): the phone ramp, the values the scale's `var(--phone-…, desktop)` takes under 40rem.

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items, sme_questions, type GovernanceFlag } from "@/lib/domain/schema";
 import type { ResponseItemRow } from "./states";
@@ -74,11 +74,12 @@ export function riskFromFlags(flags: GovernanceFlag[]): number {
 /** Riskiest first, then the shakiest confidence, then package order. */
 export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
   const items = db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all();
+  const answered = db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id));
   const reqs = new Map(
     db
       .select()
       .from(requirements)
-      .where(eq(requirements.rfp_id, rfp_id))
+      .where(and(eq(requirements.rfp_id, rfp_id), inArray(requirements.requirement_id, answered)))
       .all()
       .map((r) => [r.requirement_id, r] as const),
   );

@@ -1,4 +1,5 @@
 import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { onPackage } from "@/lib/domain/package-files";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { triageAttested } from "@/lib/ingest/stage-checks";
 import type { Db } from "@/lib/domain/db";
@@ -53,7 +54,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   const files = db
     .select({ name: package_items.normalized_display_name, file: package_items.original_filename, type: package_items.document_type })
     .from(package_items)
-    .where(eq(package_items.rfp_id, rfp_id))
+    .where(onPackage(rfp_id))
     .orderBy(asc(package_items.original_filename))
     .all()
     .map((f) => ({ name: f.file ?? f.name, type: f.type }));

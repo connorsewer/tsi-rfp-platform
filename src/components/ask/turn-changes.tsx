@@ -12,7 +12,6 @@ import { keepAsk } from "./answer";
 import type { Decided, Part } from "./use-ask";
 import { isTool, type ToolPart } from "./work-line";
 
-/** An answer a proposing act left as it was, and why, linked to it. */
 export interface LeftAnswer {
   key: string;
   label: string;
@@ -20,7 +19,6 @@ export interface LeftAnswer {
   href: string | null;
 }
 
-/** The answers a turn's proposing acts left alone, in the order it called them. */
 export function leftIn(parts: Part[]): LeftAnswer[] {
   return parts.filter(isTool).flatMap((part) => {
     const p = part as ToolPart;
@@ -33,18 +31,9 @@ export function leftIn(parts: Part[]): LeftAnswer[] {
   });
 }
 
-/**
- * The new words a turn proposed, read and decided in the panel with the one
- * review Draft › Changes uses: each change accepted, edited first, or rejected, and Accept all over
- * the ones that are ready. Two or fewer show whole; three or more show a line each that opens. An
- * accepted change that touched library words or a registry figure asks where it lives, as on the page.
- *
- * Someone Ask can't act for (its acts off, or a viewer) reads that the changes wait on Draft ›
- * Changes. The answers it left alone follow, each with why and a link to it.
- */
+/** Proposed words decided with Draft › Changes' own review. Someone Ask can't act for reads that they wait there. */
 export function TurnChanges({ rows, left, decideHere, decide }: { rows: ChangeRow[]; left: LeftAnswer[]; decideHere: boolean; decide: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided> }) {
   const [ask] = useQueryState("ask");
-  // Links keep the panel open on the page they lead to.
   const shown = useMemo(() => rows.map((r) => ({ ...r, href: keepAsk(r.href, ask) })), [rows, ask]);
   const rfpOf = useMemo(() => new Map(rows.map((r) => [r.change_id, r.rfp_id ?? ""])), [rows]);
   if (!rows.length && !left.length) return null;

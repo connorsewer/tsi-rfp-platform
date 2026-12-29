@@ -1,0 +1,46 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "813fa8a5da0842e69ed4725b8f72199b953bd475a87f5dfc44d74d4db3b50846",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T03:28:24.675Z",
+  "cost_usd": 0.0196435,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will charge a percentage of the amount collected for each collection placement category below. TSI charges a contingency fee on amounts collected and no fee on accounts that do not pay.[eval-s2-154-contingency-fees]\n\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |",
+      "claims": [
+        {
+          "claim_text": "TSI will charge a percentage of the amount collected for each collection placement category below.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI charges a contingency fee on amounts collected and no fee on accounts that do not pay.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.2,
+        "freshness": 0.5,
+        "promise_risk": 0.2,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing approval for all four placement categories."
+      ],
+      "open_questions": [
+        "What percentage will TSI charge for primary placements?",
+        "What percentage will TSI charge for secondary placements?",
+        "What percentage will TSI charge for accounts transferred from the current agency?",
+        "What percentage will TSI charge for legal and garnishment?"
+      ]
+    },
+    "failure": null
+  }
+}

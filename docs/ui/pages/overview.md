@@ -13,7 +13,7 @@ Anyone on the RFP; leadership and Connor read it cold. The one act is the person
 
 ```
 +-------------------------------------------------+------------------------------+
-| • Your move                                     | [On the record] Issuer, the  |
+| • Your next step                                | [On the record] Issuer, the  |
 | Did this go out?                (lead, 24/30)   |  buyer's scope sentence      |
 | Overdue · deadline was Oct 22                   |  Due      Oct 22, 2:00 PM ...|
 | [Open Submit]                (the one primary)  |  Decision Pursue             |
@@ -29,7 +29,7 @@ Anyone on the RFP; leadership and Connor read it cold. The one act is the person
 ```
 
 ## Sections
-1. **The lead** (rule 3). The person's move at the `lead` role (24/30, 21/27 on a phone), the largest type on the page, a step above the RFP's 22 px name: the blue "Your move" label, the act's title, when and what, the act's own ink button ("Open <stage>", full width and 44 px on a phone) and "N more of yours on this RFP · Today". The person's move is the same act the header's Your next step chip names on the RFP's other pages, also from drafting to the send, so one RFP never shows two next steps (D-618). With no move of theirs, open work's next line leads (from drafting to the send), else the RFP's next open act, quiet, with a link; waiting on others, that line; closed, the outcome, signed. The header's Your move chip is not drawn here (D-289). The lead is the one part of the page with no card (D-299).
+1. **The lead** (rule 3). The person's move at the `lead` role (24/30, 21/27 on a phone), the largest type on the page, a step above the RFP's 22 px name: the blue "Your next step" label, the act's title, when and what, the act's own ink button ("Open <stage>", full width and 44 px on a phone) and "N more of yours on this RFP · Today". The person's move is the same act the header's Your next step chip names on the RFP's other pages, also from drafting to the send, so one RFP never shows two next steps (D-618). With no move of theirs, open work's next line leads (from drafting to the send), else the RFP's next open act, quiet, with a link; waiting on others, that line; closed, the outcome, signed. The header's Your next step chip is not drawn here (D-289). The lead is the one part of the page with no card (D-299).
 2. **Where it stands** ("Where it ended" once closed). One ink bar for the answers (approved, drafted, the rest; said in words for assistive tech), then the counts at `figure-sm` (22/28), a step under the lead: answers approved, mandatory met, gates decided, expert questions; closed, days from intake to submit. Each is one link named in words. On a phone each count is a row, its figure at the end. While the run has nothing to draw, its sentence closes this section.
 3. **How far along** ("How it ran" once closed). The one time chart, a card. Held, its sentence closes Where it stands; with no counts either, it is plain text under the lead (no card around a single line).
 4. **What the system noticed.** Labeled System. At most three stored findings, rows between hairlines, each with "Open" and, while Ask is on, "Ask about this". None: not drawn.

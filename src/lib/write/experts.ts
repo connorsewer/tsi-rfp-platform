@@ -19,8 +19,8 @@ export type QuestionExpert =
 type Row = Pick<typeof requirements.$inferSelect, "category" | "requirement_text" | "expert_person_id" | "expert_department_id" | "expert_set_by">;
 
 /** One RFP's lookup: names and the subject-area covers are read once. Null where nobody chose and nobody covers the subject. */
-export function questionExperts(db: Db, rfp_id: string): (row: Row) => QuestionExpert | null {
-  const cover = coverLookup(db, rfp_id);
+export function questionExperts(db: Db, rfp_id: string, now: Date = new Date()): (row: Row) => QuestionExpert | null {
+  const cover = coverLookup(db, rfp_id, now);
   const personNames = new Map<string, string>();
   const departmentNames = new Map<string, string | null>();
   const personName = (id: string) => {

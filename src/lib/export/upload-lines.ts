@@ -42,6 +42,10 @@ const leftBehind = (n: number, one: string, many?: string) =>
 export const cannotShow = (n: number) =>
   n ? (n === 1 ? "1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture." : `${n} answers have a picture or chart Signet cannot show. Save each one as a PNG and add it with Picture.`) : null;
 
+/** D-653: paragraphs that came in as Body text because their Word style is not one Signet keeps. */
+export const notKept = (n: number) =>
+  n ? (n === 1 ? "1 paragraph was in a Word style that Signet does not keep. It came in as Body text." : `${n} paragraphs were in a Word style that Signet does not keep. They came in as Body text.`) : null;
+
 /**
  * The words outside the boxes the app wrote itself, for an RFP's copy. D-277: a branded proposal's
  * copy (it carries the proposal's lines) adds the proposal's own cover, letter and pages, so only what
@@ -68,7 +72,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const letter = onLetter ? `${count(onLetter, "comment")} on the cover and letter to read` : null;
   const comments = fromWordLine(result.comments);
   return {
-    message: [[rfpSummary(result), loose, letter, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer"), cannotShow(result.pictures_unshown)].filter(Boolean).join(" "),
+    message: [[rfpSummary(result), loose, letter, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer"), cannotShow(result.pictures_unshown), notKept(result.restyled)].filter(Boolean).join(" "),
     href: result.changed || result.pictures || loose || letter ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }
@@ -76,7 +80,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
 /** The library's edited copy: its entries' changes, each waiting for a person. */
 export function libraryCopyOutcome(r: Uploaded): CopyOutcome {
   const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
-  return { message: [`${line}.`, leftBehind(r.pictures_left, "entry", "entries")].filter(Boolean).join(" "), href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
+  return { message: [`${line}.`, leftBehind(r.pictures_left, "entry", "entries"), notKept(r.restyled)].filter(Boolean).join(" "), href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
 }
 
 type ExcelBack = Extract<ExcelBackResult, { ok: true }>;

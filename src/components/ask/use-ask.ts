@@ -19,15 +19,9 @@ import { savedConversation, type Pin } from "./open-ask";
 import type { TouchedEntry } from "@/lib/library/change-home";
 
 /**
- * One conversation in the Ask tab: its turns as the server saved
- * them, plus the turn streaming now. The history lives on the server: the panel sends only
- * the new message, reads the answer as it streams, then reads the saved turn back, with its
- * citations checked and what they stand for. A stream that drops comes back by the turn's id: the
- * panel reads the saved steps until the turn ends.
- *
- * This reads the stream with `ai`'s own `readUIMessageStream` rather than `@ai-sdk/react`'s
- * `useChat`, which wants to own the history. What the stream changes lands once a frame, not once
- * a chunk, and the meter (lib/ask/meter.ts) rides beside it: the turn's cost so far, never saved.
+ * One conversation: the saved turns plus the one streaming now. The history lives on the server, so the panel
+ * sends only the new message and reads the saved turn back after. Uses `readUIMessageStream`, not `useChat`, which
+ * wants to own the history; stream changes land once a frame.
  */
 
 export type Part = UIMessage["parts"][number];
@@ -35,7 +29,7 @@ export type TurnStatus = (typeof ASK_TURN_STATUS)[number];
 
 export interface ShownTurn {
   turn_id: string;
-  /** Set when this panel sends the turn and kept when its id arrives and its saved copy replaces it, so it stays one item on screen. */
+  /** Kept when the saved copy replaces the streamed one, so it stays one item on screen. */
   key?: string;
   status: TurnStatus;
   note: string | null;
@@ -43,25 +37,20 @@ export interface ShownTurn {
   finished_at: string | null;
   spent_usd: number;
   replaces_turn_id: string | null;
-  /** Times Retry resumed it after it failed. */
   retries: number;
-  /** What a failed turn left behind, so the sentence under it says what is true. */
   wrote: FailedWrote | null;
   question: string;
   context: TurnContext | null;
-  /** The records pinned on this message, as they read when it was sent; null until the server's copy is read. */
+  /** As they read when sent; null until the server's copy is read. */
   pinned?: Pinned[] | null;
-  /** D-218: the files attached to this message, by name, type and size. */
+  /** D-218. */
   files?: ShownFile[];
-  /** Ask's parts, step by step. */
   parts: Part[];
-  /** Streaming now: its citations aren't checked yet, so none are drawn. */
+  /** Streaming now: citations aren't checked yet, so none are drawn. */
   live: boolean;
-  /** In a conversation a teammate shared, a card of theirs from this turn waits on them: their name. */
   waiting?: string;
 }
 
-/** A pinned record as its turn shows it: what it is, and its name, or none when it read as not found. */
 export interface Pinned {
   kind: Pin["kind"];
   label: string | null;
@@ -74,7 +63,7 @@ export interface ConversationRow {
   rfp_id: string | null;
   marked_at: string | null;
   updated_at: string;
-  /** The header's marks and, when it's filed under an RFP, that RFP's name. A teammate's shared copy carries none of them. */
+  /** A teammate's shared copy carries none of them. */
   pinned_at?: string | null;
   shared_at?: string | null;
   rfp_name?: string | null;
@@ -100,63 +89,45 @@ export interface AskSnapshot {
   turns: ShownTurn[];
   sources: Record<string, Source>;
   role: string | null;
-  /** Whether Ask may make changes for this person. */
   acts: boolean;
   spend: MySpend | null;
   conversations: ConversationRow[];
   /** "reconnecting" while a turn runs that this panel isn't reading the stream of. */
   link: "idle" | "streaming" | "reconnecting";
-  /** Where a turn pauses, as the last meter said: the header's line fills toward it. */
   pause_usd: number | null;
-  /** Whether the conversation has turns before the first one loaded (a long conversation loads its latest turns, and earlier ones on asking). */
   earlier: boolean;
-  /** The act cards the loaded turns made, by id. */
   cards: Record<string, CardView>;
-  /** The answer words each loaded turn proposed, as the review draws them, by turn. */
   changes: Record<string, ChangeRow[]>;
-  /** What text from outside TSI the conversation read, for its cards to say; null when it read none. */
   read_from: string | null;
-  /** Where each loaded turn's changes stand for Undo this turn, by turn; a turn that changed nothing has none. */
   undo: Record<string, TurnUndo>;
-  /** The person's own "This was wrong" flags on the loaded turns, by turn. */
   flags: Record<string, TurnFlag>;
-  /** Why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
   missing: string | null;
-  /** D-190: a conversation a teammate shared, read only: who shared it. Null for the person's own. */
+  /** D-190: who shared it; null for the person's own. */
   shared: { by: string } | null;
 }
 
-/** How a flag, or taking one back, went, in the app's words. */
 export type FlagResult = { ok: boolean; message: string };
 
-/** What a teammate's shared conversation says when its owner stops sharing it while it's open. */
 export const NO_LONGER_SHARED = "This conversation is no longer shared.";
 
-/** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
+/** "running" when the stream dropped and the turn runs on. */
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
 
-/** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now. */
-/**
- * How a press went. `link` is a link the act made, for the card's maker alone: shown once, in the
- * card, and never kept anywhere else.
- */
+/** With the refusal's code, so the card can tell a form error from a card that can't be pressed now. */
+/** `link` is for the card's maker alone: shown once, in the card, never kept anywhere else. */
 export type Pressed = { ok: boolean; message: string; code?: string; link?: PressedLink; links?: PressedLinks; download?: { path: string; name: string }; copy?: string };
 export type PressedLink = { path: string; expires_at: string | null; emailed_to: string | null };
-/** The links an act made one per record or one per owner, each named by it. */
 export type PressedLinks = Array<{ path: string; label: string | null }>;
 
-/** Refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
+/** Refusals a different press could pass, shown as a form error with the button kept. */
 export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"] satisfies ActionRefusalCode[]);
 
-/** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
 export type Decided = { ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] };
 
-/** How Undo this turn went: what came back and what stays, newest first, in the app's words. */
 export type Undid = { ok: boolean; message: string; reversed: string[]; kept: Kept[] };
 
 const ENDPOINT = "/api/ask";
 const POLL_MS = 2_000;
-/** Turns a conversation loads at a time, latest first. */
 export const PAGE_TURNS = 20;
 
 function shown(t: SavedTurn): ShownTurn {
@@ -193,7 +164,7 @@ async function readJson<T>(res: Response): Promise<T | null> {
   }
 }
 
-/** The SSE body as UI message chunks; a line that doesn't parse is skipped, never drawn. The meter goes to `onMeter`, never into the message. */
+/** A line that doesn't parse is skipped, never drawn. The meter goes to `onMeter`, never into the message. */
 function chunks(body: ReadableStream<Uint8Array>, onMeter: (m: Meter) => void): ReadableStream<UIMessageChunk> {
   return parseJsonEventStream({ stream: body, schema: uiMessageChunkSchema }).pipeThrough(
     new TransformStream({
@@ -208,11 +179,7 @@ function chunks(body: ReadableStream<Uint8Array>, onMeter: (m: Meter) => void): 
   );
 }
 
-/**
- * A turn streams many chunks a second, so this gathers what they change into one update a frame,
- * the latest of each field
- * winning; `flush` applies whatever waits at once, as the stream ends.
- */
+/** Gathers a stream's changes into one update a frame, latest wins; `flush` applies what waits as the stream ends. */
 export function perFrame<T extends object>(
   apply: (patch: T) => void,
   frame: (run: () => void) => number = (run) => window.requestAnimationFrame(run),
@@ -240,26 +207,18 @@ const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: n
 
 type Cards = { cards?: Record<string, CardView>; changes?: Record<string, ChangeRow[]>; read_from?: string | null; undo?: Record<string, TurnUndo>; flags?: Record<string, TurnFlag> };
 
-/** `kept` with what `fresh` brings over it; the same object when nothing in it changed. */
+/** The same object when nothing changed. */
 function over<T>(kept: Record<string, T>, fresh: Record<string, T> | undefined): Record<string, T> {
   const changed = Object.entries(fresh ?? {}).filter(([id, v]) => JSON.stringify(kept[id]) !== JSON.stringify(v));
   return changed.length ? { ...kept, ...Object.fromEntries(changed) } : kept;
 }
 
-/**
- * What a read brought about the turns' acts, over what is already shown: their cards, the words
- * they proposed, and where their changes stand for Undo. What the conversation read only grows. A
- * read that changes none of them keeps the same objects, so the turns don't draw again on each poll.
- */
+/** Keeps the same objects when nothing changed, so turns don't draw again on each poll. */
 export function withActs(s: Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo" | "flags">, body: Cards): Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo" | "flags"> {
   return { cards: over(s.cards, body.cards), changes: over(s.changes, body.changes), read_from: body.read_from ?? s.read_from, undo: over(s.undo, body.undo), flags: over(s.flags, body.flags) };
 }
 
-/**
- * The turns once a read of the latest ones comes back: those read, after any earlier ones the
- * person already loaded, and with the turn this panel is streaming kept as it streams (the saved
- * copy replaces it once the stream ends).
- */
+/** The streaming turn is kept as it streams; the saved copy replaces it once the stream ends. */
 export function mergeLatest(turns: readonly ShownTurn[], saved: ShownTurn[], streaming: string | null): { turns: ShownTurn[]; kept: boolean } {
   const at = saved.length ? turns.findIndex((t) => t.turn_id === saved[0].turn_id) : -1;
   const older = at > 0 ? turns.slice(0, at).filter((t) => !t.live) : [];
@@ -270,24 +229,19 @@ export function mergeLatest(turns: readonly ShownTurn[], saved: ShownTurn[], str
   return { turns: [...older, ...read], kept: older.length > 0 };
 }
 
-/** The turns with one read back by its id put in its place. */
 export function withTurn(turns: readonly ShownTurn[], turn: ShownTurn): ShownTurn[] {
   return turns.some((t) => t.turn_id === turn.turn_id) ? turns.map((t) => (t.turn_id === turn.turn_id ? (t.key ? { ...turn, key: t.key } : turn) : t)) : [...turns, turn];
 }
 
-/**
- * `id` is the conversation in `?ask=`: `NEW_CONVERSATION` until its first turn names it, when `onNamed` moves
- * the address to it.
- */
+/** `id` is `NEW_CONVERSATION` until the first turn names it, when `onNamed` moves the address. */
 export function useAsk(id: string | null, onNamed: (conversation_id: string) => void) {
   const [snap, setSnap] = useState<AskSnapshot>(EMPTY);
   const streaming = useRef<string | null>(null);
   const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idRef = useRef(id);
-  // The conversation in the address can't be read: the next message starts a new one rather than being refused again.
+  // The next message starts a new conversation rather than being refused again.
   const missing = useRef(false);
 
-  /** Reads the conversation's latest turns back; returns its last turn's status. */
   const load = useCallback(async (conversation_id: string | null): Promise<TurnStatus | null> => {
     const saved = savedConversation(conversation_id);
     const url = saved ? `${ENDPOINT}?conversation=${encodeURIComponent(saved)}&limit=${PAGE_TURNS}` : ENDPOINT;
@@ -296,7 +250,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const gone = await readJson<{ missing?: boolean; message?: string; role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[] }>(res);
       if (!gone?.missing || idRef.current !== conversation_id) return null;
       missing.current = true;
-      // A teammate's conversation that stops opening while it's open was unshared (or can't be read now): it says so, and shows nothing it said.
+      // Unshared while open: it says so, and shows nothing it said.
       setSnap((s) => ({
         ...s,
         role: gone.role,
@@ -333,13 +287,11 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     return body.turns?.at(-1)?.status ?? null;
   }, []);
 
-  /** Reads the turns before the first one shown, and puts them above it. Says whether it put any there. */
   const loadEarlier = useCallback(async (): Promise<boolean> => {
     const conversation_id = savedConversation(idRef.current);
     const first = snap.turns.find((t) => !t.live);
     if (!conversation_id || !first) return false;
     const res = await fetch(`${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}&before=${encodeURIComponent(first.turn_id)}`, { cache: "no-store" }).catch(() => null);
-    // A teammate's conversation unshared meanwhile: the read of it says so.
     if (res?.status === 404) {
       await load(conversation_id);
       return false;
@@ -351,7 +303,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const ids = new Set(have.map((t) => t.turn_id));
       return (body.turns ?? []).map(shown).filter((t) => !ids.has(t.turn_id));
     };
-    // Nothing new keeps the same turns, so the panel doesn't take it for a change to scroll to.
+    // Same turns, so the panel doesn't take it for a change to scroll to.
     setSnap((s) => {
       const above = fresh(s.turns);
       return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources }, ...withActs(s, body) };
@@ -359,7 +311,6 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     return fresh(snap.turns).length > 0;
   }, [snap.turns, load]);
 
-  /** Reads one running turn back by its id: what it saved at each step, and whether it has ended. */
   const loadTurn = useCallback(
     async (turn_id: string): Promise<void> => {
       const conversation_id = idRef.current;
@@ -381,10 +332,10 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  // A turn running with no stream here (the page reloaded, or the stream dropped): read that turn's saved steps by its id until it ends.
+  // No stream here (reloaded, or dropped): read the turn's saved steps by id until it ends.
   const awaited = snap.link === "reconnecting" ? (snap.turns.findLast((t) => t.status === "running" && !t.live)?.turn_id ?? null) : null;
   useEffect(() => {
-    // A teammate's shared conversation is never followed: its running turns are its owner's.
+    // A teammate's running turns are its owner's.
     if (snap.link !== "reconnecting" || snap.shared) return;
     poll.current = setTimeout(() => void (awaited ? loadTurn(awaited) : load(idRef.current)), POLL_MS);
     return () => {
@@ -400,11 +351,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     void load(id);
   }, [id, load]);
 
-  /**
-   * Reads a turn's stream into the panel: its parts after `before` (what a resumed turn already
-   * showed) and its meter, once a frame; finished turns keep their objects, so they don't render
-   * again. Then the conversation is read back as saved.
-   */
+  /** Finished turns keep their objects, so they don't render again. */
   const follow = useCallback(
     async (body: ReadableStream<Uint8Array>, turn_id: string, before: Part[], conversation_id: string | null): Promise<Sent> => {
       const live = perFrame<{ parts?: Part[]; meter?: Meter }>((patch) =>
@@ -487,12 +434,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [id, onNamed, follow],
   );
 
-  /**
-   * Retry on a failed turn: the same turn resumes from the last step it saved, through its own
-   * endpoint, which takes the turn's id and nothing else. What it streams follows what the turn
-   * already shows. A Retry that can't start leaves the turn as it was and says why. Keep going on a
-   * paused turn is the same call, and carries the same turn on to its next line.
-   */
+  /** Retry, and Keep going on a paused turn: the same turn resumes from its last saved step. */
   const retry = useCallback(
     async (turn: ShownTurn): Promise<Sent> => {
       const turn_id = turn.turn_id;
@@ -519,16 +461,10 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     if (!streaming.current) void load(idRef.current);
   }, [snap.turns, load]);
 
-  /**
-   * Presses a card, leaves it, or makes a fresh one in its place: through
-   * the one press endpoint, which checks the card and the person again and draws its preview again
-   * before anything runs. The conversation is read again after any press that went through, so the
-   * card shows its decided line as a reload would, or the fresh card in its place; and after any
-   * refusal for how things stand (stale, decided elsewhere, not allowed), so it shows as it is.
-   */
+  /** The press endpoint checks the card and the person again before anything runs. Any press that went through, or a
+   * refusal for how things stand, reads the conversation again. */
   const press = useCallback(
     async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>): Promise<Pressed> => {
-      // An always-human card's own fields come with its press, as the person filled them.
       const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision, ...(edits ? { edits } : {}) }) }).catch(() => null);
       if (!res) return { ok: false, message: "Signet could not be reached. Check your connection and press again." };
       const body = await readJson<{ ok?: boolean; code?: string; message?: string; link?: { path?: unknown; expires_at?: unknown }; links?: unknown; download?: { path?: unknown; name?: unknown }; copy?: unknown; result?: { emailed_to?: unknown } }>(res);
@@ -544,18 +480,13 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         const download = typeof body.download?.path === "string" && body.download.path.startsWith("/") && typeof body.download.name === "string" ? { path: body.download.path, name: body.download.name } : null;
         return { ok: true, message: body.message ?? "Done.", ...(link ? { link } : {}), ...(links.length ? { links } : {}), ...(download ? { download } : {}), ...(typeof body.copy === "string" ? { copy: body.copy } : {}) };
       }
-      // A refusal for how things stand (anything but a form error) reads the card again, so its buttons match it.
       if (body?.code && !FORM_CODES.has(body.code)) void load(idRef.current);
       return { ok: false, message: body?.message ?? "That did not go through. Press again.", ...(body?.code ? { code: body.code } : {}) };
     },
     [load],
   );
 
-  /**
-   * Accepts or rejects words a turn proposed, through the one press endpoint, which decides
-   * them as Draft › Changes does, against the version the person read them against. The person's
-   * edit comes along as the text. The conversation is read again after, so the review shows the decision.
-   */
+  /** Decides as Draft › Changes does, against the version the person read them against. */
   const decideChange = useCallback(
     async (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<Decided> => {
       const res = await fetch(`${ENDPOINT}/press`, {
@@ -577,11 +508,6 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  /**
-   * Undo this turn: through its one endpoint, which takes the turn's changes back
-   * newest first and says what came back and what stays. The conversation is read again after, so
-   * the cards the turn left waiting show as dismissed.
-   */
   const undoTurn = useCallback(
     async (turn_id: string): Promise<Undid> => {
       const res = await fetch(`${ENDPOINT}/undo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turn_id }) }).catch(() => null);
@@ -594,10 +520,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  /**
-   * "This was wrong": flags a finished turn with an optional line, or (`"remove"`) takes the flag back,
-   * through its one endpoint. The flag is kept beside the turn and never sent to the model.
-   */
+  /** The flag is kept beside the turn and never sent to the model. */
   const flagTurn = useCallback(async (turn_id: string, note: string | null | "remove"): Promise<FlagResult> => {
     const remove = note === "remove";
     const res = await fetch(`${ENDPOINT}/flag`, { method: remove ? "DELETE" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(remove ? { turn_id } : { turn_id, note }) }).catch(() => null);

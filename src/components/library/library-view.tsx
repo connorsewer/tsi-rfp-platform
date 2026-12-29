@@ -41,7 +41,7 @@ import { typingIn } from "./keys";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { Tip } from "@/components/tsi/tip";
 
-/** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
+/** SNIPPET_BATCH in lib/library/search.ts. */
 const SNIPPET_BATCH = 200;
 
 
@@ -49,7 +49,7 @@ const list = parseAsArrayOf(parseAsString).withDefault([]);
 /** One URL param per facet, so a facet added to `FACET_KEYS` is read, saved and cleared with the rest. */
 const FACET_PARAMS = Object.fromEntries(FACET_KEYS.map((k) => [k, list])) as Record<FacetKey, typeof list>;
 const FACETS_CLEARED = Object.fromEntries(FACET_KEYS.map((k) => [k, null])) as Record<FacetKey, null>;
-/** The facets the chips show; Clear filters there keeps the cleanup list, which the View menu sets. */
+/** Clear filters keeps the cleanup list, which the View menu sets. */
 const MENU_CLEARED = Object.fromEntries(MENU_FACETS.map((k) => [k, null])) as Record<(typeof MENU_FACETS)[number], null>;
 const PARAMS = {
   q: parseAsString.withDefault(""),
@@ -58,7 +58,7 @@ const PARAMS = {
   sort: parseAsStringLiteral([...SORTS, "match"] as const),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
   all: parseAsStringLiteral(["1"] as const),
-  // D-258: the reading list or the table; with no `view`, the one this person last chose (a cookie).
+  // D-258: with no `view`, the one this person last chose (a cookie).
   view: parseAsStringLiteral(LIBRARY_LAYOUTS),
 };
 
@@ -66,23 +66,20 @@ export const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unrevie
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
-  /** The library's one review count (`libraryReviewProgress`), for the count line. */
   progress: LibraryReviewProgress;
   roster: Record<string, string>;
-  /** D-616: each bid's name, for the Bid filter (bid-facet.ts). */
+  /** D-616. */
   bidNames?: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
-  /** A writer's adding acts, with the page's server actions bound; they go in the header's More menu. */
   adds?: AddActsProps | null;
-  /** The oldest Word upload with changes waiting, offered from the More menu. */
   pendingChanges?: { href: string; count: number } | null;
-  /** D-070: the AI cleanup line under the health figures. */
+  /** D-070. */
   cleanup?: React.ReactNode;
-  /** D-258: the layout this person last chose (cookie), for the first paint. */
+  /** D-258. */
   initialLayout?: LibraryLayout;
-  /** D-264: the saved views, who is looking, and the acts that change them (null for a viewer). */
+  /** D-264: null for a viewer. */
   views?: SavedViewsProps;
 }
 
@@ -90,7 +87,6 @@ export interface LibraryViewProps {
 export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, initialSearch, adds, pendingChanges, cleanup, initialLayout = "list", views }: LibraryViewProps) {
   const router = useRouter();
   const addActs = useAddActs(adds);
-  // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS);
@@ -100,7 +96,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
 
   const [text, setText] = useState(p.q);
   const [search, setSearch] = useState(initialSearch && initialSearch.q === p.q ? initialSearch : null);
-  // The last q this box wrote, and the last q it saw: Back and Forward change `q` without typing.
+  // Back and Forward change `q` without typing.
   const [sentQ, setSentQ] = useState(p.q);
   const [seenQ, setSeenQ] = useState(p.q);
   if (p.q !== seenQ) {
@@ -119,7 +115,6 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     }, 150);
     return () => clearTimeout(t);
   }, [text, p.q, setP]);
-  // A failed search says so and offers Retry instead of spinning.
   const [failedQ, setFailedQ] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -142,10 +137,9 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     setFailedQ(null);
     setAttempt((n) => n + 1);
   };
-  // While a new query loads, the last results stay on screen.
   const searching = !!p.q && search?.q !== p.q && !failed;
 
-  // The facets' values as one key, so a search or a column change keeps the same filters object and its counts.
+  // One key, so a search or a column change keeps the same filters object and its counts.
   const facetKey = FACET_KEYS.map((k) => p[k].join(",")).join("|");
   const filters: LibraryFilters = useMemo(
     () => ({ ...(Object.fromEntries(FACET_KEYS.map((k) => [k, p[k]])) as Record<FacetKey, string[]>), queue: p.queue, all: p.all === "1" }),
@@ -166,18 +160,17 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     setPref(PREF_COOKIES.libraryLayout, next);
     void setP({ view: null });
   };
-  // Trust headings only where they help: not while searching, and not under the usage sorts.
   const grouped = !asTable && groupsUnder(p.sort ?? (p.q ? "match" : baseSort), !!(search && p.q));
   const sort = p.sort ?? (hitMap ? "match" : baseSort);
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
     if (hitMap) return sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) }));
-    // The reading list groups by trust, so the rows run in group order (j and k, and a shift-click range, follow it).
+    // Rows run in trust-group order, so j and k and a shift-click range follow it.
     return inViewOrder(sorted, grouped);
   }, [base, filters, now, sort, hitMap, baseSort, more, search?.q, grouped]);
 
-  // Every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
+  // Snippets only for the first rows; the rest are fetched as they scroll into view.
   const [range, setRange] = useState<[number, number]>([0, 60]);
   const onRangeChange = useCallback((start: number, end: number) => setRange((r) => (r[0] === start && r[1] === end ? r : [start, end])), []);
   const asked = useRef(new Set<string>());
@@ -198,14 +191,13 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
         for (const id of need) asked.current.delete(`${q}\u0000${id}`);
       });
   }, [view, range, hitMap, search]);
-  // D-049: retired entries and folded copies stay out of the list until asked for.
+  // D-049.
   const retiredHidden = useMemo(() => (filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - view.length), [base, filters, now, view.length]);
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  // A cleanup list on its own: its empty state says the list is done, not that filters missed.
   const onlyList = p.list.length > 0 && !p.q && !p.queue && FACET_KEYS.every((k) => k === "list" || !filters[k]?.length);
-  // D-264: a saved view is on when the URL holds exactly its params; picking one sets them and nothing else.
+  // D-264: a saved view is on when the URL holds exactly its params.
   const [viewDialog, setViewDialog] = useState<ViewDialogMode | null>(null);
   const nowParams = useMemo(() => paramsOf({ ...filters, all: p.all, sort: p.sort }), [filters, p.all, p.sort]);
   const savedViews = useMemo(() => (views?.all ?? []).map((v) => ({ ...v, count: filterRows(rows, parseLibraryParams(v.params).filters, now).length })), [views?.all, rows, now]);
@@ -219,7 +211,6 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
       sort: (v.params.sort as LibrarySort | undefined) ?? null,
       all: v.params.all === "1" ? "1" : null,
     });
-  // A cleanup list is a view like the saved ones: All entries or a list starts clean, and the menu counts each with no other filter on.
   const pickList = (l: string | null) => void setP({ ...viewCleared, list: l ? [l] : null });
   const listCounts = useMemo(() => facetCounts(rows, {}, now).list, [rows, now]);
   const clearFilters = () => void setP({ ...FACETS_CLEARED, queue: null });
@@ -231,9 +222,8 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
   const selectedId = ev?.startsWith("item:") ? ev.split(":")[1] : null;
   const selectedAt = useMemo(() => (selectedId ? view.findIndex((r) => r.id === selectedId) : -1), [selectedId, view]);
   const select = useCallback((id: string) => void setEv(`item:${id}`, { history: ev ? "replace" : "push" }), [ev, setEv]);
-  // In a cleanup list, when fresh rows drop the entry being previewed (its flag settled, a review, a
-  // retire), the one that took its place opens, so the list is worked down in place. A filter or a
-  // search never moves it: the rows themselves must change.
+  // In a cleanup list, when fresh rows drop the previewed entry, the next opens, so the list is worked down in place.
+  // A filter or a search never moves it: the rows themselves must change.
   const lastSeen = useRef<{ id: string; at: number; rows: LibraryRow[] } | null>(null);
   const [advanced, setAdvanced] = useState("");
   const inList = p.list.length > 0;
@@ -250,8 +240,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     setAdvanced(`Next: ${titleParts(view[next].title).question}`);
     tableRef.current?.reveal(next);
   }, [selectedId, selectedAt, rows, view, setEv, inList]);
-  // A cleanup list on its own (no search, queue, other filter or retired rows): the entry page can
-  // step through it, in the order shown here, so the link carries the sort and the trust grouping.
+  // A pure cleanup list: the entry page steps through it, so the link carries the sort and trust grouping.
   const from = useMemo(() => (onlyList && p.list.length === 1 && !p.all ? { list: p.list[0], sort, grouped } : null), [onlyList, p.list, p.all, sort, grouped]);
   useEffect(() => {
     setListFrom(from ? { from, ids: view.map((r) => r.id) } : null);
@@ -265,8 +254,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     [router, words, from, view],
   );
 
-  // Picking for a bulk change (D-048)
-  // Picks survive a new search or filter, so a person can gather entries from several.
+  // D-048: picks survive a new search or filter.
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<number | null>(null);
   const [bulk, setBulk] = useState<BulkMode | null>(null);
@@ -310,7 +298,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     return pickedRows.filter((r) => !shown.has(r.id)).length;
   }, [view, pickedRows]);
 
-  // The bulk and find-and-replace sheets are dialogs, so the keymap stands these down while one is open.
+  // The sheets are dialogs, so the keymap stands down while one is open.
   const move = (step: 1 | -1) => {
     if (!view.length) return false;
     const at = selectedId ? view.findIndex((r) => r.id === selectedId) : -1;
@@ -347,7 +335,6 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
         keys: "escape", moves: true,
         label: "Clear picks",
         enabled: picked.size > 0,
-        // Esc in a field or the evidence panel belongs there.
         run: (e) => (typingIn(e.target) || (e.target as HTMLElement).closest?.("aside[aria-label=Evidence]") ? false : clearPicks()),
       },
       {
@@ -362,7 +349,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
       {
         keys: "c",
         label: "Copy the selected entry's answer",
-        // The preview's own button, so the copy says the same thing (copy-answer.ts); none when the preview is cut short.
+        // copy-answer.ts; none when the preview is cut short.
         run: () => {
           const b = document.getElementById(PREVIEW_COPY_ID);
           if (!selectedId || !b) return false;
@@ -375,11 +362,8 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
 
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
-    // Search results stack the matching words under each title, with only Trust and Used
-    // beside them; otherwise the tagging pass's summary line shows, once it has run.
     const v: Record<string, boolean> = { match: false, summary: !hitMap && hasSummaries, topic: !hitMap, lob: !hitMap };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
-    // Line of business is always a column (it drops on a narrow pane); a tick in Columns keeps it.
     v.lob = !hitMap;
     return v;
   }, [p.cols, hitMap, hasSummaries]);
@@ -389,7 +373,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
     [setP, p.cols],
   );
 
-  // D-510: the list's own address, so the files hold what the list shows.
+  // D-510.
   const listQuery = useMemo(() => {
     const qs = new URLSearchParams();
     if (p.q) qs.set("q", p.q);
@@ -401,11 +385,9 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
   }, [p]);
 
   const total = health.total;
-  // The search box shows the words, so the count doesn't repeat them (and isn't cut short beside it).
   const shownCount = searching && !search ? "Searching" : hitMap ? countGrouped(view.length, "match", "matches") : countGrouped(view.length, "entry", "entries");
 
-  // The reading list has no header row, so its pick-all box starts both toolbars (the table keeps its own),
-  // and it reads as the table's does: ticked when every entry shown is picked, a dash when some are.
+  // The reading list has no header row, so its pick-all box starts both toolbars.
   const pickedShown = useMemo(() => view.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0), [view, picked]);
   const allShown = view.length > 0 && pickedShown === view.length;
   const pickAllBox =
@@ -429,7 +411,6 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
         label="Search the library"
         value={text}
         onChange={(v) => setText(v ?? "")}
-        // Escape clears what's typed first, then a second Escape leaves the field.
         onKeyDown={(e) => {
           if (e.key === "Escape" && text) {
             setText("");
@@ -461,7 +442,7 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
               )}
             </>
           }
-          // Rule 10 and the Entries charter: opening an entry is the page's act, so no primary; Draft an answer is the one secondary (D-251), and adding and export are the More menu's.
+          // Rule 10: opening an entry is the page's act, so no primary; Draft an answer is the one secondary (D-251).
           secondary={
             adds && (
               <>
@@ -550,8 +531,6 @@ export function LibraryView({ rows, health, progress, roster, bidNames, nowIso, 
                 </form>
               </div>
             ) : (
-            // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
-            // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
             <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-(--gutter) text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {pickAllBox}
               <ViewMenu

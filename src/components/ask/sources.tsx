@@ -32,10 +32,7 @@ import { KIND_ICON } from "./source-icons";
 
 type Shown = Exclude<Source, { kind: "missing" }>;
 
-/**
- * The sources an answer cites and the person may see, in the order of their numbers: what the
- * footer lists. A source the check didn't keep, or one the person can't see, isn't listed or counted.
- */
+/** A source the check didn't keep, or one the person can't see, isn't listed or counted. */
 export function citedSources(numbers: ReadonlyMap<string, number>, cited: ReadonlySet<string>, sources: Record<string, Source>): Array<{ n: number; source: Shown }> {
   return [...numbers]
     .sort((a, b) => a[1] - b[1])
@@ -45,10 +42,7 @@ export function citedSources(numbers: ReadonlyMap<string, number>, cited: Readon
     });
 }
 
-/**
- * "Used N sources" under a settled answer, folded. Open, each source by its number, the icon
- * for its kind and its label; a press does what its pill does. Pages read are the work line's.
- */
+/** Pages read are the work line's, not listed here. */
 export function Sources({ list }: { list: Array<{ n: number; source: Shown }> }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -78,7 +72,6 @@ export function Sources({ list }: { list: Array<{ n: number; source: Shown }> })
                 {source.detail && <span className="min-w-0 shrink truncate text-tertiary">{source.detail}</span>}
               </>
             );
-            // Pointing at a row, or focusing it, lights the sentences its source backs.
             const light = (on: boolean) => (e: { currentTarget: Element }) => lightCited(e.currentTarget, n, on);
             return (
               <li key={n} className="animate-in fade-in-0 duration-(--dur-1) ease-out-ui" onPointerEnter={light(true)} onPointerLeave={light(false)} onFocus={light(true)} onBlur={light(false)}>

@@ -6,14 +6,20 @@
  * Word styles are paragraph styles, so a line is never a soft return inside a paragraph. Pure and client-safe: the editor, the pages, Word and the checks all read it here.
  * D-276: a line that starts with "# " is a heading, "## " a smaller one (Word's TSI Heading 1
  * and 2); D-334: "### " is TSI Heading 3, and deeper marks read as Heading 3.
+ * D-653: words in a word style are `[[run:dark-blue]]Words[[/run]]`, inside one line, one word style at
+ * a time; bold and italic sit inside or outside it.
  */
 
 import { figureLine, figureOf, withoutFigures } from "@/lib/exhibits/figures";
+import { characterStyle, OFFERED_STYLES, wordName, type CharacterStyleId, type OfferedStyleId } from "@/lib/export/styles/offered";
+import { cellWords, placeCells, readSpans, rowSlots, writeSpans, type Merge } from "./table-spans";
 
 export interface Span {
   text: string;
   bold?: boolean;
   italic?: boolean;
+  /** D-653: the word style on these words (Dark blue, Light blue). */
+  run?: CharacterStyleId;
 }
 export interface ListItem {
   text: string;
@@ -37,9 +43,14 @@ export interface HeadingBlock {
   level: HeadingLevel;
   text: string;
 }
-/** D-278: an opening line in TSI Lead, its own line: `[[style:lead]] Words`. */
-export interface LeadBlock {
-  type: "lead";
+/**
+ * D-278, D-653: a paragraph in an offered style that has a mark, its own line: `[[style:lead]] Words`.
+ * Body text has no mark and the headings keep "#" (D-276).
+ */
+export type MarkedStyleId = Exclude<OfferedStyleId, "body" | "h1" | "h2" | "h3">;
+export interface StyledBlock {
+  type: "styled";
+  style: MarkedStyleId;
   text: string;
 }
 /**
@@ -48,17 +59,25 @@ export interface LeadBlock {
  * makes it the header row; without one the table is labels and values (a client reference), and
  * its first column reads bold. The library's own rows (`a | b`, no outer pipes, as the import
  * writes a Word table) read as a table too when two or more in a row have the same cells.
+ * D-463: a merged cell's words sit in its first place; the places it covers are empty.
  */
 export interface TableBlock {
   type: "table";
   header: boolean;
   rows: string[][];
+  merges: Merge[];
 }
-export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock | LeadBlock | TableBlock;
+export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock | StyledBlock | TableBlock;
 
 /** Bold, then italic. Marks never cross a line, need a letter next to them on the inside, and italic can't sit inside a word. */
 const EMPHASIS =
   /\*\*\*(?=[^\s*])([^\n*]*?[^\s*])\*\*\*(?!\*)|\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*(?!\*)|(?<![\p{L}\p{N}*\\])\*(?=[^\s*])([^\n*]*?[^\s*])\*(?![\p{L}\p{N}*])/gu;
+/**
+ * D-653: a word style's marks, `[[run:<id>]]` and `[[/run]]`. They never show: a reader that does
+ * not go through parseInline removes them with this pattern (blanking them keeps offsets).
+ */
+export const RUN_TOKEN = /\[\[run:[^\]\n]{0,60}\]\]|\[\[\/run\]\]/g;
+const sameMarks = (a: Omit<Span, "text">, b: Omit<Span, "text">) => !!a.bold === !!b.bold && !!a.italic === !!b.italic && a.run === b.run;
 const LIST_LINE = /^( *)(?:([•-])|(\d{1,3})[.)])[ \t]+(.*)$/;
 /**
  * "# " at the very start of a line, words after it: only a "#" first on its line, then a space.
@@ -106,7 +125,8 @@ export const HEADING_MAX_WORDS = 12;
  * reads back as one. Follow-up: count and fix the old words lines, then retire the guess.
  */
 export function headingWords(text: string): boolean {
-  const words = text.trim().split(/\s+/u);
+  // D-653: a word style's marks are not words; a heading is a heading with or without colour.
+  const words = text.replace(RUN_TOKEN, "").trim().split(/\s+/u);
   if (!words[0] || words.length > HEADING_MAX_WORDS) return false;
   if (FIGURE.test(words[0])) {
     if (words.length === 1 || smallWord(words[1])) return false;
@@ -121,7 +141,7 @@ export function headingWords(text: string): boolean {
  * naming the word to change; null when the heading reads back as a heading.
  */
 export function unreadableHeading(text: string): string | null {
-  const one = text.replace(/\s*\n\s*/g, " ").trim();
+  const one = text.replace(RUN_TOKEN, "").replace(/\s*\n\s*/g, " ").trim();
   if (!one || headingWords(one)) return null;
   const words = one.split(/\s+/u);
   const capital = (word: string) => {
@@ -139,33 +159,38 @@ export function unreadableHeading(text: string): string | null {
 const HEADING_TOO_LONG = `A heading must be a short title of at most ${HEADING_MAX_WORDS} words, with no full stop inside.`;
 
 /**
- * D-276: the paragraph styles the editor's Style menu offers: the stored mark that starts the line,
- * and the Word style each prints in (every proposal template has these; word.ts defines them for the
- * working copy). Body text is a plain paragraph. The templates' table of contents lists only Word's
- * own Heading 1 to 3; the TSI Heading styles have no outline level, so they never show in it.
+ * D-276, D-653: the paragraph styles the editor's Style menu offers (lib/export/styles/offered.ts): the
+ * stored mark that starts the line, and the Word style each prints in. Body text is a plain paragraph.
+ * The templates' table of contents lists only Word's own Heading 1 to 3; the TSI Heading styles have
+ * no outline level, so they never show in it.
  */
-export const PARAGRAPH_STYLES = [
-  { id: "body", label: "Body text", mark: "", word: "TSIBodyText", wordName: "TSI Body Text" },
-  { id: "h1", label: "Heading 1", mark: "# ", word: "TSIHeading1", wordName: "TSI Heading 1" },
-  { id: "h2", label: "Heading 2", mark: "## ", word: "TSIHeading2", wordName: "TSI Heading 2" },
-  { id: "h3", label: "Heading 3", mark: "### ", word: "TSIHeading3", wordName: "TSI Heading 3" },
-  { id: "lead", label: "Lead", mark: "[[style:lead]] ", word: "TSILead", wordName: "TSI Lead" },
-] as const;
-export type ParagraphStyleId = (typeof PARAGRAPH_STYLES)[number]["id"];
+const HEADING_MARKS: Partial<Record<OfferedStyleId, string>> = { body: "", h1: "# ", h2: "## ", h3: "### " };
+export const PARAGRAPH_STYLES = OFFERED_STYLES.map((s) => ({ ...s, mark: HEADING_MARKS[s.id] ?? `[[style:${s.id}]] `, wordName: wordName(s) }));
+export type ParagraphStyle = (typeof PARAGRAPH_STYLES)[number];
+export type ParagraphStyleId = OfferedStyleId;
+export const paragraphStyle = (id: ParagraphStyleId): ParagraphStyle => PARAGRAPH_STYLES.find((p) => p.id === id)!;
 /** The Word style a heading level prints in. */
-export const headingStyle = (level: HeadingLevel) => PARAGRAPH_STYLES[level];
-
-/** D-278: the Lead row of the Style menu. */
-export const leadStyle = PARAGRAPH_STYLES[4];
+export const headingStyle = (level: HeadingLevel) => paragraphStyle(`h${level}`);
+const isMarked = (id: string): id is MarkedStyleId => !(id in HEADING_MARKS) && PARAGRAPH_STYLES.some((p) => p.id === id);
 
 /** A heading level from a count of "#" or a Word Heading number: 1, 2, or 3 for anything deeper. */
 export const headingLevel = (n: number): HeadingLevel => (n <= 1 ? 1 : n === 2 ? 2 : 3);
-const LEAD_LINE = /^\[\[style:lead\]\][ \t]*(\S.*?)[ \t]*$/;
+const STYLE_LINE = /^\[\[style:([a-z0-9-]{1,40})\]\][ \t]*(\S.*?)[ \t]*$/;
 
-/** D-278: the line as a Lead, or null. */
-export function leadOf(line: string): LeadBlock | null {
-  const m = LEAD_LINE.exec(line);
-  return m ? { type: "lead", text: m[1] } : null;
+/**
+ * D-653: a line with a style mark, as its style and its words, or null for a line with no mark. A
+ * mark whose id is not offered (retired, mistyped) gives a null style: the words read as Body text.
+ */
+export function paragraphStyleOf(line: string): { style: MarkedStyleId | null; text: string } | null {
+  if (!line.startsWith("[[style:")) return null;
+  const m = STYLE_LINE.exec(line);
+  return m ? { style: isMarked(m[1]) ? m[1] : null, text: m[2] } : null;
+}
+
+/** D-278: the line as a styled paragraph, or null. */
+function styledOf(line: string): StyledBlock | null {
+  const s = paragraphStyleOf(line);
+  return s?.style ? { type: "styled", style: s.style, text: s.text } : null;
 }
 
 const TABLE_RULE = /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/;
@@ -194,7 +219,7 @@ export function tableAt(lines: readonly string[], i: number): { block: TableBloc
       else if (isRowLine(lines[j])) rows.push(tableCells(lines[j]));
       else break;
     }
-    return j - i >= 2 ? { block: { type: "table", header, rows }, end: j } : null;
+    return j - i >= 2 ? { block: { type: "table", header, ...readSpans(rows, header) }, end: j } : null;
   }
   const first = libraryCells(lines[i]);
   if (!first) return null;
@@ -202,15 +227,16 @@ export function tableAt(lines: readonly string[], i: number): { block: TableBloc
   while (j < lines.length && libraryCells(lines[j])?.length === first.length) j++;
   if (j - i < 2) return null;
   // Two columns are labels and values; wider, the import's first row is the header.
-  return { block: { type: "table", header: first.length > 2, rows: lines.slice(i, j).map((l) => libraryCells(l)!) }, end: j };
+  return { block: { type: "table", header: first.length > 2, rows: lines.slice(i, j).map((l) => libraryCells(l)!), merges: [] }, end: j };
 }
 
 const cellMd = (text: string) => text.trim().replace(/\|/g, "\\|").replace(/\n/g, "<br>");
 
-/** D-278: a table as stored lines, every row as wide as the widest. */
-export function tableMd(t: { header: boolean; rows: string[][] }): string {
-  const width = Math.max(1, ...t.rows.map((r) => r.length));
-  const lines = t.rows.map((r) => `| ${Array.from({ length: width }, (_, c) => cellMd(r[c] ?? "")).join(" | ")} |`);
+/** D-278: a table as stored lines, every row as wide as the widest, its merged cells marked (D-463). */
+export function tableMd(t: { header: boolean; rows: readonly (readonly string[])[]; merges?: readonly Merge[] }): string {
+  const rows = writeSpans(t.rows, t.merges ?? []);
+  const width = Math.max(1, ...rows.map((r) => r.length));
+  const lines = rows.map((r) => `| ${Array.from({ length: width }, (_, c) => cellMd(r[c] ?? "")).join(" | ")} |`);
   if (t.header && lines.length) lines.splice(1, 0, `|${"---|".repeat(width)}`);
   return lines.join("\n");
 }
@@ -264,7 +290,7 @@ function unmarkedLines(md: string): string[] {
   return md
     .split("\n")
     .filter((line) => !TABLE_RULE.test(line))
-    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => c.replace(/\n/g, " ")).join(" | ") : (leadOf(line)?.text ?? line)));
+    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => cellWords(c).replace(/\n/g, " ")).join(" | ") : (paragraphStyleOf(line)?.text ?? line)));
 }
 
 /** D-276: the line as a heading, or null. */
@@ -273,12 +299,48 @@ export function headingOf(line: string): HeadingBlock | null {
   return m && headingWords(m[2]) ? { type: "heading", level: headingLevel(m[1].length), text: m[2] } : null;
 }
 
-export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[] {
+/**
+ * D-653: the text with the word style marks taken out, where each clean character was, and the
+ * styled ranges in the clean text. A pair counts inside one line; an open mark while one is open,
+ * a mark with no partner, an empty pair or an id that is not offered only goes.
+ */
+function withoutRuns(text: string): { clean: string; at: number[]; runs: Array<{ from: number; to: number; run: CharacterStyleId }> } {
+  if (!text.includes("[[")) return { clean: text, at: Array.from({ length: text.length }, (_, i) => i), runs: [] };
+  let clean = "";
+  const at: number[] = [];
+  const runs: Array<{ from: number; to: number; run: CharacterStyleId }> = [];
+  let open: { from: number; id: string } | null = null;
+  let last = 0;
+  const keep = (from: number, to: number) => {
+    for (let i = from; i < to; i++) {
+      if (text[i] === "\n") open = null;
+      clean += text[i];
+      at.push(i);
+    }
+  };
+  for (const m of text.matchAll(RUN_TOKEN)) {
+    const i = m.index ?? 0;
+    keep(last, i);
+    last = i + m[0].length;
+    if (m[0] !== "[[/run]]") {
+      open ??= { from: clean.length, id: m[0].slice("[[run:".length, -2) };
+      continue;
+    }
+    const run = open && characterStyle(open.id)?.id;
+    if (open && run && clean.slice(open.from).trim()) runs.push({ from: open.from, to: clean.length, run });
+    open = null;
+  }
+  keep(last, text.length);
+  return { clean, at, runs };
+}
+
+/** Bold and italic as Signet read them before word styles (D-060). */
+function emphasisSpans(text: string, marks: Omit<Span, "text"> = {}): Span[] {
   const out: Span[] = [];
   const push = (s: Span) => {
     if (!s.text) return;
     const prev = out.at(-1);
-    if (prev && !!prev.bold === !!s.bold && !!prev.italic === !!s.italic) prev.text += s.text;
+    if (prev && sameMarks(prev, s)) prev.text += s.text;
     else out.push(s);
   };
   let last = 0;
@@ -286,7 +348,7 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
     const at = m.index ?? 0;
     push({ text: text.slice(last, at), ...marks });
     const [inner, add] = m[1] !== undefined ? [m[1], { bold: true, italic: true }] : m[2] !== undefined ? [m[2], { bold: true }] : [m[3], { italic: true }];
-    for (const s of parseInline(inner, { ...marks, ...add })) push(s);
+    for (const s of emphasisSpans(inner, { ...marks, ...add })) push(s);
     last = at + m[0].length;
   }
   push({ text: text.slice(last), ...marks });
@@ -294,10 +356,40 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
 }
 
 /**
- * D-277: each character's part in the bold and italic marks, for a reader that shows the stored
- * words as they are (a redline): the marks' own asterisks are `hidden`, the words between them bold or italic.
+ * The words as spans with their bold, italic and word style. D-653: the word style marks come out
+ * first, bold and italic read as they did before, then the spans are cut where each word style starts and ends.
  */
-export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
+export function parseInline(text: string): Span[] {
+  const { clean, runs } = withoutRuns(text);
+  const spans = emphasisSpans(clean);
+  if (!runs.length) return spans;
+  const hidden = emphasisMarks(clean).hidden;
+  // Where each styled range starts and ends among the words that show.
+  const shown: number[] = [];
+  for (let i = 0, n = 0; i <= clean.length; i++) {
+    shown.push(n);
+    if (i < clean.length && !hidden[i]) n++;
+  }
+  const ranges = runs.map((r) => ({ from: shown[r.from], to: shown[r.to], run: r.run }));
+  const out: Span[] = [];
+  let pos = 0;
+  for (const s of spans) {
+    const cuts = [pos, ...ranges.flatMap((r) => [r.from, r.to]).filter((c) => c > pos && c < pos + s.text.length), pos + s.text.length].sort((a, b) => a - b);
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const piece = s.text.slice(cuts[k] - pos, cuts[k + 1] - pos);
+      if (!piece) continue;
+      const run = ranges.find((r) => r.from <= cuts[k] && cuts[k] < r.to)?.run;
+      const next: Span = { ...s, text: piece, ...(run ? { run } : {}) };
+      const prev = out.at(-1);
+      if (prev && sameMarks(prev, next)) prev.text += piece;
+      else out.push(next);
+    }
+    pos += s.text.length;
+  }
+  return out;
+}
+
+function emphasisMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
   const n = text.length;
   const out = { hidden: Array<boolean>(n).fill(false), bold: Array<boolean>(n).fill(false), italic: Array<boolean>(n).fill(false) };
   const walk = (from: number, to: number, bold: boolean, italic: boolean) => {
@@ -317,6 +409,23 @@ export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[];
   return out;
 }
 
+/**
+ * D-277: each character's part in the bold and italic marks, for a reader that shows the stored
+ * words as they are (a redline): the marks' own asterisks are `hidden`, the words between them bold or italic.
+ * D-653: a word style's marks are hidden too.
+ */
+export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
+  const { clean, at } = withoutRuns(text);
+  const inner = emphasisMarks(clean);
+  const out = { hidden: Array<boolean>(text.length).fill(true), bold: Array<boolean>(text.length).fill(false), italic: Array<boolean>(text.length).fill(false) };
+  at.forEach((i, k) => {
+    out.hidden[i] = inner.hidden[k];
+    out.bold[i] = inner.bold[k];
+    out.italic[i] = inner.italic[k];
+  });
+  return out;
+}
+
 /** The words without the bold and italic marks, or the graphics placed in an answer (D-233). Bullets and numbers stay: they read fine as text. */
 export function plainText(md: string): string {
   return withoutFigures(md)
@@ -333,18 +442,35 @@ export function proseText(md: string): string {
 
 /**
  * A search snippet, flattened to one line. FTS cuts the body anywhere, so a snippet can hold one
- * half of a bold or italic pair; those orphan stars go too, but a star between spaces or inside
+ * half of a bold or italic pair, or of a word style's mark; those go too, but a star between spaces or inside
  * a word ("5 * 3", "rate*s") stays.
  */
+/**
+ * D-653: a search snippet with no word style mark, whole or cut at a " … " or either end
+ * ("blue]]SOC 2", "[[run:light"), also with the found word marked inside it (char 2 and char 3).
+ */
+const MARK_INSIDE = "[a-z0-9:/\\-\\u0002\\u0003]";
+const WHOLE_RUN = new RegExp(`\\[\\[${MARK_INSIDE}{0,70}\\]\\]`, "g");
+const CUT_START = new RegExp(`(^|\\s…\\s)${MARK_INSIDE}*\\]\\]`, "g");
+const CUT_END = new RegExp(`\\[\\[${MARK_INSIDE}*(?=$|\\s…\\s)`, "g");
+const CUT_BOTH = new RegExp(`(^|\\s…\\s)[\\u0002\\u0003]*(?:\\/[\\u0002\\u0003]*run|run[\\u0002\\u0003]*:)${MARK_INSIDE}*(?=$|\\s…\\s)`, "g");
+function withoutCutRuns(snippet: string): string {
+  return snippet
+    .replace(WHOLE_RUN, (m) => (/^\[\[[\u0002\u0003]*(?:\/[\u0002\u0003]*)?run/.test(m) ? "" : m))
+    .replace(CUT_START, "$1")
+    .replace(CUT_END, "")
+    .replace(CUT_BOTH, "$1");
+}
+
 export function snippetText(snippet: string): string {
-  return proseText(snippet)
+  return proseText(withoutCutRuns(snippet))
     .replace(/\*{2,3}/g, "")
     .replace(/(?<![\p{L}\p{N}])\*(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.,;:!?)])\*(?![\p{L}\p{N}])/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || LEAD_LINE.test(l) || isRowLine(l));
+export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || parseInline(md).some((s) => s.run) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || STYLE_LINE.test(l) || isRowLine(l));
 
 /**
  * Blocks for rendering: each line is its own paragraph (D-280); list lines become (nested) lists; a
@@ -378,7 +504,15 @@ export function parseBlocks(md: string): Block[] {
       blocks.push({ type: "figure", id: figure });
       continue;
     }
-    const heading = headingOf(line) ?? leadOf(line);
+    const marked = paragraphStyleOf(line);
+    if (marked && !marked.style) {
+      // D-653: a style that is not offered reads as Body text.
+      stack = [];
+      flush();
+      para.push(marked.text);
+      continue;
+    }
+    const heading = headingOf(line) ?? styledOf(line);
     if (heading) {
       flush();
       stack = [];
@@ -422,7 +556,7 @@ export interface PMNode {
   type: string;
   text?: string;
   attrs?: Record<string, unknown>;
-  marks?: Array<{ type: string }>;
+  marks?: Array<{ type: string; attrs?: Record<string, unknown> }>;
   content?: PMNode[];
 }
 
@@ -434,7 +568,7 @@ function inlineNodes(text: string, atoms?: AtomSplit): PMNode[] {
   text.split("\n").forEach((line, i) => {
     if (i > 0) out.push({ type: "hardBreak" });
     for (const s of parseInline(line)) {
-      const marks = [...(s.bold ? [{ type: "bold" }] : []), ...(s.italic ? [{ type: "italic" }] : [])];
+      const marks = [...(s.bold ? [{ type: "bold" }] : []), ...(s.italic ? [{ type: "italic" }] : []), ...(s.run ? [{ type: "characterStyle", attrs: { id: s.run } }] : [])];
       for (const part of atoms ? atoms(s.text) : [s.text]) {
         if (typeof part !== "string") out.push({ type: "citation", attrs: part });
         else if (part) out.push({ type: "text", text: part, ...(marks.length ? { marks } : {}) });
@@ -460,15 +594,15 @@ function listNode(list: ListBlock, atoms?: AtomSplit): PMNode {
  * moves but can't be typed into; without it (library text), the line stays words.
  */
 function tableNode(t: TableBlock, atoms?: AtomSplit): PMNode {
-  const width = Math.max(1, ...t.rows.map((r) => r.length));
   return {
     type: "table",
-    content: t.rows.map((r, i) => ({
+    content: rowSlots(t).map((slots, i) => ({
       type: "tableRow",
-      content: Array.from({ length: width }, (_, c) => ({
-        type: t.header && i === 0 ? "tableHeader" : "tableCell",
-        content: [{ type: "paragraph", content: inlineNodes(r[c] ?? "", atoms) }],
-      })),
+      content: slots.flatMap((s) =>
+        s.kind === "cell"
+          ? [{ type: t.header && i === 0 ? "tableHeader" : "tableCell", attrs: { colspan: s.across, rowspan: s.down }, content: [{ type: "paragraph", content: inlineNodes(s.text, atoms) }] }]
+          : [],
+      ),
     })),
   };
 }
@@ -478,7 +612,7 @@ export function mdToDoc(md: string, atoms?: AtomSplit, figures = false): PMNode 
   const content = blocks.map((b): PMNode => {
     if (b.type === "p") return { type: "paragraph", content: inlineNodes(b.text, atoms) };
     if (b.type === "heading") return { type: "heading", attrs: { level: b.level }, content: inlineNodes(b.text, atoms) };
-    if (b.type === "lead") return { type: "lead", content: inlineNodes(b.text, atoms) };
+    if (b.type === "styled") return { type: "styled", attrs: { style: b.style }, content: inlineNodes(b.text, atoms) };
     if (b.type === "table") return tableNode(b, atoms);
     if (b.type === "figure") return figures ? { type: "figure", attrs: { id: b.id } } : { type: "paragraph", content: [{ type: "text", text: figureLine(b.id) }] };
     return listNode(b, atoms);
@@ -488,7 +622,11 @@ export function mdToDoc(md: string, atoms?: AtomSplit, figures = false): PMNode 
 
 const WRAP = (s: Span) => (s.bold && s.italic ? "***" : s.bold ? "**" : s.italic ? "*" : "");
 
-/** Spans back to marks. Spaces at a span's edges move outside its marks, so the marks parse again. */
+/**
+ * Spans back to marks. Spaces at a span's edges move outside its marks, so the marks parse again.
+ * D-653: bold and italic are stored exactly as with no word style; each word style's marks then go
+ * around its words, inside one line, so taking them out gives back that same text.
+ */
 export function spansToMd(spans: Span[]): string {
   const merged: Span[] = [];
   for (const s of spans) {
@@ -496,19 +634,55 @@ export function spansToMd(spans: Span[]): string {
     if (prev && !!prev.bold === !!s.bold && !!prev.italic === !!s.italic) prev.text += s.text;
     else if (s.text) merged.push({ ...s });
   }
-  return merged
-    .map((s) => {
-      const w = WRAP(s);
-      if (!w) return s.text;
-      return s.text
-        .split("\n")
-        .map((line) => {
-          const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line)!;
-          return m[2] ? `${m[1]}${w}${m[2]}${w}${m[3]}` : line;
-        })
-        .join("\n");
-    })
-    .join("");
+  // Where each word that shows lands in the stored text.
+  let md = "";
+  const place: number[] = [];
+  for (const s of merged) {
+    const w = WRAP(s);
+    s.text.split("\n").forEach((line, i) => {
+      if (i > 0) {
+        place.push(md.length);
+        md += "\n";
+      }
+      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line)!;
+      const wrap = w && m[2] ? w : "";
+      for (const [part, before, after] of [[m[1], "", ""], [m[2], wrap, wrap], [m[3], "", ""]] as const) {
+        md += before;
+        for (let k = 0; k < part.length; k++) {
+          place.push(md.length);
+          md += part[k];
+        }
+        md += after;
+      }
+    });
+  }
+  const words = spans.map((s) => s.text).join("");
+  const runs: Array<{ from: number; to: number; run: string }> = [];
+  let pos = 0;
+  for (const s of spans) {
+    if (s.run && s.text) {
+      const prev = runs.at(-1);
+      if (prev && prev.run === s.run && prev.to === pos) prev.to += s.text.length;
+      else runs.push({ from: pos, to: pos + s.text.length, run: s.run });
+    }
+    pos += s.text.length;
+  }
+  const marks: Array<{ at: number; mark: string }> = [];
+  for (const r of runs) {
+    let from = r.from;
+    for (const piece of words.slice(r.from, r.to).split("\n")) {
+      const lead = piece.length - piece.trimStart().length;
+      const core = piece.trim();
+      if (core) {
+        const a = from + lead;
+        const b = a + core.length - 1;
+        marks.push({ at: place[a], mark: `[[run:${r.run}]]` }, { at: place[b] + 1, mark: "[[/run]]" });
+      }
+      from += piece.length + 1;
+    }
+  }
+  for (const { at, mark } of marks.sort((x, y) => y.at - x.at)) md = md.slice(0, at) + mark + md.slice(at);
+  return md;
 }
 
 function inlineToMd(nodes: PMNode[] = []): string {
@@ -518,7 +692,8 @@ function inlineToMd(nodes: PMNode[] = []): string {
     else if (n.type === "citation") spans.push({ text: String(n.attrs?.raw ?? "") });
     else if (n.type === "text") {
       const has = (t: string) => !!n.marks?.some((m) => m.type === t);
-      spans.push({ text: n.text ?? "", bold: has("bold"), italic: has("italic") });
+      const run = characterStyle(String(n.marks?.find((m) => m.type === "characterStyle")?.attrs?.id ?? ""))?.id;
+      spans.push({ text: n.text ?? "", bold: has("bold"), italic: has("italic"), ...(run ? { run } : {}) });
     }
   }
   return spansToMd(spans);
@@ -541,10 +716,10 @@ function listToMd(list: PMNode, depth: number): string {
     .join("\n");
 }
 
-/** D-278: a Lead as its stored line, on one line; an empty one is an empty paragraph. */
-function leadLine(words: string): string {
+/** D-278: a styled paragraph as its stored line, on one line; an empty one, or one in a style no longer offered, is a plain paragraph. */
+function styledLine(style: string, words: string): string {
   const one = words.replace(/\s*\n\s*/g, " ").trim();
-  return one ? `${leadStyle.mark}${one}` : "";
+  return one && isMarked(style) ? `${paragraphStyle(style).mark}${one}` : words;
 }
 
 /** D-276: a heading as its stored line, on one line; an empty one is an empty paragraph. */
@@ -578,27 +753,25 @@ export function headingProblem(doc: PMNode): string | null {
   return null;
 }
 
-/** A merged cell (pasted from Word or a web page) is split: its words in its first place, the rest empty. */
+/** D-463: how many merged cells the editor's document holds. */
+function mergedCount(n: PMNode): number {
+  const own = (n.type === "tableCell" || n.type === "tableHeader") && (Number(n.attrs?.colspan ?? 1) > 1 || Number(n.attrs?.rowspan ?? 1) > 1) ? 1 : 0;
+  return own + (n.content ?? []).reduce((sum, c) => sum + mergedCount(c), 0);
+}
+
+/** D-463: whether the stored text keeps every merged cell the editor shows (a header-to-body merge is split). */
+export function keepsMerges(doc: PMNode, md: string): boolean {
+  const shown = mergedCount(doc);
+  return !shown || shown === parseBlocks(md).reduce((sum, b) => sum + (b.type === "table" ? b.merges.length : 0), 0);
+}
+
+/** D-463: a table in the editor as stored lines, a merged cell (made here or pasted) kept with marks. */
 function tableToMd(table: PMNode): string {
   const rows = (table.content ?? []).map((r) => r.content ?? []);
   const header = !!rows[0]?.length && rows[0].every((c) => c.type === "tableHeader");
-  const grid: string[][] = rows.map(() => []);
-  rows.forEach((r, i) => {
-    let c = 0;
-    for (const cell of r) {
-      while (grid[i][c] !== undefined) c++;
-      const across = Math.max(1, Number(cell.attrs?.colspan ?? 1) || 1);
-      const down = Math.max(1, Number(cell.attrs?.rowspan ?? 1) || 1);
-      for (let dr = 0; dr < down && i + dr < grid.length; dr++) for (let dc = 0; dc < across; dc++) grid[i + dr][c + dc] = dr || dc ? "" : cellToMd(cell);
-      c += across;
-    }
-  });
-  return tableMd({ header, rows: grid.map((r) => Array.from(r, (cell) => cell ?? "")) });
-}
-
-/** D-278: whether the editor's document holds a merged cell, which the stored form splits. */
-export function hasMergedCells(doc: PMNode): boolean {
-  return (doc.content ?? []).some((n) => (n.type === "tableCell" || n.type === "tableHeader" ? Number(n.attrs?.colspan ?? 1) > 1 || Number(n.attrs?.rowspan ?? 1) > 1 : hasMergedCells(n)));
+  const span = (n: unknown) => Math.max(1, Number(n ?? 1) || 1);
+  const marked = placeCells(rows.map((r) => r.map((cell) => ({ text: cellToMd(cell), across: span(cell.attrs?.colspan), down: span(cell.attrs?.rowspan) }))));
+  return tableMd({ header, ...readSpans(marked, header) });
 }
 
 /** The editor's document as stored text. Lists sit one newline from their neighbours, paragraphs a blank line. */
@@ -618,8 +791,8 @@ export function docToMd(doc: PMNode): string {
           ? figureLine(String(b.attrs?.id ?? ""))
           : b.type === "heading"
             ? headingLine(Number(b.attrs?.level), inlineToMd(b.content))
-            : b.type === "lead"
-              ? leadLine(inlineToMd(b.content))
+            : b.type === "styled"
+              ? styledLine(String(b.attrs?.style ?? ""), inlineToMd(b.content))
               : inlineToMd(b.content);
     if (b.type === "figure" && !b.attrs?.id) continue;
     if (b.type === "table" && !s.replace(/[|\s-]/g, "")) continue;

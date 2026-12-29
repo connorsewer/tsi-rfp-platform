@@ -62,7 +62,7 @@ export function AddProposal({
   approver?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** D-566: a sent bid the Library lacks fills in its buyer and the day it went. */
+  /** D-566. */
   initial?: { buyer: string; sent_on: string };
   /** The Signet bid this file is the final of. */
   rfp?: { rfp_id: string };
@@ -176,7 +176,7 @@ export function AddProposal({
       let left = batches;
       for (const b of batches) {
         const r = await undoBulk(b);
-        // Each batch undone leaves the list, so pressing Undo again only retries what is left.
+        // Each batch undone leaves the list, so Undo again only retries what is left.
         if (!r.ok) {
           setBatches(left);
           return setError(r.message);

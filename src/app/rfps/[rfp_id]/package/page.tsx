@@ -32,7 +32,7 @@ import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, replacesFileAction, takeOffDroppedAction, undoTakeOffAction } from "./actions";
+import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, removeAddedFilesAction, replacesFileAction, takeOffDroppedAction, undoRemoveFilesAction, undoTakeOffAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -43,6 +43,7 @@ import { isReplaced, replacedIds } from "@/lib/ingest/replaces-names";
 import type { ReplaceCandidate } from "@/components/package/replaces-select";
 import { TakeOffDropped } from "@/components/package/take-off-dropped";
 import { droppedRows } from "@/lib/extract/not-in-new-version";
+import { removedFiles } from "@/lib/domain/package-files";
 
 export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
@@ -84,9 +85,10 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const replaced = replacedIds(items);
   const candidate = (i: (typeof items)[number]): ReplaceCandidate => ({ id: i.package_item_id, name: nameOf.get(i.package_item_id)!, background: isBackground(i) });
   const earlier = items.filter((i) => !isReplaced(i, replaced)).map(candidate);
-  const addProps = { hasRequirements: !unread, reread: rereadAction, earlier, replace: replacesFileAction };
+  const addProps = { hasRequirements: !unread, reread: rereadAction, earlier, replace: replacesFileAction, undo: { remove: removeAddedFilesAction, again: undoRemoveFilesAction } };
   // D-524 PR 2: the questions that came only from files no longer read, for one act that takes them off the list.
-  const dropped = canEdit && fromUnread.size > 0 ? droppedRows(db, rfp_id) : [];
+  // D-652: a file taken off the RFP is not read either, so the questions that stayed after its Undo are offered here too.
+  const dropped = canEdit && (fromUnread.size > 0 || removedFiles(db, rfp_id).size > 0) ? droppedRows(db, rfp_id) : [];
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
   // Columns with nothing to say are left out.
@@ -120,7 +122,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           <div className="flex flex-col gap-3 px-4 py-3 empty:hidden">
           {canEdit && items.length > 0 && unread && <p className="text-meta text-muted-foreground">After the files, it reads the fields and requirements and writes the decision package.</p>}
           {/* Nikki, 9 Oct: the requirements on file don't match which files are read for them. A hint beside Read the RFP again, not an alert. */}
-          {(fromUnread.size > 0 || markedSinceRead.length > 0) && (
+          {(fromUnread.size > 0 || dropped.length > 0 || markedSinceRead.length > 0) && (
             <div className="grid gap-0.5 text-meta text-pretty text-muted-foreground">
               {/* D-524 PR 2: after a read, what is left from those files has someone's work on it, so the line names the questions and offers the act. */}
               {dropped.length > 0 ? (

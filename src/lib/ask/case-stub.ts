@@ -20,7 +20,7 @@ const EARLIER_TURNS = 4;
 const WHO = { super_admin: "SA", writer: "W1", viewer: "V" } as const;
 
 /**
- * A stub's label is FLAG-n, never an R- number: R- numbers are the coordinator's to give (AGENTS.md),
+ * A stub's label is FLAG-n, never an R- number: R- numbers are the coordinator's to give (CONVENTIONS.numbers),
  * and a stub that took the next free one clashed with a scenario another PR was adding. The scenario
  * schema refuses a FLAG id, so a stub runs only once a person gives it its R- number.
  */

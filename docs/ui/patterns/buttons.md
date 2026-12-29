@@ -30,4 +30,4 @@ A field with no marker is needed. Only a field a person may leave blank carries 
 
 ## Chips are not acts
 
-The attention family's filled ink chip ("Late 2 days", D-288) is a mark, not a button: it never takes a press or a primary's place, and it differs from the blocked slab by its clock icon and its words. The blue "your move" chip (D-289) is a link to the page that owns the act, never the act itself.
+The attention family's filled ink chip ("Late 2 days", D-288) is a mark, not a button: it never takes a press or a primary's place, and it differs from the blocked slab by its clock icon and its words. The blue "your next step" chip (D-289) is a link to the page that owns the act, never the act itself.

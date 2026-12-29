@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TablePlace } from "@/lib/ingest/passages/tables";
 import { fillInLabels, rowWords, withoutStrayBullets } from "./row-words";
 import { sameKey } from "./requirements";
 import { checkboxOptions, questionWords } from "@/lib/write/checkbox-options";
@@ -45,6 +46,17 @@ describe("a row's words (D-407)", () => {
 
   it("finds the fill-in labels across passages too", () => {
     expect(rowWords([p("What percent will the Contractor charge?"), p("New Accounts:"), p("Other:"), p("o")])).toBe("What percent will the Contractor charge?\n| New Accounts: |  |\n| Other: |  |");
+  });
+
+  it("keeps each cell under its own column, below a merged cell and after a blank one (D-651)", () => {
+    const row = (text: string, table: TablePlace) => ({ ...p(text, "table_row"), style: { table } });
+    expect(
+      rowWords([
+        row("Service\tItem\tCount", { n: 1, row: 1, size: { rows: 4, columns: 3 } }),
+        row("Billing\tLetters\ttwo", { n: 1, row: 2, merged: [{ col: 1, across: 1, down: 2 }] }),
+        row("Calls\tfive", { n: 1, row: 3, at: [2, 3] }),
+      ]),
+    ).toBe("| Service | Item | Count |\n| Billing | Letters | two |\n| ^ | Calls | five |");
   });
 
   it("keeps two or more table rows as a table under their lead-in", () => {

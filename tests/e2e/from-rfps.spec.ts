@@ -14,6 +14,12 @@ test("a bid opened with none named stays open after its last answer is decided, 
   await expect(row).toHaveAttribute("aria-current", "page");
   const name = (await row.locator("span").first().textContent())!.trim();
 
+  // The decision's own answer carries the new page. Asking for it again made every press wait for two pages.
+  const again: string[] = [];
+  page.on("request", (q) => {
+    const url = new URL(q.url());
+    if (q.method() === "GET" && url.pathname === "/content/inbox" && url.searchParams.get("bid") === key) again.push(q.url());
+  });
   await page.getByRole("checkbox", { name: /^Select all/ }).click();
   const bar = page.getByRole("toolbar", { name: "Change the selected answers" });
   await bar.getByRole("button", { name: /^Reject / }).click();
@@ -24,6 +30,7 @@ test("a bid opened with none named stays open after its last answer is decided, 
   await expect.poll(() => new URL(page.url()).searchParams.get("bid")).toBe(key);
   await page.waitForLoadState("networkidle");
   await expect(page.getByText(`${name}: all answers are decided.`)).toBeVisible();
+  expect(again).toEqual([]);
 
   await page.locator("[data-sonner-toast][data-front=true]").getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("checkbox", { name: /^Select all/ })).toBeVisible();

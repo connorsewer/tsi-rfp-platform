@@ -4,7 +4,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { matrix_notes, requirement_gates, requirement_links, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { touchedRequirementIds } from "@/lib/extract/reread";
-import { buyerMatrix, linkMatrixRow, printedMatrix, linkSuggestions, MATRIX_REVERSERS, printsRow, setMatrixComply, setMatrixPrint, switchMatrix, unlinkMatrixRow } from "./matrix";
+import { buyerMatrix, linkMatrixRow, matrixPrintsAny, printedMatrix, linkSuggestions, MATRIX_REVERSERS, printsRow, setMatrixComply, setMatrixPrint, switchMatrix, unlinkMatrixRow } from "./matrix";
 import { approveNote, editNote, latestNotes, writeNoteVersion } from "./matrix-notes";
 import { notesToDraft } from "./matrix-draft";
 import { submissionChecklist } from "./submission";
@@ -55,6 +55,21 @@ describe("the compliance matrix (D-298)", () => {
     expect([rows.get(s.date.requirement_id)?.print, rows.get(s.skip.requirement_id)?.print, rows.get(s.skip.requirement_id)?.print_default]).toEqual([true, false, false]);
     // A heading isn't a row.
     expect(setMatrixPrint(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.exhibit.requirement_id, print: true }).ok).toBe(false);
+  });
+
+  it("says a matrix prints nothing exactly when the built matrix has no rows", () => {
+    const s = setup();
+    switchMatrix(s.db, { person_id: "p-w", actor_id: "former.writer", role: "writer", via: "button", correlation_id: "c-w" }, { rfp_id: s.rfp_id, on: true });
+    const agrees = () => expect(matrixPrintsAny(s.db, s.rfp_id)).toBe(printedMatrix(s.db, s.rfp_id)!.rows.length > 0);
+    const print = (id: string, matrix_print: boolean | null) => s.db.update(requirements).set({ matrix_print }).where(eq(requirements.requirement_id, id)).run();
+    agrees();
+    for (const r of [s.skip, s.payments, s.sla, s.cs4]) print(r.requirement_id, false);
+    agrees();
+    // A heading a person ticked is still not a matrix row; an informational row a person ticked is.
+    print(s.exhibit.requirement_id, true);
+    agrees();
+    print(s.date.requirement_id, true);
+    agrees();
   });
 
   it("never says Yes while the row's gate is undecided (D-271)", () => {

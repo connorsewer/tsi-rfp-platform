@@ -13,26 +13,18 @@ import { CitationCard } from "./inline-citation";
 import { land, landAfter, rowOf } from "./land";
 
 /**
- * Ask's answer as the panel draws it: plain React from
- * parsed markdown (never HTML), links only to the app's own pages, and a numbered pill for each
- * source it cites, the page's own citation pill. A source keeps its number wherever the turn cites
- * it again. Its words come from the records, read for the person reading, never from the model's;
- * a source the citation check didn't keep reads "Not available to you". While the turn streams the
- * pills hold their places and numbers, and press nothing until the turn is read back.
- *
- * A press, and only a press, moves anything, and Ask stays open: a source with words to show opens
- * in Evidence (brought to the front even when it already shows that source); a
- * source whose row is on this page lights there; any other goes to its page and its row lights there.
+ * Ask's answer: React from parsed markdown (never HTML), links only to the app's pages, a numbered pill per source.
+ * Pill words come from the records, read for the reader, never from the model; a source the check didn't keep reads
+ * "Not available to you". Only a press moves anything, and Ask stays open.
  */
 
-/** An app path with Ask kept open on it, so following a link never closes the conversation. */
+/** Following a link never closes the conversation. */
 export function keepAsk(href: string, ask: string | null): string {
   const url = new URL(href, "http://app.local");
   if (ask) url.searchParams.set("ask", ask);
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-/** What an answer's pills read: the turn's sources, the ids its check kept (none yet while it streams), and each source's number. */
 export interface Cites {
   sources: Record<string, Source>;
   /** Null while the turn streams: no id is checked yet. */
@@ -40,14 +32,9 @@ export interface Cites {
   numbers: ReadonlyMap<string, number>;
 }
 
-/** A source a press can open: words to show in Evidence, a row to light, or a page to go to. */
 export const opensSomewhere = (source: Exclude<Source, { kind: "missing" }>) => !!(source.ev || source.href || source.row);
 
-/**
- * What pressing a source does, the one way for every place that names one (a pill, the sources
- * footer): Evidence for words to show, the row lit when it is on this page, else its page and the
- * row lit there. Called only from a press (the no-navigation guard holds every caller to it).
- */
+/** The one way for every place that names a source. Called only from a press (the no-navigation guard holds callers to it). */
 export function useOpenSource(): (source: Exclude<Source, { kind: "missing" }>) => void {
   const [ask] = useQueryState("ask");
   const [, setEv] = useQueryState("ev");
@@ -68,7 +55,6 @@ export function useOpenSource(): (source: Exclude<Source, { kind: "missing" }>) 
 
 type Shown = Exclude<Source, { kind: "missing" }>;
 
-/** The ids among a claim's citation that draw as a source the person can see, each once, in order. */
 function shownOf(group: readonly string[], cites: Cites): string[] {
   return [...new Set(group)].filter((id) => cites.cited?.has(id) && cites.sources[id] && cites.sources[id].kind !== "missing");
 }
@@ -79,7 +65,6 @@ function Cite({ id, group, cites }: { id: string; group: readonly string[]; cite
   const claim = useContext(ClaimContext);
   const n = cites.numbers.get(id) ?? 0;
   const name = `Source ${n}`;
-  // Streaming, or read back but its words not here yet: the pill holds its place.
   const source = cites.cited?.has(id) ? cites.sources[id] : undefined;
   if (!cites.cited || (cites.cited.has(id) && !source))
     return (
@@ -94,7 +79,6 @@ function Cite({ id, group, cites }: { id: string; group: readonly string[]; cite
       </CitePill>
     );
   const opens = source.ev ? "Opens in the evidence panel" : source.href ? `Opens on ${source.on ?? source.label}` : null;
-  // The card steps through the sources this claim cites, from this pill's; spoken, the pill says where it is among them.
   const shown = shownOf(group, cites);
   const at = shown.indexOf(id);
   const place = shown.length > 1 ? `${name}, ${at + 1} of ${shown.length}` : name;
@@ -113,38 +97,29 @@ function Cite({ id, group, cites }: { id: string; group: readonly string[]; cite
   );
 }
 
-/** The claim a pill sits at the end of: its span, which pointing at or focusing the pill lights. */
 const ClaimContext = createContext<RefObject<HTMLSpanElement | null> | null>(null);
 
-/** A run of an answer's words up to the citation that backs them, or words no citation backs. */
 export interface Claim {
   pieces: Inline[];
-  /** The ids the run's citation names; none for words between claims. */
   ids?: string[];
 }
 
-/** Where a claim may break: after a stop, a question or exclamation mark and its space, and after a line break. Not after a colon, which leads into the words it introduces. */
+/** Not after a colon, which leads into the words it introduces. */
 const CLAIM_BREAK = /(?<=[.?!]\s+|\n)(?=\S)/;
 const ENDS_CLAIM = /(?:[.?!]\s+|\n)$/;
 const blank = (pieces: readonly Inline[]) => pieces.every((p) => p.t === "text" && !p.v.trim());
 
-/**
- * A block's words cut into the claims its citations back. A claim runs from the end of the
- * sentence before it, or the citation before it, up to its own citation; a citation right after a
- * sentence's stop backs that sentence (the manual's "Calls are kept. [[a]]"), and a citation with
- * nothing but space before it backs the same claim as the one before.
- */
+/** A citation right after a sentence's stop backs that sentence; one with only space before it backs the claim before. */
 export function claimsOf(pieces: readonly Inline[]): Claim[] {
   const out: Claim[] = [];
   let run: Inline[] = [];
-  // Words no citation backs stay one run, however many sentences they hold.
   const close = () => {
     const last = out[out.length - 1];
     if (run.length && last && !last.ids) last.pieces.push(...run);
     else if (run.length) out.push({ pieces: run });
     run = [];
   };
-  // A run that ended at a stop or a line break waits to see what follows: a pill joins it to its claim; anything else starts a new one.
+  // A run that ended at a stop waits: a pill joins it to its claim; anything else starts a new one.
   let pending = false;
   for (const p of pieces) {
     if (pending && p.t !== "cite") close();
@@ -168,7 +143,6 @@ export function claimsOf(pieces: readonly Inline[]): Claim[] {
   return out;
 }
 
-/** A claim's span: it lights while one of its pills is pointed at or focused, or a sources row naming one of its numbers is. */
 function ClaimSpan({ numbers, children }: { numbers: string; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   return (
@@ -180,33 +154,24 @@ function ClaimSpan({ numbers, children }: { numbers: string; children: ReactNode
   );
 }
 
-/** Light, or stop lighting, every claim in this turn that source `n` backs: a sources row pointed at or focused. */
 export function lightCited(from: Element, n: number, on: boolean) {
   for (const el of from.closest("article")?.querySelectorAll(`[data-claim~="${n}"]`) ?? []) el.toggleAttribute("data-lit", on);
 }
 
-/** Where live text breaks into sentences: after a stop, a question or exclamation mark or a colon and its space, and after a line break. */
 export function sentences(text: string): string[] {
   return text.split(/(?<=[.?!:]\s+|\n)(?=\S)/).filter(Boolean);
 }
 
-/**
- * Live text a sentence to a span. Only a new span mounts, so each sentence
- * settles in place once and the ones before it stay still.
- */
+/** Only a new span mounts, so each sentence settles once and the ones before stay still. */
 function Sentences({ text }: { text: string }) {
   return sentences(text).map((s, i) => <Cascade key={i} sentence={s} />);
 }
 
-/** DESIGN.md Motion: Ask's word cascade, 12 ms apart, capped at 240 ms. */
+/** DESIGN.md Motion. */
 const WORD_MS = 12;
 const CASCADE_MS = 240;
 
-/**
- * A sentence that just settled in Ask takes the word cascade in place of the blur: its words fade
- * in one after another, as opacity on text already laid out, so nothing reflows. Under reduced
- * motion the sentence fades in as one (DESIGN.md "Streamed text settles by the sentence").
- */
+/** Opacity on text already laid out, so nothing reflows; under reduced motion the sentence fades in as one. */
 function Cascade({ sentence }: { sentence: string }) {
   let word = 0;
   return (
@@ -270,7 +235,6 @@ function Pieces({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; s
   );
 }
 
-/** A block's words: while they stream, as they settle; once settled, cut into the claims their pills light. */
 function Words({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; settling: boolean }) {
   const claims = useMemo(() => (settling ? null : claimsOf(pieces)), [pieces, settling]);
   if (!claims) return <Pieces pieces={pieces} cites={cites} settling />;
@@ -317,11 +281,7 @@ function BlockView({ block, cites, settling }: { block: Block; cites: Cites; set
   }
 }
 
-/**
- * One text part of an answer. Every marker draws as a pill from the first sentence (`"all"`), so
- * nothing reflows when the check comes back; `cites` says which ones it kept. `settling` while it
- * streams: each new sentence settles in. A part whose text hasn't changed is parsed once.
- */
+/** Every marker draws as a pill from the first sentence, so nothing reflows when the check comes back. */
 export const AnswerText = memo(function AnswerText({ text, cites, settling = false }: { text: string; cites: Cites; settling?: boolean }) {
   const blocks = useMemo(() => parseAnswer(text, "all"), [text]);
   return (

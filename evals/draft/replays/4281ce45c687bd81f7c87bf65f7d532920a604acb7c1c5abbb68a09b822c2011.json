@@ -1,0 +1,70 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "4281ce45c687bd81f7c87bf65f7d532920a604acb7c1c5abbb68a09b822c2011",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T06:23:14.601Z",
+  "cost_usd": 0.0142154,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI presents its first- and second-placement student-account recovery rates for each requested year below.\n\n| Year | First Placement | Second Placement |\n|---|---|---|\n| 2022 | 24.1% [eval-d424-student-accounts] | 15.2% [eval-d424-student-accounts] |\n| 2023 | 19.3% [eval-d424-student-accounts] | 10.4% [eval-d424-student-accounts] |\n| 2024 | [To confirm: 2024 first-placement student-account recovery rate] | [To confirm: 2024 second-placement student-account recovery rate] |\n\nTSI calculates each recovery rate as gross dollars collected divided by total dollars placed over the first 12 months after placement. [eval-d424-student-accounts]",
+      "claims": [
+        {
+          "claim_text": "TSI presents its first- and second-placement student-account recovery rates for each requested year below.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI's 2022 first-placement student-account recovery rate was 24.1%.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI's 2022 second-placement student-account recovery rate was 15.2%.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI's 2023 first-placement student-account recovery rate was 19.3%.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI's 2023 second-placement student-account recovery rate was 10.4%.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates each recovery rate as gross dollars collected divided by total dollars placed over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.67,
+        "freshness": 0.5,
+        "promise_risk": 0.05,
+        "overall": 0.62
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": [
+        "Confirm TSI's 2024 first-placement student-account recovery rate.",
+        "Confirm TSI's 2024 second-placement student-account recovery rate."
+      ]
+    },
+    "failure": null
+  }
+}

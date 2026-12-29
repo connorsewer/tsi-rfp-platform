@@ -1,20 +1,22 @@
 import type { Db } from "@/lib/domain/db";
+import { keptPerFile } from "@/lib/domain/kept-per-file";
 import { log } from "@/lib/log/logger";
 import { DAY_MS } from "@/lib/time/day";
 import { rawClient } from "@/lib/retrieve/fts";
+import { whenQuiet } from "./when-quiet";
 
 /**
  * A match that is slow to work out (a library search per item) is kept per item, and a change to what it was matched
  * against never works every item out again inside a request. A page reads the match it holds; one pass in the
- * background works the held ones out again in short slices, so the server keeps answering while it runs. An item
+ * background works the held ones out again in short slices, when the server is quiet, so no page waits for it. An item
  * nobody held yet is worked out at once, so a new item is never without a match. A caller that acts on a match
  * without a person looking (the carry into the library, a paid read) asks for it fresh.
  *
- * The matches are kept in the database (`held_matches`) as well as in memory. Each part of the server (pages, API
- * routes, instrumentation) has its own copy of this module, and a deploy starts a new process; with memory alone, each
- * copy worked out every item again inside its first request (live, 23 Nov: about 1,500 Inbox candidates, 27 to 35 s,
- * with every other request waiting). An item this copy does not hold is read from its stored row: at the current stamp
- * it is taken as it is, and at an older one it is held as older and the pass works it out again. Only the key, the
+ * The matches are kept in the database (`held_matches`) as well as in memory. Pages, API routes and instrumentation
+ * share the memory (`keptPerFile`), and a deploy starts a new process; with memory alone, its first request worked
+ * out every item again (live, 23 Nov: about 1,500 Inbox candidates, 27 to 35 s, with every other request waiting).
+ * An item not in memory is read from its stored row: at the current stamp it is taken as it is, and at an older one
+ * it is held as older and the pass works it out again. Only the key, the
  * stamp and the match are stored, never the item, so nothing a person erases stays behind in it; erasing and deleting
  * clear the table (`clearHeldMatches`). A match must be plain JSON, and `version` moves whenever the matcher or the
  * match's shape changes, so a deploy never reads rows the code before it worked out.
@@ -36,9 +38,12 @@ function runNow(step: Step): void {
   }
 }
 
-/** How a pass runs its next slice: in the server, after the waiting requests (setImmediate); elsewhere at once. */
 let schedule: ((step: Step) => void) | null = null;
-const scheduler = (): ((step: Step) => void) => (schedule ??= process.env.NEXT_RUNTIME === "nodejs" ? (step) => void setImmediate(step) : runNow);
+const inServer = (how: (step: Step) => void): ((step: Step) => void) => schedule ?? (process.env.NEXT_RUNTIME === "nodejs" ? how : runNow);
+/** The next slice of work a person waits for: after the waiting requests. Outside the server, at once. */
+const scheduler = () => inServer((step) => void setImmediate(step));
+/** The next slice of work nobody waits for: once the server is quiet. Outside the server, at once. */
+const background = () => inServer((step) => whenQuiet(step));
 
 /** Tests hold the slices to read what a request sees before the pass. Returns the scheduler it replaced. */
 export function setRefreshScheduler(next: (step: Step) => void): (step: Step) => void {
@@ -48,19 +53,22 @@ export function setRefreshScheduler(next: (step: Step) => void): (step: Step) =>
 }
 
 /**
- * Runs `each` on `items` a few at a time, yielding to waiting requests between slices as a pass does, so a long piece
- * of work a person asked for (a bulk Add's fresh matches) keeps the server answering.
+ * Works through every item, yielding to waiting requests after each slice's time as a pass does, so a long piece of
+ * work a person asked for (a bulk Add's fresh matches) keeps the server answering. Slices are by time, because one
+ * match can take 5 ms or 100. `begin` runs at the start of each slice, since the library may change between two.
  */
-export function inSlices<T>(items: readonly T[], size: number, each: (slice: T[]) => void): Promise<void> {
+export function inSlices<T>(items: readonly T[], begin: () => (item: T) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     let i = 0;
     const step: Step = () => {
       try {
-        each(items.slice(i, i + size));
+        const until = performance.now() + SLICE_MS;
+        const each = begin();
+        do each(items[i++]);
+        while (i < items.length && performance.now() < until);
       } catch (e) {
         return reject(e);
       }
-      i += size;
       if (i >= items.length) resolve();
       else scheduler()(step);
     };
@@ -79,8 +87,6 @@ const SWEEP_MS = 5 * 60_000;
 const STORED_DROP_MS = 14 * DAY_MS;
 /** Matches worked out inside one read for at least this long are logged, with how many. */
 const SLOW_INLINE_MS = 200;
-/** How often a warm-up checks that the library has not moved under it. */
-const WARM_RECHECK_MS = 1_000;
 
 /** Every stored match goes: erasing a person or deleting an RFP or entry clears them, inside its own transaction. */
 export function clearHeldMatches(db: Db): void {
@@ -95,7 +101,7 @@ interface Row {
 
 /** The rows behind one held-matches name, read and written through the connection's own client. */
 function rowsOf(db: Db, base: string, name: string) {
-  const c = db.$client;
+  const c = rawClient(db);
   const one = c.prepare("SELECT stamp, match FROM held_matches WHERE name = ? AND key = ?");
   const upsert = c.prepare(
     "INSERT INTO held_matches (name, key, stamp, match, put_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (name, key) DO UPDATE SET stamp = excluded.stamp, match = excluded.match, put_at = excluded.put_at",
@@ -143,10 +149,9 @@ interface Store<R, M> {
   stamp: string;
   byKey: Map<string, Entry<R, M>>;
   running: boolean;
-  /** Moves each time a held match is worked out, so a count kept from the held matches knows to read them again. */
+  /** Moves each time a held match turns out different, so a count kept from the held matches knows to read them again. */
   generation: number;
   swept: number;
-  rows: ReturnType<typeof rowsOf>;
   /** Rows waiting to be written, by key. */
   pending: Map<string, [string, string]>;
 }
@@ -157,43 +162,46 @@ export interface HeldMatches<R, M> {
    * the background. With `fresh` (every item, or the items it names), a match from an older stamp is worked out again
    * at once instead.
    */
-  reader(db: Db, stamp: string, opts?: { fresh?: boolean | ((raw: R) => boolean) }): (raw: R) => M;
-  /** Works these items out again now, for a caller that just changed what their matches read. */
-  refreshNow(db: Db, raws: readonly R[]): void;
+  reader(db: Db, opts?: { fresh?: boolean | ((raw: R) => boolean) }): (raw: R) => M;
+  /** Works these items out again, in slices, for a caller that just changed what their matches read. */
+  refreshNow(db: Db, raws: readonly R[]): Promise<void>;
   /** Moves whenever a held match changes; a value kept from the held matches is good while it stays the same. */
   generation(db: Db): number;
   /**
    * Works out, in the background in short slices, the stored matches these items lack at the current stamp, so the
    * first requests after a start find them stored. Stops if the stamp moves. Resolves with how many it worked out.
    */
-  warm(db: Db, stamp: () => string, raws: readonly R[]): Promise<number>;
+  warm(db: Db, raws: readonly R[]): Promise<number>;
 }
 
-export function heldMatches<R, M>(opts: { name: string; version: number; key: (raw: R) => string; matcher: (db: Db) => (raw: R) => M }): HeldMatches<R, M> {
+export function heldMatches<R, M>(opts: { name: string; version: number; key: (raw: R) => string; stamp: (db: Db) => string; matcher: (db: Db) => (raw: R) => M }): HeldMatches<R, M> {
   const name = `${opts.name}@${opts.version}`;
-  const stores = new WeakMap<Db, Store<R, M>>();
-  const storeOf = (db: Db): Store<R, M> => {
-    let s = stores.get(db);
-    if (!s) stores.set(db, (s = { stamp: "", byKey: new Map(), running: false, generation: 0, swept: Date.now(), rows: rowsOf(db, opts.name, name), pending: new Map() }));
-    return s;
+  const storeOf = (db: Db): Store<R, M> =>
+    keptPerFile(db, `held_matches|${name}`, (): Store<R, M> => ({ stamp: "", byKey: new Map(), running: false, generation: 0, swept: Date.now(), pending: new Map() }));
+  /** Through the connection of the caller: another one would wait on a change the caller has open. */
+  const statements = new WeakMap<ReturnType<typeof rawClient>, ReturnType<typeof rowsOf>>();
+  const rows = (db: Db) => {
+    let r = statements.get(rawClient(db));
+    if (!r) statements.set(rawClient(db), (r = rowsOf(db, opts.name, name)));
+    return r;
   };
-  const flush = (s: Store<R, M>) => {
+  const flush = (db: Db, s: Store<R, M>) => {
     const puts = [...s.pending].map(([k, [stamp, match]]): [string, string, string] => [k, stamp, match]);
     s.pending.clear();
-    if (puts.length) s.rows.putAll(puts);
+    if (puts.length) rows(db).putAll(puts);
   };
   /** Holds a match worked out here, and stores it once the current work is done. */
-  const put = (s: Store<R, M>, k: string, e: Entry<R, M>) => {
-    s.byKey.set(k, e);
-    s.generation++;
+  const put = (db: Db, s: Store<R, M>, k: string, e: Entry<R, M>) => {
+    take(s, k, e);
     const first = s.pending.size === 0;
     s.pending.set(k, [e.stamp, JSON.stringify(e.match)]);
-    if (first) writeLater(() => flush(s));
+    if (first) writeLater(() => flush(db, s));
   };
   /** Holds a match read from its stored row, without writing it back. */
   const take = (s: Store<R, M>, k: string, e: Entry<R, M>) => {
+    const was = s.byKey.get(k);
     s.byKey.set(k, e);
-    s.generation++;
+    if (!was || JSON.stringify(was.match) !== JSON.stringify(e.match)) s.generation++;
   };
 
   /** One pass over the held items whose stamp is not the store's; it goes round again for any that went stale meanwhile. */
@@ -209,6 +217,8 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
     const step: Step = () => {
       const until = performance.now() + SLICE_MS;
       const now = Date.now();
+      // Read in the slice that works the matches out: an Undo brings an earlier stamp back, and a match made in between must not carry it.
+      s.stamp = opts.stamp(db);
       while (performance.now() < until) {
         if (i >= todo.length) {
           todo = stale();
@@ -226,9 +236,9 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
           continue;
         }
         const stamp = s.stamp;
-        const stored = s.rows.one(k);
+        const stored = rows(db).one(k);
         if (stored?.stamp === stamp) {
-          // Another copy worked it out at this stamp.
+          // The warm-up or an earlier process worked it out at this stamp.
           take(s, k, { raw: e.raw, match: JSON.parse(stored.match) as M, stamp, used: e.used });
           continue;
         }
@@ -237,33 +247,34 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
             match = opts.matcher(db);
             matchStamp = stamp;
           }
-          put(s, k, { raw: e.raw, match: match(e.raw), stamp, used: e.used });
+          put(db, s, k, { raw: e.raw, match: match(e.raw), stamp, used: e.used });
         } catch (err) {
           // The held match stays, still marked as older, so a fresh read works it out; the pass tries again at the next stamp.
           log.error("library", "held match refresh failed", { matches: name, err });
           s.byKey.set(k, { ...e, failed: stamp });
         }
       }
-      scheduler()(step);
+      background()(step);
     };
-    scheduler()(step);
+    background()(step);
   }
 
-  function sweep(s: Store<R, M>, now: number): void {
+  function sweep(db: Db, s: Store<R, M>, now: number): void {
     if (now - s.swept < SWEEP_MS) return;
     s.swept = now;
     for (const [k, e] of s.byKey) if (now - e.used > IDLE_DROP_MS) s.byKey.delete(k);
-    s.rows.sweep(s.stamp, now - STORED_DROP_MS);
+    rows(db).sweep(s.stamp, now - STORED_DROP_MS);
   }
 
   return {
-    reader(db, stamp, { fresh = false } = {}) {
+    reader(db, { fresh = false } = {}) {
       const s = storeOf(db);
+      const stamp = opts.stamp(db);
       if (s.stamp !== stamp) {
         s.stamp = stamp;
         if (s.byKey.size) refresh(db, s);
       }
-      sweep(s, Date.now());
+      sweep(db, s, Date.now());
       let match: ((raw: R) => M) | null = null;
       let inline = 0;
       let inlineMs = 0;
@@ -277,7 +288,7 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
           held.used = now;
           return held.match;
         }
-        const stored = s.rows.one(k);
+        const stored = rows(db).one(k);
         if (stored && (stored.stamp === s.stamp || !isFresh)) {
           const m = JSON.parse(stored.match) as M;
           take(s, k, { raw, match: m, stamp: stored.stamp, used: now });
@@ -288,7 +299,7 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
         const start = performance.now();
         match ??= opts.matcher(db);
         const m = match(raw);
-        put(s, k, { raw, match: m, stamp: s.stamp, used: now });
+        put(db, s, k, { raw, match: m, stamp: s.stamp, used: now });
         inline++;
         inlineMs += performance.now() - start;
         if (!logged && inlineMs >= SLOW_INLINE_MS) {
@@ -301,34 +312,38 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
     },
     refreshNow(db, raws) {
       const s = storeOf(db);
-      const match = opts.matcher(db);
-      const now = Date.now();
-      for (const raw of raws) put(s, opts.key(raw), { raw, match: match(raw), stamp: s.stamp, used: now });
+      return inSlices(raws, () => {
+        const match = opts.matcher(db);
+        const stamp = opts.stamp(db);
+        const now = Date.now();
+        return (raw) => put(db, s, opts.key(raw), { raw, match: match(raw), stamp, used: now });
+      });
     },
     generation(db) {
       return storeOf(db).generation;
     },
-    warm(db, stampNow, raws) {
+    warm(db, raws) {
       const s = storeOf(db);
-      const stamp = stampNow();
-      let checked = performance.now();
+      const stamp = opts.stamp(db);
       let match: ((raw: R) => M) | null = null;
       let i = 0;
       let done = 0;
       let failed = 0;
       return new Promise((resolve) => {
         const end = () => {
-          flush(s);
+          flush(db, s);
           if (failed) log.error("library", "held match warm-up failed for some items", { matches: name, failed });
           resolve(done);
         };
         const step: Step = () => {
+          // The library moved: the pass and the requests work out the rest at the new stamp.
+          if (opts.stamp(db) !== stamp) return end();
           const until = performance.now() + SLICE_MS;
           while (performance.now() < until) {
             if (i >= raws.length) return end();
             const raw = raws[i++];
             const k = opts.key(raw);
-            if (s.rows.one(k)?.stamp === stamp || s.pending.has(k)) continue;
+            if (rows(db).one(k)?.stamp === stamp || s.pending.has(k)) continue;
             try {
               match ??= opts.matcher(db);
               s.pending.set(k, [stamp, JSON.stringify(match(raw))]);
@@ -338,15 +353,10 @@ export function heldMatches<R, M>(opts: { name: string; version: number; key: (r
               failed++;
             }
           }
-          flush(s);
-          if (performance.now() - checked > WARM_RECHECK_MS) {
-            checked = performance.now();
-            // The library moved: the pass and the requests work out the rest at the new stamp.
-            if (stampNow() !== stamp) return end();
-          }
-          scheduler()(step);
+          flush(db, s);
+          background()(step);
         };
-        scheduler()(step);
+        background()(step);
       });
     },
   };

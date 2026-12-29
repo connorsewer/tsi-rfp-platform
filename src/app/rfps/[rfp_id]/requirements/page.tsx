@@ -12,7 +12,7 @@ import { sendTargets } from "@/lib/review/expert-document-targets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
-import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
+import { matrixPrintsAny, matrixSettings } from "@/lib/export/matrix";
 import { writingTeam } from "@/lib/write/owners";
 import { gatesExportText, recordGatesCopy } from "./gates-export/actions";
 import { departmentsView, departmentWords } from "@/lib/people/departments";
@@ -73,7 +73,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       emailOn={canWrite && emailOn(getDb())}
       departments={canWrite ? departmentsView(getDb()).map((d) => ({ id: d.department_id, name: d.name, key: d.key, members: d.members.length })) : undefined}
       gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
-      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: timed("requirements", "matrix read", () => printedMatrix(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)?.rows.length === 0, canWrite }}
+      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: matrix.on && !timed("requirements", "matrix read", () => matrixPrintsAny(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), canWrite }}
       formReminders={canWrite ? timed("requirements", "form reminders read", () => formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id), () => ({ rfp_id }), SLOW_READ_MS) : undefined}
       experts={!team ? undefined : canWrite ? { targets: timed("requirements", "send targets read", () => sendTargets(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />

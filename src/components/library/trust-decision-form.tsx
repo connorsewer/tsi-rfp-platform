@@ -9,20 +9,17 @@ import { REASON_ASKED, type TrustChoiceSpec } from "@/lib/library/trust-decision
 import { cn } from "@/lib/utils";
 import { InBenchFoot } from "@/components/tsi/bench-foot";
 
-/** What the list reads from a choice: its label, the line that says what it does, and what it needs written. */
 export type ChoiceWords = Pick<TrustChoiceSpec, "label" | "hint"> & { needs: TrustChoiceSpec["needs"] | "none" };
 
-/** One choice in the list: what it records, and any words the host adds to its consequence line. */
 export interface TrustChoiceRow<C extends string> {
   value: C;
   spec: ChoiceWords;
-  /** Said before the spec's own consequence: "Up to 50 at a time." */
+  /** "Up to 50 at a time." */
   before?: string;
-  /** Said after it: "Entries a check flagged are left for their own page." */
+  /** "Entries a check flagged are left for their own page." */
   after?: string;
 }
 
-/** The line that says what a choice does: the host's lead-in, the spec's own words, the host's tail. */
 function consequenceOf<C extends string>(c: TrustChoiceRow<C>): string {
   return [c.before, c.spec.hint, c.after].filter(Boolean).join(" ");
 }
@@ -44,13 +41,10 @@ type FieldsProps<C extends string> = {
   onNote: (v: string) => void;
   reasonAsked: boolean;
   error: string | null;
-  /** The queue picks by number: the key shows on hover. */
   keyHints?: boolean;
-  /** Above the choices: the checks, an expert's suggestion. */
   lead?: React.ReactNode;
-  /** Under the choices: the replacement picker. */
   extra?: React.ReactNode;
-  /** 2 where one item is decided at a time (Today, To review): the choices read across in two columns. */
+  /** 2 where one item is decided at a time (Today, To review). */
   columns?: 1 | 2;
   className?: string;
 };
@@ -71,7 +65,6 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
           value={choice}
           onValueChange={onChoice}
           columns={columns}
-          // One line per choice; the line that says what it does opens under the picked one, and is the tip on the others.
           choices={choices.map((c, i) => ({
             value: c.value,
             label: c.spec.label,
@@ -147,23 +140,18 @@ export function TrustDecisionForm<C extends string>({
   missing: string | null;
   pending: boolean;
   error: string | null;
-  /** The button: the chosen choice's act, or the form's name before a pick. */
   act: React.ReactNode;
   actorName: string;
-  /** The queue picks by number: the key shows on hover. */
   keyHints?: boolean;
-  /** The page's one primary act (the review queue), which ⌘↵ presses from outside the form. */
+  /** ⌘↵ presses it from outside the form. */
   primary?: boolean;
-  /** After "Records as <name>": what happens next. */
   recordsNote?: React.ReactNode;
-  /** Above the choices: the checks, an expert's suggestion. */
   lead?: React.ReactNode;
-  /** Under the choices: the replacement picker. */
   extra?: React.ReactNode;
   bodyClassName?: string;
   footerClassName?: string;
   columns?: 1 | 2;
-  /** The form's id: its footer is pinned under the page's workbench pane (`BenchFootSlot`). */
+  /** `BenchFootSlot` pins its footer under the workbench pane. */
   pinned?: string;
 }) {
   const footer = <ActFooter act={act} actorName={actorName} note={recordsNote} pending={pending} missing={missing} error={null} primary={primary} className={footerClassName} form={pinned} />;

@@ -6,16 +6,10 @@ import { dueFrom } from "./prefill";
 import { daysLeft, endOfDayIn } from "@/lib/time/zone";
 
 /**
- * D-035. Jev reads the labels of an inbound notice (does TSI do this work, which line of
- * business, is the buyer in Canada, what kind of request, how urgent) in one call beside
- * AI-TASK-001. AI-TASK-001 still writes the reason and the citations a person reads; Jev's
- * calibrated numbers decide the labels it is sure of, and a disagreement about fit goes to an
- * owner instead of closing or advancing on one read.
- *
- * Checked live on 13 notices before building: every clear fit and non-fit read 0.86 to 1.00
- * the right way, a vendor questionnaire read 0.52 fit (under the line, so the written read
- * stands), and only the Canadian notice read Canada above 0.39 (0.98). The line-of-business
- * question reads the service, not the buyer's country, so Canada is its own question.
+ * D-035. Jev reads a notice's labels (fit, line of business, Canada, kind, urgency) in one call
+ * beside AI-TASK-001, which still writes the reason and citations. Jev decides the labels it is sure
+ * of; a disagreement about fit goes to an owner. Checked live on 13 notices before building.
+ * Canada is its own question: the line of business question reads the service, not the buyer's country.
  */
 
 type ModelLabels = NonNullable<IntakeClassificationOutputT["result"]>;
@@ -50,13 +44,7 @@ const RFX: Record<Rfx, string> = {
   other: "another kind of request, such as a vendor or security questionnaire",
   unknown: "cannot tell",
 };
-/**
- * Whether the notice is new work, an addendum to a solicitation already issued,
- * or the buyer's decision on one. Checked live on 12 notices: every one read the
- * right kind at 0.89 to 1.00, including two new RFPs that mention a Q&A, a "responses to vendor
- * questions" sheet and a "successful proposer" letter. Asked beside the
- * other labels, it moved them at most 0.05 on four notices.
- */
+/** New work, an addendum, or the buyer's decision. Checked live on 12 notices: each read the right kind at 0.89 or more. */
 const NOTICE_KINDS = {
   new_request: "a new solicitation, request for work or sources sought notice, even one that mentions questions, answers or a future amendment",
   addendum: "changes, answers or clarifications to a solicitation already issued: an addendum, amendment, Q&A sheet or bulletin",
@@ -73,11 +61,7 @@ const URGENCY: Record<Urgency, string> = {
   unknown: "no date given",
 };
 
-/**
- * Counting days to a date is one of Jev's known weak spots, and the notice's
- * own due date is already read in code (prefill's `dueFrom`), so urgency comes from that date
- * when the notice names one. Jev is asked only when it names none. Past due reads as urgent.
- */
+/** Counting days is a Jev weak spot, so urgency comes from the notice's due date (`dueFrom`) when it names one. */
 export function urgencyFromDue(notice: string, today: Date): Urgency | null {
   const due = dueFrom(notice, today);
   if (!due) return null;
@@ -103,7 +87,6 @@ interface LabelRead<T extends string> {
 }
 
 export interface TriageRead {
-  /** `probabilities` holds every fit label's share, so the meter can read the stored label's. */
   fit: (LabelRead<string> & { probabilities?: Record<string, number> }) | null;
   line_of_business: LabelRead<LineOfBusiness> | null;
   canada: number | null;
@@ -156,13 +139,12 @@ export interface TriagedLabels {
   rfx_type: Rfx;
   urgency: Urgency;
   recommendation_confidence: number;
-  /** One sentence added to the written reason when Jev and it disagree about fit. Null otherwise. */
   note: string | null;
 }
 
 const FITTING = new Set<string>(["potential_fit", "needs_registration", "needs_package_download"]);
 
-/** The labels to store: Jev's where it clears `accept`, the written read's elsewhere. */
+/** Jev's where it clears `accept`, the written read's elsewhere. */
 export function applyTriage(model: ModelLabels, read: TriageRead | null, accept: number): TriagedLabels {
   const base: TriagedLabels = {
     classification: model.classification,
@@ -198,9 +180,8 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
       note: `The fact checker reads this as work TSI does not do (${read.fit!.probability.toFixed(2)}${est}), so an owner confirms before it goes further.`,
     });
   }
-  // The meter shows how likely the label that was stored is, not whichever label Jev
-  // picked. A fitting label reads potential_fit's share, a close reads obvious_non_fit's; a routed
-  // item keeps the written read's own confidence.
+  // The meter shows the stored label's likelihood: potential_fit's share, obvious_non_fit's for a close,
+  // or the written read's own confidence for a routed item.
   if (read.fit) {
     const share = (label: string) => read.fit!.probabilities?.[label] ?? (read.fit!.label === label ? read.fit!.probability : 1 - read.fit!.probability);
     if (FITTING.has(out.classification)) out.recommendation_confidence = share("potential_fit");

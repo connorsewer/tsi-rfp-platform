@@ -20,6 +20,8 @@ const SECURITY_HEADERS = [
 // Real packages run to tens of MB. src/proxy.ts refuses larger posts, and posts without files
 // far sooner (src/lib/shell/request-guard.ts).
 const nextConfig: NextConfig = {
+  // CLAUDE.md points agents at node_modules/next/dist/docs; without this, `next dev` writes its own agent file into the repo.
+  agentRules: false,
   // CI runs `npm run typecheck` on the same tree just before it builds and sets CI_TYPECHECKED, so the
   // build doesn't type-check a second time (D-237). Every other build, Railway's included, still does.
   typescript: { ignoreBuildErrors: process.env.CI_TYPECHECKED === "1" },

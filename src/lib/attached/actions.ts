@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
@@ -131,7 +132,7 @@ function packagePreview(db: Db, actor_id: string, i: PackageInput): Preview {
   if (total > UPLOAD_LIMIT_BYTES) return nope(`These files come to more than ${UPLOAD_LIMIT_MB} MB. Add them in smaller batches.`);
   const rfp = db.select({ rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return refusal("act_rfp_missing");
-  const held = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
+  const held = db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(i.rfp_id)).all();
   const note = i.note?.trim();
   const names = files.map((f) => quoted(f.name));
   const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkboxOptions, chosenIn, withChoice } from "./checkbox-options";
+import { checkboxOptions, chosenIn, questionAbove, questionWords, withChoice } from "./checkbox-options";
 
 const OREGON = "Are the percentages noted above less than those listed in the State of Oregon MSA? All ☐ None ☐ Some ☐";
 
@@ -49,5 +49,40 @@ describe("withChoice", () => {
   it("ignores a choice no longer in the words", () => {
     expect(withChoice(OREGON, ["Most"])).toBe(OREGON);
     expect(chosenIn(OREGON, ["Most", "some"])).toEqual(["Some"]);
+  });
+});
+
+describe("questionAbove (D-651)", () => {
+  const q = (requirement_text: string) => ({ requirement_text, response_type: "narrative" as const, options_chosen: null });
+  const HEAD = "| KPI name | Required Performance | Proposer's Result |\n|---|---|---|";
+  const kpi = q(`Table 1-5: KPI Comparison\n${HEAD}\n|  |  |  |\n|  |  |  |`);
+  const staff = q("Table 2: Staffing\n| Role | Count | Rate |\n|---|---|---|\n| Manager |  | per month |\n| Agent |  | per hour |\n| Auditor |  | per hour |");
+
+  it("prints only the title when the answer's table shows every column and row of the buyer's", () => {
+    expect(questionAbove(kpi, `TSI meets each KPI.\n\n${HEAD}\n| Calls answered | 90% | 97% |`)).toBe("Table 1-5: KPI Comparison");
+    // A person moved a column, made a label bold, and added a row and a column.
+    expect(questionAbove(staff, "| Role | Rate | Count | Site |\n|---|---|---|---|\n| Trainer | per hour | 1 | East |\n| Agent | per hour | 40 | East |\n| **Manager** [a1] | per month | 2 | East |\n| Auditor | per hour | 3 | West |")).toBe("Table 2: Staffing");
+  });
+
+  it.each([
+    ["a column is gone", kpi, "| KPI name | Required Performance |\n|---|---|\n| Calls answered | 90% |"],
+    ["a column has another name", kpi, "| KPI name | Required Performance | Notes |\n|---|---|---|\n| Calls answered | 90% | None |"],
+    ["another table shares one column name", kpi, "| KPI name | Owner |\n|---|---|\n| Calls answered | Operations |"],
+    ["another table of the same width has no header", kpi, "| Dallas | Texas | 40 |\n| Tampa | Florida | 12 |"],
+    ["rows are gone", staff, "| Role | Count | Rate |\n|---|---|---|\n| Manager | 2 | per month |"],
+    ["the buyer's words in a row are gone", staff, "| Role | Count | Rate |\n|---|---|---|\n| Manager | 2 |  |\n| Agent | 40 | per hour |\n| Auditor | 3 | per hour |"],
+    ["there is no table", kpi, "TSI meets each KPI."],
+  ])("keeps every word of the buyer when %s", (_, question, answer) => {
+    expect(questionAbove(question, answer)).toBe(questionWords(question));
+  });
+
+  it("keeps every word when a row the buyer has twice is there once", () => {
+    const twice = q("Table 3: Hours\n| Day | Hours |\n|---|---|\n| Weekday |  |\n| Holiday |  |\n| Holiday |  |");
+    expect(questionAbove(twice, "| Day | Hours |\n|---|---|\n| Weekday | 8 |\n| Holiday | 4 |")).toBe(questionWords(twice));
+  });
+
+  it("keeps the words of a second table the answer is not asked to fill", () => {
+    const two = q(`Use these targets.\n| Target | Level |\n|---|---|\n| Calls | 90% |\n\nTable 1-5: KPI Comparison\n${HEAD}\n|  |  |  |`);
+    expect(questionAbove(two, `${HEAD}\n| Calls answered | 90% | 97% |`)).toContain("Calls 90%");
   });
 });

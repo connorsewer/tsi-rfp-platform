@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
@@ -34,7 +35,7 @@ export function replacesRefusal(
     background?: boolean;
   },
 ): string | null {
-  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
+  const rows = db.select().from(package_items).where(onPackage(i.rfp_id)).all();
   const byId = new Map(rows.map((r) => [r.package_item_id, r] as const));
   const file = byId.get(i.package_item_id);
   if (!file) return "That file is not in this RFP's files.";

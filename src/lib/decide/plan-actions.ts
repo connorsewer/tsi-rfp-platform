@@ -125,7 +125,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => unmergeForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** A tier override is always-human (AGENTS.md rule 12), so this is a confirm act. */
+  /** A tier override is always-human (rules.ts rule 12), so this is a confirm act. */
   plan_confirm: defineAction({
     name: "plan_confirm",
     title: "Confirm tier and plan",

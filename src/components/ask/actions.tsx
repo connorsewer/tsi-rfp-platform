@@ -29,10 +29,8 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-/** The row of quiet actions under an answer. */
 export const Actions = ({ className, ...props }: ComponentProps<"div">) => <div role="group" className={cn("flex items-center gap-0.5", className)} {...props} />;
 
-/** One action: an icon button named by its label, which its tooltip shows. */
 export function Action({ label, className, ...props }: Omit<ComponentProps<typeof Button>, "aria-label" | "size" | "variant"> & { label: string }) {
   return (
     <Tooltip>
@@ -55,17 +53,13 @@ export function Action({ label, className, ...props }: Omit<ComponentProps<typeo
   );
 }
 
-/** How long a copied icon stays a check, and a second press says nothing new. */
+/** A second press while the check shows says nothing new. */
 export const COPIED_MS = 1500;
 
-/**
- * Copy as an action: the words go on the clipboard, the icon is a check for a moment, and "Copied."
- * is said once through the panel's one polite region. A second press while the check shows copies
- * again but queues no second line.
- */
+/** "Copied." is said once through the panel's polite region; a second press copies again but queues no second line. */
 export function CopyAction({ label, icon, text, say, className }: { label: string; icon: ReactNode; text: () => string; say: (line: string) => void; className?: string }) {
   const [copied, setCopied] = useState(false);
-  // The swap morphs only once there has been a press, so a row that arrives with its turn doesn't blur in.
+  // Morphs only after a press, so a row that arrives with its turn doesn't blur in.
   const [pressed, setPressed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);

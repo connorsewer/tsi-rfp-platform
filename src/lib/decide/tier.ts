@@ -109,7 +109,7 @@ export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, 
   return { status: "ok", recommendation: out.result, ai_run_id: run.ai_run_id, cost_usd: run.usage.cost_usd ?? 0 };
 }
 
-/** Read back from its `ai_runs` row: the provenance row is the record (AGENTS.md rule 4). */
+/** Read back from its `ai_runs` row: the provenance row is the record (rules.ts rule 4). */
 export function latestTierRecommendation(db: Db, rfp_id: string): { recommendation: NonNullable<TierRecommendation>; ai_run_id: string } | null {
   const runs = db
     .select()

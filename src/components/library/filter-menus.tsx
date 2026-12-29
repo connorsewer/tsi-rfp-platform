@@ -27,11 +27,7 @@ import type { SavedView } from "@/lib/library/view-params";
 import { cn } from "@/lib/utils";
 import { FACET_TITLES, facetLabel, fmt, type FacetNames } from "./labels";
 
-/**
- * D-258 part 2. The Library's filters live in the toolbar (rule 16): one Filter menu with a submenu per
- * facet, each value with its count; what's on shows as chips under the toolbar; the cleanup lists are
- * saved views in the View menu. The URL params are the facet column's, so links and Ask's view still read.
- */
+/** D-258 part 2 (rule 16). The URL params are the facet column's, so links and Ask's view still read. */
 
 /** The facets the Filter menu offers, in its order. The cleanup lists are the View menu's. */
 export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "bid", "added", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
@@ -86,7 +82,7 @@ export function FilterMenu({ counts, selected, names, onToggle }: FacetState & {
   );
 }
 
-/** Past this many choices a facet that can grow long (bids, D-616) gets a Find box, as the Move menu has. */
+/** D-616. */
 const FIND_AT = 8;
 const FINDS = new Set<FacetKey>(["bid", "added"]);
 
@@ -114,12 +110,12 @@ function FacetOptions({ facet, options, on, names, onToggle }: { facet: FacetKey
   );
 }
 
-/** What's filtering, one removable chip per value with what it leaves; neutral, since a count takes no verdict hue (rule 12). */
+/** Neutral, since a count takes no verdict hue (rule 12). */
 export function FilterChips({ counts, selected, names, onToggle, onClear }: FacetState & { onToggle: (facet: FacetKey, value: string) => void; onClear: () => void }) {
   const chips = MENU_FACETS.flatMap((k: MenuFacet) => (selected[k] ?? []).map((v) => ({ k, v, count: counts[k].find((o) => o.value === v)?.count ?? 0 })));
   if (chips.length === 0) return null;
   return (
-    // One line (rule 16): past the pane's width the row scrolls rather than wraps.
+    // Rule 16: one line.
     <div role="group" aria-label="Filters on" className="flex h-10 items-center gap-1.5 overflow-x-auto border-b border-border px-3 text-table [scrollbar-width:none]">
       {chips.map(({ k, v, count }) => {
         const label = facetLabel(k, v, names);
@@ -145,19 +141,16 @@ export function FilterChips({ counts, selected, names, onToggle, onClear }: Face
   );
 }
 
-/** A view's count; one that matches nothing says so in words, so it doesn't read as broken. */
+/** One that matches nothing says so in words, so it doesn't read as broken. */
 const Count = ({ n }: { n: number }) => <span className="pl-4 text-meta whitespace-nowrap text-tertiary tabular-nums">{n ? fmt(n) : "none now"}</span>;
 
-/** One saved view as the View menu lists it, with what it matches now. */
 export type MenuView = SavedView & { count: number };
 
 export interface ViewMenuSaved {
   views: MenuView[];
-  /** The saved view the Library is showing exactly, if any. */
   active: SavedView | null;
   me: string;
   superAdmin: boolean;
-  /** Offered when filters are on that no view keeps yet, to a writer. */
   canSave: boolean;
   mayChange: (v: SavedView) => boolean;
   onPick: (v: SavedView) => void;
@@ -166,17 +159,13 @@ export interface ViewMenuSaved {
   onArchive: (v: SavedView) => void;
 }
 
-/**
- * The saved views: every entry, the views assigned to this person first (D-264), one person's cleanup list
- * (Nikki's owner rule, cleanup-lists.ts), and for a super admin everyone else's views by person.
- */
+/** D-264. One person's cleanup list follows cleanup-lists.ts's owner rule. */
 export function ViewMenu({ list, counts, total, onChange, saved }: { list: string[]; counts: FacetOption[]; total: number; onChange: (list: string | null) => void; saved?: ViewMenuSaved }) {
   const active = saved?.active ?? null;
   const value = active ? `view:${active.id}` : list.length === 1 ? list[0] : list.length ? "many" : "";
   const name = active ? active.name : value ? cleanupListWords(list) : "All entries";
   const views = saved?.views ?? [];
   const mine = views.filter((v) => v.assigneeId === saved?.me);
-  // A writer sees their own and the views nobody is on; a super admin sees everyone's, by person.
   const others = views.filter((v) => v.assigneeId !== saved?.me && (saved?.superAdmin || !v.assigneeId));
   const byPerson = [...others.reduce((m, v) => m.set(v.assigneeName ?? "", [...(m.get(v.assigneeName ?? "") ?? []), v]), new Map<string, MenuView[]>())].sort(([a], [b]) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));
   const pick = (v: string) => {

@@ -2,6 +2,8 @@ import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL
 import { sentBefore } from "./sent-before";
 import { entryAddedFrom, entryBids } from "./bid-facet";
 import type { Db } from "@/lib/domain/db";
+import { keptPerFile } from "@/lib/domain/kept-per-file";
+import { keptAtTeam } from "@/lib/domain/revisions";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
 import { cleanupReason, listFlag } from "./cleanup-reason";
@@ -27,37 +29,68 @@ export function listTitle(read: string): string {
 }
 
 /**
- * One list per database, kept while its fingerprint holds. A new fingerprint replaces it. `openings` keeps each
- * row's first words by what they are made from (title and the body's first characters), so a rebuild works them out
- * only for rows whose words changed: they were most of a rebuild's time, and any write anywhere sets one off.
+ * One list per database, kept while its fingerprint holds. A new fingerprint replaces it. Any write anywhere makes a
+ * new one, so what comes from the entries alone (`entryRows`), nearly all of the work, is kept apart from it.
  */
-const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[]; openings: Map<string, string | null> }>();
+const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[] }>();
 
 /**
  * Every library item as a lean row: no bodies, only the answer's first words for the reading
- * list (D-258, at most 180 characters each). 3,520 rows is about a megabyte, but building
- * them reads every entry's metadata, about 50 ms at that size; so the list is built once per
- * content fingerprint (`libraryListFingerprint`) and reused until something is written. Each
- * caller gets its own array over shared rows; nothing changes a row in place.
+ * list (D-258, at most 180 characters each). The list is built once per content fingerprint
+ * (`libraryListFingerprint`) and reused until something is written. Each caller gets its own
+ * array over shared rows; nothing changes a row in place.
  */
 export function loadLibraryRows(db: Db): LibraryRow[] {
   const fingerprint = libraryListFingerprint(db);
   const hit = listed.get(db);
   if (hit && hit.fingerprint === fingerprint) return [...hit.rows];
-  const openings = new Map<string, string | null>();
-  const rows = readLibraryRows(db, (text, title) => {
-    const key = `${title}\u0000${text ?? ""}`;
-    const opening = openings.has(key) ? openings.get(key)! : hit?.openings.has(key) ? hit.openings.get(key)! : openingOf(text, title);
-    openings.set(key, opening);
-    return opening;
-  });
-  // Only this build's openings are kept, so the map holds one per row and never grows past the library.
-  listed.set(db, { fingerprint, rows, openings });
+  const rows = readLibraryRows(db);
+  listed.set(db, { fingerprint, rows });
   return [...rows];
 }
 
-function readLibraryRows(db: Db, opening: (text: string | null, title: string) => string | null): LibraryRow[] {
+/** The entries with what other records say of them: the bids they went out in, Sent before and where they came from. */
+function readLibraryRows(db: Db): LibraryRow[] {
   const sent = sentSinceCached(db);
+  // D-378 PR 2: the Sent before label and its Trust filter value.
+  const proven = sentBefore(db);
+  const bids = entryBids(db);
+  const added = entryAddedFrom(db);
+  return entryRows(db).map((entry) => {
+    // D-256: Used is Responsive's count plus each bid sent since, and Last used the later of the two.
+    const use = usedOf({ usage_count: entry.used, last_used_at: entry.lastUsed }, sent.get(entry.id));
+    const row: LibraryRow = { ...entry, used: use.total || entry.used, lastUsed: use.last };
+    if (neverUsed(row)) row.cleanup = [...entry.cleanup, "never_used"];
+    const p = proven.get(row.id);
+    if (p) row.sent = p;
+    const b = bids.get(row.id);
+    if (b) row.bids = b;
+    const a = added.get(row.id);
+    if (a) row.addedFrom = a;
+    return row;
+  });
+}
+
+/**
+ * What the list shows from the entries' own records, about 100 ms for 3,500, kept until the team's record changes
+ * (D-655). It reads only `content_items`. `openings` keeps each entry's first words by what they are made from, so
+ * one changed entry does not work out the others' again; it holds the last build's alone.
+ */
+export const entryRows = (db: Db): readonly LibraryRow[] =>
+  keptAtTeam(db, "library_entries", () => {
+    const held = keptPerFile(db, "library_openings", () => ({ openings: new Map<string, string | null>() }));
+    const openings = new Map<string, string | null>();
+    const rows = readEntryRows(db, (text, title) => {
+      const key = `${title}\u0000${text ?? ""}`;
+      const opening = openings.has(key) ? openings.get(key)! : held.openings.has(key) ? held.openings.get(key)! : openingOf(text, title);
+      openings.set(key, opening);
+      return opening;
+    });
+    held.openings = openings;
+    return rows;
+  });
+
+function readEntryRows(db: Db, opening: (text: string | null, title: string) => string | null): LibraryRow[] {
   // A reason line names the other entry of a pair, so it waits until every title is read.
   const reasons: Array<{ row: LibraryRow; flag: CleanupFlag; metadata: unknown }> = [];
   const rows = db
@@ -106,9 +139,7 @@ function readLibraryRows(db: Db, opening: (text: string | null, title: string) =
     .from(content_items)
     .all()
     .map(({ storedShelf, flagsJson, content_hash, ...read }) => {
-      // D-256: Used is Responsive's count plus each bid sent since, and Last used the later of the two.
-      const use = usedOf({ usage_count: read.used, last_used_at: read.lastUsed }, sent.get(read.id));
-      const r = { ...read, title: listTitle(read.title), used: use.total || read.used, lastUsed: use.last };
+      const r = { ...read, title: listTitle(read.title) };
       const m = JSON.parse(flagsJson) as {
         refine: Record<string, unknown>;
         enrichment: Record<string, unknown>;
@@ -129,7 +160,7 @@ function readLibraryRows(db: Db, opening: (text: string | null, title: string) =
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-        cleanup: [...open, ...(neverUsed(r) ? (["never_used"] as const) : [])],
+        cleanup: open,
         heavy: !!m.heavy_use,
         list: cleanupListOf(open),
       };
@@ -139,18 +170,6 @@ function readLibraryRows(db: Db, opening: (text: string | null, title: string) =
     });
   const titles = new Map(rows.map((r) => [r.id, r.title]));
   for (const { row, flag, metadata } of reasons) row.reason = cleanupReason(flag, metadata, (id) => titles.get(id));
-  // D-378 PR 2: the Sent before label and its Trust filter value.
-  const proven = sentBefore(db);
-  const bids = entryBids(db);
-  const added = entryAddedFrom(db);
-  for (const row of rows) {
-    const p = proven.get(row.id);
-    if (p) row.sent = p;
-    const b = bids.get(row.id);
-    if (b) row.bids = b;
-    const a = added.get(row.id);
-    if (a) row.addedFrom = a;
-  }
   return rows;
 }
 

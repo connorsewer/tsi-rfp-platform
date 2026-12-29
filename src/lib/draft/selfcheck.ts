@@ -6,7 +6,7 @@
  * authentication (4.02) — runs the citation check over every claim, and prints
  * the draft, the verdicts, the five confidence bands, the routing and the cost.
  *
- * Two drafts, never more: this spends real provider money (AGENTS.md §8b).
+ * Two drafts, never more: this spends real provider money (rules.ts rule 11).
  * If the provider refuses or fails, it prints the frozen source set and stops.
  *
  * Env: DATABASE_PATH overrides the sqlite file; RFP_ID overrides the RFP.

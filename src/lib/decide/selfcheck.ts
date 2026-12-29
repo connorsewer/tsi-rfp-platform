@@ -3,7 +3,7 @@
  * `generate` falls back to the stub when the real gateway fails; `judge` always runs for real.
  * `DECIDE_SELFCHECK_PROVIDER=openai|anthropic` forces one provider for `generate`.
  */
-process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
+process.loadEnvFile?.(".env"); // CONVENTIONS.keys: keys live only in .env; standalone tsx scripts load it themselves.
 import { eq, like } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";

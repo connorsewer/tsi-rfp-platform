@@ -45,9 +45,80 @@ const multiply = (m, n) => [
 // The largest side, in points, of a picture that could be a list number or bullet drawn as a picture.
 const SMALL_PICTURE = 36;
 
+// D-651: the straight lines a page draws, which a table's borders are made of. Path data is pdf.js's own (`DrawOPS`).
+const PATH_ARGS = [2, 2, 6, 4, 0];
+const [MOVE, LINE, , , CLOSE] = [0, 1, 2, 3, 4];
+const STROKES = new Set([OPS.stroke, OPS.closeStroke, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
+const FILLS = new Set([OPS.fill, OPS.eoFill]);
+// A filled box this thin, in points, is a line: Word and "Print to PDF" draw every border this way.
+const THIN = 3;
+// A page with more lines than this is a drawing or a map, not a table: its lines are left out.
+const MAX_RULES = 6000;
+
+/** Keeps the lines that run straight across (`h`, [x0, x1, y]) or straight up (`v`, [y0, y1, x]), and the shaded boxes (`fills`, [x0, y0, x1, y1]). */
+function ruleKeeper() {
+  const h = [];
+  const v = [];
+  const fills = [];
+  const keep = (x0, y0, x1, y1) => {
+    if (h.length + v.length > MAX_RULES) return;
+    const [w, t] = [Math.abs(x1 - x0), Math.abs(y1 - y0)];
+    if (t <= 0.5 && w > t) h.push([Math.min(x0, x1), Math.max(x0, x1), (y0 + y1) / 2]);
+    else if (w <= 0.5 && t > w) v.push([Math.min(y0, y1), Math.max(y0, y1), (x0 + x1) / 2]);
+  };
+  const box = (points) => {
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    if (y1 - y0 <= THIN && x1 - x0 > y1 - y0) keep(x0, (y0 + y1) / 2, x1, (y0 + y1) / 2);
+    else if (x1 - x0 <= THIN && y1 - y0 > x1 - x0) keep((x0 + x1) / 2, y0, (x0 + x1) / 2, y1);
+    else if (points.every(([x, y]) => (x === x0 || x === x1) && (y === y0 || y === y1)) && fills.length < MAX_RULES) {
+      // A shaded cell: where two shades meet, the border between them is often not drawn.
+      fills.push([x0, y0, x1, y1]);
+    }
+  };
+  return {
+    path(args, ctm) {
+      const stroked = STROKES.has(args?.[0]);
+      const data = args?.[1]?.[0];
+      if (!data || (!stroked && !FILLS.has(args[0]))) return;
+      const at = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
+      let points = [];
+      const flush = () => {
+        if (!stroked && points.length > 1 && points.length <= 6) box(points);
+        points = [];
+      };
+      for (let k = 0; k < data.length; k += 1 + PATH_ARGS[data[k]]) {
+        const op = data[k];
+        if (!(op in PATH_ARGS)) return;
+        if (op === MOVE) {
+          flush();
+          points = [at(data[k + 1], data[k + 2])];
+        } else if (op === LINE || op === CLOSE) {
+          const last = points[points.length - 1];
+          const next = op === LINE ? at(data[k + 1], data[k + 2]) : points[0];
+          if (!last || !next) continue;
+          if (stroked) keep(...last, ...next);
+          points.push(next);
+        } else {
+          // A curve: the shape is not a box, and the lines after it start where it ends.
+          const n = PATH_ARGS[op];
+          points = [at(data[k + n - 1], data[k + n])];
+        }
+      }
+      flush();
+    },
+    rules() {
+      if (!h.length || !v.length || h.length + v.length > MAX_RULES) return undefined;
+      const round = (l) => l.map((n) => Math.round(n * 10) / 10);
+      return { h: h.map(round), v: v.map(round), fills: fills.map(round) };
+    },
+  };
+}
+
 // What the page's operators say about scans: how many text-showing operators draw
 // invisibly (render mode 3, an OCR layer laid over a picture), and how much of the page its pictures cover.
-function signalsOf(ops, pageArea) {
+function readOperators(ops, pageArea) {
   let mode = 0;
   let text_ops = 0;
   let invisible_ops = 0;
@@ -57,6 +128,8 @@ function signalsOf(ops, pageArea) {
   const stack = [];
   // D-351: small upright pictures, where a heading's number can be drawn as a picture instead of text.
   const pictures = [];
+  const keeper = ruleKeeper();
+  let annotations = 0;
   const paintedImage = (area) => {
     images++;
     cover += area / pageArea;
@@ -79,15 +152,20 @@ function signalsOf(ops, pageArea) {
     }
     else if (op === OPS.paintFormXObjectBegin) {
       stack.push(ctm);
-      if (Array.isArray(args?.[0])) ctm = multiply(ctm, args[0]);
+      // pdf.js gives the matrix as a typed array.
+      if (args?.[0]?.length === 6) ctm = multiply(ctm, args[0]);
     } else if (op === OPS.paintFormXObjectEnd) ctm = stack.pop() ?? ctm;
+    else if (op === OPS.beginAnnotation) annotations++;
+    else if (op === OPS.endAnnotation) annotations--;
+    // A form field is drawn from its own corner, and its box is no border of the page's tables.
+    else if (op === OPS.constructPath && !annotations) keeper.path(args, ctm);
     else if (op === OPS.setTextRenderingMode) mode = args[0];
     else if (SHOW_TEXT.has(op)) {
       text_ops++;
       if (mode === 3) invisible_ops++;
     } else if (PAINT_IMAGE.has(op)) paintedImage(Math.abs(ctm[0] * ctm[3] - ctm[1] * ctm[2]));
   }
-  return { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1), ...(pictures.length ? { pictures } : {}) };
+  return { signals: { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1), ...(pictures.length ? { pictures } : {}) }, rules: keeper.rules() };
 }
 
 // Font names arrive with the page operators; `maxImageSize: 1` keeps pdf.js from decoding the page images
@@ -106,7 +184,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
       // Font names reach this side only once the page's operators are read. `maxImageSize: 1` keeps
       // the images in them from being decoded, so a scan's operators are cheap to read too.
       const ops = await page.getOperatorList();
-      const signals = signalsOf(ops, Math.max((x1 - x0) * (y1 - y0), 1));
+      const { signals, rules } = readOperators(ops, Math.max((x1 - x0) * (y1 - y0), 1));
       const fonts = new Map();
       const fontOf = (name) => {
         if (!fonts.has(name)) {
@@ -150,7 +228,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
         chars += item.str.length;
       });
       if (chars > maxPageChars) capped = true;
-      pages.push({ page: pageNumber, width: x1 - x0, height: y1 - y0, bottom: y0, runs, signals });
+      pages.push({ page: pageNumber, width: x1 - x0, height: y1 - y0, bottom: y0, runs, signals, ...(rules ? { rules } : {}) });
       total += chars;
     } finally {
       page.cleanup();

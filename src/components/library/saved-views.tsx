@@ -15,11 +15,7 @@ import { REVIEW_DUE_DAYS, FACET_KEYS, type FacetKey, type FacetOption } from "@/
 import { cleanParams, type SavedView } from "@/lib/library/view-params";
 import { FACET_TITLES, facetLabel, fmt, type FacetNames } from "./labels";
 
-/**
- * D-264. Saved Library views with a person on them. The View menu lists them; this is the one dialog that
- * saves the filters on now as a view, gives a view to someone, or archives it. A super admin assigns to
- * anyone who signs in to write; a writer keeps their own views to themselves or nobody (lib/library/views.ts).
- */
+/** D-264. A writer keeps their own views to themselves or nobody (lib/library/views.ts). */
 
 type Done = Promise<{ ok: boolean; message: string }>;
 export interface ViewActs {
@@ -31,13 +27,12 @@ export interface ViewActs {
 export interface SavedViewsProps {
   all: SavedView[];
   me: { personId: string; actorId: string; role: "super_admin" | "writer" | "viewer" };
-  /** Writers and super admins who can be given a view, by name. */
   people: { id: string; name: string }[];
-  /** Null for a viewer: they open views, they don't change them. */
+  /** Null for a viewer. */
   acts: ViewActs | null;
 }
 
-/** The Library's URL state as a view keeps it: one string per param, lists joined by commas. */
+/** Lists joined by commas. */
 export function paramsOf(p: Partial<Record<string, string[] | string | null>>): Record<string, string> {
   const raw: Record<string, string> = {};
   for (const [k, v] of Object.entries(p)) {
@@ -46,7 +41,6 @@ export function paramsOf(p: Partial<Record<string, string[] | string | null>>): 
   return cleanParams(raw);
 }
 
-/** What a view keeps, one part per value in the chips' words, with what each matches now like a chip ("Cleanup: Likely out of date · 0"). */
 export function viewParts(params: Record<string, string>, names?: FacetNames, counts?: Partial<Record<FacetKey, FacetOption[]>>): string[] {
   const parts = FACET_KEYS.flatMap((k) =>
     params[k]
@@ -61,7 +55,7 @@ export function viewParts(params: Record<string, string>, names?: FacetNames, co
   return parts;
 }
 
-/** Whether this person may assign or archive the view: anyone who edits, any view (D-536). */
+/** D-536. */
 export function mayChange(_v: SavedView, me: SavedViewsProps["me"]): boolean {
   return mayEdit(me.role);
 }
@@ -85,10 +79,9 @@ function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDia
   const { me } = views;
   const view = mode.kind === "save" ? null : mode.view;
   const [name, setName] = useState("");
-  // A new view is the person's own to work until they pick someone else.
   const [who, setWho] = useState(view ? (view.assigneeId ?? NOBODY) : me.personId);
   const roster = views.people;
-  // Someone on the view who can't sign in to write any more still shows, so the menu says the truth.
+  // Someone who can't sign in to write any more still shows, so the menu says the truth.
   const listed = view?.assigneeId && !roster.some((p) => p.id === view.assigneeId) ? [...roster, { id: view.assigneeId, name: view.assigneeName ?? "Someone no longer here" }] : roster;
   const options = [{ value: NOBODY, label: "Nobody" }, ...listed.map((p) => ({ value: p.id, label: p.id === me.personId ? `${p.name} (you)` : p.name }))];
   const assignee = who === NOBODY ? null : who;
@@ -110,10 +103,9 @@ function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDia
     });
   };
 
-  // The dialog opens on the filters showing now (a saved view is on only when the URL holds its params), so the counts are the chips'.
+  // Opens on the filters showing now, so the counts are the chips'.
   const kept = viewParts(mode.kind === "save" ? mode.params : mode.view.params, names, counts);
   const pickedName = listed.find((p) => p.id === assignee)?.name;
-  // Where the view will sit in the View menu, following the Assign to field.
   const place = !assignee ? "Listed under Not assigned." : assignee === me.personId ? "Listed under Assigned to me." : `${pickedName} finds it under Assigned to me.`;
   const title = mode.kind === "save" ? "Save this view" : mode.kind === "assign" ? `Assign “${mode.view.name}”` : `Archive “${mode.view.name}”?`;
   return (

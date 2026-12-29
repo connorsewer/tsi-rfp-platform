@@ -49,10 +49,7 @@ function dateTime(iso: string): string {
 
 const APPROVED = new Set<string>(APPROVED_TRUST);
 
-/**
- * What the old "Can I use it?" cell said that the trust chip doesn't: the conditions, and
- * the limits of the statuses whose name alone doesn't say how drafting treats them.
- */
+/** The conditions, and the limits of statuses whose name alone doesn't say how drafting treats them. */
 function usageLimit(status: string, conditions: string | null): string | null {
   switch (status) {
     case "approved_with_conditions":
@@ -82,9 +79,9 @@ interface DocumentMeta {
   text_note?: string | null;
   page_count?: number | null;
   file?: { name: string; size_bytes: number; relative_path: string; mime: string };
-  /** D-097: added in the app rather than from the SharePoint folder. */
+  /** D-097. */
   uploaded?: { by: string; at: string };
-  /** D-213: the fields a person corrected on the page. */
+  /** D-213. */
   set_in_app?: { valid_through?: unknown };
 }
 
@@ -97,16 +94,12 @@ function fileSize(bytes: number): string {
   return `${(bytes / 1_048_576).toFixed(1)} MB`;
 }
 
-/**
- * A document on a library shelf, from the SharePoint folder or added in the app: what it is,
- * whose, good until when, and the file. `replace` is the page's Replace file act (D-097).
- */
+/** `replace` is the page's Replace file act (D-097). */
 function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item; now?: Date; replace?: React.ReactNode; correct?: React.ReactNode }) {
   const m = (item.metadata ?? {}) as DocumentMeta;
   if (!m.file) return null;
   const expired = !!m.valid_through && m.valid_through < tsiDay(now);
   const href = `/content/${item.content_item_id}/file`;
-  // Size and pages, whichever are known; no row when neither is.
   const fileLine = [Number.isFinite(m.file.size_bytes) && m.file.size_bytes >= 0 ? fileSize(m.file.size_bytes) : null, m.page_count ? countGrouped(m.page_count, "page") : null].filter(Boolean).join(", ");
   const facts: Array<[string, React.ReactNode]> = [
     ["Document", m.doc_type_label ?? "Document"],
@@ -133,7 +126,7 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
       : ["Folder path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
     ...(fileLine ? ([["File", fileLine]] as Array<[string, React.ReactNode]>) : []),
   ];
-  // The rows the "Correct details" form edits: hidden while it is open, so each field shows once.
+  // Hidden while the "Correct details" form is open, so each field shows once.
   const EDITED = new Set(["For", "Person", "Valid through"]);
   return (
     <section aria-labelledby="doc-h" className="mb-5 border-b border-divider pb-4">
@@ -184,7 +177,7 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
   );
 }
 
-/** `search` is the Library search the entry was opened from: its words are marked in the answer (Nikki, 20 Oct). */
+/** `search` is the Library search the entry was opened from: its words are marked in the answer. */
 export function ContentPanel({ item, replace, correct, search }: { item: Item; replace?: React.ReactNode; correct?: React.ReactNode; search?: string | null }) {
   const body = item.content_text_or_reference;
   const pattern = searchPattern(searchWords(search));
@@ -206,7 +199,6 @@ export function ContentPanel({ item, replace, correct, search }: { item: Item; r
   );
 }
 
-/** Merge fields and blanks read as places to fill in. */
 function markFillIns(text: string, search: RegExp | null = null) {
   return splitFillIns(text).map((p, i) =>
     typeof p === "string" ? (
@@ -219,7 +211,7 @@ function markFillIns(text: string, search: RegExp | null = null) {
   );
 }
 
-/** D-045: `[image N]` in an imported answer shows the picture the export carried, when there is one. */
+/** D-045. */
 function withImages(text: string, item: Item): React.ReactNode[] {
   const images = (item.metadata as { images?: ({ mime?: string } | null)[] }).images;
   if (!images?.length) return [text];
@@ -234,8 +226,7 @@ function withImages(text: string, item: Item): React.ReactNode[] {
   });
 }
 
-/** Rendered only when there are sources; the page says "no sources" in its one empty line. */
-/** Who recorded the citation, in words: a draft or an accepted change writes these, not a person (names in UI, never ids). */
+/** A draft or an accepted change writes these, not a person (names in UI, never ids). */
 const CAPTURED_BY: Record<string, string> = { "draft.draftResponse": "A draft", "changes.decideProposed": "An accepted change" };
 const capturedBy = (id: string) => CAPTURED_BY[id] ?? actorName(id);
 
@@ -260,10 +251,7 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   );
 }
 
-/**
- * The drafts that looked at the entry, cited or not. Used (D-256: Responsive's count plus each
- * bid sent since) is said once, in the side column.
- */
+/** Cited or not. Used (D-256) is said once, in the side column. */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
     <Table fixed aria-label="RFPs that drew on this entry">
@@ -308,7 +296,7 @@ export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   );
 }
 
-/** D-071: what the expert said, in one sentence, with their reason or conditions. */
+/** D-071. */
 function verdictLine(v: ExpertVerdict): string {
   const end = (t: string) => (/[.!?”"]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
   const detail = v.action === "approve_with_conditions" && v.conditions ? ` Conditions: ${end(v.conditions)}` : v.reason ? ` “${v.reason.trim()}”` : "";
@@ -382,7 +370,7 @@ function Fact({ k, children, edited }: { k: string; children: React.ReactNode; e
 
 const missing = (text: string) => <span className="text-tertiary">{text}</span>;
 
-/** Side column: owner and the governance metadata. Missing fields say what's missing. */
+/** Missing fields say what's missing. */
 interface EnrichmentMeta {
   at: string;
   summary: string | null;
@@ -397,10 +385,7 @@ interface EnrichmentMeta {
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
-/**
- * D-020 tagging pass: what the models read in the text. Topic and line of business suggestions
- * sit with the tags, and the one-client and out-of-date reads are Library cleanup flags.
- */
+/** D-020. The one-client and out-of-date reads are Library cleanup flags. */
 function EnrichmentFacts({ e }: { e?: EnrichmentMeta }) {
   if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer) return null;
   return (
@@ -418,12 +403,7 @@ function EnrichmentFacts({ e }: { e?: EnrichmentMeta }) {
 }
 
 
-/**
- * D-027 refine pass: every cleanup flag on the entry, open or settled with who and when, and under
- * each open one what the pass found (the copy it folds into, the answer it disagrees with, the
- * figure to check). A settled flag shows no finding, so nothing red sits under a tick. What isn't a
- * flag on this entry (copies folded into it, the family it heads) follows the list.
- */
+/** D-027. A settled flag shows no finding, so nothing red sits under a tick. */
 function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes | null; unfold?: React.ReactNode; lines?: CleanupLine[] }) {
   const link = (x: { id: string; title: string }) => (
     <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
@@ -461,7 +441,7 @@ function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes
   if (open.has("out_of_date")) found.out_of_date = "Check its dates and figures, then review it.";
   const heads = r?.family && !r.family.main ? r.family : null;
   const variants = r?.variants ?? [];
-  // No heading over nothing, e.g. a quality mark the page has no words for.
+  // No heading over nothing.
   if (!lines.length && !heads && !variants.length) return null;
   return (
     <section aria-labelledby="refine-h">
@@ -507,7 +487,6 @@ function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes
   );
 }
 
-/** Metadata the page shows elsewhere, or that is bookkeeping for a pass rather than a fact about the entry. */
 const HIDDEN = new Set([
   "enrichment",
   "stale_read",
@@ -555,10 +534,10 @@ function fieldValue(k: string, v: unknown): React.ReactNode {
   return Array.isArray(v) ? v.join(", ") : String(v);
 }
 
-/** D-257: source fields the side column says in Tags and Dates instead. */
+/** D-257. */
 const MOVED = new Set(["tags", "library_tags", "collections", "created_date", "responsive_updated"]);
 
-/** Source fields a person reads, in words: objects are the passes' bookkeeping and stay out. */
+/** Objects are the passes' bookkeeping and stay out. */
 function sourceFields(metadata: Record<string, unknown>, skip?: Set<string>): Array<[string, React.ReactNode]> {
   const out: Array<[string, React.ReactNode]> = [];
   const labels = metadata.labels as Record<string, string> | undefined;
@@ -576,10 +555,7 @@ function sourceFields(metadata: Record<string, unknown>, skip?: Set<string>): Ar
   return out;
 }
 
-/**
- * Plain lines above the tabs for what a writer must know before using the entry: only
- * the ones that apply. Replaces the seven-question grid, whose cells mostly read "Nothing".
- */
+/** Only the lines that apply; replaces the seven-question grid, whose cells mostly read "Nothing". */
 export function EntryNotices({
   item,
   conditions,
@@ -589,7 +565,7 @@ export function EntryNotices({
   item: Item;
   conditions?: string | null;
   replacedBy?: { id: string; title: string } | null;
-  /** D-071: an expert's verdict through a review link that no trust decision has followed yet. */
+  /** D-071: a verdict no trust decision has followed yet. */
   verdict?: ExpertVerdict | null;
 }) {
   const gone = (item.metadata as { not_in_export?: { at?: string } } | null)?.not_in_export;
@@ -663,39 +639,34 @@ export function SideFacts({
 }: {
   item: Item;
   roster: Map<string, string>;
-  /** D-554: who keeps the entry up to date. */
+  /** D-554. */
   writer?: React.ReactNode;
-  /** The expert (stored as `owner_id`): who gives the content and signs it off. */
+  /** Stored as `owner_id`. */
   owner?: React.ReactNode;
   tags?: React.ReactNode;
-  /** The policy's recheck cadence for the entry's topics, and its next date. */
   cadence?: { months: number; due: string | null; overdue: boolean };
   refine?: RefineNotes | null;
-  /** D-576. Who chose Never for the entry, and when. */
+  /** D-576. */
   neverSet?: NeverSet | null;
-  /** Every cleanup flag on the entry, open and settled. */
   cleanup?: CleanupLine[];
   unfold?: React.ReactNode;
-  /** The in-place editor for the recheck date and cadence, for a person who can change them. */
   recheck?: React.ReactNode;
-  /** Functions that also review this entry's topics (moved here from the header line). */
   alsoReview?: string[];
-  /** D-141: the in-place editor for the restricted mark, for a person who can change it. */
+  /** D-141. */
   restricted?: React.ReactNode;
-  /** D-213: the in-place editor for whether it was written for one client. */
+  /** D-213. */
   oneClient?: React.ReactNode;
-  /** D-256: Responsive's count plus each bid sent since. Without it, Responsive's count alone. */
+  /** D-256. Without it, Responsive's count alone. */
   use?: Used;
-  /** D-257: last used, created, last reviewed and last updated, said once here. */
+  /** D-257. */
   dates?: EntryDates;
 }) {
-  // A SharePoint document's fields are on its document card.
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
   const counted = use ?? usedOf(item, undefined);
   const used = usedWords(counted, item.origin);
   const mark = restrictedOf(item.metadata);
-  // Responsive's own tags sit under Signet's, once; Dates owns the export's Created and Last updated.
+  // Dates owns the export's Created and Last updated.
   const responsiveTags = tags && item.origin !== "document_library" ? sourceTags(item.metadata as Record<string, unknown> | null) : [];
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>, dates ? MOVED : undefined);
   return (

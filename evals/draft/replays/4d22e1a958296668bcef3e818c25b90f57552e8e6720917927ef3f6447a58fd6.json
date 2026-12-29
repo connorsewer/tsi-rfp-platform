@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "4d22e1a958296668bcef3e818c25b90f57552e8e6720917927ef3f6447a58fd6",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T06:23:08.503Z",
+  "cost_usd": 0.028948500000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI serves health systems through early-out self-pay and bad debt placements. [eval-s2-132-client-references] TSI currently provides revenue-cycle solutions to more than 1,000 healthcare clients nationwide. [52fe21db-3f2e-450e-8cd5-e4518631ff80] TSI provides early-out (EOS), primary, secondary and tertiary contingency placements, insurance, in-state and out-of-state Medicaid, and all tiers of self-pay recovery services. [52fe21db-3f2e-450e-8cd5-e4518631ff80] TSI will identify the health systems it currently serves in Table 4.",
+      "claims": [
+        {
+          "claim_text": "TSI serves health systems through early-out self-pay and bad debt placements.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI currently provides revenue-cycle solutions to more than 1,000 healthcare clients nationwide.",
+          "source_ids": [
+            "52fe21db-3f2e-450e-8cd5-e4518631ff80"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI provides early-out (EOS), primary, secondary and tertiary contingency placements, insurance, in-state and out-of-state Medicaid, and all tiers of self-pay recovery services.",
+          "source_ids": [
+            "52fe21db-3f2e-450e-8cd5-e4518631ff80"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will identify the health systems it currently serves in Table 4.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.95,
+        "freshness": 0.55,
+        "promise_risk": 0.1,
+        "overall": 0.8
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

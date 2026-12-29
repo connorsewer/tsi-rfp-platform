@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is([data-theme="dark"] *));
+/* D-653: a light area inside the dark theme (the "As in Word" paper, data-theme="light") takes no dark looks. */
+@custom-variant dark (&:is([data-theme="dark"] *):where(:not([data-theme="light"], [data-theme="light"] *)));
 
 /*
  * Tokens: docs/DESIGN.md (source of truth) and docs/ui/prototypes/tokens.css.
@@ -229,13 +230,9 @@
   --animate-draw: tsi-draw var(--dur-4) var(--ease-out-ui);
 }
 
-:root {
-  /* The page gutter: <main>'s side padding, 16 px on a phone and 28 px from sm up (D-206). A page that bleeds to the frame's edge uses the same value negated. */
-  --page-gutter: 1rem;
-  /* D-307: the one page edge. Everything that starts a line of the page (a title, a tab, a list's rows, a pane's
-     content) sits this far from the work panel's edge: 28 px, 16 on a phone or in a pane narrower than 36rem.
-     Parts inside a page use px-(--gutter), never a width of their own. */
-  --gutter: 1rem;
+/* D-653: the colours and shadows, on the page and again on a light area inside the dark theme (the "As in
+   Word" paper), so every name made from them is worked out there too. Sizes, gutters and durations are below. */
+[data-theme="light"], :root {
   /* Neutrals: cool gray on TSI's blue hue (257), very low chroma */
   --gray-0: oklch(1 0 0);
   --gray-25: oklch(0.988 0.002 257);
@@ -336,7 +333,6 @@
   /* A control's edge needs 3:1 on every surface it sits on (WCAG 1.4.11); border-strong is for rules. */
   --input: oklch(0.62 0.015 257);
   --ring: var(--focus);
-  --radius: 12px;
   --chart-1: var(--ink);
   --chart-2: var(--gray-700);
   --chart-3: var(--blue-600);
@@ -353,24 +349,11 @@
   --gov-red-tint: var(--gov-contradicts-bg);
   --gov-blocked-foreground: var(--on-gov-blocked);
 
-  /* Density (comfortable default; [data-density="compact"] below) */
-  --row-h: 36px;
-  --control-h: 32px;
-  --cell-px: 12px;
-
   /* Depth */
   --shadow-raised: 0 1px 2px oklch(0.2 0.03 257 / 0.06);
   --shadow-overlay: 0 1px 2px oklch(0.2 0.03 257 / 0.06), 0 8px 24px -4px oklch(0.2 0.03 257 / 0.14);
   /* D-131: the tour dims the page around the step it points at. */
   --tour-dim: oklch(0.2 0.03 257 / 0.28);
-
-  /* Motion */
-  --dur-0: 90ms;
-  --dur-1: 120ms;
-  --dur-2: 180ms;
-  --dur-3: 240ms;
-  /* D-206: progress fills, the stepper's line and sparklines draw in over dur-4. */
-  --dur-4: 400ms;
 
   /* Roles that aren't verdicts: meters, tags, avatars, charts, diffs, overlays */
   --track: var(--gray-100);
@@ -389,6 +372,28 @@
   --data-grid: var(--gray-200);
 
   color-scheme: light;
+}
+
+:root {
+  /* The page gutter: <main>'s side padding, 16 px on a phone and 28 px from sm up (D-206). A page that bleeds to the frame's edge uses the same value negated. */
+  --page-gutter: 1rem;
+  /* D-307: the one page edge. Everything that starts a line of the page (a title, a tab, a list's rows, a pane's
+     content) sits this far from the work panel's edge: 28 px, 16 on a phone or in a pane narrower than 36rem.
+     Parts inside a page use px-(--gutter), never a width of their own. */
+  --gutter: 1rem;
+  --radius: 12px;
+  /* Density (comfortable default; [data-density="compact"] below) */
+  --row-h: 36px;
+  --control-h: 32px;
+  --cell-px: 12px;
+
+  /* Motion */
+  --dur-0: 90ms;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  /* D-206: progress fills, the stepper's line and sparklines draw in over dur-4. */
+  --dur-4: 400ms;
 }
 
 [data-density="compact"] {
@@ -631,13 +636,17 @@
     --paper-accent: oklch(0.55 0.16 256);
     background: oklch(1 0 0);
     color: oklch(0.21 0.04 257);
-    font-family: var(--font-print), var(--font-sans);
+    /* D-653: one paper font for the words, so the controls on the paper can keep the app's own type. */
+    --paper-font: var(--font-print), var(--font-sans);
+    font-family: var(--paper-font);
   }
   /* Template Normal: 10 pt, single spaced. */
   .paper .reading {
-    font-family: inherit;
-    font-size: 13.5px;
-    line-height: 20px;
+    font-family: var(--paper-font);
+    /* D-575: a document format's smallest size raises the body text too (Sheet sets --paper-min). */
+    font-size: max(13.5px, var(--paper-min, 0px));
+    /* Word's single line for the body font: 20 px at 13.5 px, and in step when a format raises the size. */
+    line-height: calc(20 / 13.5);
   }
   .reading {
     font-family: var(--font-reading);
@@ -651,33 +660,6 @@
     border-radius: 2px;
     box-decoration-break: clone;
   }
-}
-
-/* D-334: on the "As in Word" paper, the headings and Lead inside an answer as the templates set them:
-   TSI Heading 1 Poppins Black 12 pt, Heading 2 SemiBold 11 pt, Heading 3 Medium 10 pt, all in the TSI
-   Heading blue; TSI Lead 12 pt in ink. Outside any layer, so it wins over the answer's own type utilities. */
-.paper [data-heading] {
-  font-family: inherit;
-  color: var(--paper-accent);
-  line-height: 20px;
-}
-.paper [data-heading="1"] {
-  font-size: 16px;
-  font-weight: 900;
-}
-.paper [data-heading="2"] {
-  font-size: 15px;
-  font-weight: 600;
-}
-.paper [data-heading="3"] {
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.paper [data-lead] {
-  font-family: inherit;
-  color: var(--paper-ink);
-  font-size: 16px;
-  line-height: 22px;
 }
 
 /* DESIGN.md Motion, one pulse per screen: while a pulse of Ask can be seen, the page root carries

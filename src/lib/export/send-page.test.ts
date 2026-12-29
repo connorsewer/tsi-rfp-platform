@@ -109,4 +109,14 @@ describe("D-636 (E-48): Export's one ink button is the next step", () => {
     expect(s(true, true, true)).toBeNull();
     expect(exportPrimary(null)).toBeNull();
   });
+  it("D-650 (X-59): once the receipt is the next step, It went out leads, whatever else is done", () => {
+    expect(exportPrimary({ exported: false, authorized: false, received: false, receiptNext: true })).toBe("went_out");
+    expect(exportPrimary({ exported: true, authorized: false, received: false, receiptNext: true })).toBe("went_out");
+    expect(exportPrimary({ exported: true, authorized: true, received: true, receiptNext: true })).toBeNull();
+  });
+  it("D-650 (X-59): the send says the receipt is next once the due day has passed", () => {
+    const { db, rfp_id } = seed();
+    expect(sendPage(db, rfp_id, NOW).receiptNext).toBe(false);
+    expect(sendPage(db, rfp_id, new Date("2026-12-02T00:00:00.000Z")).receiptNext).toBe(true);
+  });
 });

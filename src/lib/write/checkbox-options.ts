@@ -1,4 +1,5 @@
 import { printable } from "@/lib/text/printable";
+import { showsTable, tableToFill } from "@/lib/draft/fill-table";
 import { rowsAsWords } from "@/lib/text/rich";
 
 /**
@@ -145,4 +146,10 @@ export function boxesOf(q: { requirement_text: string; response_type: string; op
 export function questionWords(q: { requirement_text: string; response_type: string; options_chosen?: string[] | null }): string {
   const text = rowsAsWords(q.requirement_text);
   return q.response_type === "checkbox" ? withChoice(text, q.options_chosen) : printable(text);
+}
+
+/** D-651: a question's words above its answer. The answer shows the table to fill in, so its cells are not printed twice. */
+export function questionAbove(q: Parameters<typeof questionWords>[0], answer: string): string {
+  const table = q.response_type === "checkbox" ? null : tableToFill(q.requirement_text);
+  return table?.around && showsTable(table, answer) ? printable(table.around) : questionWords(q);
 }

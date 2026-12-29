@@ -33,10 +33,7 @@ import { KIND_ICON } from "./source-icons";
 
 type Shown = Exclude<Source, { kind: "missing" }>;
 
-/**
- * What one pill's card shows: the sources its claim cites, starting at the pill's own. A group of
- * one has no index. The card is drawn only while open, so it opens at the pill's source each time.
- */
+/** Drawn only while open, so it opens at the pill's own source each time. */
 export function CitationCard({ sources, start }: { sources: readonly Shown[]; start: number }) {
   const [at, setAt] = useState(Math.min(Math.max(start, 0), sources.length - 1));
   const prev = useRef<HTMLButtonElement>(null);
@@ -80,7 +77,7 @@ export function CitationCard({ sources, start }: { sources: readonly Shown[]; st
   );
 }
 
-/** A step through the claim's sources. Past an end it keeps its place but is gone: hidden, out of the tab order. */
+/** Past an end it keeps its place but is hidden and out of the tab order. */
 function Step({ ref, label, hidden, onPress, children }: { ref: Ref<HTMLButtonElement>; label: string; hidden: boolean; onPress: () => void; children: ReactNode }) {
   return (
     <button

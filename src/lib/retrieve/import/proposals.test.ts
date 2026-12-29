@@ -33,6 +33,21 @@ describe("proposal pieces", () => {
     expect(pieces.some((x) => x.answer.includes("Attachment G"))).toBe(false);
   });
 
+  it("D-653: an eyebrow inside an answer stays in the answer; one outside an answer is skipped", async () => {
+    const pieces = await parseProposalXml(
+      doc(
+        p("WHY TSI", "TSIEyebrowBlue"),
+        p("SECTION 2 – GENERAL INFORMATION", "Heading1"),
+        p("Location of offices.", "TSIQuestionAlpha"),
+        p("Canadian offices", "TSIEyebrowBlue"),
+        p("TSI has offices in three provinces.", "TSIBodyText"),
+        p("Results", "DebtNextEyebrowLightBlue"),
+      ),
+    );
+    expect(pieces.map((x) => x.answer)).toEqual(["Canadian offices\nTSI has offices in three provinces.\nResults"]);
+    expect(pieces.some((x) => x.question.includes("WHY TSI") || x.answer.includes("WHY TSI"))).toBe(false);
+  });
+
   it("reads a file with no question styles by its headings", async () => {
     const pieces = await parseProposalXml(doc(p("Executive Summary", "Heading1"), p("TSI resolves accounts."), p("Approach", "TSIHeading1"), p("Three phases."), p("Empty", "Heading2")));
     expect(pieces.map((x) => [x.kind, x.question, x.answer])).toEqual([

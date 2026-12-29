@@ -18,7 +18,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import type { InboxCandidate } from "@/lib/library/inbox";
+import type { ShownCandidate } from "@/lib/library/inbox";
 import { holdOf } from "@/lib/library/inbox-hold";
 import { inboxBids } from "@/lib/library/inbox-bids";
 import { BidDone, type BidRow } from "./inbox-bids";
@@ -36,35 +36,29 @@ type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; 
 export type DecideMany = (input: { ids: string[]; as: "add" | "reject"; note?: string; anyway?: boolean; trust?: AddTrust }) => Promise<{ ok: boolean; message: string; id?: string; changed?: number; held?: Array<{ id: string; why: string }> }>;
 export type UndoDecision = (input: { batch_id: string }) => Promise<{ ok: boolean; message: string }>;
 
-/** What a row needs to be picked for a batch, and to be added anyway when a batch left it for a look. */
 interface Picking {
   picked: boolean;
   onPick: (id: string, range: boolean) => void;
-  /** Why a bulk Add left it, once one did. */
   why: string | null;
   addAnyway: () => void;
   anywayPending: boolean;
 }
 
-/**
- * The toast after a From RFPs decision. When an approved entry went back to review,
- * it says so and opens that entry in To review, the next step; otherwise it opens the entry.
- */
 export function decidedToast(r: { message: string; id?: string; demoted?: boolean }, push: (href: string) => void) {
   if (r.demoted && r.id) return void toast(r.message, { action: { label: "Open in To review", onClick: () => push(`/content/review?id=${r.id}`) } });
   toast(r.message, r.id ? { action: { label: "Open", onClick: () => push(`/content/${r.id}`) } } : undefined);
 }
 
-/** Why an answer stays out, in one click. The reason is kept with the dismissal. */
+/** The reason is kept with the dismissal. */
 const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
 
 
-// D-359 (X-19): a moment's day on the viewer's clock, as Activity says it, so one approval is never on two dates.
+// D-359 (X-19): the viewer's clock, as Activity says it, so one approval is never on two dates.
 const shortDate = (iso: string | null) => (iso ? monthDay(iso) : null);
-/** A shipped proposal's date is inferred from its files, so it reads to the month. */
+/** Inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: InboxCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking; trust: AddTrust }) {
+function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: ShownCandidate; decide: Decide; undo: UndoDecision; onDone: (id: string) => void; batched: boolean; picking: Picking; trust: AddTrust }) {
   const router = useRouter();
   const { offer } = useUndo();
   const [pending, start] = useTransition();
@@ -91,25 +85,27 @@ function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: In
   }, [held, whole, c.text]);
 
   const [dismissing, setDismissing] = useState(false);
-  // Which act is running, so its button alone shows the Spinner.
   const on = (key: string) => pending && busy === key;
   const act = (as: "new" | "update" | "dismiss", note?: string) => {
-    // D-425: edited words keep every heading, or nothing is added; the line under the heading says what to change.
+    // D-425: edited words keep every heading, or nothing is added.
     if (editing && as !== "dismiss" && headingProblem) return void toast.error(FIX_MARKED_HEADING);
     setBusy(note ? `${as}:${note}` : as);
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
       const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}), ...(as === "new" ? { trust } : {}) });
       if (r.ok) {
-        // D-566: every decision is a batch, so its toast offers Undo; the entry it made is a link in To review.
+        // D-566.
         const batch_id = r.batch_id;
         if (batch_id) offer({ message: r.message, undo: () => undo({ batch_id }) });
         else decidedToast(r, (href) => router.push(href));
         // The card leaves with the toast, not a beat later when the refreshed list lands.
         onDone(c.id);
-      } else toast.error(r.message);
+      } else {
+        toast.error(r.message);
+        // Somebody else may have decided it. A decision that went through already sent the page again.
+        router.refresh();
+      }
       setBusy(null);
-      router.refresh();
     });
   };
 
@@ -125,7 +121,6 @@ function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: In
     <li
       data-candidate={c.id}
       tabIndex={-1}
-      // Space picks the row that has focus, as on Entries.
       onKeyDown={(e) => {
         if (e.key === " " && e.target === e.currentTarget) {
           e.preventDefault();
@@ -175,7 +170,6 @@ function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: In
           </p>
           <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
-              // The reviewer packet's chip and column, so a check reads the same everywhere and every sentence starts at one edge.
               <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @md:grid-cols-[9.5rem_minmax(0,1fr)]">
                 <span className="justify-self-start">
                   <GovernanceChip {...encodeFlag(f)} />
@@ -289,7 +283,7 @@ function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: In
         />
       )}
       {picking.why && (
-        // A held answer is never a dead end: why, in plain words, and one press that adds it as it stands.
+        // A held answer is never a dead end: one press adds it as it stands.
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-table text-pretty">
           <span>Waits for a look. {picking.why}</span>
           <Button size="sm" variant="outline" disabled={pending || picking.anywayPending} pending={picking.anywayPending} onClick={picking.addAnyway}>
@@ -302,7 +296,6 @@ function Candidate({ c, decide, undo, onDone, batched, picking, trust }: { c: In
   );
 }
 
-/** Why something stays out, in one click, or in the person's own words. Shared by the Inbox's cards. */
 export function DismissWhy({
   reasons,
   question = "Why?",
@@ -312,10 +305,9 @@ export function DismissWhy({
   onCancel,
 }: {
   reasons: readonly string[];
-  /** What it asks, with the count when it applies to many: "Why reject 6?". */
   question?: string;
   pending: boolean;
-  /** D-100: whether this reason's own dismiss is the one running, so its button alone shows it. */
+  /** D-100. */
   pendingOn?: (note: string) => boolean;
   onDismiss: (note: string) => void;
   onCancel: () => void;
@@ -360,18 +352,10 @@ export function DismissWhy({
   );
 }
 
-/**
- * Answers offered to the library, each decided on its own (D-028). Grouped by RFP,
- * newest RFP first, and within each the updates to existing entries before the new answers.
- * D-206: each RFP is a card; `lead` (the fact checker's offer, when there is one) opens the first.
- */
-/** `batched`: the candidate ids also in an "Approved by others" batch above (D-226 step 5), noted on their rows. */
-/**
- * Only the first answers are drawn, and more as the list end comes into view: a long list drawn whole made every
- * change on the page slow. Each card's count is still its whole count.
- */
+/** Drawn in pages as the end comes into view: a long list drawn whole made every change on the page slow. */
 const PAGE = 50;
 const NONE: ReadonlySet<string> = new Set();
+/** D-028, grouped by RFP, newest first; updates before new answers. D-206: each RFP is a card. */
 export function InboxReview({
   candidates,
   decide,
@@ -381,33 +365,32 @@ export function InboxReview({
   batched,
   done,
 }: {
-  candidates: InboxCandidate[];
+  candidates: ShownCandidate[];
   decide: Decide;
   decideMany: DecideMany;
   undo: UndoDecision;
   lead?: React.ReactNode;
+  /** Ids also in an "Approved by others" batch above (D-226), noted on their rows. */
   batched?: ReadonlySet<string>;
   /** D-627: one open bid. Once its answers are all decided it says so, named while this view still knows it, with the next bid. */
   done?: { name: string | null; next: BidRow | null };
 }) {
-  const router = useRouter();
   const { offer } = useUndo();
   // The answers decided here, hidden until the server's list catches up. A new list (after a refresh) starts empty,
   // so an Undo that brings an answer back shows it again.
-  const [hidden, setHidden] = useState<{ of: InboxCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
+  const [hidden, setHidden] = useState<{ of: ShownCandidate[]; ids: ReadonlySet<string> }>({ of: candidates, ids: new Set() });
   const gone = hidden.of === candidates ? hidden.ids : NONE;
   const setGone = (next: (was: ReadonlySet<string>) => ReadonlySet<string>) => setHidden((h) => ({ of: candidates, ids: next(h.of === candidates ? h.ids : NONE) }));
   const [shown, setShown] = useState(PAGE);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const last = useRef<string | null>(null);
-  // Why the last bulk Add left an answer, by id, as the server said it.
   const [heldWhy, setHeldWhy] = useState<ReadonlyMap<string, string>>(new Map());
   const [running, setRunning] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [asSent, setAsSent] = useApproveAsSent();
   const trust: AddTrust = asSent ? "approve_as_sent" : "unreviewed";
   const onDone = (id: string) => {
-    // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
+    // Focus rule 3.
     const rows = [...document.querySelectorAll<HTMLElement>("[data-candidate]")];
     const leaving = rows.find((r) => r.dataset.candidate === id);
     if (leaving?.contains(document.activeElement)) {
@@ -424,10 +407,9 @@ export function InboxReview({
     rfp_name: g.sent_at && !g.rfp_id ? `Proposal sent to ${g.name}, ${shortDate(g.sent_at)}` : g.name,
   }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
-  // The order the rows are drawn in, for a Shift range.
   const order = groups.flatMap((g) => [...g.items.filter((c) => c.kind === "revise"), ...g.items.filter((c) => c.kind === "create")]);
   const live = new Map(order.map((c) => [c.id, c] as const));
-  const chosen = [...picked].map((id) => live.get(id)).filter((c): c is InboxCandidate => !!c);
+  const chosen = [...picked].map((id) => live.get(id)).filter((c): c is ShownCandidate => !!c);
   const addable = chosen.filter((c) => !holdOf(c)).length;
   const onPick = (id: string, range: boolean) => {
     setPicked((was) => {
@@ -445,7 +427,7 @@ export function InboxReview({
     });
     last.current = id;
   };
-  const pickGroup = (items: InboxCandidate[]) =>
+  const pickGroup = (items: ShownCandidate[]) =>
     setPicked((was) => {
       const all = items.every((c) => was.has(c.id));
       const next = new Set(was);
@@ -464,13 +446,11 @@ export function InboxReview({
       const held = new Map((r.held ?? []).map((h) => [h.id, h.why] as const));
       const went = input.ids.filter((id) => !held.has(id));
       setGone((g) => new Set([...g, ...went]));
-      // What waits for a look stays on the page, still selected, each row saying why.
       setPicked((was) => new Set([...was].filter((id) => held.has(id))));
       setHeldWhy((was) => new Map([...was, ...held]));
       const batch_id = r.id;
       if (r.changed && batch_id) offer({ message: r.message, undo: () => undo({ batch_id }) });
       else toast(r.message);
-      router.refresh();
     });
   };
   if (total === 0 && done) return <BidDone name={inboxBids(hidden.of)[0]?.name ?? done.name} next={done.next} />;
@@ -515,7 +495,6 @@ export function InboxReview({
                       picking={{
                         picked: picked.has(c.id),
                         onPick,
-                        // Before a press, the row's own lines (a flagged claim, the client's name) say it; after one, the server's why.
                         why: heldWhy.get(c.id) ?? null,
                         addAnyway: () => many(`anyway:${c.id}`, { ids: [c.id], as: "add", anyway: true }),
                         anywayPending: pending && running === `anyway:${c.id}`,
@@ -535,7 +514,7 @@ export function InboxReview({
           addable={addable}
           pending={pending}
           running={running}
-          // When every selected answer waits for a look, the primary adds them anyway, as each row's press does.
+          // When every selected answer waits for a look, the primary adds them anyway.
           add={() => many("add", { ids: chosen.map((c) => c.id), as: "add", ...(addable ? {} : { anyway: true }) })}
           reject={(note) => many(`reject:${note}`, { ids: chosen.map((c) => c.id), as: "reject", note })}
           clear={() => setPicked(new Set())}
@@ -546,7 +525,7 @@ export function InboxReview({
 }
 
 /** The first `shown` answers, in order across the cards, each card split into updates and new answers. */
-function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: number) {
+function drawUpTo<G extends { items: ShownCandidate[] }>(groups: G[], shown: number) {
   let left = shown;
   return groups.flatMap((g) => {
     if (left <= 0) return [];
@@ -566,7 +545,7 @@ function drawUpTo<G extends { items: InboxCandidate[] }>(groups: G[], shown: num
 }
 
 /** A card's head: every answer from this RFP picked at once, or none. */
-function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
+function PickAll({ items, picked, name, onPick }: { items: ShownCandidate[]; picked: ReadonlySet<string>; name: string | null; onPick: () => void }) {
   const n = items.filter((c) => picked.has(c.id)).length;
   const all = n === items.length;
   const named = `Select all ${items.length.toLocaleString("en-US")}${name ? ` from ${name}` : ""}`;
@@ -578,10 +557,7 @@ function PickAll({ items, picked, name, onPick }: { items: InboxCandidate[]; pic
   );
 }
 
-/**
- * D-566. What the selected answers can do, at the list's foot and in view while the list scrolls: Add (the one
- * primary, its count without the answers that wait for a look), Reject (asks why once for all of them) and Clear.
- */
+/** D-566. */
 function PickedBar({ count, addable, pending, running, add, reject, clear }: { count: number; addable: number; pending: boolean; running: string | null; add: () => void; reject: (note: string) => void; clear: () => void }) {
   const [why, setWhy] = useState(false);
   const n = (x: number) => x.toLocaleString("en-US");
@@ -620,7 +596,6 @@ function PickedBar({ count, addable, pending, running, add, reject, clear }: { c
   );
 }
 
-/** The list's end: draws the next answers when it comes near the screen, or when pressed. */
 function MoreRows({ left, more }: { left: number; more: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -643,7 +618,7 @@ function MoreRows({ left, more }: { left: number; more: () => void }) {
   );
 }
 
-/** Close matches only word overlap has read, with the one act that reads them (Jev only, capped). */
+/** Jev only, capped. */
 export function InboxRead({ unread, estimate, read }: { unread: number; estimate: { calls: number; usd: number } | null; read: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -666,8 +641,8 @@ export function InboxRead({ unread, estimate, read }: { unread: number; estimate
         onClick={() =>
           start(async () => {
             const r = await read();
-            if (r.ok) toast(r.message);
-            else toast.error(r.message);
+            if (r.ok) return void toast(r.message);
+            toast.error(r.message);
             router.refresh();
           })
         }

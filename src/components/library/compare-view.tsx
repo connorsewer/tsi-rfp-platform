@@ -19,10 +19,7 @@ import { Card } from "@/components/tsi/card";
 
 type Resolve = (input: { act: PairAct; merged_text?: string; base_version?: number }) => Promise<{ ok: boolean; message: string }>;
 
-/**
- * D-072. Two entries side by side with the words only one of them has marked,
- * and the four ways to settle them. The entry the page was opened from is "this entry".
- */
+/** D-072. */
 export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -31,7 +28,6 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
 
-  // Which act is running, so its button alone shows the Spinner.
   const [running, setRunning] = useState<PairAct | null>(null);
   const on = (a: PairAct) => pending && running === a;
   const act = (a: PairAct, extra: { merged_text?: string; base_version?: number } = {}) => {
@@ -47,11 +43,9 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
     });
   };
 
-  // A viewer compares; keeping or merging is a writer's.
   const canWrite = useCanWrite();
   const open = !c.retired && canWrite;
-  // When most words differ, marking the differences marks nearly everything and says
-  // nothing. Then mark the words the two share instead, and say which it is.
+  // When most words differ, mark the words the two share instead, and say which it is.
   const shared = mostlyDifferent(c.a) || mostlyDifferent(c.b);
   return (
     <div className="flex flex-col gap-4">
@@ -100,7 +94,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
               size="sm"
               pending={pending}
               onClick={(e) => {
-                // D-425: a heading that would come back as words is refused, with the words kept.
+                // D-425.
                 if (merged.trim() && !headingProblem) return act("merge", { merged_text: merged, base_version: c.a.version });
                 setTried(true);
                 const section = e.currentTarget.closest("section");
@@ -133,7 +127,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   );
 }
 
-/** A neutral mark: approval green read as "these words are approved". */
+/** Neutral: approval green read as "these words are approved". */
 const MARK = "bg-transparent text-inherit underline decoration-tertiary decoration-1 underline-offset-4";
 
 function mostlyDifferent(s: CompareSide): boolean {
@@ -162,7 +156,6 @@ function Side({ side: s, caption, shared, keep, locked, pending }: { side: Compa
       <p className="flex-1 px-4 py-3 font-reading text-reading break-words whitespace-pre-wrap">
         {s.segments.map((g, i) =>
           g.changed !== shared && g.text.trim() ? (
-            // The spaces around a run stay outside the underline.
             <Fragment key={i}>
               {/^\s*/.exec(g.text)![0]}
               <mark className={MARK}>{g.text.trim()}</mark>

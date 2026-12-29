@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -448,6 +448,16 @@ export interface PrintedMatrixRow {
   where: { ref: string; target_id: string }[];
   /** The latest notes, approved or not (D-565): on a row nothing else answers, or beside an exception. */
   notes: string | null;
+}
+
+/** Whether any row prints on the matrix, without building the matrix (printedMatrix rows > 0). */
+export function matrixPrintsAny(db: Db, rfp_id: string): boolean {
+  return db
+    .select({ kind: requirements.kind, mandatory_level: requirements.mandatory_level, matrix_print: requirements.matrix_print })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), inArray(requirements.kind, ["question", "instruction"])))
+    .all()
+    .some(printsRow);
 }
 
 /**

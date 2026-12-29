@@ -3,16 +3,11 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-/** The ghost, and on an RFP page the page's own next act for the empty state (D3). */
+/** D3. */
 export type Ghost = { next: string | null; act: string | null };
 const NONE: Ghost = { next: null, act: null };
 
-/**
- * The ghost next move for the RFP the page is on, or on Today across the person's RFPs: read when
- * the panel opens, when the page changes and when a turn ends; never while one runs, and none on
- * any other page. The one place the ghost comes from: the next-moves rules answer at the same endpoint,
- * with the page's next act beside it.
- */
+/** Read when the panel opens, the page changes or a turn ends; never while one runs. The one place the ghost comes from. */
 export function useGhost(rfp_id: string | null, running: boolean): Ghost {
   const path = usePathname();
   const today = path === "/today";

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Approving is an always-human act (AGENTS rule 12): only the button that says so may approve. The shortcut and the
+// Approving is an always-human act (rules.ts rule 12): only the button that says so may approve. The shortcut and the
 // form's submit are bound once, whatever state the editor is in, so reading where each press goes covers every state.
 const source = readFileSync(path.join(__dirname, "content-editor.tsx"), "utf8");
 const saves = [...source.matchAll(/saveAs\("(\w+)"\)/g)].map((m) => ({ mode: m[1], at: m.index! }));

@@ -14,7 +14,7 @@ const f = (formData: FormData, k: string) => String(formData.get(k) ?? "");
 const maybe = (formData: FormData, k: string) => (formData.has(k) ? f(formData, k) : undefined);
 const list = (formData: FormData, k: string) => (formData.has(k) ? f(formData, k).split(",").map((x) => x.trim()).filter(Boolean) : undefined);
 
-/** Minimal RFP row plus its append-only rfp.created event (AGENTS.md rule 7). */
+/** Minimal RFP row plus its append-only rfp.created event (rules.ts rule 7). */
 export const createRfp = serverAction("rfp_create", (formData: FormData) => ({ rfp_name: cleanLine(formData.get("rfp_name")), issuer_name: cleanLine(formData.get("issuer_name")), line_of_business: f(formData, "line_of_business"), entity: f(formData, "entity"), submission_deadline: f(formData, "submission_deadline").trim(), submission_timezone: f(formData, "submission_timezone").trim() }));
 
 /** WO item 5: the owner form on the RFP header and Today. Blank keeps, "none" clears. */

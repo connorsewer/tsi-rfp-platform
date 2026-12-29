@@ -1,25 +1,30 @@
 "use client";
 
-import { Extension, Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
+import { Extension, Mark, Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
+import { CellSelection } from "@tiptap/pm/tables";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
-import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, SquareSplitHorizontal, TableCellsMerge, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addPictureFiles, figureNode, missedLine, picturePaste, PictureTool, EditorPictureBox, type EditorFigures } from "@/components/exhibits/editor-pictures";
-import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { docToMd, headingLevel, keepsMerges, headingProblem, mdToDoc, headingStyle, paragraphStyle, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { lookCss, paperLook, type PaperFormat } from "@/lib/export/styles/paper-look";
+import { MARKED, markedId, RUN_CLASS, runCss, styledLook } from "@/components/tsi/style-looks";
+import { CHARACTER_STYLES, characterStyle, type CharacterStyleId } from "@/lib/export/styles/offered";
+import { StyleMenu } from "@/components/tsi/style-menu";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { Citation } from "@/components/tsi/citation-node";
 import { UNDO_TOAST_MS } from "@/components/shell/undo";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /** Words the editor draws a mark over, as the page draws them in read mode: a check's verdict on a claim. */
 export interface EditorMark {
@@ -209,17 +214,20 @@ function pastedHeadingLevel(el: HTMLElement): HeadingLevel | null {
  * so the page's own headings keep their order. Typing "# ", "## " or "### " at the start of a line
  * makes one too, and the shortcuts are Word's own (Ctrl+Alt+1 to 3).
  */
-const AnswerHeading = Node.create({
+const AnswerHeading = Node.create<{ paper: PaperFormat | null }>({
   name: "heading",
   group: "block",
   content: "inline*",
   defining: true,
+  addOptions: () => ({ paper: null }),
   addAttributes: () => ({ level: { default: 1, parseHTML: (el) => pastedHeadingLevel(el) ?? 1, renderHTML: (a) => ({ "data-heading": String(a.level) }) } }),
   parseHTML: () => [
     { tag: "p", priority: 60, getAttrs: (el) => (pastedHeadingLevel(el) ? null : false) },
     ...["h1", "h2", "h3", "h4", "h5", "h6"].map((tag) => ({ tag })),
   ],
-  renderHTML: ({ HTMLAttributes }) => ["p", mergeAttributes(HTMLAttributes), 0],
+  renderHTML({ node, HTMLAttributes }) {
+    return ["p", mergeAttributes(HTMLAttributes, paperAttrs(this.options.paper, headingStyle(headingLevel(Number(node.attrs.level))).word)), 0];
+  },
   addKeyboardShortcuts() {
     return {
       "Mod-Alt-0": () => this.editor.commands.setParagraph(),
@@ -233,22 +241,66 @@ const AnswerHeading = Node.create({
   },
 });
 
+/** D-653: on the paper, a paragraph's inline look as its TSI style prints (paper-look.ts). */
+function paperAttrs(paper: PaperFormat | null, word: string): Record<string, string> {
+  const look = paper && paperLook(word, paper);
+  return look ? { style: lookCss(look) } : {};
+}
+
+
 /**
- * D-278. An answer's opening line, stored as "[[style:lead]] " (lib/text/rich.ts) and printed in Word
- * as TSI Lead: a step up from the body text. A paragraph pasted from Word in TSI Lead comes in as one.
+ * D-278, D-653. A paragraph in a marked style (Lead, Eyebrow, KPI and the rest), each printed in Word in
+ * its TSI style. One node for every such style, so a new style needs no new node. A paragraph pasted
+ * from Word in one of these styles comes in as it.
  */
-const AnswerLead = Node.create({
-  name: "lead",
+const StyledParagraph = Node.create<{ paper: PaperFormat | null }>({
+  name: "styled",
   group: "block",
   content: "inline*",
   defining: true,
+  addOptions: () => ({ paper: null }),
+  addAttributes: () => ({ style: { default: "lead", parseHTML: (el) => el.getAttribute("data-style"), renderHTML: () => ({}) } }),
   parseHTML: () => [
-    { tag: "p[data-lead]", priority: 60 },
-    { tag: "p", priority: 60, getAttrs: (el) => (/(?:^|\s)TSILead(?:\s|$)/i.test(el.className) ? null : false) },
+    { tag: "p[data-style]", priority: 60, getAttrs: (el) => (markedId(el.getAttribute("data-style") ?? undefined) ? null : false) },
+    { tag: "p[data-lead]", priority: 60, attrs: { style: "lead" } },
+    {
+      tag: "p",
+      priority: 60,
+      getAttrs: (el) => {
+        const word = MARKED.find((p) => new RegExp(`(?:^|\\s)${p.word}(?:\\s|$)`, "i").test(el.className));
+        return word ? { style: word.id } : false;
+      },
+    },
   ],
-  renderHTML: ({ HTMLAttributes }) => ["p", mergeAttributes(HTMLAttributes, { "data-lead": "" }), 0],
+  renderHTML({ node, HTMLAttributes }) {
+    const style = markedId(String(node.attrs.style)) ?? "lead";
+    return ["p", mergeAttributes(HTMLAttributes, { "data-style": style, class: styledLook(style) }, paperAttrs(this.options.paper, paragraphStyle(style).word)), 0];
+  },
   addKeyboardShortcuts() {
-    return { "Mod-Alt-4": () => this.editor.commands.toggleNode("lead", "paragraph") };
+    return { "Mod-Alt-4": () => this.editor.commands.toggleNode("styled", "paragraph", { style: "lead" }) };
+  },
+});
+
+/**
+ * D-653. Words in a TSI word style (Dark Blue, Light Blue), stored `[[run:<id>]]Words[[/run]]`. One
+ * word style at a time: setting another replaces it. Words pasted from Word in one of these styles keep it.
+ */
+const WordStyle = Mark.create({
+  name: "characterStyle",
+  addAttributes: () => ({ id: { default: null, parseHTML: (el) => el.getAttribute("data-run"), renderHTML: () => ({}) } }),
+  parseHTML: () => [
+    { tag: "span[data-run]", getAttrs: (el) => (characterStyle(el.getAttribute("data-run") ?? "") ? null : false) },
+    {
+      tag: "span",
+      getAttrs: (el) => {
+        const c = CHARACTER_STYLES.find((cs) => new RegExp(`(?:^|\\s)${cs.word}(?:\\s|$)`, "i").test(el.className));
+        return c ? { id: c.id } : false;
+      },
+    },
+  ],
+  renderHTML({ mark, HTMLAttributes }) {
+    const id = characterStyle(String(mark.attrs.id))?.id;
+    return ["span", mergeAttributes(HTMLAttributes, id ? { "data-run": id, class: RUN_CLASS, style: runCss(id) } : {}), 0];
   },
 });
 
@@ -333,56 +385,7 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
   );
 }
 
-/**
- * D-276. The style of the paragraph the cursor is in, as Word names a style: Body text, Heading 1 to
- * 3 (D-334) or Lead, each with the Word style it prints in. A line under them says the headings stay
- * out of the table of contents, so a writer can use them inside an answer. A list line is body text in a list:
- * inside a list the headings are offered but cannot be picked, and say why.
- */
-function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: ParagraphStyleId; inList: boolean; alt: string }) {
-  const label = PARAGRAPH_STYLES.find((p) => p.id === current)!.label;
-  // After a pick the cursor goes back into the words; Esc or a click away returns to the menu's button.
-  const picked = useRef(false);
-  const pick = (id: string) => {
-    picked.current = true;
-    const chain = editor.chain().focus();
-    if (id === "body") chain.setParagraph().run();
-    else if (id === "lead") chain.setNode("lead").run();
-    else chain.setNode("heading", { level: Number(id.slice(1)) }).run();
-  };
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Style: ${label}`}
-        disabled={!editor.isEditable}
-        className="flex h-7 w-28 shrink-0 items-center whitespace-nowrap justify-between gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
-      >
-        {label}
-        <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-auto min-w-56" finalFocus={() => {
-          const back = !picked.current;
-          picked.current = false;
-          return back;
-        }}>
-        <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
-          {PARAGRAPH_STYLES.map((p, i) => (
-            <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} className="items-start py-1.5">
-              <span className="flex flex-col">
-                <span className={cn(p.id === "h1" && "text-body font-semibold", (p.id === "h2" || p.id === "h3") && "font-semibold", p.id === "lead" && "text-body")}>{p.label}</span>
-                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : p.id === "lead" ? `A larger first line. ${p.wordName} in Word` : `${p.wordName} in Word`}</span>
-              </span>
-              <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-        <p className="border-t border-divider px-2 pt-1.5 pb-1 text-meta text-muted-foreground">Headings stay out of the table of contents.</p>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pressed?: boolean; label?: string; children: React.ReactNode }) {
+function BarButton({ onRun, pressed, label, name, children }: { onRun: () => void; pressed?: boolean; label?: string; name?: string; children: React.ReactNode }) {
   const button = (
     <button
       type="button"
@@ -390,9 +393,16 @@ function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pre
       aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRun}
-      className={cn("h-7 shrink-0 rounded-xs text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring", label ? "grid w-7 place-items-center text-muted-foreground hover:text-foreground" : "px-2", pressed && "bg-selection")}
+      className={cn(
+        "h-7 shrink-0 rounded-xs text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring pointer-coarse:h-11",
+        label && !name && "grid w-7 place-items-center text-muted-foreground hover:text-foreground pointer-coarse:w-11",
+        label && name && "flex min-w-7 items-center justify-center gap-1 px-1.5 max-sm:px-0 pointer-coarse:min-w-11",
+        !label && "px-2",
+        pressed && "bg-selection",
+      )}
     >
       {children}
+      {name && <span className="max-sm:hidden">{name}</span>}
     </button>
   );
   return label ? <Tip text={label}>{button}</Tip> : button;
@@ -401,7 +411,7 @@ function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pre
 /**
  * D-278. What a table takes, shown in the space kept above it while the cursor is in it: rows and
  * columns either side, the header row on or off, and a Delete menu, the whole table last and apart.
- * Deleting the table says so and can be undone.
+ * Deleting the table says so and can be undone. D-463: Merge cells or Split cell; never header into body.
  */
 function TableBar({ editor }: { editor: Editor }) {
   const header = useEditorState({ editor, selector: ({ editor: e }) => {
@@ -409,7 +419,18 @@ function TableBar({ editor }: { editor: Editor }) {
     const first = d === null ? null : e.state.selection.$from.node(d).firstChild;
     return !!first?.childCount && Array.from({ length: first.childCount }, (_, i) => first.child(i).type.name).every((t) => t === "tableHeader");
   } });
+  const merged = useEditorState({ editor, selector: ({ editor: e }) => !(e.state.selection instanceof CellSelection) && e.can().splitCell() });
   const chain = () => editor.chain().focus();
+  const mergeOrSplit = () => {
+    const sel = editor.state.selection;
+    if (merged) return void chain().splitCell().run();
+    if (!(sel instanceof CellSelection)) return void toast("Drag across the cells you want to merge, then press Merge cells.");
+    const rows = new Set<number>();
+    sel.forEachCell((_, pos) => rows.add(editor.state.doc.resolve(pos).index(sel.$anchorCell.depth - 1)));
+    if (header && rows.has(0) && rows.size > 1) return void toast("Merge cells in the header row or in the rows under it, not both.");
+    chain().mergeCells().run();
+    toast("Cells merged. The words from each cell stay, one after the other.", { duration: 10_000, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
+  };
   const anchor = () => {
     const d = tableDepth(editor);
     if (d === null) return null;
@@ -430,46 +451,56 @@ function TableBar({ editor }: { editor: Editor }) {
       options={{ placement: "top-start", offset: 6, flip: false, shift: { padding: 8 } }}
       className="z-20"
     >
-      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] items-center gap-0.5 overflow-x-auto rounded-sm border border-border bg-surface p-0.5 shadow-overlay">
-        <BarButton label="Add a row above" onRun={() => chain().addRowBefore().run()}>
-          <BetweenHorizontalStart aria-hidden className="size-4" />
+      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-0.5 rounded-sm border border-border bg-surface p-0.5 shadow-overlay pointer-coarse:gap-2">
+        <div className="flex items-center gap-0.5 pointer-coarse:gap-2">
+          <BarButton label="Add a row above" onRun={() => chain().addRowBefore().run()}>
+            <BetweenHorizontalStart aria-hidden className="size-4" />
+          </BarButton>
+          <BarButton label="Add a row below" onRun={() => chain().addRowAfter().run()}>
+            <BetweenHorizontalEnd aria-hidden className="size-4" />
+          </BarButton>
+          <BarButton label="Add a column to the left" onRun={() => chain().addColumnBefore().run()}>
+            <BetweenVerticalStart aria-hidden className="size-4" />
+          </BarButton>
+          <BarButton label="Add a column to the right" onRun={() => chain().addColumnAfter().run()}>
+            <BetweenVerticalEnd aria-hidden className="size-4" />
+          </BarButton>
+        </div>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
+        <BarButton label={merged ? "Split cell" : "Merge cells"} name={merged ? "Split" : "Merge"} onRun={mergeOrSplit}>
+          {merged ? <SquareSplitHorizontal aria-hidden className="size-4 text-muted-foreground" /> : <TableCellsMerge aria-hidden className="size-4 text-muted-foreground" />}
         </BarButton>
-        <BarButton label="Add a row below" onRun={() => chain().addRowAfter().run()}>
-          <BetweenHorizontalEnd aria-hidden className="size-4" />
-        </BarButton>
-        <BarButton label="Add a column to the left" onRun={() => chain().addColumnBefore().run()}>
-          <BetweenVerticalStart aria-hidden className="size-4" />
-        </BarButton>
-        <BarButton label="Add a column to the right" onRun={() => chain().addColumnAfter().run()}>
-          <BetweenVerticalEnd aria-hidden className="size-4" />
-        </BarButton>
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex h-7 shrink-0 items-center gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
-            Delete
-            <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-auto min-w-44">
-            <DropdownMenuItem onClick={() => chain().deleteRow().run()}>Delete this row</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => chain().deleteColumn().run()}>Delete this column</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={remove}>Delete the whole table</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
+        <div className="flex items-center gap-0.5 pointer-coarse:gap-2">
+          <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
+          <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex h-7 shrink-0 items-center gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring pointer-coarse:h-11">
+              Delete
+              <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-auto min-w-44">
+              <DropdownMenuItem onClick={() => chain().deleteRow().run()}>Delete this row</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => chain().deleteColumn().run()}>Delete this column</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={remove}>Delete the whole table</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </BubbleMenu>
   );
 }
 
-function Toolbar({ editor, pictures }: { editor: Editor; pictures?: { box: EditorPictureBox; onOpen: () => void } }) {
+function Toolbar({ editor, pictures, sticky }: { editor: Editor; pictures?: { box: EditorPictureBox; onOpen: () => void }; sticky?: boolean }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
-      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("heading", { level: 3 }) ? "h3" : e.isActive("lead") ? "lead" : "body") as ParagraphStyleId,
+      run: (e.isActive("characterStyle") ? (characterStyle(String(e.getAttributes("characterStyle").id))?.id ?? null) : null) as CharacterStyleId | null,
+      selected: !e.state.selection.empty,
+      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("heading", { level: 3 }) ? "h3" : e.isActive("styled") ? (markedId(e.getAttributes("styled").style) ?? "body") : "body") as ParagraphStyleId,
       table: e.isActive("table"),
       bullets: e.isActive("bulletList"),
       numbers: e.isActive("orderedList"),
@@ -481,16 +512,16 @@ function Toolbar({ editor, pictures }: { editor: Editor; pictures?: { box: Edito
   const alt = isMac() ? "⌘⌥" : "Ctrl+Alt+";
   const chain = () => editor.chain().focus();
   return (
-    <div role="toolbar" aria-label="Formatting" className="@container/toolbar flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-border px-1.5 py-1">
-      <StyleMenu editor={editor} current={s.style} inList={s.bullets || s.numbers} alt={alt} />
-      <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+    <div role="toolbar" aria-label="Formatting" className={cn("@container/toolbar flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-border px-1.5 py-1", sticky && "sticky top-(--pin-top,0px) z-10 rounded-t-sm bg-surface font-sans text-body")}>
+      <StyleMenu editor={editor} current={s.style} run={s.run} selected={s.selected} inList={s.bullets || s.numbers} alt={alt} />
+      <span aria-hidden className="mx-1 hidden h-4 w-px bg-border @xs/toolbar:block" />
       <Tool editor={editor} label="Bold" keys={`${mod}B`} active={s.bold} onRun={() => chain().toggleBold().run()}>
         <Bold aria-hidden className="size-3.5" strokeWidth={2.5} />
       </Tool>
       <Tool editor={editor} label="Italic" keys={`${mod}I`} active={s.italic} onRun={() => chain().toggleItalic().run()}>
         <Italic aria-hidden className="size-3.5" />
       </Tool>
-      <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+      <span aria-hidden className="mx-1 hidden h-4 w-px bg-border @xs/toolbar:block" />
       <Tool editor={editor} label="Bulleted list" keys={`${mod}Shift+8`} active={s.bullets} onRun={() => chain().toggleBulletList().run()}>
         <List aria-hidden className="size-4" />
       </Tool>
@@ -540,6 +571,7 @@ export function RichTextEditor({
   marks,
   className,
   contentClassName = "min-h-80",
+  paper = null,
 }: {
   value: string;
   /** The stored words, and the line that says why a heading would not keep (D-425): a Save refuses while it is set. */
@@ -557,6 +589,8 @@ export function RichTextEditor({
   marks?: readonly EditorMark[];
   className?: string;
   contentClassName?: string;
+  /** D-653: on the "As in Word" paper, the document's format: the words draw in the Style Template's looks and the toolbar stays in view. */
+  paper?: PaperFormat | null;
 }) {
   const changed = useRef(onChange);
   useLayoutEffect(() => {
@@ -580,7 +614,7 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
+    extensions: [KIT, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -598,7 +632,7 @@ export function RichTextEditor({
         ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
         ...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {}),
         ...(ariaDescribedBy || marked ? { "aria-describedby": [ariaDescribedBy, marked ? reasonId : null].filter(Boolean).join(" ") } : {}),
-        class: cn("px-3 py-2 font-reading text-base leading-6 outline-none pointer-fine:text-reading", contentClassName),
+        class: cn("px-3 py-2 outline-none", !paper && "font-reading text-base leading-6 pointer-fine:text-reading", contentClassName),
       },
     },
     onPaste: () => {
@@ -607,10 +641,10 @@ export function RichTextEditor({
     onUpdate: ({ editor: e }) => {
       const doc = e.getJSON() as PMNode;
       const md = docToMd(doc);
-      // D-278: a table pasted with merged cells is redrawn as it is stored: split, the words in the first.
-      if (pasted.current && hasMergedCells(doc)) {
+      // D-463: a header-to-body merge (pasted, or by Header row) is redrawn split, as stored.
+      if (!keepsMerges(doc, md)) {
         e.commands.setContent(mdToDoc(md, atoms, !!figure) as never, { emitUpdate: false });
-        toast("Pasted the table. Its merged cells were split, and the words stay in the first cell of each.");
+        toast(`${pasted.current ? "Pasted the table. " : ""}A merged cell that joined the header row to the rows under it was split.`);
       }
       pasted.current = false;
       changed.current(md, headingProblem(doc));
@@ -624,19 +658,19 @@ export function RichTextEditor({
     <div
       data-slot="rich-text"
       className={cn(
-        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+        "flex w-full flex-col rounded-sm border border-input bg-surface transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-4 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
         // D-278: tables as the pages draw them, a cell's selection in the selection colour. The space above a table
         // is the table bar's, so the bar never covers words.
         "[&_.ProseMirror_table]:mt-11 [&_.ProseMirror_table]:mb-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_[data-headless]_td:first-child]:font-semibold",
-        "[&_.ProseMirror_p[data-lead]]:text-title [&_.ProseMirror_p[data-lead]]:font-sans [&_.ProseMirror_p[data-lead]]:text-foreground",
         // D-425: a heading that would not keep is marked with the error colour's wavy line.
         "[&_.ProseMirror_p[data-heading-problem]]:underline [&_.ProseMirror_p[data-heading-problem]]:decoration-gov-contradicts [&_.ProseMirror_p[data-heading-problem]]:decoration-wavy [&_.ProseMirror_p[data-heading-problem]]:underline-offset-4",
         "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold [&_.ProseMirror_p[data-heading='3']]:text-body [&_.ProseMirror_p[data-heading='3']]:font-semibold",
+        !paper && "font-sans text-body",
         className,
       )}
     >
-      {editor ? <Toolbar editor={editor} pictures={box?.acts ? { box, onOpen: () => setMissed(0) } : undefined} /> : <div aria-hidden className="h-9 border-b border-border" />}
+      {editor ? <Toolbar editor={editor} sticky={!!paper} pictures={box?.acts ? { box, onOpen: () => setMissed(0) } : undefined} /> : <div aria-hidden className="h-9 border-b border-border" />}
       {missed > 0 && (
         <div role="status" className="flex items-center gap-3 border-b border-border px-3 py-1.5 text-meta text-muted-foreground">
           <span className="min-w-0 flex-1">{missedLine(missed)}</span>

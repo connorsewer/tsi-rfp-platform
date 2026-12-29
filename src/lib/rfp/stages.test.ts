@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { APART_VIEWS, currentStage, lensFor, LITE_LANDING, LITE_TABS, liteMoreViews, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
+import { APART_VIEWS, currentStage, lensFor, LITE_LANDING, LITE_TABS, liteMoreViews, liteTabViews, locate, locateLiteTab, openWords, viewWhere, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
 
 const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview", "start"];
 
@@ -153,5 +153,20 @@ describe("Lite tabs (D-516)", () => {
   it("gives every Full view a Lite tab, so the two bars cannot drift", () => {
     for (const v of STAGES.flatMap((s) => s.sub)) expect(LITE_TABS.map((p) => p.key)).toContain(v.lite);
     expect(LITE_LANDING).toBe(LITE_TABS[0].path);
+  });
+});
+
+describe("D-650 (X-60): one name for the press that opens a next step", () => {
+  it("names the view the link lands on, with the stages shown", () => {
+    expect(openWords(viewWhere("r", "/rfps/r/submission#s-receipt", false), "/rfps/r/submission#s-receipt")).toBe("Open Checklist");
+    expect(openWords(viewWhere("r", "/rfps/r/plan", false), "/rfps/r/plan")).toBe("Open Plan");
+    expect(openWords(viewWhere("r", "/today?act=x", false), "/today?act=x")).toBe("Open on Today");
+    expect(viewWhere("r", "/rfps/other/plan", false)).toBeNull();
+    expect(viewWhere("r", "/rfps/r2/plan", false)).toBeNull();
+  });
+  it("names the Overview and the RFP itself, never a bare Open it", () => {
+    expect(openWords(viewWhere("r", "/rfps/r/overview#ov-open", false), "/rfps/r/overview#ov-open")).toBe("Open Overview");
+    expect(openWords(viewWhere("r", "/rfps/r?assign=1", true), "/rfps/r?assign=1")).toBe("Open the RFP");
+    expect(openWords(viewWhere("r", "/rfps/r#crm-match", true), "/rfps/r#crm-match")).toBe("Open the RFP");
   });
 });

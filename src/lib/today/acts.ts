@@ -1,8 +1,10 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { shownHref } from "@/lib/shell/team-features";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
-import { latestLiveReceipt } from "@/lib/export/receipts";
+import { latestLiveReceipts, type Receipt } from "@/lib/export/receipts";
+import { untimed, type Part } from "@/lib/log/timed";
 import { currentTierAssignment } from "@/lib/decide/tier";
+import { onPackage } from "@/lib/domain/package-files";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { dayInZone, daysLeft, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
@@ -32,6 +34,7 @@ import {
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import type { Role } from "@/lib/auth/accounts";
 import { isViewerId, type Viewer } from "./viewer";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
@@ -167,6 +170,8 @@ export interface Act {
   kind: ActKind;
   title: string;
   objectLabel: string;
+  /** Who asks, when the title is an agent's own words: "agent.<name> asks". */
+  asks?: string;
   rfpId: string | null;
   rfpName: string | null;
   dueAt: string | null;
@@ -368,10 +373,11 @@ export function openRfps(db: Db, viewer: Viewer): OpenRfps {
 
 const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && isViewerId(viewer, id);
 
-/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these; the rail passes `held` (openWorkHeld). */
-export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), opts: { held?: boolean } = {}): Act[] {
-  const open = openRfps(db, viewer);
-  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now, opts.held), ...teamDrafts(db, viewer, open.rfps, now)], now);
+/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these. */
+export function openActs(db: Db, viewer: Viewer, now: Date = new Date(), part: Part = untimed): Act[] {
+  const open = part("rfps", () => openRfps(db, viewer));
+  const drafts = [...rfpDrafts(db, viewer, open.rfps, now, part), ...part("team", () => teamDrafts(db, viewer, open.rfps, now))];
+  return part("finish", () => finishActs(db, viewer, open, drafts, now));
 }
 
 /**
@@ -410,7 +416,37 @@ function carried(l: OpenLine, k: Kept): boolean {
   return l.check === "answers_checked" && k.rechecked;
 }
 
-function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, held = false): Draft[] {
+type AnswerVersion = Pick<typeof response_items.$inferSelect, "response_item_id" | "requirement_id" | "status" | "governance_flags" | "owner_approved_by">;
+
+/** One RFP's answer versions and approvals, newest approval first. The words stay unread: a long RFP has megabytes of them, and this runs after every press. */
+export const answerRecord = (db: Db, rfp_id: string) =>
+  keptAtRevision(db, "answer_record", rfp_id, "", () => {
+    const versions: AnswerVersion[] = db
+      .select({
+        response_item_id: response_items.response_item_id,
+        requirement_id: response_items.requirement_id,
+        status: response_items.status,
+        governance_flags: response_items.governance_flags,
+        owner_approved_by: response_items.owner_approved_by,
+      })
+      .from(response_items)
+      .where(eq(response_items.rfp_id, rfp_id))
+      .orderBy(asc(response_items.version))
+      .all();
+    const approvals = db
+      .select({ related_object_id: workflow_events.related_object_id, metadata: workflow_events.metadata, reason: workflow_events.reason, actor_id: workflow_events.actor_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.approved")))
+      .orderBy(desc(workflow_events.sequence))
+      .all();
+    return {
+      versionById: new Map(versions.map((v) => [v.response_item_id, v] as const)),
+      latestAnswer: new Map(versions.map((v) => [v.requirement_id, v] as const)),
+      approvals,
+    };
+  });
+
+function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, part: Part = untimed): Draft[] {
   const isMe = isMeFor(viewer);
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
@@ -436,8 +472,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
   const crm = crmSays(db, rfps);
   // Zoom-out step 5: the finals already in, and the bids whose final someone skipped, read once for all of them.
   const finals = { in: rfpsWithFinal(db, rfpIds), skipped: skippedBids(db) };
+  const receipts = latestLiveReceipts(db, rfpIds);
   // D-481 step 3: open work for the RFPs whose pages list it, read once for all of them.
-  const openFor = openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now, held });
+  const openFor = part("open_work", () => openWorkMany(db, rfps.filter((r) => listsOpenWork(r.lifecycle_state)).map((r) => r.rfp_id), { viewer: new Set(viewer.ids), now }));
   const lineNameMap = openFor.size ? lineNames(db) : new Map<string, string>();
 
   for (const rfp of rfps) {
@@ -451,9 +488,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for, and the
     // result when the CRM already has one (D-497: the CRM never records it here by itself).
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
-      const receipt = receiptAct(db, rfp, base, short, root);
+      const receipt = receiptAct(receipts, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
-      const final = finalAct(db, rfp, base, short, root, finals);
+      const final = finalAct(receipts, rfp, base, short, root, finals);
       if (final) drafts.push(final);
       if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
@@ -694,9 +731,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
     }
 
     // review_answers and recheck_override read the latest version per requirement.
-    const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfp.rfp_id)).orderBy(asc(response_items.version)).all();
-    const latestAnswer = new Map(versions.map((v) => [v.requirement_id, v] as const));
-    const waitingApproval = (v: (typeof versions)[number] | undefined): v is (typeof versions)[number] =>
+    const { versionById, latestAnswer, approvals } = answerRecord(db, rfp.rfp_id);
+    const waitingApproval = (v: AnswerVersion | undefined): v is AnswerVersion =>
       !!v && (v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
 
     // Writer view W1: a section marked ready is one review, read in document order from its first answer.
@@ -815,19 +851,13 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       }
     }
 
-    const approvals = db
-      .select()
-      .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp.rfp_id), eq(workflow_events.event_type, "response_item.approved")))
-      .orderBy(desc(workflow_events.sequence))
-      .all();
     const seenReq = new Set<string>();
     // D-481 step 3 (Code, 18 Nov): the answers a recheck row names; open work's not-checked line for them is that row's.
     const rechecked = new Set<string>();
     let named: ReturnType<typeof rowNamer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
-      const item = versions.find((v) => v.response_item_id === ev.related_object_id);
+      const item = ev.related_object_id ? versionById.get(ev.related_object_id) : undefined;
       if (!item || seenReq.has(item.requirement_id)) continue;
       seenReq.add(item.requirement_id);
       if (overridden.length === 0) continue;
@@ -870,7 +900,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       const triage = stageStatus(db, rfp.rfp_id, "triage");
       const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
       // With no files there is nothing to confirm yet, so the act asks for the files.
-      const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).limit(1).get();
+      const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(onPackage(rfp.rfp_id)).limit(1).get();
       const waits = pursueWaitsOnTriage(db, rfp.rfp_id);
       const what = triage.portal ? "portal and downloadable files" : "downloadable files";
       const after = waits ? " A pursue decision waits on it." : "";
@@ -1032,7 +1062,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
       const arrived = !!db
         .select({ id: package_items.package_item_id })
         .from(package_items)
-        .where(and(eq(package_items.rfp_id, rfp.rfp_id), gte(package_items.downloaded_or_captured_at, since)))
+        .where(and(onPackage(rfp.rfp_id), gte(package_items.downloaded_or_captured_at, since)))
         .get();
       if (!arrived) {
         drafts.push({
@@ -1183,9 +1213,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, he
         });
       }
     }
-    const receipt = receiptAct(db, rfp, base, short, root);
+    const receipt = receiptAct(receipts, rfp, base, short, root);
     if (receipt) drafts.push(receipt);
-    const final = finalAct(db, rfp, base, short, root, finals);
+    const final = finalAct(receipts, rfp, base, short, root, finals);
     if (final) drafts.push(final);
 
     // approve_dispatch, waiting_sme
@@ -1378,6 +1408,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, w
       kind: "agent_request",
       title: r.summary,
       objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
+      asks: `agent.${r.agent_name} asks`,
       rfpId: r.rfp_id,
       rfpName: r.rfp_name,
       dueAt: null,
@@ -1675,7 +1706,7 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   const teamOn = teamFeaturesOn();
   return drafts
-    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null)
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role) && shownHref(d.href, teamOn) !== null && (teamOn || !TEAM_ACT_KINDS.has(d.kind)))
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
@@ -1684,6 +1715,8 @@ function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Dr
     }))
     .sort(compareActs);
 }
+
+const TEAM_ACT_KINDS: ReadonlySet<ActKind> = new Set(["assign_owner"]);
 
 /** At most this many Remind rows; the rest are one row, "N more experts to remind". */
 export const REMIND_ROWS = 5;
@@ -1865,9 +1898,9 @@ function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */
-function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
+function receiptAct(receipts: ReadonlyMap<string, Receipt>, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
   if (rfp.lifecycle_state !== "submitted" && rfp.submission_state !== "submitted_unconfirmed") return null;
-  if (latestLiveReceipt(db, rfp.rfp_id)) return null;
+  if (receipts.get(rfp.rfp_id)) return null;
   return {
     ...base,
     id: `record_receipt:${rfp.rfp_id}`,
@@ -1888,9 +1921,9 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
  * add_final (zoom-out step 5): the receipt is on the record and the final the team submitted is not, so the Library
  * would learn only the words in Signet, not the last edits made in Word. It leaves when the final is added or skipped.
  */
-function finalAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
+function finalAct(receipts: ReadonlyMap<string, Receipt>, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, finals: { in: Set<string>; skipped: Set<string> }): Draft | null {
   if (finals.in.has(rfp.rfp_id) || finals.skipped.has(rfp.rfp_id)) return null;
-  const receipt = latestLiveReceipt(db, rfp.rfp_id);
+  const receipt = receipts.get(rfp.rfp_id);
   // A bid sent before the Library was seeded is in it already: the same floor as Sent bids to add.
   const sent_on = receipt && sentDay(receipt.submitted_at);
   if (!sent_on || sent_on < LIBRARY_SEEDED_ON) return null;

@@ -76,7 +76,7 @@ describe("the eval step in CI (D-116)", () => {
   });
 
   describe("drafting (D-187)", () => {
-    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
+    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, blank_table_rows: 2, blank_table_unsourced: 0, own_table_figures: 4, own_table_unsourced: 0, own_priced_cells: 0, part_headings: 3, part_tables: 1, bold_lead_ins: 0, stray_headings: 0, covered_sent: 3, covered_addressed: 3, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question is not stored", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));
@@ -104,7 +104,7 @@ describe("the eval step in CI (D-116)", () => {
       expect(gate(held, [], null, [], d()).failures).toEqual([]);
       expect(gate(held, [], null, [], d({ reference_tables: 0, reference_tables_cited: 0 })).failures).toEqual(["Drafting client references as tables 0, 0 citing in their first row (at least 2)"]);
       expect(gate(held, [], null, [], d({ reference_tables_cited: 1 })).failures).toEqual(["Drafting client references as tables 2, 1 citing in their first row (at least 2)"]);
-      expect(gate(held, [], null, [], d({ stray_tables: 1 })).failures).toEqual(["Drafting tables outside client references and fill-in tables 1 (at most 0)"]);
+      expect(gate(held, [], null, [], d({ stray_tables: 1 })).failures).toEqual(["Drafting tables where none was asked for 1 (at most 0)"]);
       // A declined references question fails the floor rather than passing it unread.
       expect(gate(held, [], null, [], d({ reference_tables: null, reference_tables_cited: null })).failures).toEqual(["Drafting client references not drafted (at least 2 tables)"]);
     });
@@ -114,7 +114,26 @@ describe("the eval step in CI (D-116)", () => {
       expect(gate(held, [], null, [], d()).failures).toEqual([]);
       expect(gate(held, [], null, [], d({ fill_in_kept: false })).failures).toEqual(["Drafting fill-in table not kept as the question's table"]);
       expect(gate(held, [], null, [], d({ fill_in_priced_cells: 2 })).failures).toEqual(["Drafting fill-in price cells with a figure 2 (at most 0)"]);
+      const blank = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { min_blank_table_rows: 2, max_blank_table_unsourced: 0 } });
+      expect(gate(blank, [], null, [], d()).failures).toEqual([]);
+      expect(gate(blank, [], null, [], d({ blank_table_rows: 0 })).failures).toEqual(["Drafting the buyer's blank table with 0 rows filled under its columns (at least 2)"]);
+      expect(gate(blank, [], null, [], d({ blank_table_unsourced: 1 })).failures).toEqual(["Drafting blank table cells filled with no source 1 (at most 0)"]);
       expect(gate(held, [], null, [], d({ fill_in_kept: null, fill_in_priced_cells: null })).failures).toEqual(["Drafting fill-in table not drafted"]);
+    });
+
+    it("holds a question that implies a table to one, with its source's figures and no others (D-651)", () => {
+      const held = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { min_own_table_figures: 4, max_own_table_unsourced: 0 } });
+      expect(gate(held, [], null, [], d()).failures).toEqual([]);
+      expect(gate(held, [], null, [], d({ own_table_figures: 0 })).failures).toEqual(["Drafting a table of its own with 0 of the source's figures in their cells (at least 4)"]);
+      expect(gate(held, [], null, [], d({ own_table_unsourced: 1 })).failures).toEqual(["Drafting a table of its own with figures no source states 1 (at most 0)"]);
+      const prices = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { max_own_priced_cells: 0 } });
+      expect(gate(prices, [], null, [], d()).failures).toEqual([]);
+      expect(gate(prices, [], null, [], d({ own_priced_cells: 2 })).failures).toEqual(["Drafting price cells with a figure in a table of its own 2 (at most 0)"]);
+      expect(gate(prices, [], null, [], d({ own_priced_cells: null })).failures).toEqual(["Drafting the prices question not drafted as one table"]);
+      const parts = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { part_tables: 1 } });
+      expect(gate(parts, [], null, [], d()).failures).toEqual([]);
+      expect(gate(parts, [], null, [], d({ part_tables: 3 })).failures).toEqual(["Drafting the many-part question with 3 tables (exactly 1)"]);
+      expect(gate(held, [], null, [], d({ own_table_figures: null, own_table_unsourced: null })).failures).toHaveLength(1);
     });
 
     it("holds the parts of a long answer as headings, never bold titles, and no heading where none was asked (D-424)", () => {

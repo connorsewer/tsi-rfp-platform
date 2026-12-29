@@ -52,7 +52,7 @@ export function AddDocument({
   add: Add;
   replaces?: { id: string; title: string; doc_type: DocType; entity: "TSI" | "TSI Canada" };
   person?: string;
-  /** "none": no button of its own; a menu opens it through `open` and `onOpenChange`. */
+  /** "none": a menu opens it through `open` and `onOpenChange`. */
   trigger?: "button" | "quiet" | "none";
   onAdded?: (id: string) => void;
   open?: boolean;

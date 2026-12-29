@@ -17,7 +17,7 @@ export type CrmWord = "went_out" | "passed" | "won" | "lost";
 
 /**
  * What the CRM says, in Signet's own words. The CRM's Status and Disposition are typed by people outside
- * Signet, so they are read here and never shown or passed to Ask as they are (AGENTS.md rule 6).
+ * Signet, so they are read here and never shown or passed to Ask as they are (rules.ts rule 6).
  */
 export const CRM_WORDS: Record<CrmWord, string> = { went_out: "submitted", passed: "passed", won: "won", lost: "lost" };
 

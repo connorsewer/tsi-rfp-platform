@@ -7,12 +7,7 @@ import { matchRoute } from "@/lib/ask/view";
 import { VIEWS } from "@/lib/ask/views";
 import { rfpShortName } from "@/lib/rfp/short-name";
 
-/**
- * A super admin's trace of Ask on Settings › System. A row per turn: whose,
- * when and where, then the tools it called (failures called out) under it; steps, cost and how it
- * ended beside it. Never what was asked or answered; a shared conversation's question is the one
- * exception.
- */
+/** A super admin's trace of Ask. Never what was asked or answered, except a shared conversation's question. */
 
 export const ENDED: Record<TurnStatus, string> = {
   running: "Running",
@@ -25,7 +20,6 @@ export const ENDED: Record<TurnStatus, string> = {
   failed: "Failed",
 };
 
-/** Each tool as a count of what it did: "4 page reads". */
 const NOUN: Record<string, [one: string, many: string]> = {
   page_read: ["page read", "page reads"],
   page_open: ["page linked", "pages linked"],
@@ -36,7 +30,6 @@ const NOUN: Record<string, [one: string, many: string]> = {
   ask_clarify: ["question back", "questions back"],
 };
 
-/** "4 page reads". */
 export const toolCount = (tool: string, calls: number) => {
   const [one, many] = NOUN[tool] ?? [tool, tool];
   return `${calls} ${calls === 1 ? one : many}`;
@@ -44,7 +37,7 @@ export const toolCount = (tool: string, calls: number) => {
 
 const toolWords = (t: TracedTool) => toolCount(t.tool, t.calls);
 
-/** The page's name, as the app titles it, or its path when no view knows it. */
+/** Its path when no view knows it. */
 function pageName(path: string | null): string | null {
   if (!path) return null;
   return VIEWS.find((v) => matchRoute(v.route, path))?.title ?? path;
@@ -56,7 +49,6 @@ function where(t: TracedTurn): string {
   return [rfpShortName(t.rfp), page && page !== t.rfp.rfp_name ? page : null].filter(Boolean).join(" · ");
 }
 
-/** "12 turns this week · $0.84 · 1 failed". */
 export function traceSummary(trace: AskTrace): string {
   if (!trace.turns) return "No turns this week";
   const off = (["failed", "interrupted", "over_allowance"] as const).map((s) => (trace.by_status[s] ? `${trace.by_status[s]} ${ENDED[s].toLowerCase()}` : null));

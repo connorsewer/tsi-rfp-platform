@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { domain_owners, expert_documents, package_items, people, requirement_gates, sme_questions } from "@/lib/domain/schema";
 import { GATEABLE_KINDS } from "@/lib/extract/gateable";
@@ -102,7 +103,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     const f = files.get(r.requirement_id);
     if (f) counts.set(f, (counts.get(f) ?? 0) + 1);
   }
-  const fileRows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const fileRows = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const lob = rfpLob(db, rfp_id);
   const areaRows = db.select().from(domain_owners).where(and(isNull(domain_owners.effective_to), eq(domain_owners.role_type, "primary"))).all();
   const seen = new Set<string>();

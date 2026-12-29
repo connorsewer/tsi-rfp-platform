@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docToMd, hasFormatting, headingOf, headingProblem, holdsTable, leadOf, mdToDoc, parseBlocks, parseInline, plainText, rfpBlocks, rowsAsWords, snippetText, spansToMd, tableMd, unreadableHeading, type PMNode } from "./rich";
+import { docToMd, hasFormatting, headingOf, headingProblem, holdsTable, mdToDoc, paragraphStyleOf, PARAGRAPH_STYLES, parseBlocks, parseInline, plainText, rfpBlocks, rowsAsWords, snippetText, spansToMd, tableMd, unreadableHeading, type PMNode } from "./rich";
 
 const roundTrip = (md: string) => docToMd(mdToDoc(md));
 
@@ -36,7 +36,7 @@ describe("parseBlocks", () => {
     // An imported Word table's rows are one table (D-278), the lines either side paragraphs.
     expect(parseBlocks("Fees\nTier | Price\nGold | $10\nSee above.")).toEqual([
       { type: "p", text: "Fees" },
-      { type: "table", header: false, rows: [["Tier", "Price"], ["Gold", "$10"]] },
+      { type: "table", header: false, rows: [["Tier", "Price"], ["Gold", "$10"]], merges: [] },
       { type: "p", text: "See above." },
     ]);
   });
@@ -83,6 +83,9 @@ describe("snippetText", () => {
     expect(snippetText("TSI has **4,900** staff\n• *Onshore* teams")).toBe("TSI has 4,900 staff Onshore teams");
     expect(snippetText("certified yearly** and *audited")).toBe("certified yearly and audited");
     expect(snippetText("5 * 3 = 15, rate*s, * required")).toBe("5 * 3 = 15, rate*s, * required");
+    // D-653: a word style's marks, whole or cut at either end of the snippet.
+    expect(snippetText("blue]]SOC 2[[/run]] report and [[run:dark-blue]]PCI[[/run]] [[run:light-bl")).toBe("SOC 2 report and PCI");
+    expect(snippetText("run]] Type II and [[/r")).toBe("Type II and");
   });
 });
 
@@ -138,11 +141,11 @@ describe("tables in an answer (D-278)", () => {
   it("reads stored rows as a table, the rule line as its header row", () => {
     expect(parseBlocks(`Intro.\n\n${ref}\n\nAfter.`)).toEqual([
       { type: "p", text: "Intro." },
-      { type: "table", header: false, rows: [["Client name", "ChristianaCare"], ["Contact", "Inez Tarrach; 302-623-7019"], ["Years served", "7 years"]] },
+      { type: "table", header: false, rows: [["Client name", "ChristianaCare"], ["Contact", "Inez Tarrach; 302-623-7019"], ["Years served", "7 years"]], merges: [] },
       { type: "p", text: "After." },
     ]);
     expect(parseBlocks(staff)).toEqual([
-      { type: "table", header: true, rows: [["Role", "Named lead"], ["Client success manager", "**Jennifer** MacDonald [abc]"], ["Analyst", "Line one\nLine two, a | pipe"]] },
+      { type: "table", header: true, rows: [["Role", "Named lead"], ["Client success manager", "**Jennifer** MacDonald [abc]"], ["Analyst", "Line one\nLine two, a | pipe"]], merges: [] },
     ]);
     // A table ends the paragraph above it even with no blank line between.
     expect(parseBlocks(`Intro.\n${ref}`).map((b) => b.type)).toEqual(["p", "table"]);
@@ -160,9 +163,9 @@ describe("tables in an answer (D-278)", () => {
 
   it("reads the library's own rows as a table: two columns are labels and values, wider ones have a header", () => {
     const [two] = parseBlocks("Client Name | Toyota Financial Services\nAddress | 6565 Headquarters Drive");
-    expect(two).toEqual({ type: "table", header: false, rows: [["Client Name", "Toyota Financial Services"], ["Address", "6565 Headquarters Drive"]] });
+    expect(two).toEqual({ type: "table", header: false, rows: [["Client Name", "Toyota Financial Services"], ["Address", "6565 Headquarters Drive"]], merges: [] });
     const [three] = parseBlocks("Type | Limits | \nGL | Each | $1M");
-    expect(three).toEqual({ type: "table", header: true, rows: [["Type", "Limits", ""], ["GL", "Each", "$1M"]] });
+    expect(three).toEqual({ type: "table", header: true, rows: [["Type", "Limits", ""], ["GL", "Each", "$1M"]], merges: [] });
   });
 
   it("goes through the editor and back as stored rows, a library row as the stored form", () => {
@@ -179,14 +182,30 @@ describe("tables in an answer (D-278)", () => {
   });
 });
 
-describe("a Lead in an answer (D-278)", () => {
-  it("reads its line, goes through the editor and back, and the plain words drop the mark", () => {
+describe("a styled paragraph in an answer (D-278, D-653)", () => {
+  it("reads a Lead line, goes through the editor and back, and the plain words drop the mark", () => {
     const md = "[[style:lead]] TSI has served hospital systems for a decade.\n\nBody.";
-    expect(parseBlocks(md)[0]).toEqual({ type: "lead", text: "TSI has served hospital systems for a decade." });
-    expect(leadOf("[[style:lead]]")).toBeNull();
-    expect(mdToDoc(md).content?.[0].type).toBe("lead");
+    expect(parseBlocks(md)[0]).toEqual({ type: "styled", style: "lead", text: "TSI has served hospital systems for a decade." });
+    expect(paragraphStyleOf("[[style:lead]]")).toBeNull();
+    expect(mdToDoc(md).content?.[0]).toMatchObject({ type: "styled", attrs: { style: "lead" } });
     expect(roundTrip(md)).toBe(md);
     expect(plainText(md)).toBe("TSI has served hospital systems for a decade.\n\nBody.");
+  });
+
+  it("keeps every offered style through the editor, and the plain words never show a mark", () => {
+    for (const p of PARAGRAPH_STYLES.filter((s) => s.mark.startsWith("[["))) {
+      const md = `${p.mark}Ninety-eight percent\n\nBody.`;
+      expect(parseBlocks(md)[0], p.id).toEqual({ type: "styled", style: p.id, text: "Ninety-eight percent" });
+      expect(roundTrip(md), p.id).toBe(md);
+      expect(plainText(md), p.id).toBe("Ninety-eight percent\n\nBody.");
+    }
+  });
+
+  it("reads a style that is not offered as Body text, with no mark left in the words", () => {
+    const md = "[[style:retired-style]] Our offices\n\nBody.";
+    expect(parseBlocks(md)[0]).toEqual({ type: "p", text: "Our offices" });
+    expect(plainText(md)).toBe("Our offices\n\nBody.");
+    expect(roundTrip(md)).toBe("Our offices\n\nBody.");
   });
 });
 
@@ -195,7 +214,7 @@ describe("an RFP row's tables (D-407)", () => {
   it("cuts words and tables apart, reading only stored rows as tables", () => {
     expect(rfpBlocks(text)).toEqual([
       { type: "words", text: "What percent?" },
-      { type: "table", header: false, rows: [["New Accounts:", ""], ["Other:", "5"]] },
+      { type: "table", header: false, rows: [["New Accounts:", ""], ["Other:", "5"]], merges: [] },
       { type: "words", text: "Then sign." },
     ]);
     expect(holdsTable("Rate | 10\nFee | 5")).toBe(false);

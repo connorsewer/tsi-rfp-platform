@@ -1,0 +1,60 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "9873b55aa996511d8be24c43d4d32f3e760fb772a52cc051b5913ef599581645",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T03:28:51.986Z",
+  "cost_usd": 0.0309935,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI provides health-system revenue-cycle and medical-collection services. [52fe21db-3f2e-450e-8cd5-e4518631ff80]\n\n# Health-System Experience\n\nTSI provides early-out services, contingency collections for primary, secondary and tertiary placements, insurance and Medicaid collections (in-state and out-of-state), and all tiers of self-pay recovery. [52fe21db-3f2e-450e-8cd5-e4518631ff80] TSI currently provides revenue-cycle solutions to more than 1,000 healthcare clients nationwide. [52fe21db-3f2e-450e-8cd5-e4518631ff80] TSI will bring this experience to your requirements.\n\n# Health Systems Currently Served\n\nTable 4 gives TSI’s current healthcare client references. [eval-s2-132-client-references]",
+      "claims": [
+        {
+          "claim_text": "TSI provides health-system revenue-cycle and medical-collection services.",
+          "source_ids": [
+            "52fe21db-3f2e-450e-8cd5-e4518631ff80"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI provides early-out services, contingency collections for primary, secondary and tertiary placements, insurance and Medicaid collections (in-state and out-of-state), and all tiers of self-pay recovery.",
+          "source_ids": [
+            "52fe21db-3f2e-450e-8cd5-e4518631ff80"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI currently provides revenue-cycle solutions to more than 1,000 healthcare clients nationwide.",
+          "source_ids": [
+            "52fe21db-3f2e-450e-8cd5-e4518631ff80"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will bring this experience to your requirements.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "Table 4 gives TSI’s current healthcare client references.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.9,
+        "freshness": 0.5,
+        "promise_risk": 0.1,
+        "overall": 0.75
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": []
+    },
+    "failure": null
+  }
+}

@@ -4,7 +4,7 @@ import * as S from "@/lib/domain/schema";
 import { insertReceipt } from "@/lib/export/receipts";
 import { deleteRfp } from "@/lib/rfp/delete";
 import { deleteContentItem } from "./delete";
-import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
+import { asShown, decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
 import { importShipped, matchBid, matchKind, repeatsWording, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
@@ -183,7 +183,7 @@ describe("shipped rewordings in the Inbox (D-156)", () => {
     const open = libraryInbox(db).open.filter((c) => c.source === "shipped_answer");
     expect(open).toHaveLength(1);
     expect(open[0]).toMatchObject({ kind: "revise", rfp_id: null, rfp_name: "Shelbyville", at: "2026-08-01", match: { content_item_id: lic.content_item_id } });
-    expect(open[0].parts?.some((p) => p.kind === "add")).toBe(true);
+    expect(asShown(open[0]).parts?.some((p) => p.kind === "add")).toBe(true);
 
     const r = decideCandidate(db, { candidate_id: open[0].id, decision: { as: "update" }, actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true });

@@ -152,7 +152,7 @@ export interface LinksRefresh {
  * The version of the link rules (fact-link-rules.ts and the certification check). The "link rules" test
  * fingerprints that code, so a change fails until this is raised; the first check under new rules is quiet.
  */
-export const LINK_RULES = 4;
+export const LINK_RULES = 5;
 const LINK_RULES_KEY = "fact_links_rules";
 
 /** The link rules the backstop last checked under; undefined before the first check. */

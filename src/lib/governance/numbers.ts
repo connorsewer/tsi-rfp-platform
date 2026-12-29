@@ -202,7 +202,7 @@ export async function numberCheck(
   subject: FactSubject = REGISTRY_SUBJECT,
   feature: JudgeFeature = "number_check",
 ): Promise<NumberCheckResult> {
-  // The check only flags (AGENTS.md rule 5): `reject` was never built and, since D-255, can't be
+  // The check only flags (rules.ts rule 5): `reject` was never built and, since D-255, can't be
   // picked. A "reject" saved before then is read as flag, so number checks never stop on it.
   const facts = factsFor(db, subject);
   const result: NumberCheckResult = { flags: [], calls: 0, fallback: false, cost_usd: 0, input_tokens: 0, output_tokens: 0 };

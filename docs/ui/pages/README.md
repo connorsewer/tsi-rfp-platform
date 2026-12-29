@@ -56,7 +56,7 @@ Always cover: empty, loading, AI job running, error, partial data, permission-li
 | Key | Does |
 
 ## Always-human rule
-Which item(s) on AGENTS.md rule 12 this page enforces, and exactly how the UI makes the act explicit (form, rationale, actor line, button label, what's never preselected). "None" is a valid answer when true; say what the page defers to.
+Which item(s) on `rules.ts` rule 12 this page enforces, and exactly how the UI makes the act explicit (form, rationale, actor line, button label, what's never preselected). "None" is a valid answer when true; say what the page defers to.
 
 ## Copy
 The page's fixed strings: title, empty states, button labels, confirmation text. VoiceDNA: no em dashes, TSI is always "TSI".

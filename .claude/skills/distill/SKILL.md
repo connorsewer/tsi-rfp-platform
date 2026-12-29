@@ -1,6 +1,7 @@
 ---
 name: distill
 description: "Simplify noisy interfaces by removing non-essential complexity and restoring clear visual focus. Use when a screen feels crowded or repeats itself."
+disable-model-invocation: true
 ---
 
 Installed from ui-skills (`npx ui-skills get distill`, source pbakaus/distill) on 14 Oct 2026. In this repo `docs/DESIGN.md` (the screen rules, D-198) wins where they differ.

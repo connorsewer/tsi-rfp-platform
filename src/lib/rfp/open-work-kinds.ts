@@ -1,10 +1,11 @@
 import { and, desc, eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
 import { BLANK, blanksOf } from "@/lib/draft/blanks";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
-import { buyerMatrix } from "@/lib/export/matrix";
+import { buyerMatrix, matrixSettings } from "@/lib/export/matrix";
 import { checkedVersions } from "@/lib/governance/run";
 import { stageStatus, type CheckStage, type StageStatus } from "@/lib/ingest/stage-checks";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
@@ -50,11 +51,12 @@ const tally = (people: (string | null)[]): ByPerson => {
 };
 
 export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
-  // Read only when a gate is open: it reads the subject-area covers.
+  // Rows are read only for an answer with blanks or an open gate; experts (the subject-area covers) only for an open gate.
   let experts: ReturnType<typeof questionExperts> | null = null;
-  const expertLookup = () => (experts ??= questionExperts(db, rfp_id));
-  const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
-  const reqs = new Map(all.map((r) => [r.requirement_id, r] as const));
+  const expertLookup = () => (experts ??= questionExperts(db, rfp_id, now));
+  const cols = { requirement_id: requirements.requirement_id, proposed_domain_owner_id: requirements.proposed_domain_owner_id, category: requirements.category, requirement_text: requirements.requirement_text, expert_person_id: requirements.expert_person_id, expert_department_id: requirements.expert_department_id, expert_set_by: requirements.expert_set_by };
+  let byId: Map<string, { [K in keyof typeof cols]: (typeof requirements.$inferSelect)[K] }> | null = null;
+  const reqs = () => (byId ??= new Map(db.select(cols).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const)));
   const names = rowNames(db, rfp_id);
   return {
     db,
@@ -63,9 +65,9 @@ export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads 
     ref: (id, fallback) => {
       return names.get(id) ?? fallback;
     },
-    writerOf: (id) => reqs.get(id)?.proposed_domain_owner_id ?? null,
+    writerOf: (id) => reqs().get(id)?.proposed_domain_owner_id ?? null,
     expertOf: (id) => {
-      const row = reqs.get(id);
+      const row = reqs().get(id);
       const e = row ? expertLookup()(row) : null;
       return e?.kind === "person" ? e.id : e?.kind === "department" ? `dept:${e.id}` : null;
     },
@@ -125,10 +127,10 @@ export function buyerForms(r: OpenWorkReads) {
   // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
   const outdated = dueNow.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
   // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
-  const staleTeam = [...personnelStates(r.db, r.rfp_id)]
+  const staleTeam = [...personnelStates(r.db, r.rfp_id, r.now)]
     .filter(([id]) => dueIds.has(id))
     .flatMap(([, p]) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
-  const items = r.db.select().from(package_items).where(eq(package_items.rfp_id, r.rfp_id)).all();
+  const items = r.db.select().from(package_items).where(onPackage(r.rfp_id)).all();
   const pricing = items.filter((i) => i.document_type === "pricing_form");
   const signed = items.filter((i) => i.document_type === "submission_form");
   // S-01: nothing extracted is not the same as nothing required. A person has to say so.
@@ -153,9 +155,9 @@ export function noArtifactsConfirmation(db: Db, rfp_id: string) {
  */
 export function mandatoryOpen(r: OpenWorkReads) {
   const matrix = complianceMatrix(r.db, r.rfp_id, r.now);
-  const m = buyerMatrix(r.db, r.rfp_id);
-  const printing = m.settings.on ? m.rows.filter((row) => row.print) : [];
-  const printed = m.settings.on ? { rows: printing.length, notes_open: m.notes_open, no_comply: printing.filter((row) => !row.comply).length, stale_yes: m.stale_yes } : null;
+  const m = matrixSettings(r.db, r.rfp_id).on ? buyerMatrix(r.db, r.rfp_id) : null;
+  const printing = m ? m.rows.filter((row) => row.print) : [];
+  const printed = m ? { rows: printing.length, notes_open: m.notes_open, no_comply: printing.filter((row) => !row.comply).length, stale_yes: m.stale_yes } : null;
   const printedOpen = !!printed && (printed.notes_open > 0 || printed.no_comply > 0 || printed.stale_yes > 0);
   return { matrix, open: matrix.blocking.length > 0, printed, printedOpen };
 }

@@ -17,7 +17,7 @@ import { similarity } from "@/lib/outcomes/similar";
  * outcomes/similar.ts, and the peer groups below only narrow that pool, never widen it.
  *
  * Thresholds are module constants, not policy.ts values: they shape what the line says, they
- * don't decide anything, and policy.ts is a shared contract (AGENTS.md).
+ * don't decide anything, and policy.ts is a shared contract (CONVENTIONS.sharedContracts).
  */
 
 /** A peer group is named once it holds this many decided bids; below it, the group with the most history wins. */

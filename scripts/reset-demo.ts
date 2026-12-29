@@ -14,7 +14,7 @@
  * verification_ledger, and every `ai_runs` row (the spend ledger and the
  * business case's measured tokens). Approved content with no ledger row is
  * demoted to review_needed, and folders under data/intake and
- * data/packages that no row points at are removed. AGENTS.md rule 7 (append-only events) is a
+ * data/packages that no row points at are removed. rules.ts rule 7 (append-only events) is a
  * rule for the app; this script deletes demo rows on purpose and says so.
  */
 process.loadEnvFile?.(".env");

@@ -53,7 +53,7 @@ function bidWorkflow(on: boolean): string {
 }
 
 function complianceFacts(): string {
-  // Read when the skills are built (AGENTS rule 9); the list itself changes only in src/config/policy.ts.
+  // Read when the skills are built (rules.ts rule 9); the list itself changes only in src/config/policy.ts.
   const blocked = policy.governance.blocked_certification_claims.value;
   return [
     ["Never write any of these claims, in any wording, in an answer, a summary or a message:", ...blocked.map((c) => `- ${c}`)].join("\n"),

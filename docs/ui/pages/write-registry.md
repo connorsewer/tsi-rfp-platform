@@ -9,7 +9,7 @@
 Show the only numbers an answer may reuse, with their source and proof status, so a writer can see why a number check came back amber or red.
 
 ## Users and the act it leads to
-Writers and Nikki while drafting and checking claims; arrives from a number-check chip ("Not in registry") or the sub-nav. The act it leads to is outside this page: fix the answer, or ask the fact's verifier to sign off. Read-only by design (the registry is rebuilt from the KB, AGENTS.md rule 9 and the canonical-facts contract).
+Writers and Nikki while drafting and checking claims; arrives from a number-check chip ("Not in registry") or the sub-nav. The act it leads to is outside this page: fix the answer, or ask the fact's verifier to sign off. Read-only by design (the registry is rebuilt from the KB, `rules.ts` rule 9 and the canonical-facts contract).
 
 ## Layout
 ```

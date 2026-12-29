@@ -7,7 +7,7 @@ import { bandLine } from "@/lib/ingest/passages/scan-bands";
 /**
  * D-197: words read off a scanned page can be misread, numbers most of all, and they aren't the buyer's
  * until a person checks them against the page. Wherever Ask reads such words it gets this mark beside
- * them, in the glossary's words: "read from a scan", how clearly, and whether a person has checked them.
+ * them, in these words: "read from a scan", how clearly, and whether a person has checked them.
  */
 
 type Read = { source: "picture" | "layer"; confidence: number | null };

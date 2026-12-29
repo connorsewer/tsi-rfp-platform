@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { onPackage } from "@/lib/domain/package-files";
 import fs from "node:fs";
 import path from "node:path";
 import ExcelJS from "exceljs";
@@ -120,7 +121,7 @@ export async function fillQuestionnaire(
     db
       .select({ id: package_items.package_item_id, name: package_items.original_filename })
       .from(package_items)
-      .where(eq(package_items.rfp_id, rfp_id))
+      .where(onPackage(rfp_id))
       .all()
       .filter((f) => f.id !== package_item_id && /\.xls[xm]?$/i.test(f.name ?? ""))
       .map((f) => f.id),
@@ -134,7 +135,7 @@ export async function fillQuestionnaire(
   // still be it before any file is served; a slot that names another file's checksum is that row's problem.
   checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
   // D-524: a file a later copy replaces is not filled, whatever its name.
-  if (isReplaced(item, replacedIds(db.select({ supersedes_package_item_id: package_items.supersedes_package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all()))) throw new CellWriteError(READ_AGAIN);
+  if (isReplaced(item, replacedIds(db.select({ supersedes_package_item_id: package_items.supersedes_package_item_id }).from(package_items).where(onPackage(rfp_id)).all()))) throw new CellWriteError(READ_AGAIN);
   const original = fs.readFileSync(item.storage_reference);
   const bytesNow = crypto.createHash("sha256").update(original).digest("hex");
   if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);

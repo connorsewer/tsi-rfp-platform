@@ -39,18 +39,14 @@ const TITLES: Record<BulkMode, string> = {
 const ACTOR = "Nikki Parker";
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
-/** Owner, topics, line of business and date come with Undo on the toast and ⌘Z, a reversing record (D-049, D-100). */
+/** D-049, D-100. */
 function announce(r: BulkActionResult, offer: ReturnType<typeof useUndo>["offer"]) {
   if (!r.undoable || !r.batch_id) return void toast(r.message);
   const batch = r.batch_id;
   offer({ message: r.message, undo: () => undoBulk(batch), duration: 12_000 });
 }
 
-/**
- * Gmail's label pattern for topics and lines of business: each value shows whether all, some
- * or none of the picked entries carry it. A click sets it on all, then on none, then back to
- * how it was. Only the values a person touched change.
- */
+/** Gmail's label pattern: all, some or none; only the values a person touched change. */
 function TagToggles({ field, items, value, onChange }: { field: TagField; items: LibraryRow[]; value: Record<string, boolean>; onChange: (next: Record<string, boolean>) => void }) {
   const key = field === "topic" ? "topic" : "lob";
   const counts = useMemo(() => {
@@ -97,7 +93,6 @@ function TagToggles({ field, items, value, onChange }: { field: TagField; items:
   );
 }
 
-/** The picked entries, the first few by title, so a person sees what they are about to change. */
 function Picked({ items }: { items: LibraryRow[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, 5);
@@ -130,7 +125,7 @@ export function BulkSheet({
   items: LibraryRow[];
   roster: Record<string, string>;
   onClose: () => void;
-  /** Called after a change lands; the selection clears. */
+  /** The selection clears. */
   onDone: () => void;
 }) {
   return (
@@ -194,7 +189,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       return;
     }
     announce(r, offer);
-    // Owner, topics, LOB and date keep the picks so a second change needs no re-pick; a trust decision ends the batch.
+    // A second change needs no re-pick; a trust decision ends the batch.
     if (mode === "decision") onDone();
     if (r.held?.length) return setHeld(r.held);
     onClose();
@@ -313,7 +308,6 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
     }
   };
 
-  // The trust decision is the one trust decision form, the same as the entry's sheet and the review queue.
   if (mode === "decision") {
     return (
       <form
@@ -411,7 +405,6 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         )}
 
         {mode === "review" ? (
-          // The same send-for-review fields as one answer or entry.
           <ReviewRequestFields
             people={people.map(([pid, name]) => ({ id: pid, name, department: null }))}
             reviewer={reviewer}

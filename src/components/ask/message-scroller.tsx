@@ -50,7 +50,7 @@ function MessageScrollerViewport({ className, ...props }: React.ComponentProps<t
   return (
     <MessageScrollerPrimitive.Viewport
       data-slot="message-scroller-viewport"
-      // Upstream's scrollbar-thumb/track-transparent aren't utilities here and Tailwind drops them silently: the scrollbar-color they stand for, written out.
+      // Upstream's scrollbar-thumb/track-transparent aren't utilities here and Tailwind drops them silently.
       className={cn(
         "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:[scrollbar-color:transparent_transparent] data-pending-scroll:invisible",
         className,
@@ -68,7 +68,7 @@ function MessageScrollerItem({ className, scrollAnchor = false, ...props }: Reac
   return <MessageScrollerPrimitive.Item data-slot="message-scroller-item" scrollAnchor={scrollAnchor} className={cn("min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]", className)} {...props} />;
 }
 
-/** Shows only while the person has scrolled up from the latest; a press goes back down (DESIGN.md Ask, "The new question stays in view"). It sits at the inline end, not the centre: a card's buttons start at the inline start, so the float never covers Dismiss. */
+/** At the inline end, not the centre, so the float never covers a card's Dismiss. */
 function MessageScrollerButton({ className, ...props }: Omit<React.ComponentProps<typeof MessageScrollerPrimitive.Button>, "direction" | "render" | "children">) {
   return (
     <MessageScrollerPrimitive.Button

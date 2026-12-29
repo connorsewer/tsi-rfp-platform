@@ -1,9 +1,5 @@
-/**
- * Pure and client-safe: the intake page's outcome words (WO-UI-28). Stored values keep "zoho"
- * (`passed_before_zoho`); the words a person reads say "the CRM" (D-135).
- */
+/** Client-safe. Stored values keep "zoho"; the words a person reads say "the CRM" (D-135). */
 
-/** intake.md (WO-UI-28): the outcomes that only record a decision, in the page's order and words. */
 export const INTAKE_OUTCOMES = [
   { value: "routed", label: "Route to an owner" },
   { value: "parked", label: "Keep for later" },
@@ -11,10 +7,7 @@ export const INTAKE_OUTCOMES = [
   { value: "passed_before_zoho", label: "Close, declined before it reached the CRM" },
 ] as const;
 
-/**
- * The one list both Today and the Intake page offer. The last two act as well as
- * record: Convert creates an RFP, and Add to an RFP moves the files into one already on file.
- */
+/** The one list Today and Intake offer. Convert creates an RFP; Add to an RFP moves the files. */
 export const ROUTED_OUTCOME = "routed";
 export const CONVERT_OUTCOME = "converted_to_rfp_opportunity";
 export const ADD_TO_RFP_OUTCOME = "added_to_rfp";
@@ -26,7 +19,6 @@ export const INTAKE_DECISIONS = [
 
 export const CLOSING_OUTCOMES: readonly string[] = ["deleted_untracked", "passed_before_zoho"];
 
-/** What the two ways to close mean, said under the choices once one is picked. */
 export const CLOSING_HELP: Record<string, string> = {
   deleted_untracked: "Not an opportunity: junk, or no fit for TSI.",
   passed_before_zoho: "A real bid TSI chose not to pursue, closed before it reached the CRM.",
@@ -34,7 +26,6 @@ export const CLOSING_HELP: Record<string, string> = {
 export const outcomeLabel = (v: string | null) =>
   v === CONVERT_OUTCOME ? "Converted to an RFP" : v === ADD_TO_RFP_OUTCOME ? "Added to an RFP" : (INTAKE_OUTCOMES.find((o) => o.value === v)?.label ?? v);
 
-/** The classifier's recommended action as an outcome to mark "suggested", when one maps. */
 export function suggestedOutcome(recommended_action: string | null): string | null {
   return recommended_action === "create_rfp_record"
     ? CONVERT_OUTCOME

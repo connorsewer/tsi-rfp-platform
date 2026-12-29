@@ -16,7 +16,10 @@ export function fileReturns(db: Db, rfp_id: string, map: Map<string, Destination
   const byFile = new Map<string, Array<Destination | undefined>>();
   for (const r of rows) {
     const file = fileOf.get(r.requirement_id);
-    if (file) byFile.set(file, [...(byFile.get(file) ?? []), map.get(r.requirement_id)]);
+    if (!file) continue;
+    const places = byFile.get(file);
+    if (places) places.push(map.get(r.requirement_id));
+    else byFile.set(file, [map.get(r.requirement_id)]);
   }
   const out = new Map<string, string>();
   for (const [file, places] of byFile) {

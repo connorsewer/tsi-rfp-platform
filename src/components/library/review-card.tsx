@@ -34,7 +34,6 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
   useKeys(
     [
       {
-        // ⌘↵ records from anywhere on the page, the note included.
         keys: "mod+enter",
         label: nextHref ? "Record and open the next entry" : "Record the decision",
         run: (e) => {
@@ -58,9 +57,8 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
 
   const submit = async () => {
     if (pending) return;
-    // The button stays live and says what's missing (SubmitButton), instead of sitting disabled.
     if (missing || !choice) return;
-    // An unsaved edit in the editor would be lost, and the decision would land on the saved words.
+    // An unsaved edit would be lost, and the decision would land on the saved words.
     if (!(await confirmLeave())) return;
     const here = `${window.location.pathname}${window.location.search}`;
     start(async () => {
@@ -71,7 +69,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
       }
       const batch = r.batch_id;
       const message = `${r.message.replace(/\.$/, "")}: ${title}`;
-      // D-049, D-100: written at once (it is a batch record), with a reversing Undo on the toast and ⌘Z.
+      // D-049, D-100.
       if (batch) offer({ message, undo: () => undoBulk(batch), back: here });
       else toast(message);
       if (nextHref) router.push(nextHref);
@@ -117,7 +115,6 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
   );
 }
 
-/** J opens the next entry in the queue, K the one before. */
 export function ReviewKeys({ prevHref, nextHref }: { prevHref: string | null; nextHref: string | null }) {
   const router = useRouter();
   const go = (to: string | null) => {

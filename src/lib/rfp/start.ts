@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import { chainStatus } from "@/lib/chain/status";
 import type { Db } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
@@ -17,6 +17,7 @@ import { count, plural } from "@/lib/format/count";
 import { isBackground } from "@/lib/ingest/file-roles";
 import { isReplaced, replacedIds } from "@/lib/ingest/replaces-names";
 import { fileReturns } from "./file-returns";
+import { openWords } from "./stages";
 
 /**
  * D-531: Signet Lite's Start page. One read that composes facts other pages own into "where do I start": one sentence
@@ -99,7 +100,7 @@ export function startLead(rfp_id: string, f: LeadFacts): StartLead {
 export function leadWithMove(lead: StartLead, move: { title: string; href: string; where: string | null } | null): StartLead {
   if (!move || lead.state === "closed" || lead.state === "taken_back") return lead;
   const second = lead.primary && "href" in lead.primary ? lead.primary : lead.second;
-  const label = move.where ? `Open ${move.where}` : move.href.startsWith("/today") ? "Open on Today" : "Open it";
+  const label = openWords(move.where, move.href);
   return { state: "your_move", title: move.title, line: lead.state === "running" || lead.state === "reading" ? lead.line : null, primary: { label, href: move.href }, second };
 }
 
@@ -151,7 +152,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
   const status = chainStatus(db, rfp_id, teamViewer(), now);
   const reading = status.running && ["inventory", "extraction", "reread"].includes(status.running.kind) ? status.running.message : null;
   // The buyer's current copy of each file: a replaced file is not listed (D-524).
-  const all = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const all = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const replaced = replacedIds(all);
   const items = all.filter((i) => !isReplaced(i, replaced));
   const states = new Map(listStates(db, rfp_id).map((s) => [s.package_item_id, s] as const));

@@ -14,7 +14,7 @@ A form field a person has not filled yet is not an error (D-394, W-36). It looks
 
 ## Refusals and failed notes
 
-One shape, everywhere, Ask included: an app sentence that says what did not happen, why in the glossary's words, and who can or what to do next ("This RFP is closed, so nothing on it changes. A super admin can reopen it."). Never provider or model text, never a first-person "I can't", never an id or a number the person didn't ask for. A refused press never replaces the page: the sentence lands where the act was, and the place in a queue is kept.
+One shape, everywhere, Ask included: an app sentence that says what did not happen, why in the app's words (`words.md`), and who can or what to do next ("This RFP is closed, so nothing on it changes. A super admin can reopen it."). Never provider or model text, never a first-person "I can't", never an id or a number the person didn't ask for. A refused press never replaces the page: the sentence lands where the act was, and the place in a queue is kept.
 
 ## Explanations
 

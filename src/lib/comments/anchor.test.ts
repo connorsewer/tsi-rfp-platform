@@ -21,6 +21,9 @@ describe("findQuote", () => {
     const text = `Backups are **encrypted** at rest [${ID}] and in transit.`;
     expect(findQuote(text, "encrypted at rest and in transit")?.start).toBe(text.indexOf("**encrypted") + 2);
     expect(findQuote("Seen in [S1] the copy.", "Seen in the copy")).not.toBeNull();
+    // D-653: a word style's marks read as nothing too.
+    const blue = "Costs fell by [[run:dark-blue]]40 percent[[/run]] in a year.";
+    expect(findQuote(blue, "fell by 40 percent in a year")?.start).toBe(blue.indexOf("fell"));
   });
 
   it("takes the hit nearest where the words began when they appear twice", () => {

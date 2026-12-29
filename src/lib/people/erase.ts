@@ -102,6 +102,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["onboarding", "actor_id"],
   ["outcome_records", "confirmed_by"],
   ["package_items", "captured_by"],
+  ["package_items", "removed_by"],
   ["policy_values", "approved_by"],
   ["portal_checklists", "attested_by"],
   ["practice_rfps", "actor_id"],

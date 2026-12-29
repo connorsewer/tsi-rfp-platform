@@ -17,7 +17,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app/people": 20,
   "app/policy": 11,
   "app/r": 185,
-  "app/rfps": 811,
+  "app/rfps": 820, // D-652: Undo of adding files
   "app/settings": 303,
   "app/sign-in": 10,
   "app/today": 38,
@@ -25,7 +25,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "app/work": 12,
   "components/activity": 23,
   "components/agents": 15,
-  "components/ask": 1315,
+  "components/ask": 575, // two whys restored in ask-panel at code review
   "components/auth": 11,
   "components/brand": 5,
   "components/decide": 200,
@@ -39,9 +39,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/help": 26,
   "components/insights": 178,
   "components/intake": 86,
-  "components/library": 710, // D-639: Add documents stops on close and reads each file once; D-627: the From RFPs bid list; D-626: Read again in the dialog; zoom-out step 5: the final the team submitted
+  "components/library": 480, // why a From RFPs press asks for the page again only when it is refused
   "components/matrix": 32,
-  "components/package": 167,
+  "components/package": 170, // D-652: Undo of adding files
   "components/people": 103,
   "components/policy": 41,
   "components/qa": 19,
@@ -51,39 +51,39 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/shell": 620, // Held Undo: Sonner dismisses every toast when given no id.
   "components/submission": 91, // zoom-out step 5: the final the team submitted
   "components/today": 228,
-  "components/tsi": 800,
+  "components/tsi": 840, // D-653: the style menu, the word styles, the paper context and how each offered style reads on screen
   "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
-  "components/write": 1230, // D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
+  "components/write": 1240, // D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
   "config": 89,
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
-  "lib": 20, // D-635: shared lanes for model calls
-  "lib/actions": 886,
-  "lib/activity": 84, // zoom-out step 5: the final the team submitted
-  "lib/agent": 549,
-  "lib/ai-gateway": 1031, // D-615: notes on the new invariant
-  "lib/ask": 2280, // D-637: fact sections
+  "lib": 30, // D-635: shared lanes for model calls; rules.ts: the rules every change follows
+  "lib/actions": 890, // act inputs for the tests that run every act, moved out of a test file
+  "lib/activity": 90, // D-655: why costs are read in the order written
+  "lib/agent": 550, // D-652: Undo of adding files
+  "lib/ai-gateway": 1040, // D-651: a draft holds the buyer's table; D-615: notes on the new invariant
+  "lib/ask": 2290, // D-637: fact sections; D-653: word styles are never citations
   "lib/ask-notes": 33,
   "lib/attached": 72,
   "lib/auth": 95,
   "lib/backup": 70, // D-645: the rule for which safety copies stay
   "lib/chain": 234,
   "lib/changes": 93,
-  "lib/comments": 169,
+  "lib/comments": 170, // D-653: comment places read past word styles
   "lib/confidential": 97,
   "lib/crm": 324,
   "lib/decide": 275,
   "lib/deps": 30, // D-646: one D-NNN line on each of the two push checks
-  "lib/design": 184,
-  "lib/domain": 1170, // D-640: fact_stewardship.valid_through; D-637: fact sections
-  "lib/draft": 1154,
+  "lib/design": 190, // D-653: where the token doc reads the colours and the sizes
+  "lib/domain": 1210, // keptPerFile: one kept value for pages and API routes; D-655: what a read kept by revision may rely on
+  "lib/draft": 1190, // D-651: a draft holds the buyer's table
   "lib/email": 49,
-  "lib/evals": 566,
+  "lib/evals": 590, // the drafting eval holds the age of the library's last-used dates
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
-  "lib/export": 2006, // D-615: notes on the new invariant; zoom-out step 5: the final the team submitted
-  "lib/extract": 2841,
+  "lib/export": 2100, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
+  "lib/extract": 2920, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows; the list frame keeps no row a view reads; the lessons read keeps every Undo
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
   "lib/format": 85,
@@ -91,12 +91,12 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/freshness": 8,
   "lib/go-no-go": 116,
   "lib/governance": 314, // D-615: approver note read at call time; D-622: which words claim a certificate
-  "lib/ingest": 1420, // D-638: a Word table's cells as lines for the library
+  "lib/ingest": 1620, // D-651: the geometry rules for reading a table in a PDF; D-652: Undo of adding files and its rules
   "lib/insights": 277,
-  "lib/intake": 428,
+  "lib/intake": 195,
   "lib/keys": 45,
-  "lib/library": 2840, // D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
-  "lib/log": 129,
+  "lib/library": 2870, // why background work waits for a quiet server; a match that hides an answer must hold now, also right after an Undo; the Inbox count is shared by pages and the shell; D-639: the shared way back for an added entry and a document press, and every table a bid uses it through; D-640: factDueAt, the due day of a fact with a valid-through day; D-638: Word documents read again; D-627: one grouping for the bid list and its cards; D-626: read an added proposal again; D-630: what the one sent-versions reader reads; zoom-out step 5: the final the team submitted (pairs it with what was sent); one RFP is one From RFPs row, and its bid: links resolve to it
+  "lib/log": 130, // Part moved here from lib/shell
   "lib/measures": 62, // zoom-out step 5: one pairing for finals
   "lib/media": 60,
   "lib/outcomes": 220,
@@ -109,12 +109,12 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/retention": 34,
   "lib/retrieve": 1060, // D-639: how a resume name is read; D-638: library Word tables as stored tables; D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
-  "lib/rfp": 1439, // D-614: notes on the new invariant
+  "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
-  "lib/shell": 846,
-  "lib/text": 328, // zoom-out step 5: the question pairing moved here from lib/measures
+  "lib/shell": 850, // the rail's acts are shared by pages and the shell
+  "lib/text": 380, // D-653: the general style mark and the word-style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
   "lib/time": 109,
-  "lib/today": 351, // zoom-out step 5: the final the team submitted
+  "lib/today": 360, // why the acts never read an answer's words; zoom-out step 5: the final the team submitted
   "lib/tour": 161,
   "lib/tsi": 35,
   "lib/walk": 24,

@@ -40,6 +40,9 @@ export function latestLiveReceipt(db: Db | Tx, rfp_id: string): Receipt | undefi
   return liveReceipts(db, { rfp_id })[0];
 }
 
+export const latestLiveReceipts = (db: Db | Tx, rfp_ids: readonly string[]): Map<string, Receipt> =>
+  new Map(liveReceipts(db, { rfp_ids }).reverse().map((r) => [r.rfp_id, r] as const));
+
 /** Whether a live receipt names this answer: it went out. */
 export function answerWentOut(db: Db | Tx, response_item_id: string): boolean {
   return !!db

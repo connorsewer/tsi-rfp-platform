@@ -2,6 +2,7 @@
 name: subtractive-design
 description: "Simplify noisy interfaces and evaluate whether proposed UI additions serve a concrete user need."
 license: MIT
+disable-model-invocation: true
 ---
 
 Installed from ui-skills (`npx ui-skills get subtractive-design`, source kemiljk/subtractive-design) on 14 Oct 2026. In this repo `docs/DESIGN.md` (the screen rules, D-198) wins where they differ.

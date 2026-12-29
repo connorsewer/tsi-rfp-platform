@@ -7,12 +7,7 @@ import { createIntakeEvent, flagDuplicates } from "../intake";
 import { MAILBOX_CHANNELS, type MailboxChannel } from "./channels";
 import { parseEmail } from "./parse";
 
-/**
- * Nikki's sourcing stage: an email in the shared RFP mailbox becomes an intake event, the
- * same row a person would type into New intake. Nothing is classified here; the row lands
- * unclassified and the person runs the classifier as today. Deterministic duplicate
- * detection (subject, issuer, file checksum) runs exactly as it does for manual intake.
- */
+/** An email in the shared RFP mailbox becomes an unclassified intake event, with the same duplicate checks as manual intake. */
 
 export { MAILBOX_CHANNELS, type MailboxChannel };
 
@@ -21,7 +16,6 @@ const _channelsAreIntakeChannels: readonly (typeof E.INTAKE_SOURCE_CHANNEL)[numb
 void _channelsAreIntakeChannels;
 
 export interface ImportEmailOptions {
-  /** "shared_mailbox" unless the caller says the email came from a bid aggregator. */
   source_channel?: MailboxChannel;
   source_name?: string | null;
   actor_id?: string;
@@ -35,13 +29,12 @@ export type ImportEmailResult =
       subject: string | null;
       message_reference: string;
       attachment_count: number;
-      /** Earlier intake events this one may repeat (flagged on the row, nothing closed). */
       duplicate_candidate_count: number;
     }
   | { status: "duplicate"; message_reference: string; existing_intake_event_id: string; subject: string | null }
   | { status: "failed"; error: string };
 
-/** The body is classifier input and lives in event metadata; a long thread is cut here. */
+/** A long thread is cut here. */
 const NOTES_MAX_CHARS = 20_000;
 
 const SOURCE_NAME: Record<MailboxChannel, string | null> = {
@@ -50,10 +43,8 @@ const SOURCE_NAME: Record<MailboxChannel, string | null> = {
 };
 
 /**
- * One email into intake. The Message-ID goes in `raw_message_reference`, and an email whose
- * Message-ID is already there is skipped as a duplicate, so the same mailbox can be read
- * twice safely. A message with no Message-ID is keyed by the sha256 of its bytes instead.
- * A file that isn't an email comes back as `failed` rather than throwing.
+ * An email already imported (same Message-ID, or sha256 of its bytes when it has none) is skipped,
+ * so a mailbox can be read twice safely. A file that is not an email comes back `failed`.
  */
 export async function importEmail(db: Db, bytes: Buffer | Uint8Array, options: ImportEmailOptions = {}): Promise<ImportEmailResult> {
   let parsed;
@@ -117,7 +108,7 @@ export function summarize(results: ImportSummary["results"]): ImportSummary {
   };
 }
 
-/** Several emails in order; one bad file never stops the rest. */
+/** One bad file never stops the rest. */
 export async function importEmails(db: Db, emails: Array<{ name: string; bytes: Buffer | Uint8Array }>, options: ImportEmailOptions = {}): Promise<ImportSummary> {
   const results: ImportSummary["results"] = [];
   for (const email of emails) results.push({ name: email.name, ...(await importEmail(db, email.bytes, options)) });

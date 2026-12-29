@@ -16,23 +16,17 @@ export type AddActsProps = {
   create: (input: { title: string; body: string }) => Promise<Result>;
   add: (fd: FormData) => Promise<Result>;
   upload: (fd: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
-  /** D-254: a proposal sent outside Signet, matched to the library. */
+  /** D-254. */
   addProposal: (fd: FormData) => Promise<AddProposalResult>;
-  /** D-380: a super admin's name, who may approve a whole proposal on upload; null hides the box. */
+  /** D-380: null hides the box. */
   approver?: string | null;
-  /** Buyers the RFPs name, offered as the proposal's buyer is typed. */
   buyers?: readonly string[];
-  /** Entries the AI cleanup would tag (never tagged or changed since); the menu offers the run only when there are some. */
+  /** The menu offers the run only when there are some. */
   untagged?: number;
-  /** Flagged dates the same run reads again; with nothing to tag the item offers that instead. */
   reread?: number;
 };
 
-/**
- * The Library's adding acts, as items for the Entries header's More menu (rule 10) and the sheets they
- * open. The sheets and the Word file picker live outside the menu, so they outlast it closing. With no
- * acts (a viewer) both are empty.
- */
+/** Rule 10. The sheets live outside the menu, so they outlast it closing. */
 export function useAddActs(acts: AddActsProps | null | undefined): { items: React.ReactNode; dialogs: React.ReactNode } {
   const [open, setOpen] = useState<"entry" | "document" | "proposal" | null>(null);
   const file = useRef<HTMLInputElement>(null);

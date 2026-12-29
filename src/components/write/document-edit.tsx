@@ -8,11 +8,13 @@ import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { usePaper } from "@/components/tsi/paper";
 import { useFigures } from "@/components/exhibits/figure-slot";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { FIX_MARKED_HEADING, plainText } from "@/lib/text/rich";
 import { citationAtoms, stripMarkers, type MarkTone } from "@/lib/write/citations";
 import { editorMarks } from "./answer-body";
@@ -113,11 +115,13 @@ export function DocumentEdit({
   const count = stripMarkers(plainText(words)).length;
   // D-233: the answer's graphics show as blocks that move but can't be typed into.
   const figures = useFigures();
+  // D-653: on the "As in Word" paper the words draw as Word prints them.
+  const paper = usePaper();
   return (
     <form
       ref={formRef}
       aria-label={`Edit ${label}`}
-      className="flex flex-col gap-1.5"
+      className={cn("flex flex-col gap-1.5", paper && "font-sans text-body")}
       onKeyDown={(e) => {
         // The editor claims Esc for itself; Esc typed in it still stops editing.
         if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) void cancel();
@@ -132,7 +136,8 @@ export function DocumentEdit({
         Answer {label}
       </span>
       {savedFirst && <SavedFirstNotice first={savedFirst} opened={base.text} />}
-      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={(md, problem) => { setWords(md); setHeadingProblem(problem); }} atoms={atoms} figures={figures ?? undefined} marks={marks} contentClassName="min-h-40" />
+      {/* The editor takes its paper look when it is made: a new one on a switch of view, with the same words. */}
+      <RichTextEditor key={paper ? "paper" : "screen"} ariaLabelledBy={id} autoFocus value={words} onChange={(md, problem) => { setWords(md); setHeadingProblem(problem); }} atoms={atoms} figures={figures ?? undefined} marks={marks} paper={paper} contentClassName={paper ? "reading min-h-40" : "min-h-40"} />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
         <FormError>{error}</FormError>
@@ -141,7 +146,7 @@ export function DocumentEdit({
         {savedFirst ? (
           <span className="flex-1" />
         ) : (
-          <p className="min-w-0 flex-1 text-table text-muted-foreground">
+          <p className="min-w-0 flex-[1_1_16rem] text-table text-muted-foreground">
             Saving writes version {next}
             {approved ? " and clears the approval" : ""}. The old version stays.
           </p>

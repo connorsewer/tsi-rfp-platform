@@ -129,7 +129,7 @@ export const ACTIVITY_PATH = "timeline";
 /** D-193: the Overview sits left of the stages. Like Activity it is a reading of the record, not a step. */
 export const OVERVIEW_PATH = "overview";
 
-/** D-531: Lite's Start page. Like the Overview it sits apart from the stages; Full's bar lights nothing on it. */
+/** D-531: Lite's Start page. Like the Overview it sits apart from the stages; D-650: Full's bar lights the Overview on it. */
 export const START_PATH = "start";
 
 /**
@@ -149,6 +149,18 @@ export function locate(rest: string[], search = "", team = true): { stage: Stage
   const stage = best && (shownStages(team).find((s) => s.sub.includes(best)) ?? STAGES.find((s) => s.sub.includes(best))!);
   return best ? { stage, sub: best } : { stage: STAGES[0], sub: null };
 }
+
+export function viewWhere(rfp_id: string, href: string, team: boolean): string | null {
+  const root = `/rfps/${rfp_id}`;
+  const rest = href.startsWith(root) ? href.slice(root.length) : null;
+  if (rest === null || (rest && !"/?#".includes(rest[0]))) return null;
+  const [path, search = ""] = rest.replace(/^\//, "").split("#")[0].split("?");
+  if (!path) return "the RFP";
+  const apart = APART_VIEWS.find((v) => path === v.path || path.startsWith(`${v.path}/`));
+  return apart?.label ?? locate(path.split("/"), search, team).sub?.label ?? null;
+}
+
+export const openWords = (where: string | null, href: string): string => (where ? `Open ${where}` : href.startsWith("/today") ? "Open on Today" : "Open it");
 
 /** The view a path and query open: the longest matching path wins, and a view's own query breaks a tie. */
 function bestView(joined: string, search: string): SubView | null {

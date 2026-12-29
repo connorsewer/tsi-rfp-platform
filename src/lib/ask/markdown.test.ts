@@ -52,6 +52,11 @@ describe("Ask's markdown", () => {
     expect(citesIn(blocks)).toEqual(["b", "a", "c", "b"]);
   });
 
+  it("draws an answer's word style as its words, never as a citation (D-653)", () => {
+    const md = "Costs fell **[[run:dark-blue]]40 percent[[/run]]** a year.";
+    for (const cited of [none, "all"] as const) expect(inline(md, cited)).toEqual([{ t: "text", v: "Costs fell " }, { t: "strong", c: [{ t: "text", v: "40 percent" }] }, { t: "text", v: " a year." }]);
+  });
+
   it("keeps code as code and reads bold and italic", () => {
     expect(inline("Run `**not bold**` then **bold** and _soft_ and snake_case_name", none)).toEqual([
       { t: "text", v: "Run " },

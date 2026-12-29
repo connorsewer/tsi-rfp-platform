@@ -1,10 +1,9 @@
-import { cache } from "react";
 import type { Db } from "@/lib/domain/db";
-import { writeMark } from "@/lib/domain/write-mark";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { ADDENDA_CHECK, SUBMIT_CHECK, sendChecksAtApproval } from "@/lib/export/send-rules";
-import { rawClient } from "@/lib/retrieve/fts";
+import { teamDay, tsiDay } from "@/lib/time/days";
 import { answersNotChecked, buyerForms, type ByPerson, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
 
 /**
@@ -100,59 +99,13 @@ function readOpenWork(db: Db, rfp_id: string, now: Date) {
 export type OpenWork = ReturnType<typeof readOpenWork>;
 
 /**
- * Speed (Connor's rule; Code on #1133): a page reads one RFP's open work once per request. The layout,
- * the page, Today, the RFP list and the Checklist all ask for it, so each request keeps what it read,
- * by RFP and minute. A write since the read (this connection's `total_changes()`, another's through
- * `data_version`, as the Library's fingerprint does) reads again, so an act that writes and then reads
- * sees its own write. Outside a server request (scripts, tests) nothing is kept.
+ * D-655: one RFP's open work, worked out once until that RFP's record or the team's changes (`revisions.ts`), and
+ * shared by every page and request. Exact, so Send and sign-off read the same value as the side menu. Its clocks
+ * are days: a document expires on TSI's day, an expert is back on the team's. Read only: every caller gets one object.
  */
-const perRequest = cache(() => new WeakMap<Db, Map<string, OpenWork>>());
-
 export function openWork(db: Db, rfp_id: string, now: Date = new Date()): OpenWork {
-  const memo = perRequest();
-  let kept = memo.get(db);
-  if (!kept) memo.set(db, (kept = new Map()));
-  const key = `${rfp_id}|${Math.floor(now.getTime() / 60_000)}|${writeMark(db)}`;
-  const hit = kept.get(key);
-  if (hit) return hit;
-  const work = readOpenWork(db, rfp_id, now);
-  kept.set(key, work);
-  return work;
-}
-
-/**
- * One RFP's open work kept across requests, for the side menu only: an act on one RFP then works out that
- * RFP again, not every open one. It is kept until an event is written for this RFP or for the whole team,
- * a row is added for this RFP to a table open work reads, a job of this RFP starts or ends, or the minute
- * turns. A change in place that writes no event shows within the minute, which the side menu already allows
- * (railActs). Every other page reads `openWork`, which is exact. One entry per RFP, replaced in place.
- */
-const held = new WeakMap<Db, Map<string, { stamp: string; work: OpenWork }>>();
-
-export function openWorkHeld(db: Db, rfp_id: string, now: Date = new Date()): OpenWork {
-  // The stamp is read before the work, so a write during the work moves it and the next read works it out again.
-  const row = rawClient(db)
-    .prepare(
-      `SELECT (SELECT max(sequence) FROM workflow_events WHERE rfp_id = $rfp) AS mine,
-              (SELECT max(sequence) FROM workflow_events WHERE rfp_id IS NULL) AS team,
-              coalesce((SELECT max(rowid) FROM requirements WHERE rfp_id = $rfp), '') || '.' ||
-              coalesce((SELECT max(rowid) FROM response_items WHERE rfp_id = $rfp), '') || '.' ||
-              coalesce((SELECT max(rowid) FROM package_items WHERE rfp_id = $rfp), '') || '.' ||
-              coalesce((SELECT max(rowid) FROM requirement_gates WHERE rfp_id = $rfp), '') || '.' ||
-              coalesce((SELECT max(rowid) FROM required_artifacts WHERE rfp_id = $rfp), '') || '.' ||
-              coalesce((SELECT max(rowid) FROM sme_questions WHERE rfp_id = $rfp), '') || '.' ||
-              (SELECT count(*) FROM jobs WHERE rfp_id = $rfp AND status IN ('queued', 'running')) || '.' ||
-              coalesce((SELECT max(finished_at) FROM jobs WHERE rfp_id = $rfp), '') AS rows`,
-    )
-    .get({ rfp: rfp_id }) as { mine: number | null; team: number | null; rows: string | null };
-  const stamp = `${row.mine ?? 0}|${row.team ?? 0}|${row.rows ?? ""}|${Math.floor(now.getTime() / 60_000)}`;
-  let byRfp = held.get(db);
-  if (!byRfp) held.set(db, (byRfp = new Map()));
-  const hit = byRfp.get(rfp_id);
-  if (hit?.stamp === stamp) return hit.work;
-  const work = openWork(db, rfp_id, now);
-  byRfp.set(rfp_id, { stamp, work });
-  return work;
+  const also = [tsiDay(now), teamDay(now), qaStartsItself(), sendChecksAtApproval()].join("|");
+  return keptAtRevision(db, "open_work", rfp_id, also, () => readOpenWork(db, rfp_id, now));
 }
 
 /** The items that stop a step, in the order the work happens. */

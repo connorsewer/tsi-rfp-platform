@@ -4,7 +4,7 @@ import ts from "typescript";
 import { createHash } from "node:crypto";
 
 /**
- * The comment guard's rules (comment-guard.test.ts, AGENTS.md "Conventions"). A comment says what the code can't: a
+ * The comment guard's rules (comment-guard.test.ts, CONVENTIONS.comments). A comment says what the code can't: a
  * rule, a decision (`D-NNN`), an outside quirk. Where a change came from goes in the commit and the PR. Names of the
  * team, clients and buyers stay out of source, tests and fixtures, which use invented ones.
  */

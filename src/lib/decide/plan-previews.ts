@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import type { ActionPreview } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { digest, quoted } from "@/lib/actions/preview";
@@ -50,7 +51,7 @@ const deadlineVersion = (db: Db, rfp_id: string) => {
 const statusWords = (status: string) => PLAN_STATUS_WORDS[status as keyof typeof PLAN_STATUS_WORDS] ?? label(status);
 
 function holder(db: Db, row: { owner_id: string | null; owner_role: string | null }): string {
-  if (!row.owner_id) return roleLabel(row.owner_role);
+  if (!row.owner_id) return roleLabel(row.owner_role, teamFeaturesOn());
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, row.owner_id)).get()?.name;
   return name ?? actorName(row.owner_id);
 }
@@ -184,7 +185,7 @@ export function assignPreview(db: Db, i: { rfp_id: string; task_id: string; owne
     if (!person && owner_id !== principal.actor_id) return nope("That person is not in the roster. Read who.team on Plan & assign for their id.");
     to = person?.name ?? actorName(owner_id);
   } else {
-    to = roleLabel(task.owner_role);
+    to = roleLabel(task.owner_role, teamFeaturesOn());
   }
   if ((task.owner_id ?? null) === owner_id) return nope(`${quoted(task.title)} is with ${to} already.`);
   return {

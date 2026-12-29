@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -131,9 +132,20 @@ describe("D-585: one name for a row", () => {
       for (const id of s.ids) named(id);
     });
     expect(reads).toBe(1);
-    // Kept until the next write: the next list reads nothing.
+    // Kept until the outline changes: the next list reads nothing.
     expect(countReads(s.db, () => rowNamer(s.db, s.rfp_id))).toBe(0);
     expect(countReads(s.db, () => rowNamesFor(s.db, s.ids))).toBe(2);
+  });
+
+  it("keeps the names after a write that leaves them alone, and names again when a label or a heading's words change", () => {
+    const s = setup([{ ordinal: 0, kind: "heading", label: "1", text: "Scope" }, { ordinal: 1, label: "1.1" }, { ordinal: 2 }]);
+    const first = rowNamer(s.db, s.rfp_id);
+    s.db.update(S.requirements).set({ requirement_text: "Describe the toll system." }).where(eq(S.requirements.requirement_id, s.ids[1])).run();
+    expect(rowNamer(s.db, s.rfp_id)(s.ids[1])).toBe(first(s.ids[1]));
+    s.db.update(S.requirements).set({ source_label: "1.2" }).where(eq(S.requirements.requirement_id, s.ids[1])).run();
+    expect(rowNamer(s.db, s.rfp_id)(s.ids[1])).toBe("1.2");
+    s.db.update(S.requirements).set({ requirement_text: "Staffing" }).where(eq(S.requirements.requirement_id, s.ids[0])).run();
+    expect(rowNamer(s.db, s.rfp_id)(s.ids[0])).toBe("1 Staffing");
   });
 
   it("names every heading in a move from the one read of the RFP's rows (D-582)", () => {
@@ -152,13 +164,13 @@ describe("D-585: one name for a row", () => {
   });
 });
 
-/** How many reads the work runs on this connection; the write mark a kept read checks (write-mark.ts) is not one. */
+/** How many reads the work runs on this connection; the outline's number a kept read checks (revisions.ts) is not one. */
 function countReads(db: Db, work: () => void): number {
   const sqlite = (db as unknown as { $client: { prepare: (sql: string) => unknown } }).$client;
   const prepare = sqlite.prepare.bind(sqlite);
   let n = 0;
   sqlite.prepare = (sql: string) => {
-    if (/^\s*select/i.test(sql) && !/total_changes\(\)/.test(sql)) n++;
+    if (/^\s*select/i.test(sql) && !/record_revisions/.test(sql)) n++;
     return prepare(sql);
   };
   try {

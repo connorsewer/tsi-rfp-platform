@@ -44,7 +44,7 @@ const KEYS = {
  *   Sonnet 5.5 (fetched 2026-10-05) costs what Sonnet 5 does; Sonnet 5 is now a legacy model. Its cache reads
  *   are 0.05x ($0.10), fetched 2026-10-12.
  *   Haiku 5.5 (fetched 2026-10-12) is priced by prompt length: $0.10 / $0.50 up to 100,000 input tokens, five
- *   times that above it.
+ *   times that above it. Opus 5.6 and Sonnet 5.6 cost what the 5.5 models do; picker only.
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
@@ -52,7 +52,7 @@ const KEYS = {
  *   tier stays on GPT-6 Sol until a person switches it. There is no GPT-6.1 Luna on our key yet.
  *   GPT-6.1 Terra ($1 / $5, cached input $0.05, fetched 2026-11-02) sits between Luna and Sol, at half Sol's
  *   price. Picker only.
- *   Fable 5.2, GPT-6.2 Sol and GPT-6.2 Astra are picker only. GPT-5 nano is shut down and left the picker.
+ *   Fable 5.2, GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra are picker only. GPT-5 nano is shut down and left the picker.
  * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
 export interface CatalogModel extends PriceEntry {
@@ -73,7 +73,9 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 1.25 },
     { model_id: "claude-sonnet-5", label: "Claude Sonnet 5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
     { model_id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
+    { model_id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
+    { model_id: "claude-opus-5-6", label: "Claude Opus 5.6", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
     { model_id: "claude-fable-5-2", label: "Claude Fable 5.2", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 10 },
   ],
@@ -85,6 +87,15 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "gpt-6.1-terra", label: "GPT-6.1 Terra", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.05, cache_write_per_million_usd: 1.25 },
     { model_id: "gpt-6.2-sol", label: "GPT-6.2 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.2-astra", label: "GPT-6.2 Astra", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.4, cache_write_per_million_usd: 10 },
+    {
+      model_id: "gpt-6.3-astra",
+      label: "GPT-6.3 Astra",
+      input_per_million_usd: 8,
+      output_per_million_usd: 40,
+      cache_read_per_million_usd: 0.4,
+      cache_write_per_million_usd: 10,
+      long_prompt: { over_input_tokens: 272_000, input_per_million_usd: 16, output_per_million_usd: 60, cache_read_per_million_usd: 0.8, cache_write_per_million_usd: 20 },
+    },
   ],
   azure: [],
   google: [],

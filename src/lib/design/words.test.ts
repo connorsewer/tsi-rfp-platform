@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /**
  * The health check's words lint (Connor 10-21: keep the UI from drifting without a person catching it).
  * Each rule is one the review found broken by hand, written down so the next page can't break it again:
- * GLOSSARY and DESIGN.md own the words, and this test is how a pull request learns about them.
+ * DESIGN.md owns the words, and this test is how a pull request learns about them.
  */
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -24,9 +24,9 @@ export function readable(text: string): string {
 const RULES: Array<{ name: string; pattern: RegExp; why: string }> = [
   { name: "find placeholder", pattern: /placeholder="Find(?!…")[^"]*"/, why: "rule 16: a list's find field says “Find…”; what it finds goes in its label" },
   { name: "required marker", pattern: /\(required\)/i, why: "forms mark only optional fields (<Optional />)" },
-  { name: "knowledge base", pattern: /knowledge base/i, why: "GLOSSARY: the Library, never a knowledge base or KB" },
+  { name: "knowledge base", pattern: /knowledge base/i, why: "the Library, never a knowledge base or KB" },
   { name: "are you sure", pattern: /are you sure/i, why: "Voice: say what happens, never ask if they're sure" },
-  { name: "answers left", pattern: /(?:\b\d[\d,]*|\})\s+(?:not written|without a draft)\b/, why: "GLOSSARY Not drafted: one phrasing, notDrafted()" },
+  { name: "answers left", pattern: /(?:\b\d[\d,]*|\})\s+(?:not written|without a draft)\b/, why: "Not drafted: one phrasing, notDrafted()" },
 ];
 
 /** Settings thread's files, in flight there (10-21); remove once its next PR lands. */

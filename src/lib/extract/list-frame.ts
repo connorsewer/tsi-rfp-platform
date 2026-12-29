@@ -1,0 +1,96 @@
+import type { Db } from "@/lib/domain/db";
+import { latestStepJob } from "@/lib/chain/steps";
+import { latestCoverage } from "@/lib/library/coverage";
+import { splits } from "@/lib/log/timed";
+import { peopleNames } from "@/lib/people/roster";
+import { restoredLabelsOf } from "@/lib/rfp/source-label";
+import { twinsOfRows } from "./answer-cell-twins";
+import { destinations } from "./destinations";
+import { headingPrints } from "./heading-print";
+import { lessonsHeld } from "./learned";
+import { goneOf, passageFacts } from "./passage-facts";
+import type { PassageOcr } from "@/lib/ingest/passages/types";
+import type { RowsRead } from "./list-confirm";
+import { inDocumentOrder, isHeading, levelOf } from "./outline";
+import { outlineFiles, outlinePaths } from "./rfp-outline";
+import { rowNames } from "./row-name";
+import type { RequirementView } from "./requirements-view";
+
+export type ListRow = ReturnType<typeof inDocumentOrder>[number];
+export type Splits = ReturnType<typeof splits>;
+type Scan = NonNullable<RequirementView["scan"]>;
+
+/**
+ * The list's outline facts, which a change to one row's own records leaves alone. It holds no row a view reads
+ * words, writer, expert or a decision from. Places, prints, twins and paths read row words: a kept frame is keyed on them.
+ */
+export function listFrame(db: Db, rfp_id: string, reqs: readonly ListRow[] = inDocumentOrder(db, rfp_id), s: Splits = splits()) {
+  const order = [...reqs];
+  const roster = s.part("people", () => peopleNames(db));
+  const read = s.part("coverage", () => latestCoverage(db, rfp_id));
+  const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
+  const coverageJob = latestStepJob(db, rfp_id, "coverage");
+  // D-585: a row's name is the one every page uses ("#69a" for a row a person added below #69). The number
+  // column is that name, except a heading's: its label, or its level ("H2"), since its words sit beside it.
+  // D-587: labels are restored file by file.
+  const { fileOf, restored, names, pathIds } = s.part("outline", () => ({
+    fileOf: outlineFiles(db, rfp_id),
+    restored: restoredLabelsOf(db, rfp_id),
+    names: rowNames(db, rfp_id),
+    pathIds: outlinePaths(db, rfp_id),
+  }));
+  const byId = new Map(order.map((r) => [r.requirement_id, r] as const));
+  const pathOf = (id: string) => (pathIds.get(id) ?? []).map((h) => byId.get(h)!);
+  const listRows: RowsRead = { rows: order, fileOf, labels: restored, paths: new Map(order.map((r) => [r.requirement_id, pathOf(r.requirement_id)] as const)) };
+  const labelOf = (r: Pick<ListRow, "requirement_id" | "kind" | "heading_level" | "source_label">) =>
+    isHeading(r) ? (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `H${levelOf(r)}`) : names.get(r.requirement_id)!;
+  const labelById = new Map(order.map((r) => [r.requirement_id, labelOf(r)] as const));
+  const lessons = s.part("lessons", () => lessonsHeld(db, rfp_id));
+  const twinOf = s.part("twins", () => twinsOfRows(db, rfp_id, order, fileOf));
+  const passages = s.part("scans", () => passageFacts(db, rfp_id, order));
+  const scanOf = s.part("scans", () => scanStyles(order, passages.ocr));
+  const gone = s.part("gone", () => goneOf(order, passages.found));
+  const goes = s.part("places", () => destinations(db, rfp_id, roster, listRows));
+  const prints = s.part("prints", () => headingPrints(db, rfp_id, { rows: order, paths: listRows.paths, roster }));
+  return {
+    rfp_id,
+    ids: order.map((r) => r.requirement_id),
+    /** Every row's id in the list, in document order. */
+    listed: new Set(byId.keys()),
+    roster,
+    read,
+    libraryByReq,
+    coverageJob,
+    fileOf,
+    labels: restored,
+    paths: listRows.paths!,
+    names,
+    pathOf,
+    labelOf,
+    labelById,
+    lessons,
+    twinOf,
+    scanOf,
+    gone,
+    goes,
+    prints,
+  };
+}
+export type ListFrame = ReturnType<typeof listFrame>;
+
+/** Each row read from a scanned page: how, how clearly and the doubtful words. Whether its words still wait on a person is `rowParts`'s. */
+function scanStyles(reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>, style: ReadonlyMap<string, PassageOcr>): Map<string, Omit<Scan, "open">> {
+  const out = new Map<string, Omit<Scan, "open">>();
+  if (!style.size) return out;
+  for (const r of reqs) {
+    const found = (r.passage_ids ?? []).flatMap((id) => (style.has(id) ? [style.get(id)!] : []));
+    if (!found.length) continue;
+    const sure = found.filter((o) => o.confidence != null);
+    out.set(r.requirement_id, {
+      source: found.some((o) => o.source === "picture") ? "picture" : "layer",
+      confidence: sure.length ? Math.round(sure.reduce((n, o) => n + o.confidence!, 0) / sure.length) : null,
+      doubtful: found.flatMap((o) => o.doubtful),
+    });
+  }
+  return out;
+}

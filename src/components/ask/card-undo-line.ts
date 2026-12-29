@@ -1,9 +1,6 @@
 import type { CardView } from "@/lib/actions/cards";
 
-/**
- * The line under a waiting card about what stays once it is pressed. An always-human card cannot be taken back by
- * Undo this turn; an act a person can change again on its own page says that instead of "Cannot be undone" (D-451).
- */
+/** An always-human card can't be taken back by Undo this turn; an act changeable on its own page says so instead (D-451). */
 export function cardUndoLine(card: Pick<CardView, "person" | "lasting" | "changeable">): string | null {
   const after = card.lasting ? ` ${card.lasting}` : "";
   if (card.person) return `${card.changeable ?? "Cannot be undone."} Stays when you undo this turn.${after}`;

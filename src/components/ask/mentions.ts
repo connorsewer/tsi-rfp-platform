@@ -1,22 +1,14 @@
-/**
- * The "@" and "/" menus in Ask's composer, as plain text work. Pure, so the tests hold the
- * containment rules: a mention exists only because the person picked a name into their own words,
- * and only names still in the words are sent (the turn's `mentions: [{ person_id }]`).
- */
+/** Pure, so the tests hold the rules: a mention exists only because the person picked a name into their own words, and
+ * only names still in the words are sent. */
 
 export interface Person {
   person_id: string;
   name: string;
 }
 
-/** What the menu is open for at the caret: "@" and the words typed after it, or "/" at the start of the message. */
 export type Typing = { menu: "@" | "/"; query: string; from: number } | null;
 
-/**
- * The "@" or "/" the caret sits after. "@" opens at the start of a word and runs to the caret, across
- * one space (a full name), never across a line or two spaces. "/" opens only as the message's first
- * character and runs to the caret with no space.
- */
+/** "@" runs across one space (a full name), never a line or two spaces. "/" opens only as the first character. */
 export function typingAt(text: string, caret: number): Typing {
   const before = text.slice(0, caret);
   const slash = /^\/([^\s/]*)$/.exec(before);
@@ -26,7 +18,7 @@ export function typingAt(text: string, caret: number): Typing {
   return { menu: "@", query: at[2], from: caret - at[2].length - 1 };
 }
 
-/** The people whose name matches what was typed after "@": each word typed starts a word of the name, ignoring case. */
+/** Each word typed starts a word of the name, ignoring case. */
 export function peopleFor(roster: readonly Person[], query: string, limit = 8): Person[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return roster
@@ -37,17 +29,16 @@ export function peopleFor(roster: readonly Person[], query: string, limit = 8): 
     .slice(0, limit);
 }
 
-/** The words with "@query" at the caret replaced by "@Full Name ", and where the caret goes after it. */
 export function insertName(text: string, typing: NonNullable<Typing>, caret: number, name: string): { text: string; caret: number } {
   const put = `@${name} `;
   const after = text.slice(caret).replace(/^ /, "");
   return { text: `${text.slice(0, typing.from)}${put}${after}`, caret: typing.from + put.length };
 }
 
-/** A mention as `POST /api/ask` takes it: the id only; the server resolves the name. */
+/** The id only; the server resolves the name. */
 export type Mention = { person_id: string };
 
-/** The mentions to send: each picked person whose "@Full Name" is still in the words, once each, at most ten. */
+/** At most ten. */
 export function mentionsIn(text: string, picked: readonly Person[]): Mention[] {
   const lower = text.toLowerCase();
   const seen = new Set<string>();

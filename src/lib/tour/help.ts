@@ -116,7 +116,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   // Draft
   { id: "draft", q: "draft answers", words: "write generate draft all ai answer response", a: "On Draft › Answers, each question is drafted from the library: TSI's practice, then how TSI applies it to this buyer. Draft all, above the list, drafts every question still without one.", href: card("flow", 8), ways: [way(`${RFP}/drafting`, button("Draft all"))], ...writers },
   { id: "approve", q: "approve an answer", words: "review sign off accept approve checks flags", a: "Open the answer in Draft or Review › To approve, read its sources and any flags, then Approve answer. ⌘Z takes it back for a few seconds.", href: card("flow", 9), ways: [way(`${RFP}/review/approve`, button("Approve answer")), way(`${RFP}/drafting`, button("Approve answer"))], ...writers },
-  { id: "revise", q: "change or rewrite an answer", words: "edit revise rewrite note fix tone shorter format bold bullet heading style table lead paste", a: "Edit answer has bold, italic, lists, tables and a Style menu (Heading 1 to 3, Lead) in TSI's Word styles; headings stay out of the table of contents, and pasted Word headings stay headings. Or Revise with a note to have the AI redraft it.", href: card("flow", 8), ways: [way(`${RFP}/drafting`, button("Edit answer")), way(`${RFP}/drafting`, button("Edit answer"), menu("Style"), item("Heading 1")), way(`${RFP}/drafting`, button("Revise"))], ...writers },
+  { id: "revise", q: "change or rewrite an answer", words: "edit revise rewrite note fix tone shorter format bold bullet heading style table lead paste colour color blue", a: "Edit answer has bold, italic, lists, tables and a Style menu with every TSI style, from Heading 1 to Dark blue and Light blue for selected words. Headings stay out of the table of contents. Or Revise with a note to have the AI redraft it.", href: card("flow", 8), ways: [way(`${RFP}/drafting`, button("Edit answer")), way(`${RFP}/drafting`, button("Edit answer"), menu("Style"), item("Heading 1")), way(`${RFP}/drafting`, button("Revise"))], ...writers },
   { id: "sheet-mark-suggest", q: "use the mark Signet suggests for the buyer's spreadsheet", words: "mark suggest suggested suggestion compliance code fully partially compliant non meets x column spreadsheet use this suggest again", a: "On Draft › Answers, Signet's suggested mark shows under the row's mark, with why. Press Use this mark, with Undo, or choose another. Nothing is marked until you press. After an edit, press Suggest again.", href: card("flow", 8), ways: [way(`${RFP}/drafting`, button("Use this mark")), way(`${RFP}/drafting`, button("Suggest again"))], ...writers },
   { id: "checkbox-boxes", q: "mark a box on a checkbox question", words: "checkbox check box tick mark option choose all none some yes no boxes", a: "On Draft › Answers, a question whose Answer type is Checkbox shows Boxes TSI marks. Select each option TSI chooses; it saves at once, with Undo. The Document and the Word response print those boxes marked (☒).", href: card("flow", 8), ways: [way(`${RFP}/drafting`, field("Boxes TSI marks"))], ...writers },
   { id: "first-drafts", q: "take back the first drafts Signet wrote", words: "first drafts automatic own started take back put back undo remove cap spend guess", a: "Once it has read the files, before any pursue decision, Signet drafts each empty question, with a best guess where the library has none. Take back the first drafts…, in More on Draft › Answers, removes untouched ones; Put back returns them.", href: card("flow", 8), ways: [way(`${RFP}/drafting`, menu("More"), item("Take back the first drafts…"))], ...writers },
@@ -211,7 +211,7 @@ export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string; teamOff?:
   { name: "An RFP", first: "add-rfp" },
   { name: "Who works on it", first: "assign" },
   { name: "Triage", first: "package" },
-  { name: "Plan & assign", first: "plan", teamOff: "Plan" },
+  { name: "Plan & assign", first: "plan" },
   { name: "Draft", first: "draft" },
   { name: "Experts and review", first: "expert" },
   { name: "Submit and Debrief", first: "export", teamOff: "Submit" },
@@ -230,10 +230,10 @@ const HELP_GROUP_OF: Readonly<Record<string, string>> = {
   practice: "Every day",
 };
 
-const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief" };
+const TEAM_OFF_GROUP_OF: Readonly<Record<string, string>> = { "separate-files": "Submit and Debrief", "question-owners": "Draft", plan: "Draft" };
 
 const TEAM_TOPICS: ReadonlySet<string> = new Set([
-  "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
+  "assign", "advance", "pursue", "go-no-go", "buyer-qa", "expert", "review-link", "expert-questions", "final-qa", "expert-remind", "expert-link", "expert-page",
   "expert-copy", "send-section", "confirm-section", "row-expert", "send-gates", "department-send", "department-page", "expert-link-copy",
   "insights", "insights-export", "insights-filter", "send-form", "gate-pass", "departments",
 ]);
@@ -260,7 +260,8 @@ export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS, team = tr
     while (g + 1 < starts.length && at >= starts[g + 1]) g++;
     return g;
   };
-  return HELP_GROUPS.map((g, i) => ({ name: (!team && g.teamOff) || g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
+  const moved = (t: HelpTopic) => (!team && TEAM_OFF_GROUP_OF[t.id] ? 1 : 0);
+  return HELP_GROUPS.map((g, i) => ({ name: (!team && g.teamOff) || g.name, topics: topics.filter((t) => groupOf(t) === i).sort((a, b) => moved(a) - moved(b)) })).filter((g) => g.topics.length);
 }
 
 const STOP = new Set(["how", "do", "i", "can", "to", "a", "an", "the", "my", "is", "where", "what", "does", "of", "on", "in", "for", "with", "we", "you", "it", "this", "that", "and", "or", "me", "under", "into", "then", "from", "at", "by", "as", "so", "be", "them", "there"]);

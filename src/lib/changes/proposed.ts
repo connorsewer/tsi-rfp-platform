@@ -35,7 +35,7 @@ export type ChangeSource = (typeof PROPOSED_CHANGE_SOURCE)[number];
 
 /**
  * D-505: a change read from a copy a person uploaded, from Word or from Excel. The person who
- * uploaded it is its actor, and Ask reads its words as outside text (AGENTS.md rule 6).
+ * uploaded it is its actor, and Ask reads its words as outside text (rules.ts rule 6).
  */
 export const fromUpload = (source: ChangeSource): boolean => source === "word" || source === "excel";
 export type ProposedChange = typeof proposed_changes.$inferSelect;

@@ -16,7 +16,7 @@ import { formatTag, textForMode } from "@/lib/export/word-tags";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
-import { questionWords } from "@/lib/write/checkbox-options";
+import { questionAbove, questionWords } from "@/lib/write/checkbox-options";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import type { DeliverableKind, FixedPartType, OutlineItemKind } from "./kinds";
 import { rowNamer } from "@/lib/extract/row-name";
@@ -291,7 +291,7 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
         kind: "question",
         id: q.requirement_id,
         label: i.label,
-        text: i.words,
+        text: answer && i.words === questionWords(q) ? questionAbove(q, answer.response_text) : i.words,
         ...look,
         answer: {
           tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),

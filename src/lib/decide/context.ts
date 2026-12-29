@@ -56,7 +56,7 @@ export interface EmitInput {
   metadata?: Record<string, unknown>;
 }
 
-/** Append-only (AGENTS.md rule 7). */
+/** Append-only (rules.ts rule 7). */
 export function emit(db: Db, input: EmitInput): void {
   recordEvent(db, {
     correlation_id: input.correlation_id,

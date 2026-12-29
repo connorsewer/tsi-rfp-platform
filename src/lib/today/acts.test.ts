@@ -150,7 +150,16 @@ describe("openActs", () => {
     });
     const off = openActs(db, teamViewer(), NOW);
     expect(off.filter(hiddenHref)).toEqual([]);
-    expect(off.length).toBe(on.filter((a) => !hiddenHref(a)).length);
+    expect(off.length).toBe(on.filter((a) => !hiddenHref(a) && a.kind !== "assign_owner").length);
+  });
+  it("D-650: with the team features off, nobody is asked to assign a deal owner and lead", () => {
+    const { db } = seed();
+    expect(openActs(db, teamViewer(), NOW).some((a) => a.kind === "assign_owner")).toBe(true);
+    vi.stubEnv("TEAM_FEATURES", "off");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    expect(openActs(db, teamViewer(), NOW).filter((a) => a.kind === "assign_owner")).toEqual([]);
   });
   it("D-619: with the team features off, a bid can still be marked as sent", () => {
     vi.stubEnv("TEAM_FEATURES", "off");
@@ -297,6 +306,8 @@ describe("openActs", () => {
     const { db } = seed();
     const { rfp_id } = db.insert(S.rfp_opportunities).values({ rfp_name: "Sent bid", issuer_name: "Lakeview Agency", lifecycle_state: "awaiting_outcome", submission_state: "confirmed" }).returning().get();
     db.insert(S.submission_receipts).values({ rfp_id, submitted_by: "writer.one", submitted_at: "2026-10-01T15:00:00.000Z", submission_method: "email", confirmation_type: "portal_email" }).run();
+    // A bid sent twice counts from the newer receipt, whichever was recorded first.
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_by: "writer.one", submitted_at: "2026-09-24T15:00:00.000Z", submission_method: "email", confirmation_type: "portal_email" }).run();
     const read = (now: Date) => {
       const act = openActs(db, teamViewer(), now).find((a) => a.kind === "add_final" && a.rfpId === rfp_id)!;
       const listed = sentBidsToAdd(db, { now }).find((b) => b.rfp_id === rfp_id)!;
@@ -611,6 +622,25 @@ describe("owners and final QA", () => {
     const authorize = acts.find((a) => a.kind === "authorize_submission")!;
     expect(authorize.evidenceSummary).toMatch(/Still open on .+: \d+ things?\. The record keeps (it|them)/);
   });
+});
+
+it("a press on one RFP never reads another RFP's answers again, and shows on the list at once", () => {
+  const db = openDb(":memory:");
+  const [pressed, other] = ["Pressed", "Other"].map((name) => {
+    const { rfp_id } = db.insert(S.rfp_opportunities).values({ rfp_name: name, issuer_name: name, lifecycle_state: "drafting", submission_deadline: at(20) }).returning().get();
+    const { requirement_id } = db.insert(S.requirements).values({ rfp_id, ordinal: 1, requirement_text: "How?", normalized_requirement: "how", category: "service", kind: "question" }).returning().get();
+    const { response_item_id } = db.insert(S.response_items).values({ rfp_id, requirement_id, response_text: "So.", status: "drafted" }).returning().get();
+    return { rfp_id, response_item_id };
+  });
+  const toReview = () => openActs(db, teamViewer(), NOW).filter((a) => a.kind === "review_answers").map((a) => a.rfpId);
+  expect(toReview().sort()).toEqual([pressed.rfp_id, other.rfp_id].sort());
+
+  db.update(S.response_items).set({ status: "approved", owner_approved_by: "a.writer", owner_approved_at: at(0) }).where(eq(S.response_items.response_item_id, pressed.response_item_id)).run();
+  const sent = vi.spyOn(db.$client, "prepare");
+  onTestFinished(() => sent.mockRestore());
+  expect(toReview()).toEqual([other.rfp_id]);
+  const reads = sent.mock.calls.filter(([q]) => /"governance_flags".* from "response_items" where "response_items"\."rfp_id" = \?/.test(q));
+  expect(reads).toHaveLength(1);
 });
 
 describe("recheck_override", () => {

@@ -39,7 +39,7 @@ import { reasonOrNone } from "@/lib/domain/reasons";
 /**
  * WO-export item 4. The submission record: what is still missing, the
  * authorization a person signs, the receipt they capture, and the outcome.
- * BR-019 and AGENTS.md rule 12: this app never submits. Every row here names
+ * BR-019 and rules.ts rule 12: this app never submits. Every row here names
  * the human who made the call.
  */
 
@@ -672,7 +672,7 @@ function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number
 }
 
 /**
- * BR-010 and AGENTS.md rule 12: when the CRM's disposition and the final outcome disagree,
+ * BR-010 and rules.ts rule 12: when the CRM's disposition and the final outcome disagree,
  * the record says `mismatch` and stops. Resolving it is a form a person submits. D-041:
  * the final outcome is the app's side (an older free-text disposition still counts when
  * given); with the CRM's side blank the record waits on the CRM and the RFP stays open.
@@ -733,7 +733,7 @@ export interface ResolveMismatchInput {
 }
 
 /**
- * AGENTS.md rule 12, "outcome mismatch resolution". A person picks the final outcome over
+ * rules.ts rule 12, "outcome mismatch resolution". A person picks the final outcome over
  * two disagreeing sources and says why. The reconciliation status stays `mismatch`, since
  * the sources still disagree; the resolution is the person's call on top, kept on the
  * event, and a won/lost/withdrawn/cancelled call closes the RFP.

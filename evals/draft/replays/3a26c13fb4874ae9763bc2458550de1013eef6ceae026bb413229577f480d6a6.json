@@ -1,0 +1,70 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "3a26c13fb4874ae9763bc2458550de1013eef6ceae026bb413229577f480d6a6",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T06:22:04.435Z",
+  "cost_usd": 0.0201729,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI maintains established information security policies, standards and controls and will present them for SGI’s review against ISO 27002:2022 or a similar/equivalent industry-recognized code of practice. TSI aligns with ISO 27001:2022 through a cybersecurity infrastructure that brings security controls under formal management, monitoring, review and improvement. [073514df-e585-42ce-8397-425a0e40c578] TSI’s documented authentication, authorization and IT audit policy requires users to be uniquely identified and authenticated before accessing company systems. [9281c018-9216-40bc-92c6-03d41211f61d] TSI also applies management-approved, role-based access aligned with least privilege and maintains segregation of duties for access requests, approvals and provisioning. [13e08fb6-0a8c-47a0-bc7b-338ffe3539ac; 94fc828d-baf3-461d-9700-bb5608cc6b26] TSI will apply these policies, standards and controls to protect SGI’s information and provide them for review against the requested code of practice.",
+      "claims": [
+        {
+          "claim_text": "TSI maintains established information security policies, standards and controls.",
+          "source_ids": [
+            "33912714-61d9-4051-b2b3-311ac912f63c"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will present its policies, standards and controls for SGI’s review against ISO 27002:2022 or a similar/equivalent industry-recognized code of practice.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI aligns with ISO 27001:2022 through a cybersecurity infrastructure that brings security controls under formal management, monitoring, review and improvement.",
+          "source_ids": [
+            "073514df-e585-42ce-8397-425a0e40c578"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI’s documented authentication, authorization and IT audit policy requires users to be uniquely identified and authenticated before accessing company systems.",
+          "source_ids": [
+            "9281c018-9216-40bc-92c6-03d41211f61d"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI applies management-approved, role-based access aligned with least privilege and maintains segregation of duties for access requests, approvals and provisioning.",
+          "source_ids": [
+            "13e08fb6-0a8c-47a0-bc7b-338ffe3539ac",
+            "94fc828d-baf3-461d-9700-bb5608cc6b26"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI will apply these policies, standards and controls to protect SGI’s information and provide them for review against the requested code of practice.",
+          "source_ids": [],
+          "support_class": "application"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.84,
+        "requirement_coverage": 0.86,
+        "freshness": 0.65,
+        "promise_risk": 0.18,
+        "overall": 0.8
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review of the proposed standards alignment."
+      ],
+      "open_questions": [
+        "Confirm whether TSI’s policies, standards and specifications have been mapped to ISO 27002:2022 or an equivalent code of practice."
+      ]
+    },
+    "failure": null
+  }
+}

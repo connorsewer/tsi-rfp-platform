@@ -61,7 +61,7 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
   const late = db.all<{ rfp_id: string; files: number }>(sql`
     select d.rfp_id, count(p.package_item_id) as files
     from (select rfp_id, max(generated_at) as at from triage_decision_packages group by rfp_id) d
-    join package_items p on p.rfp_id = d.rfp_id and p.downloaded_or_captured_at > d.at
+    join package_items p on p.rfp_id = d.rfp_id and p.downloaded_or_captured_at > d.at and p.removed_at is null
     group by d.rfp_id`);
   for (const l of late) {
     const rfp = rfps.get(l.rfp_id);

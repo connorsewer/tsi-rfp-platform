@@ -1,5 +1,6 @@
 import { appendixLines } from "@/lib/exhibits/separate-files";
 import { fieldGaps } from "@/lib/write/answer-fields";
+import { onPackage } from "@/lib/domain/package-files";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -35,10 +36,10 @@ export function exportPage(db: Db, rfp_id: string) {
   const files = db
     .select()
     .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
+    .where(and(onPackage(rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
     .all();
   // D-524: a file a later copy replaces is not filled, whatever its name.
-  const replaced = replacedIds(db.select({ supersedes_package_item_id: package_items.supersedes_package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all());
+  const replaced = replacedIds(db.select({ supersedes_package_item_id: package_items.supersedes_package_item_id }).from(package_items).where(onPackage(rfp_id)).all());
   const questionnaires = files
     .filter((q) => !isReplaced(q, replaced))
     // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row says it cannot be filled and offers no download.

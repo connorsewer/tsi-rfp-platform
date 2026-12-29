@@ -23,7 +23,7 @@ import { questionDomains } from "@/lib/write/owners";
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
  * the UI hands over a recipient and a "Copy email" button. Nothing in this file
- * opens a socket (AGENTS.md rule 8). Silence is never approval (BR-015): an
+ * opens a socket (rules.ts rule 8). Silence is never approval (BR-015): an
  * unanswered question goes `overdue` and stays open.
  */
 

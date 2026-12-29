@@ -192,8 +192,8 @@ export function resolveAll(db: Db, fx: AskFixture, value: unknown): unknown {
  * read leaves it as it was.
  */
 const OWN = new Set(["ask_conversations", "ask_conversation_rfps", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
-/** Caches a read may fill: the Library Inbox's stored matches (lib/library/held-matches.ts) are worked out, not decided. */
-const CACHES = new Set(["held_matches"]);
+/** Worked out, not decided: the Library Inbox's stored matches (lib/library/held-matches.ts), and the count of changes to each RFP's rows (D-655). */
+const CACHES = new Set(["held_matches", "record_revisions"]);
 
 /**
  * The input tokens each of the run's turns sent the model, over all its steps: the manual, the tools

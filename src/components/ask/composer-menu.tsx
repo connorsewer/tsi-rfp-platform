@@ -2,12 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
-/**
- * The list the composer's "@" (and "/") opens, above the field. Focus stays in
- * the field: it names this list and the active row (aria-controls, aria-activedescendant), and its own keys
- * move through it, so nothing here takes focus or a tab stop. A row is taken
- * with a press as well as Enter or Tab. It opens at once and fades in; nothing slides or pulses.
- */
+/** The "@" and "/" list. Focus stays in the field (aria-activedescendant), so nothing here takes focus or a tab stop. */
 export function ComposerMenu({
   id,
   label,
@@ -21,7 +16,6 @@ export function ComposerMenu({
   label: string;
   rows: Array<{ key: string; words: string; detail?: string }>;
   active: number;
-  /** What the list says when nothing matches. */
   empty: string;
   onPick: (i: number) => void;
   onActive: (i: number) => void;

@@ -16,15 +16,11 @@ import { keepAsk } from "./answer";
 type Quote = NonNullable<CardView["quotes"]>[number];
 type Wording = NonNullable<CardView["wording"]>[number];
 
-/** Whose words a quote from outside TSI is, finishing "In … words" (DESIGN.md Voice, "Outside text is marked"). */
+/** DESIGN.md Voice, "Outside text is marked". */
 export const WHOSE: Partial<Record<UntrustedSource, string>> = { buyer_file: "the buyer's", intake_email: "the email's", portal_listing: "the portal's" };
 
-/**
- * An always-human card whose words are the record. "From" shows the words Ask's wording came
- * from, read from the record when the card was made, with where they are; words from outside TSI carry the outside mark Ask's
- * answers use. Under them, each field Ask worded, labelled "Ask's wording", for the person to change before pressing. Ask's
- * words never stand alone: a card with no source words is never made.
- */
+/** An always-human card whose words are the record: the source words, then each field Ask worded for the person to
+ * change. A card with no source words is never made. */
 export function CardWording({
   quotes,
   wording,
@@ -34,7 +30,6 @@ export function CardWording({
 }: {
   quotes: readonly Quote[];
   wording: readonly Wording[];
-  /** What the person has made of each field: Ask's wording until they change it. */
   values: Readonly<Record<string, string>>;
   disabled: boolean;
   set: (name: string, value: string) => void;
@@ -53,10 +48,8 @@ export function CardWording({
   );
 }
 
-/** Past about six lines in the panel, a source's words are clamped there, with "Show all". */
 const longWords = (words: string) => words.length > 320 || words.split("\n").length > 6;
 
-/** One place the wording came from: "From <file>, page 3" with a link to it, then its words. */
 function SourceWords({ quote }: { quote: Quote }) {
   const [ask] = useQueryState("ask");
   const [all, setAll] = useState(false);
@@ -91,7 +84,6 @@ function SourceWords({ quote }: { quote: Quote }) {
   );
 }
 
-/** A field Ask worded, filled with its wording, for the person to read against the source and change. */
 function WordingField({ field, value, disabled, set }: { field: Wording; value: string; disabled: boolean; set: (value: string) => void }) {
   const id = useId();
   return (
@@ -109,7 +101,6 @@ function WordingField({ field, value, disabled, set }: { field: Wording; value: 
   );
 }
 
-/** The fields the person changed from Ask's wording, as a press sends them. */
 export function wordingEdits(wording: readonly Wording[] | null, values: Readonly<Record<string, string>>): Record<string, string> {
   const edits: Record<string, string> = {};
   for (const w of wording ?? []) {

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import type { Person } from "./mentions";
 
-/** Everyone on People, for the composer's "@", read once when the panel opens; null until read or when it can't be. */
 export function usePeople(): Person[] | null {
   const [people, setPeople] = useState<Person[] | null>(null);
   useEffect(() => {

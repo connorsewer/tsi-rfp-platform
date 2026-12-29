@@ -11,7 +11,7 @@ import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
 import { entryBody, entryTitle } from "./new-entry";
 import { carryApprovals, carryLine, confirmApprovals, othersApprovals, takenFromRfps, trustedFor, undoCarry } from "./carry";
-import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvedCandidate, approvedCandidates, decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { editContentItem } from "./edit";
 import { sourceChanges } from "./source-changes";
 import { setOneClient } from "./one-client";
@@ -598,6 +598,19 @@ describe("othersApprovals and confirmApprovals: other people's approvals as one 
     expect(othersApprovals(db, "nikki.parker")).toEqual([]);
     expect(takenFromRfps(db)[0]).toMatchObject({ content_item_id: s.entry.content_item_id, version: 2, by: "Neil Writer and confirmed by Nikki Parker" });
     expect(confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("offers each of many answers as it would offer it alone, and an older version of a question not at all", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    const plain = s.answer("TSI trains every collector for two weeks before the first call, then listens to calls each month.");
+    const newer = db.insert(response_items).values({ ...plain, response_item_id: undefined, version: 2, response_text: DR }).returning().get();
+    const ids = [s.a.response_item_id, plain.response_item_id, newer.response_item_id];
+    const many = approvedCandidates(db, ids);
+    expect([...many.keys()].sort()).toEqual([s.a.response_item_id, newer.response_item_id].sort());
+    for (const id of ids) expect(many.get(id) ?? null).toEqual(approvedCandidate(db, id));
+    // Asked alone, the older version still loses to the newer one nobody named.
+    expect(approvedCandidate(db, plain.response_item_id)).toBeNull();
   });
 
   it("shows nobody a batch they couldn't confirm, and skips answers kept for their RFP", async () => {

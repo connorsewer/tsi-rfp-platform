@@ -6,7 +6,7 @@ Ask is one conversation, on every page, that can do anything a person can do in 
 
 ## Words
 
-Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the domain words. This table adds how each one maps onto the code. Where the screen says something different, the second column gives the screen's word.
+Use these words in code, events, tests and copy. This table gives each domain word and how it maps onto the code. Where the screen says something different, the second column gives the screen's word.
 
 | Word | On screen | Means |
 |---|---|---|
@@ -40,7 +40,7 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 
 ## Read first
 
-- `AGENTS.md`: rules 1, 6, 7, 8, 9, 11 and 12, and the shared contracts table.
+- `src/lib/rules.ts`: rules 1, 6, 7, 8, 9, 11 and 12, and the shared contracts table.
 - `docs/DESIGN.md`: the always-human form (line 326) and the interaction model (D-100).
 - `docs/evals/README.md`, and the replay keying in `scripts/eval-extraction.ts`.
 - `src/lib/changes/proposed.ts` (`propose`, `decideProposed`) and `src/components/export/changes-review.tsx`.
@@ -59,8 +59,8 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 - **Tests come first.** Write each guard, refusal and invariant below as a failing test before the code that makes it pass. The tests are named after the finding they close (C1–C5, H1–H7 in the review), so a later change that reopens one fails by name.
 - **One deep module.** Callers see `defineAction`, `runAction`, `serverAction`, `toolsFor` and `press`, and nothing else. The principal, the gate, the closed check, undo and correlation live behind them. Don't add a second way to run an action.
 - **Thin slices.** Each step ships behind Settings › AI › Ask. It is on for Nikki first, on practice RFPs, then for writers, then for viewers. The next step starts only after Nikki has used the last one.
-- **Shared files.** `enums.ts`, `schema.ts`, `activity/events.ts`, `config/policy.ts`, `AGENTS.md` and `docs/DECISIONS.md` are hotspots. Send the coordinator the file list before merging. Ask owns one migration per step; ask the coordinator for its number.
-- **Shared contracts.** AGENTS.md lists files that change only with the coordinator's approval. Step 0b changes four of them: the spend owner on `GenerateOptions` and AI-TASK-035 (`ai-gateway/contracts.ts`), the new event types (`enums.ts`), the `spend_owner` and `via` columns (`schema.ts`) and three policy values (`config/policy.ts`). Get that approval before the PR opens, with the exact change for each.
+- **Shared files.** `enums.ts`, `schema.ts`, `activity/events.ts`, `config/policy.ts`, `src/lib/rules.ts` and `docs/DECISIONS.md` are hotspots. Send the coordinator the file list before merging. Ask owns one migration per step; ask the coordinator for its number.
+- **Shared contracts.** `src/lib/rules.ts` lists files that change only with the coordinator's approval. Step 0b changes four of them: the spend owner on `GenerateOptions` and AI-TASK-035 (`ai-gateway/contracts.ts`), the new event types (`enums.ts`), the `spend_owner` and `via` columns (`schema.ts`) and three policy values (`config/policy.ts`). Get that approval before the PR opens, with the exact change for each.
 - **Before step 1** Connor sets `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` to about 30, turns backups on, and switches `CSP=enforce`.
 - **Before step 2,** the first step that writes, staging (D-104) is set up. An agent that changes records meets the staging copy first.
 - **Before step 3,** Connor confirms that TSI is comfortable with a record that reads "via Ask" with the person's rationale (review R11).
@@ -111,7 +111,7 @@ One migration, owned by Ask.
    - The model catalog gains OpenAI's cached-input prices.
    - New policy values: `spend.viewer_ask_usd`, `spend.system_reserve_share` and `ask.turn_pause_usd`. Like every policy value they start as `pending_approval` (rule 9). Until a super admin approves or changes them on /policy, the proposed values apply ($5, 0.25 and $0.50), and Settings › System shows them as pending.
    - Settings › System shows each person's week.
-   - AGENTS.md's "Provider usage" paragraph is rewritten to match.
+   - `src/lib/rules.ts`'s "Provider usage" paragraph is rewritten to match.
 3. **Typed changes (H1).** `proposed_changes` can hold any action: its name, its input, the preview it drew and the versions it read. Accepting runs the action through `runAction`, and text changes keep today's shape.
    - Writer W2 adds the library entry and fact ids an accepted change touched to `decideProposed`'s result. Whichever of W2 and this step merges second carries the field over.
 4. **Cards and presses (H2):**
@@ -149,7 +149,7 @@ One migration, owned by Ask.
    - A step limit ends runaway loops.
    - As built (R4b): the page the person is on is read as them before the model runs, by `page_read`'s own read, and saved as the turn's first step. It streams first, so the work line names the page while the model starts, and it counts as a page read in the turn like any other. A page with no view, one the person can't read, or a person whose allowance is used up gets no first read. Retry and Keep going never read it again. When the conversation's last read of the page found the same, the step says so in place of the same rows. The part is marked as the app's (`lib/ask/first-read.ts`), never sent to the model, so the evals' `tools` check doesn't count it as a tool Ask chose.
    - The meter pauses the turn at $0.50, and Keep going carries it on to the next $0.50 (S2d-4).
-   - AGENTS.md rule 1 gains the exception (D-181).
+   - `rules.ts` rule 1 gains the exception (D-181).
 3. **The manual** is compiled from code: the stages, pages, actions, keys and policy. With the RFP's notes and where the person is, it forms the instructions.
 4. **Tools in this step** are reads only:
    - search, `views.read`, find tools, open (a button under the answer that opens the page and lights a row when pressed: C3, Ask never moves the page), the RFP, its questions, an answer, the library, and a package file's lines (`file_read`).
@@ -354,7 +354,7 @@ One migration, owned by Ask.
   - No key presses a confirm card. A marked conversation's cards say what untrusted text it read.
   - Wave 2a (#548) puts the 17 acts with a note or a list of records on the card; wave 2b the 20 decisions with a choice and a reason. A card whose act has a page form draws that form (`ActionDef.form`: the pursue decision, a gate, a library trust decision), empty, with the page's own suggestion marked, and its submit is the card's press. A field the page asks only once a choice holds a value, or differs from the suggestion, waits the same way on the card (`when`).
   - Wave 2c puts the seven acts whose words are the record on the card: an expert's, the buyer's or an addendum's answer, a field's value, a fact's new value, a proposed figure made a fact, and an approved entry's new words. Ask's wording (`ActionDef.wording`) is drawn in boxes labelled "Ask's wording", beside the words it came from (`lib/actions/wording.ts`). Ask names that source as a record it read in the conversation, or `"message"` for the person's own; an act whose record holds the words already (`ownSource`: the addendum reader's quote, the field reader's passages, a proposal's answers) uses those. The card stores the words when it is made and the press reads them again, refusing when they moved, so its "From" can't drift; a card whose source holds no words is never made. Outside words carry the outside mark. Where a fact's value comes from stays the person's to say, suggested from the source's name (nothing is suggested for their own message). The press's events carry `wording: {card, source, edited}`; a confirmed field keeps the card's words as its own source references, under the presser's name; a library version is saved "via Ask" with the card as its related object. No migration.
-- AGENTS.md rule 12 gains its sentence.
+- `rules.ts` rule 12 gains its sentence.
 - Full size: the RFP's conversations and artifacts on the rail, and the live page as the canvas.
 - Sharing with the RFP team. A shared conversation re-checks every citation and tool result for the person reading it.
 - **Memory** in three scopes. RFP memory is show-class, with the exact words. TSI facts go to the facts registry for a librarian. A marked conversation never offers memory.

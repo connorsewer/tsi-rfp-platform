@@ -82,13 +82,13 @@ export function currentFiles(db: Db, kind: PersonnelKind): LibraryDoc[] {
 }
 
 /** The subject areas an RFP's questions touch, with who covers each today. */
-function rfpCoverage(db: Db, rfp_id: string): Array<{ name: string; area: string }> {
+function rfpCoverage(db: Db, rfp_id: string, now: Date): Array<{ name: string; area: string }> {
   const lob = rfpLob(db, rfp_id);
   const qs = db.select({ category: requirements.category, requirement_text: requirements.requirement_text }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).all();
   const domains = [...new Set(qs.flatMap((q) => questionDomains(q)))];
   const out: Array<{ name: string; area: string }> = [];
   for (const domain of domains) {
-    const c = coverFor(db, domain, { lob });
+    const c = coverFor(db, domain, { lob, now });
     for (const p of [c.owner, c.backup]) if (p) out.push({ name: p.name, area: c.subject ?? domain.replace(/_/g, " ") });
   }
   return out;
@@ -120,12 +120,12 @@ function attachedFiles(db: Db, a: typeof required_artifacts.$inferSelect): Perso
 }
 
 /** The key-personnel state of every resume or bio artifact on an RFP, by artifact id. */
-export function personnelStates(db: Db, rfp_id: string): Map<string, PersonnelState> {
+export function personnelStates(db: Db, rfp_id: string, now: Date = new Date()): Map<string, PersonnelState> {
   const out = new Map<string, PersonnelState>();
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).orderBy(asc(required_artifacts.name)).all().filter(isListedForm);
   const wanted = artifacts.map((a) => ({ a, kind: personnelKind(a.name) })).filter((x): x is { a: typeof x.a; kind: PersonnelKind } => x.kind !== null);
   if (!wanted.length) return out;
-  const coverage = rfpCoverage(db, rfp_id);
+  const coverage = rfpCoverage(db, rfp_id, now);
   for (const { a, kind } of wanted) {
     const proposals = currentFiles(db, kind)
       .map((d): PersonnelProposal => ({

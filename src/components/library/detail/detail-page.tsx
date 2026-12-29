@@ -1,16 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import { Card } from "@/components/tsi/card";
 
-/** `flush`: the body is rows or a table that runs to the card's edges, split by `divider`. */
 export type DetailSection = { id: string; title: string; count?: number; body: React.ReactNode; flush?: boolean };
 
-/**
- * The entry reads as one page. The answer comes first; a card for anything waiting on a person
- * (Proposed changes) follows; then one History card, closed, whose band says what it holds
- * (D-258 part 4: Cited in drafts, Drafts that looked at it and Reviews, each a part inside it).
- * D-206: what the entry is (owner, tags, use, dates, review) is the properties card beside them.
- * `content` is the answer's own card (ContentEditor: "Answer", or "Document" for a file on a shelf), with its acts in the band.
- */
+/** The answer first, then waiting cards, then one closed History card (D-258 part 4); D-206 properties beside them. */
 export function DetailPage({
   content,
   sections,
@@ -20,9 +13,7 @@ export function DetailPage({
 }: {
   content: React.ReactNode;
   sections: DetailSection[];
-  /** The record of the entry's use and reviews, folded into one card. */
   history?: DetailSection[];
-  /** The History band's counts, in words. */
   historyMeta?: React.ReactNode;
   side?: React.ReactNode;
 }) {

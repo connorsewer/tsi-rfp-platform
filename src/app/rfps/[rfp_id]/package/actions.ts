@@ -95,6 +95,10 @@ export const takeOffDroppedAction = serverAction("requirement_take_off_dropped",
 }));
 export const undoTakeOffAction = serverAction("requirement_take_off_dropped_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
+/** Undo of adding files, from the Add files result, and the toast's Undo of that. */
+export const removeAddedFilesAction = serverAction("package_files_remove", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+export const undoRemoveFilesAction = serverAction("package_files_remove_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** Read this file: the read one file's type calls for, from its row on Files, as a background job charged to whoever starts it. */
 export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string, anyway?: boolean) => ({ rfp_id, package_item_id, ...(anyway ? { anyway: true } : {}) }));
 
@@ -126,6 +130,8 @@ export interface AddFilesActionResult {
   attested?: { by: string; at: string } | null;
   /** Requirements were read before these came, so a file marked Read waits for Read the RFP again. */
   waits_for_read_again?: boolean;
+  /** The act's id, which Undo of adding these files names. */
+  batch?: string;
 }
 
 /**
@@ -172,6 +178,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
       })),
       waits_for_read_again: result.had_requirements && result.added.some((a) => !a.background && a.requirements_source === true),
       attested: result.attested_before ? { by: result.attested_before.attested_by, at: result.attested_before.attested_at } : null,
+      batch: result.batch,
     };
   } catch (err) {
     if (err instanceof AddFilesError) return { ok: false, message: err.message };

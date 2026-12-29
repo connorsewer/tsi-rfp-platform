@@ -347,6 +347,12 @@ export const package_items = sqliteTable(
     /** Set by ingest once text with locators is stored in document_chunks. */
     text_extracted_at: text(),
     ai_run_id: text(),
+    /**
+     * Undo of adding a file: when and by whom it was taken off the package. The row and the file on disk stay, so a
+     * citation still opens it and Undo puts it back. Every reader of an RFP's files leaves a removed file out (`onPackage`).
+     */
+    removed_at: text(),
+    removed_by: text(),
   },
   (t) => [index("package_items_rfp_idx").on(t.rfp_id)],
 );
@@ -496,7 +502,8 @@ export const ai_runs = sqliteTable(
     generated_at: now().notNull(),
   },
   (t) => [
-    index("ai_runs_rfp_idx").on(t.rfp_id),
+    // D-654: holds every column the RFPs list and Overview add costs from, so neither opens a row and its `output`.
+    index("ai_runs_rfp_cost_idx").on(t.rfp_id, t.task_id, t.generated_at, t.cost_usd),
     // The spend check (D-182): a provider's pool since the week started, every call.
     index("ai_runs_provider_idx").on(t.provider, t.generated_at),
     // D-182: a person's week, and an agent's day.
@@ -1932,7 +1939,13 @@ export const proposed_changes = sqliteTable(
     created_by: text().notNull(),
     created_at: now().notNull(),
   },
-  (t) => [index("proposed_changes_batch_idx").on(t.batch_id), index("proposed_changes_target_idx").on(t.target_id, t.decision)],
+  (t) => [
+    index("proposed_changes_batch_idx").on(t.batch_id),
+    index("proposed_changes_target_idx").on(t.target_id, t.decision),
+    // D-654: what waits on an RFP, and what waits in a person's Ask on every page.
+    index("proposed_changes_rfp_idx").on(t.rfp_id, t.source, t.decision),
+    index("proposed_changes_waiting_idx").on(t.created_by, t.source, t.decision, t.batch_id),
+  ],
 );
 
 export const submission_authorizations = sqliteTable("submission_authorizations", {
@@ -2140,6 +2153,16 @@ export const declared_change = sqliteTable("declared_change", {
   set_at: now().notNull(),
 });
 
+/**
+ * D-655: how often the record under one RFP, or under the whole team, has changed. Triggers write it
+ * (drizzle/0132, 0133) and nothing else may; `revisions.ts` reads it and names the tables that move it.
+ */
+export const record_revisions = sqliteTable("record_revisions", {
+  /** An rfp_id, "team", or "outline:" and an rfp_id (D-656). */
+  scope: text().primaryKey(),
+  revision: integer().notNull(),
+});
+
 export const jobs = sqliteTable(
   "jobs",
   {
@@ -2212,7 +2235,7 @@ export const agent_keys = sqliteTable("agent_keys", {
 });
 
 /**
- * D-079. An agent's ask for something only a person may do (AGENTS.md rule 12). It shows in
+ * D-079. An agent's ask for something only a person may do (rules.ts rule 12). It shows in
  * Today; the person does the act there, and the request records how it ended.
  */
 export const agent_requests = sqliteTable(

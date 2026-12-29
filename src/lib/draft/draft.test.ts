@@ -21,6 +21,7 @@ import { expertReplyId } from "@/lib/retrieve/expert-replies";
 import { trustFlags } from "@/lib/governance/trust";
 import { loadEvidence } from "@/lib/evidence/load";
 import { setRestricted } from "@/lib/library/restricted";
+import { seedPeople } from "@/test/people";
 import { answerDetail } from "@/lib/write/answers";
 
 /** D-519: drafting waits for the pursue decision again, for this test only. */
@@ -920,5 +921,48 @@ describe("drafting speed (D-515)", () => {
     const gw = stubGateway();
     await draftResponse(db, gw, { rfp_id, requirement_id, correlation_id: "c1" });
     expect(gw.inputs.at(-1)).not.toHaveProperty("speed");
+  });
+});
+
+describe("a table the buyer wants filled in (D-651)", () => {
+  const TABLE = "Table 2-1: Results Template\n| Measure | Required | Result |\n|---|---|---|\n| Calls answered |  |  |\n| Complaints |  |  |";
+  const NAMES = "Describe your results on similar work. Use Table 2-1 and show the last two years.";
+
+  function withTable() {
+    const { db, rfp_id, content_ids } = seed();
+    const add = (requirement_text: string, extra: Partial<typeof requirements.$inferInsert> = {}) =>
+      db.insert(requirements).values({ rfp_id, requirement_text, normalized_requirement: requirement_text.toLowerCase(), kind: "question", category: "operations", ...extra }).returning().get().requirement_id;
+    return { db, rfp_id, content_ids, table: add(TABLE), names: add(NAMES), other: add("Table 2-10 lists the holidays.", { kind: "instruction" }) };
+  }
+
+  it("is stored whole when the model drops a column and a row, and the reviewer is told what is empty", async () => {
+    const { db, rfp_id, content_ids, table, names } = withTable();
+    const gateway = stubGateway({ claims: [{ claim_text: `| Measure | Result |\n|---|---|\n| Complaints | 4 [${content_ids[0]}] |`, source_ids: [content_ids[0]] }] });
+    const r = await draftResponse(db, gateway, { rfp_id, requirement_id: table, correlation_id: "c1" });
+    expect(r.response_item!.response_text).toBe(`| Measure | Required | Result |\n|---|---|---|\n| Calls answered |  |  |\n| Complaints |  | 4 [${content_ids[0]}] |`);
+    expect(r.response_item!.unsupported_inferences.join(" ")).toContain("Result (Calls answered)");
+    // The drafter reads what the RFP says about this table elsewhere, and nothing about Table 2-10.
+    expect(gateway.inputs[0]).toMatchObject({ table_to_fill: { grows: false, asked_in: [{ source_object_id: names, text: NAMES }] } });
+  });
+
+  it("is only referred to by the other questions that name it", async () => {
+    const { db, rfp_id, names, other } = withTable();
+    const gateway = stubGateway();
+    await draftResponse(db, gateway, { rfp_id, requirement_id: names, correlation_id: "c1" });
+    expect(gateway.inputs[0]).toMatchObject({ tables_elsewhere: [{ text: "Table 2-1: Results Template" }] });
+    await draftResponse(db, gateway, { rfp_id, requirement_id: other, correlation_id: "c2" });
+    expect(gateway.inputs[1]).not.toHaveProperty("tables_elsewhere");
+  });
+
+  it("stays as a person changed it when the answer is revised", async () => {
+    const { db, rfp_id, content_ids, table } = withTable();
+    seedPeople(db, "lee.writer");
+    const first = await draftResponse(db, stubGateway(), { rfp_id, requirement_id: table, correlation_id: "c1" });
+    const theirs = "| Measure | Result |\n|---|---|\n| Calls answered | 97% |";
+    const edited = editResponse(db, { response_item_id: first.response_item!.response_item_id, response_text: theirs, actor_id: "lee.writer" });
+    expect(edited).toMatchObject({ ok: true });
+    const gateway = stubGateway({ claims: [{ claim_text: `${theirs}\n| Complaints | 4 |`, source_ids: [content_ids[0]] }] });
+    const r = await draftResponse(db, gateway, { rfp_id, requirement_id: table, correlation_id: "c3", revise: { notes: [personNote("Add complaints.", "lee.writer")!] } });
+    expect(r.response_item!.response_text).toBe(`${theirs}\n| Complaints | 4 |`);
   });
 });

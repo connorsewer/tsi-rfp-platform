@@ -5,7 +5,9 @@ import { AlignmentType, Document, HeadingLevel, LevelFormat, Packer, Paragraph, 
 import ExcelJS from "exceljs";
 import { afterAll, describe, expect, it } from "vitest";
 import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
+import { readZipEntryText } from "../text/docx";
 import { docxReader, docxXmlPassages, textPassages, xlsxReader } from "./office";
+import { tablesOf } from "./tables";
 import type { PassageRead } from "./types";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "passages-office-"));
@@ -63,6 +65,65 @@ describe("Word passages", () => {
       ["table_row", null, "A\tFee & rate"],
     ]);
     expect(covered(r)).toBe(r.source_chars);
+  });
+});
+
+describe("Word tables whole (D-651)", () => {
+  const cell = (text: string, extra = {}) => new TableCell({ children: [new Paragraph(text)], ...extra });
+  const blank = () => new TableRow({ children: ["", "", ""].map((t) => cell(t)) });
+
+  it("keeps the header row, every column and the blank rows a form leaves to fill in", async () => {
+    const doc = new Document({
+      sections: [
+        {
+          children: [
+            new Paragraph("Table 1-5: KPI Comparison Template"),
+            new Table({ rows: [new TableRow({ tableHeader: true, children: ["KPI Name", "Target", "Actual"].map((t) => cell(t)) }), blank(), new TableRow({ children: [cell("Speed of answer"), cell(""), cell("")] }), blank()] }),
+          ],
+        },
+      ],
+    });
+    const file = path.join(dir, "form.docx");
+    fs.writeFileSync(file, await Packer.toBuffer(doc));
+    const [table] = tablesOf((await docxReader().read(file)).passages);
+    expect(table).toMatchObject({ caption: "Table 1-5: KPI Comparison Template", header_rows: 1, merges: [] });
+    expect(table.rows).toEqual([["KPI Name", "Target", "Actual"], ["", "", ""], ["Speed of answer", "", ""], ["", "", ""]]);
+  });
+
+  it("takes the first row as the header when the file marks every row as one", async () => {
+    const rows = [["Measure", "Result"], ["Calls answered", ""], ["Complaints", ""]].map((r) => new TableRow({ tableHeader: true, children: r.map((t) => cell(t)) }));
+    const file = path.join(dir, "all-headers.docx");
+    fs.writeFileSync(file, await Packer.toBuffer(new Document({ sections: [{ children: [new Table({ rows })] }] })));
+    expect(tablesOf((await docxReader().read(file)).passages)[0].header_rows).toBe(1);
+  });
+
+  it("puts merged cells back in their columns, the same through mammoth and through document.xml", async () => {
+    const doc = new Document({
+      sections: [
+        {
+          children: [
+            new Table({
+              rows: [
+                new TableRow({ children: [cell("Training modules", { columnSpan: 3 })] }),
+                new TableRow({ children: [cell("Basics", { rowSpan: 2 }), cell("Overview"), cell("2 hours")] }),
+                new TableRow({ children: [cell("Compliance"), cell("")] }),
+              ],
+            }),
+          ],
+        },
+      ],
+    });
+    const file = path.join(dir, "merged.docx");
+    fs.writeFileSync(file, await Packer.toBuffer(doc));
+    const xml = readZipEntryText(fs.readFileSync(file), "word/document.xml")!;
+    for (const read of [await docxReader().read(file), docxXmlPassages(xml)]) {
+      const [table] = tablesOf(read.passages);
+      expect(table.rows).toEqual([["Training modules", "", ""], ["Basics", "Overview", "2 hours"], ["", "Compliance", ""]]);
+      expect(table.merges).toEqual([
+        { row: 0, col: 0, across: 3, down: 1 },
+        { row: 1, col: 0, across: 1, down: 2 },
+      ]);
+    }
   });
 });
 

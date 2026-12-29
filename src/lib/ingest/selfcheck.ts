@@ -4,7 +4,7 @@
  * Saskatchewan (real gateway if `src/lib/ai-gateway/index.ts` exports one,
  * else the deterministic stub), and prints what happened.
  */
-process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; standalone tsx scripts must load it themselves.
+process.loadEnvFile?.(".env"); // CONVENTIONS.keys: keys live only in .env; standalone tsx scripts must load it themselves.
 import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";

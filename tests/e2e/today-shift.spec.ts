@@ -21,3 +21,16 @@ for (const [label, width] of [["desktop", 1280], ["phone", 400]] as const) {
     expect(await page.evaluate(() => (window as unknown as { shifted: number }).shifted)).toBeLessThan(0.02);
   });
 }
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+
+  test("each of Today's filter chips is 44 px tall to a finger", async ({ page }) => {
+    await page.goto("/today");
+    const chips = page.getByRole("navigation", { name: /Filter/ }).getByRole("link");
+    await expect(chips.first()).toBeVisible();
+    const tall = await chips.evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el, "::after").height)));
+    expect(tall.length).toBeGreaterThan(1);
+    for (const h of tall) expect(h).toBeGreaterThanOrEqual(44);
+  });
+});

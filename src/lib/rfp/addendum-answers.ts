@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { removedFiles } from "@/lib/domain/package-files";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { withoutReversed } from "@/lib/actions/reverse";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
@@ -220,7 +221,9 @@ export function openAddendumAnswers(db: Db, rfp_id: string): OpenAddendumAnswer[
     .orderBy(desc(workflow_events.sequence))
     .all();
   const latest = new Map<string, AddendumAnswer[]>();
-  for (const r of reads) if (r.item && !latest.has(r.item)) latest.set(r.item, ((r.metadata as { answers?: AddendumAnswer[] } | null)?.answers ?? []) as AddendumAnswer[]);
+  // A file taken off the package (Undo of adding it) offers no answers.
+  const removed = removedFiles(db, rfp_id);
+  for (const r of reads) if (r.item && !removed.has(r.item) && !latest.has(r.item)) latest.set(r.item, ((r.metadata as { answers?: AddendumAnswer[] } | null)?.answers ?? []) as AddendumAnswer[]);
   const all = [...latest.values()].flat();
   if (!all.length) return [];
   // A drop Undo this turn took back reads as never made, so the answer is open again (WO-ask, slice A).

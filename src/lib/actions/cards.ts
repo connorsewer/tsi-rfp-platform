@@ -43,7 +43,7 @@ import { MESSAGE, resolveSource, sameQuote, theirWords, type SourceQuote } from 
  *
  * A `show` act gets a card, and so does a `do` act with no reverse (step 2): D-181's do runs with
  * Undo, so one Undo this turn couldn't reverse waits for a person's press instead, and the card says
- * it can't be undone. A `confirm` card is the always-human form (AGENTS.md rule 12, DESIGN.md:326,
+ * it can't be undone. A `confirm` card is the always-human form (rules.ts rule 12, DESIGN.md:326,
  * WO-ask): Ask makes it with the act's person fields empty (`confirmable`), and only the
  * person's press fills them, in their own words or picked from the act's list.
  */
@@ -277,7 +277,7 @@ const byName = (name: string): ActionDef | undefined => (Object.hasOwn(REGISTRY,
 
 /**
  * A person on a card, by name: from the roster when they have an account (whatever their id looks
- * like), else a `first.last` id read as a name (AGENTS.md), else `otherwise`, never an id.
+ * like), else a `first.last` id read as a name (CONVENTIONS.actorIds), else `otherwise`, never an id.
  */
 function nameOf(db: Db, actor_id: string, otherwise: string): string {
   const named = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, actor_id)).get()?.name;

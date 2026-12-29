@@ -12,7 +12,7 @@ import { emailKeyOrNull } from "@/lib/people/email";
  * CRM_REFRESH_TOKEN. CRM_ACCOUNTS_URL is for an org outside Zoho's US data center.
  *
  * Reads with GETs. D-139: `updateRfps` sets the fields the app owns on records that already exist
- * (AGENTS.md rule 8). D-180: `create` adds a record, only when a person pressed Create after
+ * (rules.ts rule 8). D-180: `create` adds a record, only when a person pressed Create after
  * seeing exactly what it holds. D-179: `addNote` adds a note to an existing record the same way.
  */
 

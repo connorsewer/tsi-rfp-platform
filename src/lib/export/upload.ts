@@ -9,7 +9,9 @@ import { content_item_versions, content_items, document_imports, proposed_change
 import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
-import { headingLevel, headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
+import { headingLevel, headingStyle, PARAGRAPH_STYLES, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
+import { CHARACTER_STYLES } from "@/lib/export/styles/offered";
+import { fromRuns } from "@/lib/text/table-spans";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
 import { lineFromWord } from "./proposal/build";
 import { isWordField, LETTER_OUTSIDE } from "./proposal/word-fields";
@@ -39,6 +41,8 @@ export interface ReadItem<T extends Tag | FieldTag = Tag> {
   pictures: WordPicture[];
   /** D-460: pictures and charts in the box Signet cannot show in an answer. */
   unshown: number;
+  /** D-653: paragraphs in a Word style Signet does not keep, read as Body text. */
+  restyled: number;
 }
 
 /** A picture in an answer's box: the graphic its alt text names, if any, its part in the file, and its fingerprint. */
@@ -63,6 +67,7 @@ const children = (n: XNode) => Array.from(n.childNodes);
 /**
  * Paragraph text with tracked changes accepted: insertions in, deletions and field codes out.
  * D-060: a run set in bold or italic comes back as **bold** or *italic*, the marks word.ts wrote.
+ * D-653: a run in a TSI word style (Dark Blue, Light Blue) comes back with its mark.
  */
 function paragraphText(p: XNode, authors: Set<string>): string {
   const spans: Span[] = [];
@@ -80,7 +85,9 @@ function paragraphText(p: XNode, authors: Set<string>): string {
       if (isW(c, "del") || isW(c, "delText") || isW(c, "instrText") || isW(c, "pPr") || isW(c, "rPr")) continue;
       if (isW(c, "r")) {
         const rPr = children(c).find((x) => isW(x, "rPr"));
-        walk(c, { bold: on(rPr, "b"), italic: on(rPr, "i") });
+        const style = rPr && children(rPr).find((x) => isW(x, "rStyle"));
+        const run = style ? CHARACTER_STYLES.find((cs) => cs.word === attr(style, "val"))?.id : undefined;
+        walk(c, { bold: on(rPr, "b"), italic: on(rPr, "i"), ...(run ? { run } : {}) });
       } else if (isW(c, "t")) spans.push({ text: children(c).map((t) => t.data ?? "").join(""), ...marks });
       else if (isW(c, "tab")) spans.push({ text: "\t", ...marks });
       else if (isW(c, "br") || isW(c, "cr")) spans.push({ text: "\n" });
@@ -248,12 +255,21 @@ function parts(n: XNode, acc: XNode[] = []): XNode[] {
   return acc;
 }
 
-/** D-278: a paragraph in TSI Lead. */
-const isLead = (p: XNode) => {
+/** D-278, D-653: the stored mark of a paragraph in a marked answer style (TSI Lead, TSI Eyebrow Blue and the rest), or null. */
+function markOf(p: XNode): string | null {
   const pPr = children(p).find((c) => isW(c, "pPr"));
   const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
-  return !!styleNode && attr(styleNode, "val") === leadStyle.word;
-};
+  const word = styleNode ? attr(styleNode, "val") : "";
+  return PARAGRAPH_STYLES.find((s) => s.word === word && s.mark.startsWith("[["))?.mark ?? null;
+}
+
+/** D-653: the styles a paragraph reads as Body text in by design: TSI Body Text and its spacing variants, and Word's own body styles. */
+const BODY_STYLE = /^(?:TSIBodyText.*|Normal|BodyText\d?|NoSpacing|ListParagraph)$/i;
+function bodyStyled(p: XNode): boolean {
+  const pPr = children(p).find((c) => isW(c, "pPr"));
+  const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
+  return !styleNode || BODY_STYLE.test(attr(styleNode, "val"));
+}
 
 /** Word's own limit on a table's columns; an uploaded file that claims more is read as this many. */
 const WORD_MAX_COLUMNS = 63;
@@ -265,20 +281,24 @@ function gridCount(props: XNode | undefined, name: string): number {
 }
 
 /**
- * D-462: a row's cells, one for each grid column. A cell Word merged across columns keeps its words in
- * its first column and leaves the columns it covers empty, as does a row Word starts or ends short,
- * so every cell stays under its own column. (A cell merged down already comes back empty.)
+ * D-462, D-463: a row's cells with their grid span and w:vMerge, so each stays under its column; a short
+ * row gets empty cells for the columns it leaves out.
  */
-function rowCells(tr: XNode, authors: Set<string>): string[] {
+function rowRuns(tr: XNode, authors: Set<string>): Array<{ text: string; across: number; joinsAbove: boolean }> {
   const trPr = children(tr).find((c) => isW(c, "trPr"));
-  const out: string[] = Array.from({ length: gridCount(trPr, "gridBefore") }, () => "");
-  for (const tc of children(tr).filter((c) => isW(c, "tc"))) {
-    out.push(paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim());
-    const span = gridCount(children(tc).find((c) => isW(c, "tcPr")), "gridSpan");
-    for (let i = 1; i < span; i++) out.push("");
-  }
-  for (let i = 0; i < gridCount(trPr, "gridAfter"); i++) out.push("");
-  return out;
+  const empty = (n: number) => Array.from({ length: n }, () => ({ text: "", across: 1, joinsAbove: false }));
+  const cells = children(tr)
+    .filter((c) => isW(c, "tc"))
+    .map((tc) => {
+      const tcPr = children(tc).find((c) => isW(c, "tcPr"));
+      const vMerge = tcPr && children(tcPr).find((c) => isW(c, "vMerge"));
+      return {
+        text: paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim(),
+        across: Math.max(1, gridCount(tcPr, "gridSpan")),
+        joinsAbove: !!vMerge && attr(vMerge, "val") !== "restart",
+      };
+    });
+  return [...empty(gridCount(trPr, "gridBefore")), ...cells, ...empty(gridCount(trPr, "gridAfter"))];
 }
 
 /**
@@ -295,20 +315,20 @@ function tableText(tbl: XNode, authors: Set<string>): string {
   const trPr = rows[0] && children(rows[0]).find((c) => isW(c, "trPr"));
   const repeats = !!trPr && children(trPr).some((c) => isW(c, "tblHeader"));
   const header = repeats || (!!style && attr(style, "val") === "TSITable" && !!look && attr(look, "firstRow") === "1");
-  const cells = rows.map((r) => rowCells(r, authors));
+  const { rows: cells, merges } = fromRuns(rows.map((r) => rowRuns(r, authors)), header);
   const width = Math.max(1, ...cells.map((r) => r.length));
   const plain = (cell: string) => {
     const m = /^\*\*([^*]+)\*\*$/.exec(cell);
     return m ? m[1] : cell;
   };
-  return tableMd({ header, rows: cells.map((r, i) => r.map((cell, c) => ((header && i === 0) || (!header && width > 1 && c === 0) ? plain(cell) : cell))) });
+  return tableMd({ header, rows: cells.map((r, i) => r.map((cell, c) => ((header && i === 0) || (!header && width > 1 && c === 0) ? plain(cell) : cell))), merges });
 }
 
 /**
  * The words of a control's paragraphs: a blank line between paragraphs, one line break inside a
  * list. A top-level line of the other kind (numbers after bullets) starts a new list.
  */
-function controlText(content: XNode, authors: Set<string>): string {
+function controlText(content: XNode, authors: Set<string>, restyled = { n: 0 }): string {
   let out = "";
   let run: boolean | null = null;
   for (const p of parts(content)) {
@@ -319,9 +339,10 @@ function controlText(content: XNode, authors: Set<string>): string {
       continue;
     }
     const words = paragraphText(p, authors);
-    if (words.trim() && isLead(p)) {
+    const mark = words.trim() ? markOf(p) : null;
+    if (mark) {
       if (out) out += "\n\n";
-      out += `${leadStyle.mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
+      out += `${mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
       run = null;
       continue;
     }
@@ -333,6 +354,7 @@ function controlText(content: XNode, authors: Set<string>): string {
       continue;
     }
     const list = words.trim() ? (listLine(p, words) ?? typedListLine(words)) : null;
+    if (!list && words.trim() && !bodyStyled(p)) restyled.n++;
     const joins = list !== null && run !== null && (list.depth > 0 || list.ordered === run);
     if (out) out += joins ? "\n" : "\n\n";
     out += list?.line ?? words;
@@ -401,18 +423,19 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
     const authors = new Set<string>();
     // A box still showing its placeholder words (word-tags.ts) is empty.
     const showing = !!pr && children(pr).some((c) => isW(c, "showingPlcHdr"));
+    const restyled = { n: 0 };
     const text =
       showing || !content
         ? ""
         : isW(sdt.parentNode ?? sdt, "p")
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
-          : controlText(content, authors);
+          : controlText(content, authors, restyled);
     if (tag.target_type === "proposal_field") {
-      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [], unshown: 0 });
+      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [], unshown: 0, restyled: 0 });
       continue;
     }
     const found = !showing && content && hasPicture(content) ? await picturesIn(content, zip, rels) : { pictures: [], unshown: 0 };
-    items.push({ tag, text: normalizeText(text), authors: [...authors], ...found });
+    items.push({ tag, text: normalizeText(text), authors: [...authors], ...found, restyled: restyled.n });
   }
   return { items, lines, unknownTags };
 }
@@ -436,6 +459,8 @@ export type UploadResult =
       pictures_left: number;
       /** D-460: answers whose box held a picture or chart Signet cannot show (EMF, a Word chart, SmartArt). */
       pictures_unshown: number;
+      /** D-653: paragraphs of the file's answers and entries that were in a Word style Signet does not keep, read as Body text. */
+      restyled: number;
     }
   | { ok: false; message: string };
 
@@ -483,6 +508,8 @@ export async function importEditedDocument(
   // copy had no version of) keeps its words only; the upload counts it so nobody thinks it was saved.
   let left = 0;
   let unshownIn = 0;
+  // D-653: paragraphs of the file's answers and entries, changed or not, in a Word style Signet does not keep: a style set with no word changed is lost too.
+  let restyledIn = 0;
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
@@ -533,6 +560,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
+      restyledIn += item.restyled;
       // D-233: the box's pictures are compared with the answer's graphics on their own rows; the words without them.
       if (!base && (item.pictures.length || item.unshown)) left++;
       else if (item.unshown) unshownIn++;
@@ -565,6 +593,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
+      restyledIn += item.restyled;
       if (item.pictures.length || item.unshown) left++;
       if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
@@ -628,7 +657,7 @@ export async function importEditedDocument(
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left, pictures_unshown: unshownIn };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left, pictures_unshown: unshownIn, restyled: restyledIn };
 }
 
 /** One upload with its proposed changes, for the review page. */

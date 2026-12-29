@@ -1,10 +1,7 @@
 import PostalMime, { type Address, type Attachment } from "postal-mime";
 import { safeFilename } from "@/lib/ingest/filename";
 
-/**
- * RFC 822 / MIME parsing for the mailbox feed. The message is untrusted text: nothing
- * here follows a link or runs anything, it only reads headers, a body and attachments.
- */
+/** The message is untrusted text: nothing here follows a link or runs anything. */
 
 export interface ParsedAttachment {
   filename: string;
@@ -15,11 +12,10 @@ export interface ParsedAttachment {
 export interface ParsedEmail {
   from: { name: string | null; address: string | null };
   subject: string | null;
-  /** ISO 8601 from the Date header; null when the header is missing or unreadable. */
   date: string | null;
-  /** As sent, angle brackets included ("<abc@example.com>"); null when the header is missing. */
+  /** As sent, angle brackets included. */
   message_id: string | null;
-  /** Plain-text body, or the HTML body with its markup stripped when no text part exists. */
+  /** The HTML body with its markup stripped when no text part exists. */
   body: string;
   body_source: "text" | "html" | "none";
   attachments: ParsedAttachment[];
@@ -42,7 +38,6 @@ const EXT_BY_MIME: Record<string, string> = {
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
-/** Markup out, paragraph breaks kept. Good enough for a notice; not a renderer. */
 export function htmlToText(html: string): string {
   return html
     .replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi, "")
@@ -80,11 +75,7 @@ function toBuffer(content: Attachment["content"]): Buffer {
   return Buffer.from(content instanceof ArrayBuffer ? new Uint8Array(content) : content);
 }
 
-/**
- * Attachments a person would call files. An image embedded in the HTML body (inline, with a
- * Content-ID: logos, signatures) is part of the message, not the package, so it's dropped.
- * Names lose any path, and a repeated name gets " (2)" so no file overwrites another.
- */
+/** An inline image (logos, signatures) is not a package file. Names lose any path; a repeated name gets " (2)". */
 function files(attachments: Attachment[]): ParsedAttachment[] {
   const out: ParsedAttachment[] = [];
   const seen = new Set<string>();

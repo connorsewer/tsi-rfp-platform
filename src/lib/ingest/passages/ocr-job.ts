@@ -1,4 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { FILE_REMOVED, removedFile } from "@/lib/domain/package-files";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, jobs, package_items, requirements } from "@/lib/domain/schema";
@@ -197,8 +198,11 @@ defineJobKind(OCR_KIND, {
   run: async ({ db, job }) => {
     const package_item_id = (job.payload as { package_item_id?: string }).package_item_id;
     if (!package_item_id) throw new Error("The scanned-page job has no file.");
+    // A file taken off the package (Undo of adding it) is not read.
+    if (removedFile(db, package_item_id)) throw new Error(FILE_REMOVED);
     const cov = await readPassages(db, package_item_id, { ocr: "run" });
     if (cov.status !== "read") throw new Error(cov.message ?? "The file could not be read.");
+    if (removedFile(db, package_item_id)) throw new Error(FILE_REMOVED);
     writeScanChunks(db, package_item_id, cov.scans.picture);
     const message = readLine(cov);
     // Settled first, flagged for its requirements' read: that read waits while any scanned-page job of the RFP is live, this one included.

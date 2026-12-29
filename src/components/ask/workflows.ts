@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-/** A workflow the "/" menu offers (GET /api/ask/workflows): its slash, its name, and the words it sends. */
+/** GET /api/ask/workflows. */
 export interface WorkflowRow {
   slash: string;
   label: string;
   says: string;
 }
 
-/** The workflows whose slash or name starts with what was typed after "/", in the server's order. */
 export function workflowsMatching(
   rows: readonly WorkflowRow[],
   query: string,
@@ -25,11 +24,7 @@ export function workflowsMatching(
   );
 }
 
-/**
- * What "/" offers this person on this page, read again when the page changes; null until read
- * or when it can't be. The server decides by who they are and where they stand, and checks the same
- * list again when a workflow is sent, so this list only draws the menu.
- */
+/** The server checks the same list again when a workflow is sent, so this list only draws the menu. */
 export function useWorkflows(path: string): WorkflowRow[] | null {
   const [rows, setRows] = useState<{
     path: string;
@@ -60,6 +55,5 @@ export function useWorkflows(path: string): WorkflowRow[] | null {
       current = false;
     };
   }, [path]);
-  // A list read for another page is never offered on this one.
   return rows?.path === path ? rows.rows : null;
 }

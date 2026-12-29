@@ -131,10 +131,22 @@ export interface Run {
   italic?: boolean;
   /** A line break before this run's words. */
   br?: boolean;
+  /** D-653: the run's Word character style (TSI Character Style Dark Blue). */
+  style?: string;
+}
+
+/**
+ * D-653: run properties in a character style. The style comes first, as Word's schema orders them,
+ * and a colour of the run's own goes, or it would hide the style's colour.
+ */
+function inRunStyle(rPr: string, style: string | undefined): string {
+  if (!style) return rPr;
+  const rest = rPr.replace(/^<w:rPr>|<\/w:rPr>$/g, "").replace(/<w:rStyle\b[^>]*\/>|<w:color\b[^>]*\/>/g, "");
+  return `<w:rPr><w:rStyle w:val="${style}"/>${rest}</w:rPr>`;
 }
 
 function runXml(r: Run): string {
-  const rPr = r.bold || r.italic ? `<w:rPr>${r.bold ? "<w:b/><w:bCs/>" : ""}${r.italic ? "<w:i/><w:iCs/>" : ""}</w:rPr>` : "";
+  const rPr = inRunStyle(r.bold || r.italic ? `<w:rPr>${r.bold ? "<w:b/><w:bCs/>" : ""}${r.italic ? "<w:i/><w:iCs/>" : ""}</w:rPr>` : "", r.style);
   return `<w:r>${rPr}${r.br ? "<w:br/>" : ""}${r.text ? `<w:t xml:space="preserve">${esc(r.text)}</w:t>` : ""}</w:r>`;
 }
 
@@ -210,6 +222,7 @@ export function protoParagraph(p: Proto, runs: Run[], opts: { ind?: { left: numb
     let rPr = p.rPr;
     if (r.bold) rPr = addToRPr(addToRPr(rPr, "<w:b/>", "b"), "<w:bCs/>", "bCs");
     if (r.italic) rPr = addToRPr(addToRPr(rPr, "<w:i/>", "i"), "<w:iCs/>", "iCs");
+    rPr = inRunStyle(rPr, r.style);
     return `<w:r>${rPr}${r.br ? "<w:br/>" : ""}${r.text ? `<w:t xml:space="preserve">${esc(r.text)}</w:t>` : ""}</w:r>`;
   });
   return `<w:p>${pPr}${out.join("")}</w:p>`;

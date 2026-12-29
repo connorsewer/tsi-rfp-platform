@@ -50,7 +50,7 @@ export function decideWhatsNew(change: {
     ok: false,
     reason: [
       `This change edits screen files (${named}) but adds no line to LINES in ${WHATS_NEW_FILE}.`,
-      "Add one line, at the top, for the change a person sees (AGENTS.md, What is new).",
+      "Add one line, at the top, for the change a person sees (CONVENTIONS.whatIsNew in src/lib/rules.ts).",
       'If no person sees a change, add a commit whose message has the line "Whats-new: none <reason>".',
     ].join("\n"),
   };

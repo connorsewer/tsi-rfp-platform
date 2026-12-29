@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { onPackage } from "@/lib/domain/package-files";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, source_references } from "@/lib/domain/schema";
@@ -59,7 +60,7 @@ export interface RunInventoryResult {
  * to classify, and must not be reclassified by the model.
  */
 export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, correlation_id: string): Promise<RunInventoryResult> {
-  const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const items = db.select().from(package_items).where(onPackage(rfp_id)).all();
   const candidates = items.filter((i) => i.version_status !== "reference");
 
   // AI-TASK-002 is defined once, in the gateway's task registry. Excerpts travel as untrusted text.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryState } from "nuqs";
+import { usePaper } from "@/components/tsi/paper";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
@@ -80,6 +81,7 @@ export interface BodyProps {
  * in the evidence panel when nothing is open yet, and owns 1 to 9.
  */
 export function AnswerBody({ text, responseItemId, sourceSet, flagged: checks, comments, passages, quiet = false }: BodyProps) {
+  const paper = usePaper();
   const flagged = useMemo(() => [...checks, ...(comments ?? []).map((c) => ({ phrase: c.phrase, tone: "comment" as const, thread: c.thread }))], [checks, comments]);
   const [ev, setEv] = useQueryState("ev");
   const order = useMemo(() => citationOrder(mapCitationMarkers(text, sourceSet)), [text, sourceSet]);
@@ -177,7 +179,8 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged: checks, c
   };
 
   return (
-    <div className="reading flex flex-col gap-4 text-reading text-pretty">
+    // On the paper the body text takes the paper's size and line (globals.css .paper .reading), as Word prints and the editor draws it.
+    <div className={cn("reading flex flex-col gap-4 text-pretty", !paper && "font-reading text-reading")}>
       <RichBlocks text={text} leaf={leaf} blockClassName="" />
     </div>
   );

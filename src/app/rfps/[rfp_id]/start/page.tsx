@@ -14,7 +14,7 @@ import { weekdayMonthDay } from "@/lib/format/date";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { leadWithMove, startPage } from "@/lib/rfp/start";
 import { chainStatus } from "@/lib/chain/status";
-import { locate } from "@/lib/rfp/stages";
+import { viewWhere } from "@/lib/rfp/stages";
 import { teamFeaturesOn } from "@/lib/shell/team-features-on";
 import { buyerQaCounts } from "@/lib/rfp/buyer-questions";
 import { startUnsure } from "@/lib/rfp/start-unsure";
@@ -25,19 +25,11 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { cn } from "@/lib/utils";
 import { putBackFirstDrafts } from "../drafting/actions";
-import { addFiles, replacesFileAction } from "../package/actions";
+import { addFiles, removeAddedFilesAction, replacesFileAction, undoRemoveFilesAction } from "../package/actions";
 import { changeKindsEachAction, recordSuggestedGatesAction, rereadAction, unmarkKindsAction, unrecordSuggestedGatesAction } from "../requirements/actions";
 
 export const metadata = { title: "Start · Signet" };
 export const dynamic = "force-dynamic";
-
-/** The view an RFP link opens, by the stages shown ("Checklist"), or null for a page apart or another RFP's. */
-function placeLabel(rfp_id: string, href: string): string | null {
-  const root = `/rfps/${rfp_id}/`;
-  if (!href.startsWith(root)) return null;
-  const [path, search = ""] = href.slice(root.length).split("#")[0].split("?");
-  return locate(path.split("/"), search, teamFeaturesOn()).sub?.label ?? null;
-}
 
 /** D-531: Signet Lite's Start tab. A page like any other: it does not read the lens; Lite's tab and landing point here. */
 export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/start">) {
@@ -50,7 +42,7 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
   const canEdit = await seesRfpEdits(db, rfp_id);
   const own = startPage(db, frame);
   const move = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? null : chainStatus(db, rfp_id, await myViewer(), new Date(), await myRfpActs(rfp_id)).waiting;
-  const page = { ...own, lead: leadWithMove(own.lead, move && { ...move, where: placeLabel(rfp_id, move.href) }) };
+  const page = { ...own, lead: leadWithMove(own.lead, move && { ...move, where: viewWhere(rfp_id, move.href, teamFeaturesOn()) }) };
   const { lead } = page;
   // Taken back: Put back is the primary, with its count, as Draft's More menu has it; a reader gets the draft instead.
   const back = lead.state === "taken_back" && canEdit ? putBackPreview(db, rfp_id) : null;
@@ -66,7 +58,7 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
     ) : null;
   const earlier = page.files.map((f) => ({ id: f.id, name: f.name, background: f.background }));
   const addFilesButton = canEdit ? (
-    <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} hasRequirements={frame.counts.requirements > 0} reread={rereadAction} earlier={earlier} replace={replacesFileAction} />
+    <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} hasRequirements={frame.counts.requirements > 0} reread={rereadAction} earlier={earlier} replace={replacesFileAction} undo={{ remove: removeAddedFilesAction, again: undoRemoveFilesAction }} />
   ) : null;
   // Upload-to-draft P2: the unsure rows by Signet's guess. Read only while there are any, so a settled RFP pays nothing.
   // P2b: the one number Start lists for a person, the same the Start tab and Today show.

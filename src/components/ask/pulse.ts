@@ -3,12 +3,9 @@
 import { useEffect, type RefObject } from "react";
 
 /**
- * DESIGN.md Motion, one pulse per screen. While a pulse (Ask's working line or its moving mark) can be seen, the
- * page root carries `data-pulsing`, and the job tray's spinner and any loading skeleton hold still (globals.css).
- * A pulse that cannot be seen, in a dock tab gone behind (hidden) or scrolled away, does not count.
- *
- * This takes the place of a `body:has([data-pulse])` rule: with that rule the browser restyles the whole page on
- * every key typed anywhere on it (lib/design/has-scope.test.ts).
+ * DESIGN.md Motion, one pulse per screen: while a visible pulse runs, the root carries `data-pulsing` and spinners and
+ * skeletons hold still (globals.css). Not a `body:has([data-pulse])` rule, which restyles the whole page on every key
+ * (lib/design/has-scope.test.ts).
  */
 const seen = new Set<Element>();
 

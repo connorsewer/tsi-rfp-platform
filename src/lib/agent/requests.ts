@@ -19,7 +19,7 @@ import { signInOn } from "@/lib/shell/actor";
 import { agentActsOn } from "./switch";
 
 /**
- * D-079. An agent's ask for an act on the always-human list (AGENTS.md rule 12). The agent files
+ * D-079. An agent's ask for an act on the always-human list (rules.ts rule 12). The agent files
  * it; it shows in Today; a person does the act. For answers the person approves from the card
  * itself, each through approveResponse as that person. For the rest the card opens the page where
  * the person does it, and they close the request there.

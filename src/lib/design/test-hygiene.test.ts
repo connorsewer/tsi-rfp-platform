@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { fixedWaits, namedSourceReads } from "./test-hygiene";
 import { FIXED_WAITS_LEFT, RULE_GUARDS, SOURCE_READERS_LEFT } from "./test-hygiene-left";
 
-/** AGENTS.md "Tests guard behavior": no new test reads a source file by name, no new fixed wait, and the lists only go down. */
+/** CONVENTIONS.testsGuardBehavior: no new test reads a source file by name, no new fixed wait, and the lists only go down. */
 const ROOT = process.cwd();
 
 function files(dir: string, keep: RegExp): string[] {

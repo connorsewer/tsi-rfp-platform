@@ -5,12 +5,9 @@ import { plannedDay } from "@/lib/format/date";
 import { label } from "@/lib/rfp/labels";
 import type { Piece } from "./turn-view";
 
-/**
- * DESIGN.md Ask "Copy is what's on screen": what Copy puts on the clipboard, read from what the
- * turn drew and never read again. Pure, so the tests can hold it.
- */
+/** DESIGN.md Ask "Copy is what's on screen": read from what the turn drew, never read again. */
 
-/** A citation as words: the labels of the sources the check kept and the person may see. Pills that say "Not available to you" copy nothing. */
+/** Pills that say "Not available to you" copy nothing. */
 function citeWords(ids: readonly string[], cited: ReadonlySet<string>, sources: Record<string, Source>): string {
   const labels = ids.flatMap((id) => {
     const source = cited.has(id) ? sources[id] : undefined;
@@ -30,9 +27,7 @@ function plain(pieces: readonly Inline[], cited: ReadonlySet<string>, sources: R
   return out.replace(/[ \t]{2,}/g, " ").trim();
 }
 
-/** One text piece as plain paragraphs: a list keeps its bullets or numbers, code keeps its lines. */
 function textOf(text: string, cited: ReadonlySet<string>, sources: Record<string, Source>): string {
-  // Parsed as the panel draws it, every marker, then each checked against the ids the check kept.
   return parseAnswer(text, "all")
     .map((b) => {
       if (b.t === "pre") return b.v;
@@ -43,12 +38,7 @@ function textOf(text: string, cited: ReadonlySet<string>, sources: Record<string
     .join("\n\n");
 }
 
-/**
- * Copy the answer: the answer's words with each citation as its source's
- * label, a clarifying question as asked, a card as its sentence and a table as its one line. Never
- * the app's refusal line, an "Open" press, a download, the ending note or the work line: those
- * aren't the answer, and none of them is a piece here except the refusal and the press.
- */
+/** Never the refusal line, an "Open" press, a download, the ending note or the work line: those aren't the answer. */
 export function answerText(shown: readonly Piece[], sources: Record<string, Source>): string {
   return shown
     .map((p) => {
@@ -72,18 +62,13 @@ export function answerText(shown: readonly Piece[], sources: Record<string, Sour
     .join("\n\n");
 }
 
-/** A cell's words as the table draws them, on one line. */
 function cellText(cell: Cell, type: TableBlock["columns"][number]["type"], zone: string): string {
   if (cell === null) return "";
   const words = isOutsideCell(cell) ? cell.text : typeof cell === "number" ? cell.toLocaleString("en-US") : type === "state" ? label(cell) : type === "date" ? plannedDay(cell, zone) : cell;
   return words.replace(/[\t\r\n]+/g, " ").trim();
 }
 
-/**
- * Copy on a table block: the rows drawn, never more, under the headers as drawn, tab
- * between cells and a line between rows, ready to paste into a sheet. The footer's quoted line,
- * where the buyer's words came from, goes last. Never every row, a total, or a file.
- */
+/** The rows drawn, never more, tab-separated to paste into a sheet. Never every row, a total, or a file. */
 export function tableTsv(block: TableBlock, zone: string): string {
   const line = (cells: string[]) => cells.join("\t");
   const rows = [

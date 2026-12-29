@@ -83,6 +83,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Put ${quoted(m.item)} back on the Suspected missing list`;
     case "package_item.corrected":
       return `Corrected ${quoted(m.original_filename)}`;
+    case "package_item.removed":
+      return `Removed ${quoted(m.original_filename)} from the files`;
+    case "package_item.restored":
+      return `Put ${quoted(m.original_filename)} back in the files`;
     case "rfp.details_edited": {
       const after = Object.keys((m.after ?? {}) as object);
       if (after.length === 1 && after[0] === "submission_method") return "Said how the RFP is submitted";

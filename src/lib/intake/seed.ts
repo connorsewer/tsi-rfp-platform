@@ -3,12 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { createIntakeEvent, type CreateIntakeEventInput, type IntakeEventRow } from "./intake";
 
-/**
- * WO-command-center item 2: seed the queue on first load so it shows a mix —
- * three real solicitations, one resend that is an obvious duplicate candidate,
- * and one newsletter that is an obvious non-fit. Labelled demo data, and
- * idempotent: rehearsing the demo twice must not double the queue.
- */
+/** Labelled demo data: three solicitations, an obvious duplicate, an obvious non-fit. Idempotent. */
 
 export const DEMO_SOURCE_NAME = "Demo data";
 
@@ -56,7 +51,6 @@ const SEEDS: Seed[] = [
   },
 ];
 
-/** Inserts anything missing and returns every demo row, oldest first. */
 export function seedIntakeQueue(db: Db, opts: { actor_id?: string; now?: Date } = {}): IntakeEventRow[] {
   const now = opts.now ?? new Date();
   const existing = db.select().from(intake_events).where(eq(intake_events.source_name, DEMO_SOURCE_NAME)).all();

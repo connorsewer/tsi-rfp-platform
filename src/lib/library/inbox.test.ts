@@ -7,7 +7,7 @@ import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { approvalsAwaitingReceipt, approvedCandidate, decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvalsAwaitingReceipt, approvedCandidate, decideCandidate, issuerNamedIn, asShown, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
 import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
@@ -97,7 +97,7 @@ describe("libraryInbox", () => {
     const newer = byId.get(`response_item:${s.newer.response_item_id}`)!;
     expect(newer.kind).toBe("revise");
     expect(newer.match?.content_item_id).toBe(s.entry.content_item_id);
-    expect(newer.parts?.some((p) => p.kind === "add" && p.text.includes("FIDO2"))).toBe(true);
+    expect(asShown(newer).parts?.some((p) => p.kind === "add" && p.text.includes("FIDO2"))).toBe(true);
     expect(newer.by).toBe("Nikki Parker");
 
     const dr = byId.get(`response_item:${s.dr.response_item_id}`)!;
@@ -234,7 +234,8 @@ describe("libraryInbox", () => {
     expect(await readInboxMatches(db, storingJudge(db, 0.2, calls), "c")).toEqual({ read: 1, failed: 0, left: 0 });
     const after = libraryInbox(db);
     expect(after.unread).toBe(0);
-    expect(after.open.find((c) => c.id === id)).toMatchObject({ kind: "create", parts: null, match: { content_item_id: s.entry.content_item_id, same: 0.2 } });
+    expect(after.open.find((c) => c.id === id)).toMatchObject({ kind: "create", match: { content_item_id: s.entry.content_item_id, same: 0.2 } });
+    expect(asShown(after.open.find((c) => c.id === id)!).parts).toBeNull();
     // Read once: nothing is left to read.
     await readInboxMatches(db, storingJudge(db, 0.2, calls), "c");
     expect(calls.n).toBe(1);
@@ -289,7 +290,8 @@ describe("libraryInbox", () => {
       db.update(content_items).set({ content_text_or_reference: MFA_NEWER, version: 2 }).where(eq(content_items.content_item_id, s.entry.content_item_id)).run();
       expect(libraryStamp(db)).not.toBe(stamp);
       expect(libraryInbox(db).open.find((c) => c.id === newerId)?.match?.version).toBe(1);
-      expect(railCounts(db, teamViewer()).inbox).toBe(3);
+      // The answer that was word for word in the library no longer is, so it is offered at once, not after the pass.
+      expect(railCounts(db, teamViewer()).inbox).toBe(4);
       expect(steps).toHaveLength(1);
       // The carry into the library acts with no person looking, so it reads the entry as it is now.
       expect(approvedCandidate(db, s.newer.response_item_id)?.match?.version).toBe(2);

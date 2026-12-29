@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { package_items, proposed_changes, requirements, response_items } from "@/lib/domain/schema";
 import { hangsOff, removeRequirement, requirementDependents } from "./edit";
@@ -27,7 +28,7 @@ type Row = typeof requirements.$inferSelect;
  * The live rows with an answer cell, in reading order, and the workbook each was read from. A caller
  * that already holds the RFP's live rows in reading order, and the file of each, passes them in.
  */
-function rowsAndBooks(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Map<string, string | null> }) {
+function rowsAndBooks(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: ReadonlyMap<string, string | null> }) {
   const rows = (
     given?.rows ??
     db
@@ -44,7 +45,7 @@ function rowsAndBooks(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Map
   // is its own group, never a twin.
   if (!rows.length) return { rows, bookOf: (r: Row) => `row:${r.requirement_id}` };
   const fileOf = given?.fileOf ?? fileOfRows(db, rfp_id, rows);
-  const bySum = new Map(db.select({ id: package_items.package_item_id, sum: package_items.checksum }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all().map((f) => [f.sum, f.id] as const));
+  const bySum = new Map(db.select({ id: package_items.package_item_id, sum: package_items.checksum }).from(package_items).where(onPackage(rfp_id)).all().map((f) => [f.sum, f.id] as const));
   const bookOf = (r: Row) => {
     const sum = r.answer_slot!.checksum;
     return fileOf.get(r.requirement_id) ?? (sum ? (bySum.get(sum) ?? `sum:${sum}`) : `row:${r.requirement_id}`);
@@ -55,7 +56,7 @@ function rowsAndBooks(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Map
 const cellOf = (r: Row) => `${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
 
 /** The twins and the row each repeats, without asking whether any can come off: one query for the answers. */
-function pairs(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Map<string, string | null> }): Array<{ kept: Row; twin: Row }> {
+function pairs(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: ReadonlyMap<string, string | null> }): Array<{ kept: Row; twin: Row }> {
   const { rows, bookOf } = rowsAndBooks(db, rfp_id, given);
   const byCell = new Map<string, Row[]>();
   for (const r of rows) {
@@ -87,7 +88,7 @@ export function answerCellTwins(db: Db, rfp_id: string): Twin[] {
  * For Requirements' Listed twice view: each twin's id, and the row it repeats. The view passes the live
  * rows it already read, in reading order, and the file of each, so this adds two small queries at most.
  */
-export function twinsOfRows(db: Db, rfp_id: string, rows: Row[], fileOf: Map<string, string | null>): Map<string, { requirement_id: string; label: string | null }> {
+export function twinsOfRows(db: Db, rfp_id: string, rows: Row[], fileOf: ReadonlyMap<string, string | null>): Map<string, { requirement_id: string; label: string | null }> {
   return new Map(pairs(db, rfp_id, { rows, fileOf }).map(({ kept, twin }) => [twin.requirement_id, { requirement_id: kept.requirement_id, label: kept.source_label }] as const));
 }
 

@@ -16,14 +16,9 @@ import { undoBulk } from "@/app/content/bulk-actions";
 
 type Result = { ok: boolean; message: string; batch_id?: string };
 
-/** Choice value for "follow the policy for the entry's topics". */
 const POLICY = "policy";
 
-/**
- * The entry's next recheck date and how often it comes round, changed in place. The date
- * is only offered on an approved entry, the only kind with one. Approving again sets the next
- * date from the cadence, so a date set here holds until the next recheck.
- */
+/** The date is only offered on an approved entry. Approving again sets the next date from the cadence. */
 export function RecheckEditor({
   due,
   cadence,
@@ -32,11 +27,10 @@ export function RecheckEditor({
   showDate,
   save,
 }: {
-  /** The stored next recheck date, `YYYY-MM-DD`, else empty. */
   due: string;
   cadence: string;
   cadences: Array<{ value: string; label: string }>;
-  /** How often the policy rechecks entries on these topics, e.g. "Every 12 months". */
+  /** e.g. "Every 12 months". */
   policyWords: string;
   showDate: boolean;
   save: (input: { date?: string | null; cadence?: string | null }) => Promise<Result>;
@@ -66,7 +60,7 @@ export function RecheckEditor({
     );
   }
 
-  // D-576: an entry on Never has no next date, so the date is not offered while Never is picked.
+  // D-576.
   const dated = showDate && every !== NEVER;
   const changed = (dated && date !== due) || every !== (cadence || POLICY);
   return (
@@ -81,7 +75,7 @@ export function RecheckEditor({
             ...(every !== (cadence || POLICY) ? { cadence: every === POLICY ? null : every } : {}),
           });
           if (!r.ok) return setError(r.message);
-          // The cycle and the date it moved are one change, and Undo takes both back.
+          // One change, and Undo takes both back.
           const batch = r.batch_id;
           if (batch)
             offer({

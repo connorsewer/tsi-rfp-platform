@@ -25,7 +25,7 @@ const FIRST_REVIEW = sql`trust_status = 'imported_unreviewed'
 /**
  * Library review progress, counted once (app-map "facts everywhere": one shared count, same numbers,
  * same words). Today's top-100 row, the Library's To review tab, the To review page and Entries'
- * count line all render from this; the words are `REVIEW_COUNT_WORDS` (progress.ts, GLOSSARY.md).
+ * count line all render from this; the words are `REVIEW_COUNT_WORDS` (progress.ts).
  *
  * `toReview` is the review queue's own rule (review-queue.ts): every entry sent back or stale, then
  * every usable answer nobody has reviewed. One aggregate query plus the top-100 pool (the review

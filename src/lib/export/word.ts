@@ -4,11 +4,14 @@ import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { formatDocx } from "./format/apply";
 import { documentFormat } from "@/lib/response/format";
-import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
+import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, VerticalMergeType, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { headingOf, headingStyle, leadOf, leadStyle, parseInline, plainText, tableAt, type TableBlock } from "@/lib/text/rich";
+import { headingOf, headingStyle, paragraphStyle, paragraphStyleOf, PARAGRAPH_STYLES, parseInline, plainText, tableAt, type Span, type TableBlock } from "@/lib/text/rich";
+import { CHARACTER_STYLES, characterStyle, wordName } from "./styles/offered";
+import { rowSlots } from "@/lib/text/table-spans";
+import { STYLE_CATALOG } from "./styles/catalog.generated";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -31,7 +34,37 @@ import { rowNamer } from "@/lib/extract/row-name";
  * brand asset and let the other compute, or the logo ships stretched.
  */
 export const DARK = "001E41", BRIGHT = "4396F6", GREY = "5A6472", INK = "1B2430", RULE = "D6DCE5";
+
+/**
+ * D-653: the working copy's definitions of the marked answer styles (Lead, Eyebrow, KPI and the rest):
+ * the Style Template's name, size, colour, weight and spacing, in the working copy's own font.
+ */
+function markedStyles() {
+  return PARAGRAPH_STYLES.filter((p) => p.mark.startsWith("[[")).map((p) => {
+    const d = STYLE_CATALOG.find((s) => s.id === p.word)!;
+    return {
+      id: p.word,
+      name: p.wordName,
+      next: "Normal",
+      quickFormat: true,
+      run: { font: FONT, size: d.run.size, color: d.run.color, bold: d.run.bold, allCaps: d.run.caps, smallCaps: d.run.smallCaps, characterSpacing: d.run.tracking },
+      paragraph: { spacing: { before: d.paragraph.before, after: d.paragraph.after, line: d.paragraph.line } },
+    };
+  });
+}
 const FONT = "Calibri";
+
+/** D-653: a word style prints as the run's Word style, with no colour of the run's own to hide the style's. */
+const inStyle = (s: Span) => (s.run ? { style: characterStyle(s.run)!.word, color: undefined } : {});
+
+/** D-653: the working copy's word styles (Dark Blue, Light Blue): the Style Template's names, colours and base style. */
+function characterStyles() {
+  return CHARACTER_STYLES.map((c) => {
+    const d = STYLE_CATALOG.find((s) => s.id === c.word)!;
+    const basedOn = CHARACTER_STYLES.some((o) => o.word === d.basedOn) ? d.basedOn : undefined;
+    return { id: c.word, name: wordName(c), ...(basedOn ? { basedOn } : {}), run: { color: d.run.color, bold: d.run.bold, italics: d.run.italic } };
+  });
+}
 /** What a document's body holds: paragraphs, and an answer's tables (D-278). */
 export type BodyPart = Paragraph | Table;
 const PAGE_W = 12240, PAGE_H = 15840, MARGIN = 1080;
@@ -116,11 +149,13 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
     if (figure) return figureParagraph(figures!.get(figure)!);
     const table = wholeTable(block);
     if (table) return tableOf(table);
-    const lead = leadOf(block);
-    if (lead) return new Paragraph({ style: leadStyle.word, children: parseInline(lead.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
+    const styled = paragraphStyleOf(block);
+    if (styled?.style) return new Paragraph({ style: paragraphStyle(styled.style).word, children: parseInline(styled.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined, ...inStyle(s) })) });
+    // D-653: a style that is not offered prints as Body text.
+    if (styled) block = styled.text;
     const head = headingOf(block);
     // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
-    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
+    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined, ...inStyle(s) })) });
     const lines = block.split("\n").map((line) => {
       const spans = parseInline(line);
       return spans.length ? spans : [{ text: "" }];
@@ -151,7 +186,7 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
           const a = points[k];
           const b = points[k + 1];
           for (const id of starts.get(a) ?? []) children.push(new CommentRangeStart(id));
-          children.push(new TextRun({ text: s.text.slice(a - from, b - from), font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: first ? 1 : undefined }));
+          children.push(new TextRun({ text: s.text.slice(a - from, b - from), font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: first ? 1 : undefined, ...inStyle(s) }));
           first = false;
           for (const id of ends.get(b) ?? []) children.push(...commentEnd(id));
         }
@@ -192,27 +227,31 @@ function tableOf(t: TableBlock): Table {
   const labels = !t.header && width > 1;
   const edge = { style: BorderStyle.SINGLE, size: 4, color: BRIGHT };
   const inside = { style: BorderStyle.SINGLE, size: 4, color: RULE };
+  const share = (c: number) => (labels ? (c === 0 ? 35 : Math.floor(65 / (width - 1))) : Math.floor(100 / width));
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: { top: edge, bottom: edge, left: edge, right: edge, insideHorizontal: inside, insideVertical: inside },
-    rows: t.rows.map((r, i) => {
+    rows: rowSlots(t).map((slots, i) => {
       const head = t.header && i === 0;
       const band = t.header && i > 0 && i % 2 === 0;
       return new TableRow({
         tableHeader: head || undefined,
-        children: Array.from({ length: width }, (_, c) => {
-          const strong = head || (labels && c === 0);
+        children: slots.map((s) => {
+          const strong = head || (labels && s.col === 0);
           const color = head ? "FFFFFF" : strong ? DARK : INK;
-          const lines = (r[c] ?? "").split("\n");
+          const lines = s.kind === "cell" ? s.text.split("\n") : [""];
+          const down = s.kind === "below" ? VerticalMergeType.CONTINUE : s.down > 1 ? VerticalMergeType.RESTART : undefined;
           return new TableCell({
-            width: { size: labels ? (c === 0 ? 35 : Math.floor(65 / (width - 1))) : Math.floor(100 / width), type: WidthType.PERCENTAGE },
+            width: { size: Array.from({ length: s.across }, (_, k) => share(s.col + k)).reduce((a, b) => a + b, 0), type: WidthType.PERCENTAGE },
+            ...(s.across > 1 ? { columnSpan: s.across } : {}),
+            ...(down ? { verticalMerge: down } : {}),
             verticalAlign: VerticalAlign.TOP,
             margins: { top: 60, bottom: 60, left: 100, right: 100 },
             ...(head ? { shading: { type: ShadingType.CLEAR, fill: DARK, color: "auto" } } : band ? { shading: { type: ShadingType.CLEAR, fill: "ECF4FE", color: "auto" } } : {}),
             children: [
               new Paragraph({
                 children: lines.flatMap((line, k) =>
-                  parseInline(line).map((s, n) => new TextRun({ text: s.text, font: FONT, size: 18, color, bold: strong || s.bold || undefined, italics: s.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined })),
+                  parseInline(line).map((r, n) => new TextRun({ text: r.text, font: FONT, size: 18, color, bold: strong || r.bold || undefined, italics: r.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined, ...inStyle(r) })),
                 ),
               }),
             ],
@@ -269,9 +308,9 @@ export async function brandedDocx(
         { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
         { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
         { id: headingStyle(3).word, name: headingStyle(3).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 21, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
-        // D-278: an answer's opening line, as the templates' TSI Lead.
-        { id: leadStyle.word, name: leadStyle.wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: DARK }, paragraph: { spacing: { after: 160 } } },
+        ...markedStyles(),
       ],
+      characterStyles: characterStyles(),
     },
     ...(comments.length ? { comments: { children: comments } } : {}),
     sections: [

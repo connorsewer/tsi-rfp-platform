@@ -1,4 +1,5 @@
 import { and, eq, gt, inArray, or } from "drizzle-orm";
+import { onPackage } from "@/lib/domain/package-files";
 import type { Db } from "@/lib/domain/db";
 import { bid_decisions, extracted_fields, package_items, requirement_gates, rfp_opportunities, source_references, zoho_rfp_records } from "@/lib/domain/schema";
 import { bandFor, type Band } from "@/lib/draft/confidence";
@@ -148,7 +149,7 @@ function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoInputs {
       ? db
           .select({ id: package_items.package_item_id, original: package_items.original_filename, display: package_items.normalized_display_name })
           .from(package_items)
-          .where(and(eq(package_items.rfp_id, rfp_id), inArray(package_items.package_item_id, itemIds)))
+          .where(and(onPackage(rfp_id), inArray(package_items.package_item_id, itemIds)))
           .all()
       : []
     ).map((p) => [p.id, p.original ?? p.display] as const),

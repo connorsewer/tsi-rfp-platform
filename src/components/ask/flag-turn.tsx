@@ -6,12 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NOTE_MAX, type TurnFlag } from "@/lib/ask/flag-shape";
 import type { FlagResult } from "./use-ask";
 
-/**
- * "This was wrong," under a finished answer: one optional line of what was wrong, and a plain
- * statement of who sees the flag. The words are saved with the turn for the people who check Ask and
- * never go to the model. A flagged turn offers to change the line or take the flag back. Focus
- * lands in the line when it opens and returns to the control that opened it.
- */
+/** "This was wrong": the words are saved for the people who check Ask and never go to the model. */
 export function FlagForm({
   flag,
   save,

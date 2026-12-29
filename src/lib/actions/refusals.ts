@@ -6,7 +6,7 @@ import { PICTURE_MAX_MB } from "@/lib/feedback/limits";
  * Every sentence an act, a card, Ask's routes and its store refuse with, in one place
  * and one shape: what didn't happen, why, and who can or what to do next ("That change wasn't
  * made: your role reads this but doesn't change it. A writer or a super admin can make it."). The
- * app's voice: never first person, no em dash, acts named as GLOSSARY names them, a role by its
+ * app's voice: never first person, no em dash, acts named as the app names them, a role by its
  * name and never a person's id.
  *
  * What fills a sentence is the app's own and nothing else: a name

@@ -97,12 +97,12 @@ function setters(db: Db, rfp_id: string): Map<string, { by: string; at: string }
 }
 
 /** How every heading on the RFP prints, by requirement id. Other rows aren't in it. */
-export function headingPrints(db: Db, rfp_id: string, opts: { rows?: Row[]; roster?: Map<string, string> } = {}): Map<string, HeadingPrintView> {
+export function headingPrints(db: Db, rfp_id: string, opts: { rows?: Row[]; paths?: ReadonlyMap<string, Row[]>; roster?: Map<string, string> } = {}): Map<string, HeadingPrintView> {
   const rows = opts.rows ?? inDocumentOrder(db, rfp_id);
   const headings = rows.filter(isHeading);
   const out = new Map<string, HeadingPrintView>();
   if (!headings.length) return out;
-  const paths = headingPaths(rows);
+  const paths = opts.paths ?? headingPaths(rows);
   const holds = new Set<string>();
   for (const r of rows) if (r.kind === "question") for (const h of paths.get(r.requirement_id) ?? []) holds.add(h.requirement_id);
   const lessons = printLessons(db, rfp_id);

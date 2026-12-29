@@ -13,7 +13,8 @@ const ROLE_OVERRIDES: Record<string, string> = {
   executive_sponsor: "Executive sponsor",
 };
 
-export function roleLabel(role: string | null | undefined): string {
+export function roleLabel(role: string | null | undefined, team = true): string {
   if (!role) return "Unassigned";
+  if (!team && role.startsWith("sme_")) return ROLE_OVERRIDES.proposal_writer;
   return ROLE_OVERRIDES[role] ?? label(role);
 }

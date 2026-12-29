@@ -16,7 +16,7 @@ import { emailIs } from "@/lib/people/email-sql";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
- * them set a password; signing in makes a session the cookie names. Nothing is emailed (AGENTS.md
+ * them set a password; signing in makes a session the cookie names. Nothing is emailed (rules.ts
  * rule 8): the admin copies the link, as with review links. Entra later only replaces how a
  * person proves it's them; accounts, roles and sessions stay.
  */
@@ -109,7 +109,7 @@ export function passwordProblem(password: string, who: { email?: string | null; 
   return null;
 }
 
-/** `first.last`, the actor id convention (AGENTS.md). Accents fold; a clash takes a number. */
+/** `first.last`, the actor id convention (CONVENTIONS.actorIds). Accents fold; a clash takes a number. */
 export function actorIdFor(db: Db, name: string): string {
   const parts = name
     .normalize("NFD")

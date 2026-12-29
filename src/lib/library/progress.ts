@@ -34,7 +34,7 @@ export function libraryProgress(h: LibraryHealth): LibraryProgress {
 /**
  * Library review progress as one set of numbers (`libraryReviewProgress` in review-progress.ts),
  * drawn the same on Today, the Library's To review tab and page, and Entries' count line
- * (docs/ui/pages/app-map.md, "facts everywhere"). Each number has one word, in GLOSSARY.md.
+ * (docs/ui/pages/app-map.md, "facts everywhere"). Each number has one word, in REVIEW_COUNT_WORDS.
  */
 export interface LibraryReviewProgress {
   /** Library › To review's queue: sent back ("in review") or stale, then usable answers nobody has reviewed yet. */

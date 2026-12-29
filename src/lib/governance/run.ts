@@ -80,7 +80,7 @@ export async function runGovernance(
   const risk_score = riskScore(counts);
 
   const profile = item.confidence_profile ? { ...item.confidence_profile, promise_risk: promises.promise_risk } : null;
-  // A blocked claim is Compliance's call, not the drafter's (AGENTS.md rule 12).
+  // A blocked claim is Compliance's call, not the drafter's (rules.ts rule 12).
   const blocked = counts.blocked > 0;
   const status = blocked ? "needs_domain_review" : item.status;
   const required_domain_reviews = blocked ? [...new Set([...item.required_domain_reviews, "compliance"])] : item.required_domain_reviews;

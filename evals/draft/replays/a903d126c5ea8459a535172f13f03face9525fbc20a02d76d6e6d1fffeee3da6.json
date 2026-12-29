@@ -1,0 +1,51 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "2.1.0",
+  "prompt_hash": "a903d126c5ea8459a535172f13f03face9525fbc20a02d76d6e6d1fffeee3da6",
+  "provider": "openai",
+  "recorded_at": "2026-12-22T07:31:59.539Z",
+  "cost_usd": 0.022353500000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI will provide contingency fees for primary, secondary and legal placements for each contract year from 2026 to 2028 in the schedule below. TSI charges a contingency fee as a percentage of the amount collected, with no fee on accounts that do not pay. [eval-s2-154-contingency-fees]\n\n| Contract Year | Primary | Secondary | Legal |\n|---|---|---|---|\n| 2026 |  |  |  |\n| 2027 |  |  |  |\n| 2028 |  |  |  |",
+      "claims": [
+        {
+          "claim_text": "TSI will provide contingency fees for primary, secondary and legal placements for each contract year from 2026 to 2028 in the schedule below.",
+          "source_ids": [],
+          "support_class": "application"
+        },
+        {
+          "claim_text": "TSI charges a contingency fee as a percentage of the amount collected, with no fee on accounts that do not pay.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.4,
+        "requirement_coverage": 0.2,
+        "freshness": 0.5,
+        "promise_risk": 0.1,
+        "overall": 0.3
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing approval for all nine contingency fee cells."
+      ],
+      "open_questions": [
+        "Confirm the primary placement contingency fee for 2026.",
+        "Confirm the secondary placement contingency fee for 2026.",
+        "Confirm the legal placement contingency fee for 2026.",
+        "Confirm the primary placement contingency fee for 2027.",
+        "Confirm the secondary placement contingency fee for 2027.",
+        "Confirm the legal placement contingency fee for 2027.",
+        "Confirm the primary placement contingency fee for 2028.",
+        "Confirm the secondary placement contingency fee for 2028.",
+        "Confirm the legal placement contingency fee for 2028."
+      ]
+    },
+    "failure": null
+  }
+}

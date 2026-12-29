@@ -35,7 +35,7 @@ type CountedRow = OutcomeRow & { final_outcome: CountedOutcome };
  * decision package's similar bids, the plan's win themes, the radar's fit line and the win rate (D-108,
  * D-109). Reconciled means both sides agree: the app's outcome and the CRM's disposition matched
  * (or the CRM import wrote it, which is the CRM's own record), or a person resolved the mismatch
- * (AGENTS.md rule 12). An outcome still waiting on the CRM, or an open mismatch, doesn't count.
+ * (rules.ts rule 12). An outcome still waiting on the CRM, or an open mismatch, doesn't count.
  * Of those, only a win or a loss counts.
  */
 export function countedOutcomes(db: Db): Map<string, CountedRow> {
