@@ -23,6 +23,7 @@ import { latestWinThemes } from "@/lib/decide/win-themes";
 import { bandFor, type Band } from "@/lib/draft/confidence";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { responseRead } from "@/lib/export/response-read";
+import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { eventLabel } from "@/lib/activity/events";
 import { count } from "@/lib/format/count";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
@@ -322,7 +323,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
     analysis: analysis(db, frame, pkg, summary, who),
     noticed: closed ? [] : shown(noticed(db, frame, now)),
     next: closed ? { items: [], more: 0, waiting: null } : nextUp(db, frame, opts.yours ?? [], now, roster),
-    done: done(events, root, who),
+    done: done(db, events, root, roster),
     decidedAt: [...events].reverse().find((e) => e.event_type === "bid_decision.recorded" || e.event_type === "bid_decision.revised")?.event_at ?? frame.decision?.decided_at ?? null,
   };
 }
@@ -405,9 +406,9 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
     const outcome = [...events].reverse().find((e) => e.event_type === "outcome.recorded");
     const system =
       decision && decision.decision === decision.system_recommendation
-        ? `Pursued on the system’s recommendation${decidedAt ? `, ${monthDay(decidedAt)}` : ""}`
+        ? `Pursued on Signet’s recommendation${decidedAt ? `, ${monthDay(decidedAt)}` : ""}`
         : decision
-          ? `The system recommended ${lower(decision.system_recommendation)}`
+          ? `Signet recommended ${lower(decision.system_recommendation)}`
           : null;
     return {
       word: ended,
@@ -425,7 +426,7 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
       signer: { id: decision.decision_owner_id, name: who(decision.decision_owner_id) },
       system: pkg
         ? {
-            says: agrees ? `The system also recommended ${lower(decision.system_recommendation)}` : `The system recommended ${lower(decision.system_recommendation)}`,
+            says: agrees ? `Signet also recommended ${lower(decision.system_recommendation)}` : `Signet recommended ${lower(decision.system_recommendation)}`,
             pending: false,
             confidence: pkg.recommendation_confidence,
             band: bandFor(pkg.recommendation_confidence),
@@ -439,7 +440,7 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
     word: "Not yet recorded",
     by: owner ? `${who(owner)} decides` : null,
     signer: null,
-    system: pkg ? { says: `The system suggests ${lower(pkg.recommended_decision)}`, pending: true, confidence: pkg.recommendation_confidence, band: bandFor(pkg.recommendation_confidence) } : null,
+    system: pkg ? { says: `Signet suggests ${lower(pkg.recommended_decision)}`, pending: true, confidence: pkg.recommendation_confidence, band: bandFor(pkg.recommendation_confidence) } : null,
     read,
   };
 }
@@ -921,18 +922,21 @@ function draftSplit(db: Db, rfp_id: string, roster: Map<string, string>): string
  * once, and the same milestone by the same hand twice running (each files added re-reads the
  * package) reads once, at its latest.
  */
-function done(events: Event[], root: string, who: (id: string | null) => string): DoneItem[] {
+function done(db: Db, events: Event[], root: string, roster: Map<string, string>): DoneItem[] {
   const keep = new Set<string>(MILESTONE_EVENTS);
+  const milestones = events.filter((e) => keep.has(e.event_type));
+  // The same names Activity gives, so one event has one actor on every page.
+  const actedBy = whoActedOn(db, milestones, roster);
   const out: DoneItem[] = [];
   let drafted = false;
-  for (const e of events) {
-    if (!keep.has(e.event_type)) continue;
+  for (const e of milestones) {
     if (e.event_type === "response_item.drafted") {
       if (drafted) continue;
       drafted = true;
     }
     const what = e.event_type === "response_item.drafted" ? "Drafting started" : eventLabel(e.event_type);
-    const item = { sequence: e.sequence, what, who: e.actor_type === "user" ? who(e.actor_id) : "The system", actorId: e.actor_type === "user" ? e.actor_id : null, at: e.event_at, href: `${root}/timeline` };
+    const by = actedBy(e);
+    const item = { sequence: e.sequence, what, who: actorLabel(by), actorId: by.person ? e.actor_id : null, at: e.event_at, href: `${root}/timeline` };
     const last = out.at(-1);
     if (last && last.what === item.what && last.who === item.who) out[out.length - 1] = item;
     else out.push(item);

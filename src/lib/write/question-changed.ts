@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { requirements, workflow_events } from "@/lib/domain/schema";
+import { keptAtRevision } from "@/lib/domain/revisions";
+import { requirements, response_items, workflow_events } from "@/lib/domain/schema";
 
 /**
  * D-521 (Signet Lite stops A2 with A12): an answer written on words its question no longer has. Drafting no longer waits
@@ -26,6 +27,12 @@ const same = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.repla
 
 /** The words a person reads when an answer is left out of a list approve for this reason. */
 export const QUESTION_CHANGED = "Its question changed after it was drafted. Open it, and approve it there or redraft it.";
+
+/** Every version of the RFP's answers written on words its question no longer has, kept until the RFP's record changes (D-655). */
+export const changedQuestionAnswers = (db: Db, rfp_id: string): ReadonlySet<string> =>
+  keptAtRevision(db, "question_changed", rfp_id, "", () =>
+    questionChangedSince(db, db.select({ response_item_id: response_items.response_item_id, requirement_id: response_items.requirement_id, created_at: response_items.created_at }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()),
+  );
 
 /** The answers among `drafted` whose question's words changed after the answer was written. */
 export function questionChangedSince(db: Db, drafted: readonly DraftedVersion[]): Set<string> {

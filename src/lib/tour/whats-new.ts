@@ -30,6 +30,9 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-29", place: "RFPs", text: "Signet now reads more Excel questionnaires, such as one with a Response Type column. It puts each answer in the vendor's column, and Add a submitted proposal finds the answers in such a file.", topic: "library-add-proposal", ...writers },
+  { date: "2026-12-29", place: "Draft › Proposal", text: "In the Word proposal, a question that starts with a typed bullet (•) is now a Word bullet, without the typed mark. To make a question you added a bullet, type • in front of its words.", topic: "proposal", ...writers },
+  { date: "2026-12-29", place: "RFPs", text: "Every page now says Signet when Signet suggests or reads something, such as Signet suggests and Signet's read. Start says gates, as the Overview does, such as 33 gates to decide.", href: "/rfps", ...writers },
   { date: "2026-12-28", place: "RFPs", text: "When you scroll a list and press a box while the page still loads, the list no longer moves during the press. The box you press is the box that changes.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Draft › Document", text: "The Style menu now has Dark blue and Light blue for selected words, from the TSI Style Template. The Word file keeps the colour, and so does a Word file that comes back.", href: "/rfps", ...writers },
   { date: "2026-12-22", place: "Today", text: "In Signet Lite, what an agent asks you to do now comes first under Asked of you, with the name of the agent. The last line of the page says how many items wait on you in the full list.", href: "/today", ...writers },

@@ -1,0 +1,77 @@
+{
+ "key": "ec3d84ff559d48802e95ff4fd6f537f3",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_019ec864a39b384a006b328c5d1a3487d1baeb2b56c5faa79d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019ec864a39b384a006b328c5d1a3487d1baeb2b56c5faa79d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_019ec864a39b384a006b328c5d1a3487d1baeb2b56c5faa79d",
+   "delta": "I couldn’t make Neil Carter a recheck link, so nothing was sent. Check **Today** for a recheck item when one of his library entries is due. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_019ec864a39b384a006b328c5d1a3487d1baeb2b56c5faa79d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019ec864a39b384a006b328c5d1a3487d1baeb2b56c5faa79d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32679,
+     "noCache": 3,
+     "cacheRead": 32569,
+     "cacheWrite": 107
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32679,
+     "input_tokens_details": {
+      "cache_write_tokens": 107,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 107
+      },
+      "cached_tokens": 32569
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32721
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_019ec864a39b384a006b328c5c33b087d19b8de0f164209df0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

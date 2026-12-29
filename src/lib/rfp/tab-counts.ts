@@ -72,14 +72,14 @@ function changeKey(db: Db, rfp_id: string): { key: string; closed: boolean } {
 export function needsHeading(n: StartCount): string {
   if (n.total === 0) return "Nothing on Start needs you now.";
   const parts = [
-    n.gates ? count(n.gates, "requirement") : null,
+    n.gates ? count(n.gates, "gate") : null,
     n.unsure ? count(n.unsure, "unsure row") : null,
     n.buyer ? count(n.buyer, "buyer question") : null,
   ].filter((p): p is string => !!p);
   const total = n.total.toLocaleString("en-US");
   // Buyer questions are sent, not checked, so a mix that holds them says both.
   if (parts.length > 1) return `${total} to ${n.buyer ? "check or send" : "check"}: ${parts.join(", ")}.`;
-  if (n.gates) return `${parts[0]} to check.`;
+  if (n.gates) return `${parts[0]} to decide.`;
   if (n.unsure) return `${parts[0]} to check.`;
   return `${parts[0]} to send.`;
 }

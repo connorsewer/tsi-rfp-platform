@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { content_item_versions, content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
@@ -39,8 +40,11 @@ export interface SourceChange {
   changed_by: string | null;
 }
 
-/** Open answers whose cited library text changed after they were written or approved. Oldest change first. */
-export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceChange[] {
+/** Open answers whose cited library text changed after they were written or approved. Oldest change first. One RFP's are kept until its record or the library's changes (D-655). */
+export const sourceChanges = (db: Db, opts: { rfp_id?: string } = {}): readonly SourceChange[] =>
+  opts.rfp_id ? keptAtRevision(db, "source_changes", opts.rfp_id, "", () => readSourceChanges(db, opts)) : readSourceChanges(db, opts);
+
+function readSourceChanges(db: Db, opts: { rfp_id?: string }): SourceChange[] {
   const rfps = db
     .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name })
     .from(rfp_opportunities)

@@ -1,0 +1,77 @@
+{
+ "key": "8a3611e115e42a3fc1a18817e1800dd2",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0050e7c1a9365ffe006b328c26d0e887d1a0671b8bc4f9c2af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0050e7c1a9365ffe006b328c26d0e887d1a0671b8bc4f9c2af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0050e7c1a9365ffe006b328c26d0e887d1a0671b8bc4f9c2af",
+   "delta": "The Cedar Plains question to Xena is recorded as dispatched **today, October 5**, not yesterday. Her answer is due October 8. [[/rfps/⟨id:6⟩/review]] You can copy a reminder when it is due within a day or late. [[/rfps/⟨id:6⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0050e7c1a9365ffe006b328c26d0e887d1a0671b8bc4f9c2af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0050e7c1a9365ffe006b328c26d0e887d1a0671b8bc4f9c2af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18663,
+     "noCache": 3,
+     "cacheRead": 18347,
+     "cacheWrite": 313
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18663,
+     "input_tokens_details": {
+      "cache_write_tokens": 313,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 313
+      },
+      "cached_tokens": 18347
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18779
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0050e7c1a9365ffe006b328c25c18887d1becb4fc8c763bafd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

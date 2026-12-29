@@ -1,0 +1,77 @@
+{
+ "key": "6c043709f3793bb2177e818a06c9e289",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02fe529ab734d848006b3291dcac2c87d18f56812eb258e299",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fe529ab734d848006b3291dcac2c87d18f56812eb258e299",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02fe529ab734d848006b3291dcac2c87d18f56812eb258e299",
+   "delta": "To assign the **RFP’s writer**, open that RFP’s **Plan & assign** page. In **Who works on it**, select **Change** and choose the writer. To assign individual questions to writers, select **Assign questions** on the same page. [[/rfps/⟨id:9⟩/plan]]\n\nThe button below goes to Riverbend County’s Plan & assign page as an example."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02fe529ab734d848006b3291dcac2c87d18f56812eb258e299",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fe529ab734d848006b3291dcac2c87d18f56812eb258e299",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19179,
+     "noCache": 3,
+     "cacheRead": 19044,
+     "cacheWrite": 132
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19179,
+     "input_tokens_details": {
+      "cache_write_tokens": 132,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 132
+      },
+      "cached_tokens": 19044
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19285
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02fe529ab734d848006b3291dbd51887d1b6bd4e3078a104f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

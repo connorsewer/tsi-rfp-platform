@@ -5,7 +5,7 @@ import os from "node:os";
 import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
 import { makeXlsxFixture } from "../__fixtures__/make";
 import { REQUIREMENT_TABS, requirementTabsWorkbook } from "../__fixtures__/requirement-tabs";
-import { extractXlsxText, questionnaireLayoutForFile } from "./xlsx";
+import { extractXlsxText, questionnaireLayoutForFile, sheetLayout } from "./xlsx";
 
 const fixturePath = path.join(__dirname, "..", "__fixtures__", "sample-xlsx.xlsx");
 
@@ -266,5 +266,55 @@ describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
     ws.getCell("A2").value = 1.1;
     expect(cellText(ws.getCell("A1"))).toBe("1.10");
     expect(cellText(ws.getCell("A2"))).toBe("1.1");
+  });
+});
+
+describe("the question column when no header names the question (D-561)", () => {
+  async function layoutOf(rows: string[][]) {
+    const ExcelJS = (await import("exceljs")).default;
+    const ws = new ExcelJS.Workbook().addWorksheet("Q");
+    for (const r of rows) ws.addRow(r);
+    return sheetLayout(ws)!;
+  }
+
+  it.each(["Minimum Qualifications", "Statement of Compliance"])("reads the questions under \"%s\", not the section letters", async (heading) => {
+    const l = await layoutOf([
+      ["Section", heading, "Vendor Response"],
+      ["A", "The vendor has five years of experience in first-party collections.", ""],
+      ["B", "The vendor holds a collection license in every state where it works.", ""],
+    ]);
+    expect(l.question_column_letter).toBe("B");
+    expect(l.answer_column_letter).toBe("C");
+    expect(l.question_rows).toEqual([2, 3]);
+  });
+
+  // Each sheet's question column is B, headed by its section; another column holds more words than it.
+  it.each([
+    ["an additional cost", ["Item No.", "B - Reports", "Does Not Meet Requirement", "Meets Requirement", "Additional Cost", "Comment"], ["Monthly report", "", "X", "Included in the base fee for the first three years of the agreement", ""]],
+    ["a compliance statement", ["No.", "A - Setup", "Compliance Statement", "Comments"], ["Client portal", "We comply in full and have done so for every client since the portal opened", ""]],
+    ["a compliance word", ["No.", "A - Setup", "Compliance", "Response"], ["Portal", "Partially Compliant", "Ready at the start of work"]],
+    ["a partial answer", ["No.", "A - Setup", "If partially met, describe", "Response"], ["Client portal", "The portal is live today and the export follows in the first quarter", "Yes"]],
+  ])("never reads %s as the questions, however long it is", async (_what, header, cells) => {
+    const l = await layoutOf([header, ["1", ...cells], ["2", ...cells.map((c, i) => (i ? c : `${c} access`))]]);
+    expect(l.question_column_letter).toBe("B");
+  });
+
+  it("keeps an empty \"Response Format\" column as the answer column when no other header names the answer", async () => {
+    const l = await layoutOf([
+      ["No.", "Question", "Response Format", "Notes"],
+      ["1", "Describe your approach to first-party collections.", "", ""],
+      ["2", "Describe your reporting to the client.", "", ""],
+    ]);
+    expect(l.answer_column_letter).toBe("C");
+  });
+
+  it("keeps a column headed \"Response Format: describe below\" as the answer column", async () => {
+    const l = await layoutOf([
+      ["No.", "Question", "Response Format: describe below"],
+      ["1", "Describe your approach to first-party collections.", ""],
+      ["2", "Describe your reporting to the client.", ""],
+    ]);
+    expect(l.answer_column_letter).toBe("C");
+    expect(l.answer_by).toBe("header");
   });
 });

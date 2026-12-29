@@ -2,9 +2,10 @@ import { notPracticeRaw } from "@/lib/tour/practice-scope";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { keptPerFile } from "@/lib/domain/kept-per-file";
+import { revisionOf } from "@/lib/domain/revisions";
 import { inboxCount } from "@/lib/library/inbox";
 import { libraryToReview } from "@/lib/library/review-progress";
-import { openActs, type Act, type Viewer } from "@/lib/today/acts";
+import { openActs, rfpActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
 import { dataToFix } from "@/lib/insights/data-fix";
 import { SLOW_READ_MS, splits, untimed, type Part } from "@/lib/log/timed";
@@ -49,11 +50,17 @@ function actsStamp(db: Db): { events: string; rest: string } {
   return { events: String(ev ?? 0), rest: Object.values(rest).join("|") };
 }
 
+/** Acts go due and overdue with the clock, by the hour or the day, so held acts may trail it by this much. */
+const CLOCK_MS = 5 * 60_000;
+const clockOf = (at: Date) => Math.floor(at.getTime() / CLOCK_MS);
+
+// The role is in the key: acts a role cannot complete are left out, and two callers build viewers on their own (D-555).
+const whoOf = (viewer: Viewer) => `${viewer.keeper ? "keeper" : "-"}:${viewer.role ?? ""}:${viewer.ids.join(",")}`;
+
 interface Held {
-  /** The events, the other stamps and the minute the acts were worked out at. */
   events: string;
   rest: string;
-  minute: string;
+  clock: number;
   acts: Act[];
 }
 
@@ -67,31 +74,28 @@ export type Defer = (work: () => void) => void;
 
 /**
  * A viewer's Today acts for the rail, worked out once per viewer until something is
- * written or the minute turns (acts go due and overdue with the clock), not on every page and every
- * shell poll, as `inboxCount` does. So the rail can trail the clock by up to a minute. The Today
+ * written or `CLOCK_MS` passes, not on every page and every shell poll, as `inboxCount` does. The Today
  * page itself still reads its acts fresh. The Today count and the rail's own RFPs (rail-rfps.ts)
  * both read it, so one shell read works the acts out at most once.
  *
  * Every act a person takes appends an event, so the event stamp moves on every press, and working the
  * acts out again took about 0.75 s on live (11-20) on the page drawn after it. With `defer`, a change that
- * is only new events or the minute hands back the held acts and works them out again after the response;
+ * is only new events or the clock hands back the held acts and works them out again after the response;
  * the shell reads once more when its state says `held` (shell-state.tsx). Any other change (a job, a new
  * row) still works them out here. Only the root layout passes `defer`: Ask, /api/shell and Today read fresh.
  */
 export function railActs(db: Db, viewer: Viewer, now: Date = new Date(), defer?: Defer): { acts: Act[]; held: boolean } {
-  // The role is in the key: acts a role cannot complete are left out, and two callers build viewers on their own (D-555).
-  const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.role ?? ""}:${viewer.ids.join(",")}`;
+  const whoKey = whoOf(viewer);
   const stamp = actsStamp(db);
-  const minute = now.toISOString().slice(0, 16);
   const byViewer = heldActs(db);
   const hit = byViewer.get(whoKey);
-  const current = (h: Held | undefined, s: { events: string; rest: string }, min: string) => !!h && h.events === s.events && h.rest === s.rest && h.minute === min;
-  if (hit && current(hit, stamp, minute)) return { acts: hit.acts, held: false };
+  const current = (h: Held | undefined, s: { events: string; rest: string }, at: Date) => !!h && h.events === s.events && h.rest === s.rest && h.clock === clockOf(at);
+  if (hit && current(hit, stamp, now)) return { acts: hit.acts, held: false };
   const work = (at: Date, s: { events: string; rest: string }) => {
     const t = splits();
     const acts = openActs(db, viewer, at, t.part);
     t.log("shell", "rail acts worked out", { deferred: !!defer }, SLOW_READ_MS);
-    byViewer.set(whoKey, { events: s.events, rest: s.rest, minute: at.toISOString().slice(0, 16), acts });
+    byViewer.set(whoKey, { events: s.events, rest: s.rest, clock: clockOf(at), acts });
     return acts;
   };
   if (!defer || !hit || hit.rest !== stamp.rest) return { acts: work(now, stamp), held: false };
@@ -103,10 +107,26 @@ export function railActs(db: Db, viewer: Viewer, now: Date = new Date(), defer?:
       const at = new Date();
       const s = actsStamp(db);
       // The shell may have worked them out while this waited.
-      if (!current(byViewer.get(whoKey), s, at.toISOString().slice(0, 16))) work(at, s);
+      if (!current(byViewer.get(whoKey), s, at)) work(at, s);
     });
   }
   return { acts: hit.acts, held: true };
+}
+
+/**
+ * One RFP's acts for its own pages, worked out once per viewer until something is written, that RFP's record or the
+ * team's moves (D-655), or `CLOCK_MS` passes. Of all writes, only a running job's progress leaves them as they are.
+ */
+export function heldRfpActs(db: Db, viewer: Viewer, rfp_id: string, now: Date = new Date()): Act[] {
+  const byKey = keptPerFile(db, "rfp_acts", () => new Map<string, { stamp: string; acts: Act[] }>());
+  const key = `${rfp_id}|${whoOf(viewer)}`;
+  const { events, rest } = actsStamp(db);
+  const stamp = [events, rest, revisionOf(db, rfp_id), clockOf(now)].join("|");
+  const hit = byKey.get(key);
+  if (hit?.stamp === stamp) return hit.acts;
+  const acts = rfpActs(db, viewer, rfp_id, now);
+  byKey.set(key, { stamp, acts });
+  return acts;
 }
 
 const heldFix = (db: Db) => keptPerFile(db, "fix_count", (): { key: string; n: number } => ({ key: "", n: 0 }));
