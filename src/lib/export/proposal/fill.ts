@@ -98,11 +98,11 @@ export type BodyItem =
   | { kind: "lead_in"; label: string | null; text: string }
   /**
    * `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints.
-   * `joined`: a person set its lines, by joining rows into it (D-452) or typing a line break (D-594), so each line of its words prints as its own paragraph.
+   * `joined`: a person set its lines, by joining rows into it (D-452) or typing a line break (D-594), so each line of its words prints as its own paragraph. `checkbox`: a Checkbox question, whose □ and ■ are TSI's choice, never bullets.
    */
-  | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; checkbox?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
-  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; id?: string }
+  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; joined?: boolean; checkbox?: boolean; answer_only?: boolean; id?: string }
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
@@ -674,22 +674,29 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
 
 /** A bullet the RFP typed in front of a line ("• ", "▪ "); Word draws its own, so the typed one comes off. */
 const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
+const LATER_BULLET = /\s[•▪◦●○■□➢►▶✓]\s/;
 
 /**
  * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
  * in TSI Question Bullet when the RFP bulleted it. D-452, D-594: a question whose lines a person set (joined rows, a typed line break) prints
- * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
- * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
+ * each line as its own paragraph, the label in front of the first. Any other question is one paragraph, as before.
+ * D-458: a paragraph that starts with a typed bullet takes TSI Question Bullet without the typed mark, unless more marks follow in it (a list in one paragraph).
  */
-function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
+function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean; checkbox?: boolean }, protos: Protos): string[] {
   const look = item.bullet ? protos.questionBullet : protos.question;
-  // Such a row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
-  if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
+  const typedOff = (line: string) => {
+    const typed = item.checkbox && /^[□■]/.test(line) ? null : TYPED_BULLET.exec(line);
+    return typed ? { proto: protos.questionBullet, words: line.slice(typed[0].length) } : { proto: look, words: line };
+  };
+  // Such a row with no line break in its words (a sentence the read cut in two, joined with a space) prints as one paragraph.
+  if (!item.joined || !item.text.includes("\n")) {
+    const text = item.text.trim();
+    const { proto, words } = LATER_BULLET.test(text) ? { proto: look, words: text } : typedOff(text);
+    return [protoParagraph(proto, [{ text: xmlChars([item.label, words].filter(Boolean).join("  ")) }])];
+  }
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.map((line, i) => {
-    const typed = TYPED_BULLET.exec(line);
-    const words = typed ? line.slice(typed[0].length) : line;
-    const proto = typed ? protos.questionBullet : look;
+    const { proto, words } = typedOff(line);
     // The last line stays on the page with the answer box under it (Design).
     return protoParagraph(i === lines.length - 1 ? keptWithNext(proto) : proto, [{ text: xmlChars([i ? null : item.label, words].filter(Boolean).join("  ")) }]);
   });
