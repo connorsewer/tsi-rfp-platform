@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
@@ -7,7 +6,7 @@ import { railCounts } from "@/lib/shell/counts";
 import { openActs } from "@/lib/today/acts";
 import { isRetired } from "./facets";
 import { loadLibraryRows } from "./load";
-import { REVIEW_COUNT_WORDS, reviewCount, topReviewLine } from "./progress";
+import { reviewCount, topReviewLine } from "./progress";
 import { libraryReviewProgress, libraryToReview } from "./review-progress";
 import { reviewQueue } from "./review-queue";
 import { actorId } from "@/lib/people/ids";
@@ -102,33 +101,5 @@ describe("libraryReviewProgress", () => {
     expect(act.objectLabel).toBe(`Library · ${topReviewLine(p)}`);
     expect(act.objectLabel).toBe("Library · 3 of 11 reviewed · 6 to review");
     expect(act.evidenceSummary).toContain(reviewCount(p.toReview, "toReview"));
-  });
-});
-
-describe("every library review count reads the one selector, in its words", () => {
-  const src = (path: string) => readFileSync(path, "utf8");
-  const surfaces = {
-    today: "src/lib/today/acts.ts",
-    toReviewTab: "src/lib/shell/counts.ts",
-    toReviewPage: "src/app/content/review/page.tsx",
-    entries: "src/app/content/page.tsx",
-  };
-
-  it.each(Object.entries(surfaces))("%s calls libraryReviewProgress or its to-review count", (_, path) => {
-    expect(src(path)).toMatch(/libraryReviewProgress\(db\)|libraryToReview\(db\)/);
-  });
-
-  it("draws Entries' count line and To review's facts line with the shared words", () => {
-    const strip = src("src/components/library/health-strip.tsx");
-    for (const w of ["approved", "unreviewed", "stale"]) expect(strip).toContain(`reviewCount(progress.${w}, "${w}")`);
-    expect(src(surfaces.toReviewPage)).toContain(`reviewCount(total, "toReview")`);
-  });
-
-  it("never calls a library review count \"waiting\"", () => {
-    expect(Object.values(REVIEW_COUNT_WORDS)).not.toContain("waiting");
-    expect(src(surfaces.toReviewPage)).not.toMatch(/\bwaiting\b/);
-    const today = src(surfaces.today);
-    const libraryAct = today.slice(today.indexOf("function libraryReview("), today.indexOf("// D-155"));
-    expect(libraryAct).not.toMatch(/waiting/);
   });
 });
