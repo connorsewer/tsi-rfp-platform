@@ -15,7 +15,7 @@ async function document(page: Page) {
   await page.getByRole("link", { name: /Held Undo Water District/ }).first().click();
   await page.waitForURL(/\/rfps\/[^/]+/);
   const rfp = new URL(page.url()).pathname.split("/")[2];
-  await open(page, `/rfps/${rfp}/drafting/document`);
+  await open(page, `/rfps/${rfp}/drafting/document?show=all`);
   return rfp;
 }
 const toast = (page: Page) => page.locator("[data-sonner-toast][data-front=true]");

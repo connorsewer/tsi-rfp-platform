@@ -505,6 +505,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
 | D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452; built 2026-12-28 |
 | D-657 | 2026-12-28 | The app calls itself Signet, never "the system"; one name for gates, one ink button on Plan, no second link to Export's act | here | Weekly review 12-28, change 5 (Connor approved); X-63, S-60, X-64, E-59, P-39, S-61 |
+| D-658 | 2026-12-29 | Draft opens on Needs you: one open answer with one dark button, and J, K, A and E; All is the whole document | here | Weekly review 12-28, change 6 (Connor approved); replaces PR #1127; amends D-522 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4533,3 +4534,12 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Plan's one ink button (E-59).** `planPrimary` names it: Confirm tier and plan, a missing tier, the pursue decision, the deal owner and lead, Assign questions while a question has no writer, then Draft the plan. With the team features off Assign questions keeps its short label (D-636).
 - **Smaller.** Help asks "How do I answer the Same RFP question?" (P-39). Export's charter names the D-650 case (S-61).
 - Test: `src/lib/design/plain-words.test.ts`, `src/lib/rfp/overview.test.ts`, `src/lib/rfp/needs-heading.test.ts`, `src/lib/export/send-page.test.ts`, `src/components/rfp/your-move-chip.test.tsx`, `src/lib/decide/plan-primary.test.ts`.
+
+## D-658 · 2026-12-29 · Draft opens on Needs you, one answer at a time
+- **Why.** The Document listed every answer, so a writer looked through hundreds to find the ones that wait on a person. Connor chose this step of the upload-to-draft plan on 18 Nov, and the weekly review of 28 Dec restarted it.
+- **The filter (amends D-522).** Needs you, All and Approved replace the Show menu. Needs you is every mark but clean and approved, so Needs you, clean and approved add up to All. The page opens on Needs you while an answer needs a person, else on All. An approval held for Undo counts as approved at once (D-100).
+- **One open answer.** A card shows the first answer in the buyer's order, the person's own sections first, with one dark button: the answer's own next step. `AnswerActionBar` builds the acts bar for the card and for Answers, so there is one approve path. A is that bar's Approve, with its second press over a doubted claim (D-632). Skip is not a record. After the last answer the card goes back to the first one left.
+- **Links into the document.** Needs you draws one answer, so a link to a comment or a section asks for All (`document-link.ts`). A saved address with only a hash opens All too.
+- **Unsaved words.** The filter, the File menu, a section, a row, Skip, J, K and As in Word ask before they close an edit in the open answer. An edit started on the paper keeps the whole document until it ends (D-653).
+- **Not here.** The Draft tab has no number yet: `answerMarks` must first read in under 30 ms on a large RFP. One Undo for Approve N clean is the next change.
+- Test: `src/lib/write/answer-marks.test.ts`, `tests/e2e/draft-needs-you.spec.ts`.

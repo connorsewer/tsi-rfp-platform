@@ -518,7 +518,7 @@ describe("owners and final QA", () => {
     const act = openActs(db, teamViewer(), NOW).find((a) => a.kind === "draft_assigned")!;
     expect(act.title).toBe("Draft 1 question assigned to you");
     expect(act.objectLabel).toBe("SGI RFP 26-26 · 4.03");
-    expect(act.href).toMatch(/\/drafting\/document#q-[0-9a-f-]+$/);
+    expect(act.href).toMatch(/\/drafting\/document\?a=[0-9a-f-]+$/);
     expect(openActs(db, viewerOf({ actor_id: "writer.two" }), NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
   });
 

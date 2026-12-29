@@ -48,4 +48,4 @@ export function answerMarks(db: Db, rfp_id: string): { marks: Map<string, Answer
   return { marks: out, clean: clean.size };
 }
 
-export { answerMark, markCounts, type AnswerMark, type MarkFacts } from "./answer-mark";
+export { answerMark, type AnswerMark, type MarkFacts } from "./answer-mark";

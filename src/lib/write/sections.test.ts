@@ -81,7 +81,7 @@ describe("section hand-off", () => {
     const returned = openActs(db, viewerOf({ actor_id: NEIL })).find((x) => x.kind === "section_returned")!;
     expect(returned.title).toMatch(/ reopened 3\.3 Scope of services$/);
     expect(returned).toMatchObject({ objectLabel: "WR Berkley RFP · Cite the 2025 recovery rate.", mine: true });
-    expect(returned.href).toBe(`/rfps/${rfp_id}/drafting/document#section-${scope.requirement_id}`);
+    expect(returned.href).toBe(`/rfps/${rfp_id}/drafting/document?show=all#section-${scope.requirement_id}`);
 
     // Reopening your own section to keep writing sends nothing back to anyone.
     markSectionReady(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });

@@ -35,21 +35,6 @@ export function answerMark(f: MarkFacts): AnswerMark {
   return f.clean ? "clean" : "to_read";
 }
 
-/** The Show filter's counts, from the same marks. */
-export function markCounts(marks: ReadonlyMap<string, AnswerMark>): { all: number; best_guess: number; to_confirm: number; not_approved: number; not_drafted: number } {
-  let not_drafted = 0;
-  let best_guess = 0;
-  let to_confirm = 0;
-  let not_approved = 0;
-  for (const m of marks.values()) {
-    if (m === "not_drafted") not_drafted++;
-    if (m === "best_guess") best_guess++;
-    if (m === "to_confirm") to_confirm++;
-    if (m !== "approved") not_approved++;
-  }
-  return { all: marks.size, best_guess, to_confirm, not_approved, not_drafted };
-}
-
 /** The words each mark shows on its row, and the row's one act. A mark says what to do next: a finished or clean answer shows none. */
 export const MARK_WORDS: Record<AnswerMark, { mark: string | null; act: string | null }> = {
   not_drafted: { mark: null, act: null },
@@ -63,11 +48,52 @@ export const MARK_WORDS: Record<AnswerMark, { mark: string | null; act: string |
   approved: { mark: null, act: null },
 };
 
-/** The Show filter: which marks each option keeps. */
-export type ShowFilter = "all" | "best_guess" | "to_confirm" | "not_approved" | "mine";
-export function shows(filter: ShowFilter, mark: AnswerMark | undefined, mine: boolean): boolean {
+/** D-658: Draft's filter. A question with no mark yet needs a person too. Needs you, clean and approved add up to All. */
+export type ShowFilter = "needs" | "all" | "approved" | "clean";
+export const SHOW_FILTERS: readonly ShowFilter[] = ["needs", "all", "approved", "clean"];
+export const needsYou = (mark: AnswerMark | undefined): boolean => mark !== "clean" && mark !== "approved";
+export function shows(filter: ShowFilter, mark: AnswerMark | undefined): boolean {
   if (filter === "all") return true;
-  if (filter === "mine") return mine;
-  if (filter === "not_approved") return mark !== "approved";
+  if (filter === "needs") return needsYou(mark);
   return mark === filter;
+}
+
+/** The filter's three numbers and the clean count, from the marks, with approvals held for Undo read as approved (D-100). */
+export function filterCounts(marks: ReadonlyMap<string, AnswerMark>, held: ReadonlySet<string> = new Set()): { needs: number; all: number; approved: number; clean: number } {
+  let needs = 0;
+  let approved = 0;
+  let clean = 0;
+  for (const [id, m] of marks) {
+    const mark = held.has(id) ? "approved" : m;
+    if (mark === "approved") approved++;
+    else if (mark === "clean") clean++;
+    else needs++;
+  }
+  return { needs, all: marks.size, approved, clean };
+}
+
+/** The buyer's reading order, the person's own sections first when asked, and the rows a live Draft all is about to write last. */
+export function needsOrder(
+  answers: ReadonlyArray<{ requirement_id: string; mine: boolean }>,
+  marks: ReadonlyMap<string, AnswerMark>,
+  opts: { mineFirst?: boolean; running?: boolean; held?: ReadonlySet<string> } = {},
+): string[] {
+  const open = answers.filter((a) => needsYou(marks.get(a.requirement_id)) && !opts.held?.has(a.requirement_id));
+  const rank = (a: { requirement_id: string; mine: boolean }) => (opts.running && marks.get(a.requirement_id) === "not_drafted" ? 2 : 0) + (opts.mineFirst && !a.mine ? 1 : 0);
+  return open
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i)
+    .map(({ a }) => a.requirement_id);
+}
+
+/** What opens after an answer is approved or skipped: the next one, or from the end the first, so none is left behind. Null when no other is open. */
+export function nextOpen(order: readonly string[], id: string): string | null {
+  return stepFrom(order, id, 1) ?? order.find((o) => o !== id) ?? null;
+}
+
+/** The answer J (by 1) or K (by -1) moves to from `id`, or null at the end. An id no longer in the list starts from the top. */
+export function stepFrom(order: readonly string[], id: string | null, by: 1 | -1): string | null {
+  const at = id ? order.indexOf(id) : -1;
+  if (at < 0) return order[0] ?? null;
+  return order[at + by] ?? null;
 }
