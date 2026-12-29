@@ -173,8 +173,6 @@ export default async function WriteAnswersPage({
     const done = rows.filter((row) => filterOf(row) === "approved").length;
     return (
       <div className="flex flex-col gap-1 pt-4">
-        {/* A Draft all run elsewhere still lands here without a reload. */}
-        <AutoRefresh active={drafting || checkingNow} />
         <p className="text-meta text-tertiary tabular-nums">{done} of {rows.length} done</p>
         {todraft === rows.length ? (
           <EmptyState icon={ClipboardCheck} className="px-0" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
@@ -449,7 +447,8 @@ export default async function WriteAnswersPage({
   return (
     <FiguresProvider rfpId={rfp_id} figures={figures}>
     <div data-page-bleed data-page-panes className="@container h-full min-h-0">
-      <AutoRefresh active={drafting || checkingNow || draftingNotes.running || consistency.running} />
+      {/* Drafting and the checks are watched by the status line (D-557). These two runs are not on it. */}
+      <AutoRefresh active={draftingNotes.running || consistency.running} />
       <WriteSplit
         current={selectedId}
         list={
