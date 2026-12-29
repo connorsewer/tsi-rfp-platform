@@ -20,9 +20,8 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
   useEffect(() => {
     const frame = ref.current?.parentElement;
     if (!frame) return;
-    // D-331: the header never folds or opens between a press and its release. It moves everything under it 56 px, so a
-    // release would land on something else and the press would be lost. A change asked for during a press waits for the
-    // release, and comes after its click.
+    // D-331: the header never folds or opens between a press and its release: that moves everything under it, so the
+    // release would land on something else and the press would be lost. The change comes after the release's click.
     let pressing = false;
     let held: boolean | null = null;
     // What the header was last asked to be, drawn, held or not yet drawn.
@@ -39,7 +38,8 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
       else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) fold(true);
     };
     let later = 0;
-    const onDown = () => {
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Node) || !frame.contains(e.target)) return;
       pressing = true;
       // A second press before the last one's change is drawn (a double click) holds that change too.
       window.clearTimeout(later);
@@ -57,7 +57,8 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
       if (to !== null) later = window.setTimeout(() => setCondensed(to));
     };
     frame.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    frame.addEventListener("pointerdown", onDown, { capture: true, passive: true });
+    // On the window, before React's own listener: on a page still loading, that one can draw a waiting fold.
+    window.addEventListener("pointerdown", onDown, { capture: true, passive: true });
     window.addEventListener("pointerup", onUp, { capture: true, passive: true });
     window.addEventListener("pointercancel", onUp, { capture: true, passive: true });
     // A release the page never hears (the window loses focus, the tab is hidden) must not leave the header stuck.
@@ -66,7 +67,7 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
     document.addEventListener("visibilitychange", onHide);
     return () => {
       frame.removeEventListener("scroll", onScroll, { capture: true });
-      frame.removeEventListener("pointerdown", onDown, { capture: true });
+      window.removeEventListener("pointerdown", onDown, { capture: true });
       window.removeEventListener("pointerup", onUp, { capture: true });
       window.removeEventListener("pointercancel", onUp, { capture: true });
       window.removeEventListener("blur", onUp);

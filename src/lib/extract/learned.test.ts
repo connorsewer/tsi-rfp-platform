@@ -93,6 +93,24 @@ describe("lessonsFor", () => {
     expect(lessonsFor(db, next).gates.get(sameKey(VISIT))).toMatchObject({ gate: false, how: "off" });
   });
 
+  it("leaves out a kind Undo took back, even when the Undo's own event names no kind, and reads no other edit", () => {
+    const db = openDb(":memory:");
+    const earlier = rfp(db, "Earlier bid");
+    const next = rfp(db, "Next");
+    const r = row(db, earlier, VISIT);
+    changeRequirementKinds(db, { rfp_id: earlier, requirement_ids: [r], kind: "instruction", actor_id: "former.writer" });
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, r)).get()!;
+    db.insert(workflow_events)
+      .values({ rfp_id: earlier, event_type: "requirement.edited", actor_type: "user", actor_id: "former.writer", correlation_id: "words", related_object_type: "requirement", related_object_id: r, metadata: { changed: ["requirement_text"], after: { requirement_text: COVER, kind: "boilerplate" } } })
+      .run();
+    expect(lessonsFor(db, next).kinds.get(sameKey(VISIT))).toMatchObject({ kind: "instruction" });
+    expect(lessonsFor(db, next).kinds.has(sameKey(COVER))).toBe(false);
+    db.insert(workflow_events)
+      .values({ rfp_id: earlier, event_type: "requirement.edited", actor_type: "user", actor_id: "former.writer", correlation_id: "undo", related_object_type: "requirement", related_object_id: r, metadata: { reverses: ev.event_id } })
+      .run();
+    expect(lessonsFor(db, next).kinds.has(sameKey(VISIT))).toBe(false);
+  });
+
   it("leaves out a gate that came with routing the row to someone, and one Undo took back", () => {
     const db = openDb(":memory:");
     const fau = rfp(db, "FAU Custodial");
