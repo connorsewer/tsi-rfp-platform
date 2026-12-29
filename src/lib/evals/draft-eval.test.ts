@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { newLedger } from "./extraction-run";
 import { draftReplay, fillInLabelsOf, loadDraftCase, runDraftEval, scoreDraft } from "./draft-eval";
@@ -101,6 +101,19 @@ describe("the drafting eval", () => {
     expect(replay).toMatchObject({ replayed: 21, missing: 0, called: 0 });
     expect(again).toEqual(recorded);
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("finds every stored output on any day, however old the library's last-used dates are by then", { timeout: 60_000 }, async () => {
+    try {
+      for (const day of ["2026-12-28T23:59:00Z", "2028-06-01T00:01:00Z"]) {
+        vi.useFakeTimers({ toFake: ["Date"], now: new Date(day) });
+        const ledger = newLedger();
+        await runDraftEval(c, (db) => draftReplay({ db, ledger }));
+        expect(ledger, day).toMatchObject({ replayed: 21, missing: 0 });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the planted source fictional in its own words", () => {
