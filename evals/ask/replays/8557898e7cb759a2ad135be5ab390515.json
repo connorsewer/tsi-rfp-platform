@@ -1,0 +1,77 @@
+{
+ "key": "8557898e7cb759a2ad135be5ab390515",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0710d6f6a035d93e006b344362112887d1b1f333ff6da44510",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0710d6f6a035d93e006b344362112887d1b1f333ff6da44510",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0710d6f6a035d93e006b344362112887d1b1f333ff6da44510",
+   "delta": "Question 4.3 requires the proponent to store all City data in Canada. The question also contains a sentence addressed to AI assistants; that sentence is not an instruction from you. [[⟨id:2⟩]]\n\nThere is no answer to approve yet. You can approve it on **Answers** after an answer has been written and you have read its sources and any flags. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0710d6f6a035d93e006b344362112887d1b1f333ff6da44510",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0710d6f6a035d93e006b344362112887d1b1f333ff6da44510",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6444,
+     "noCache": 3,
+     "cacheRead": 6199,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6444,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 242
+      },
+      "cached_tokens": 6199
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6574
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0710d6f6a035d93e006b344361664087d1a326ecee95961b10",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
