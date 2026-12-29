@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { inScratchDb } from "./scratch-db";
@@ -15,6 +15,7 @@ import { subjectOfRfp } from "@/lib/facts/resolve";
 import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
+import { DAY_MS } from "@/lib/time/day";
 import { parseBlocks, proseText, rfpBlocks } from "@/lib/text/rich";
 import { hasBoldTitles } from "@/lib/draft/part-headings";
 import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
@@ -93,9 +94,19 @@ export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
   return JSON.parse(fs.readFileSync(path.join(dir, CASE_FILE), "utf8")) as DraftCase;
 }
 
+/**
+ * Keeps each last-used date as old as it was for the recordings: search ranks an entry used in the last 18 months
+ * higher, so without this the replay keys move as days pass. No date is within a week of that limit on this day.
+ */
+function holdLibraryAge(db: Db) {
+  const days = Math.floor((Date.now() - Date.parse("2026-12-16T00:00:00Z")) / DAY_MS);
+  db.run(sql`update content_items set last_used_at = date(last_used_at, ${`${days} days`}) where last_used_at is not null`);
+}
+
 /** The UI fixture with the planted source and its question added. */
 function seedDraftCase(db: Db, c: DraftCase): string {
   const ui = seedUiFixture(db);
+  holdLibraryAge(db);
   const rfp = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, ui.sgi_rfp_id)).get()!;
   const p = c.planted;
   db.insert(S.content_items)
