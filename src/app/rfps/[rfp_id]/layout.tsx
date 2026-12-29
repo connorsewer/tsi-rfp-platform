@@ -7,6 +7,7 @@ import { RfpHeader } from "@/components/rfp/rfp-header";
 import { exportTakes } from "@/lib/export/send-page";
 import { takesWord } from "@/lib/export/takes-word";
 import { ChainLine } from "@/components/rfp/chain-line";
+import { ChainWatch } from "@/components/rfp/chain-watch";
 import { lensFor } from "@/lib/rfp/stages";
 import { StageBar } from "@/components/rfp/stage-bar";
 import { LiteBar } from "@/components/rfp/lite-bar";
@@ -14,7 +15,7 @@ import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 import { CondenseOnScroll } from "@/components/rfp/condense-on-scroll";
 import { RfpDrawer } from "@/components/rfp/rfp-drawer";
 import { chainStatus } from "@/lib/chain/status";
-import { packageRead } from "@/lib/chain/status-words";
+import { packageRead, workingWords } from "@/lib/chain/status-words";
 import { dismissStepAction, retryStepAction } from "./chain-actions";
 import { getDb } from "@/lib/domain/db";
 import { SLOW_READ_MS, timed } from "@/lib/log/timed";
@@ -120,7 +121,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
       <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @xl:[--pin-top:-1.25rem] @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">
-        <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)} deadline={readInstant(rfp.submission_deadline, rfp.submission_timezone)?.toISOString() ?? null}>{children}</RecordFrame>
+        <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)} deadline={readInstant(rfp.submission_deadline, rfp.submission_timezone)?.toISOString() ?? null}><ChainWatch on={!!working && !!workingWords(status)}>{children}</ChainWatch></RecordFrame>
       </div>
     </div>
   );
