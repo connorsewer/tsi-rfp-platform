@@ -20,12 +20,18 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-/** Two approved, one sent back, three unreviewed and one stale: five to review. */
+/**
+ * Two approved, one sent back, three unreviewed and one stale: five to review. The folded copy is unreviewed too, but the
+ * shared rule leaves it out, so a page that counts by trust state alone says six.
+ */
 function seed(): Db {
   const db = openDb(":memory:");
   const trust = ["approved_trusted", "approved_with_conditions", "review_needed", "imported_unreviewed", "imported_unreviewed", "imported_unreviewed", "stale"] as const;
   db.insert(S.content_items)
     .values(trust.map((trust_status, i) => ({ title: `Entry ${i}`, content_type: "atomic_answer" as const, content_text_or_reference: `Words ${i}`, content_hash: `h${i}`, origin: "responsive_export" as const, trust_status })))
+    .run();
+  db.insert(S.content_items)
+    .values({ title: "Folded copy", content_type: "atomic_answer", content_text_or_reference: "Words 3", content_hash: "folded", origin: "responsive_export", trust_status: "imported_unreviewed", metadata: { refine: { duplicate_of: "x" } } })
     .run();
   return db;
 }
