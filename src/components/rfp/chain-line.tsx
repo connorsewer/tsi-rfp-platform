@@ -34,7 +34,6 @@ export function ChainLine({
   // The line's latest words from the chain call, for the page it was drawn with; a new page brings its own.
   const [polled, setPolled] = useState<{ for: ChainStatus; progress: ChainProgress } | null>(null);
   const status: ChainStatus = polled?.for === drawn ? { ...drawn, ...polled.progress } : drawn;
-  // Background steps, drafting runs and answer checks, on one line.
   const working = workingWords(status);
   const live = !!working;
   const press = (run: () => Promise<{ ok: boolean; message: string }>) =>

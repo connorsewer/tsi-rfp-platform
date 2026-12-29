@@ -14,10 +14,25 @@ test.describe("the status line while a step runs", () => {
   test.beforeAll(() => {
     db = new Database(E2E.db);
   });
-  test.afterAll(() => {
+  test.afterEach(() => {
     db.prepare("delete from jobs where correlation_id = 'e2e-chain-poll'").run();
-    db.close();
   });
+  test.afterAll(() => db.close());
+
+  /** The RFP's questions that have an answer, with its newest version. */
+  const answers = () =>
+    db.prepare("select r.requirement_id, r.response_item_id, max(r.version) from response_items r join requirements q using (requirement_id) where q.rfp_id = ? group by r.requirement_id").all(RFP) as { requirement_id: string; response_item_id: string }[];
+  const startChecks = (response_item_id: string) => {
+    const job_id = randomUUID();
+    const at = new Date().toISOString();
+    db.prepare(
+      `insert into jobs (job_id, kind, rfp_id, correlation_id, payload, status, progress, progress_message, created_at, started_at, heartbeat_at, attempts)
+       values (?, 'checks', ?, 'e2e-chain-poll', ?, 'running', 0.1, 'Checking an answer', ?, ?, ?, 1)`,
+    ).run(job_id, RFP, JSON.stringify({ response_item_id }), at, at, at);
+    return job_id;
+  };
+  const land = (job_id: string) =>
+    db.prepare("update jobs set status = 'succeeded', progress = 1, progress_message = 'Checked', finished_at = ? where job_id = ?").run(new Date().toISOString(), job_id);
 
   test("new words change the line without reading the page; the step landing reads it once", async ({ page }) => {
     const job_id = randomUUID();
@@ -50,13 +65,8 @@ test.describe("the status line while a step runs", () => {
   });
 
   test("while an answer's checks run, its Draft page is not read; it is read once when they land", async ({ page }) => {
-    const answer = db.prepare("select r.requirement_id, r.response_item_id from response_items r join requirements q using (requirement_id) where q.rfp_id = ? order by r.version desc limit 1").get(RFP) as { requirement_id: string; response_item_id: string };
-    const job_id = randomUUID();
-    const now = () => new Date().toISOString();
-    db.prepare(
-      `insert into jobs (job_id, kind, rfp_id, correlation_id, payload, status, progress, progress_message, created_at, started_at, heartbeat_at, attempts)
-       values (?, 'checks', ?, 'e2e-chain-poll', ?, 'running', 0.1, 'Checking an answer', ?, ?, ?, 1)`,
-    ).run(job_id, RFP, JSON.stringify({ response_item_id: answer.response_item_id }), now(), now(), now());
+    const [answer] = answers();
+    const job_id = startChecks(answer.response_item_id);
 
     let pageReads = 0;
     let chainAsks = 0;
@@ -71,9 +81,35 @@ test.describe("the status line while a step runs", () => {
     await expect.poll(() => chainAsks, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
     expect(pageReads).toBe(0);
 
-    db.prepare("update jobs set status = 'succeeded', progress = 1, progress_message = 'Checked', finished_at = ? where job_id = ?").run(now(), job_id);
+    land(job_id);
     await expect(line).toHaveCount(0, { timeout: 10_000 });
     expect(pageReads).toBe(1);
+  });
+
+  test("a question opened while another person's checks run on it shows when they land", async ({ page }) => {
+    const [answer] = answers();
+    const other = db.prepare("select requirement_id from requirements where rfp_id = ? and kind = 'question' and requirement_id <> ? order by ordinal").get(RFP, answer.requirement_id) as { requirement_id: string };
+    await page.goto(`/rfps/${RFP}/drafting?requirement=${other.requirement_id}`);
+    await page.waitForLoadState("networkidle");
+    const job_id = startChecks(answer.response_item_id);
+    await page.locator(`a[href*="requirement=${answer.requirement_id}"]`).first().click();
+    const checking = page.getByRole("status").filter({ hasText: "Checking now" });
+    await expect(checking).toBeVisible();
+    land(job_id);
+    await expect(checking).toHaveCount(0, { timeout: 20_000 });
+  });
+
+  test("the open answer's checks land as another answer's start", async ({ page }) => {
+    const [answer] = answers();
+    const job_id = startChecks(answer.response_item_id);
+    await page.goto(`/rfps/${RFP}/drafting?requirement=${answer.requirement_id}`);
+    const checking = page.getByRole("status").filter({ hasText: "Checking now" });
+    await expect(checking).toBeVisible();
+    db.transaction(() => {
+      land(job_id);
+      startChecks(randomUUID());
+    })();
+    await expect(checking).toHaveCount(0, { timeout: 20_000 });
   });
 
   test("a page read that is lost is asked for again, and the line still lands", async ({ page }) => {
