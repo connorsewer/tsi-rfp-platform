@@ -1,0 +1,77 @@
+{
+ "key": "0d69e32b0503693a60c19584d646eab9",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a51a6d1267faf59006b32924f23f087d1a2d5b87002cf51b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a51a6d1267faf59006b32924f23f087d1a2d5b87002cf51b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a51a6d1267faf59006b32924f23f087d1a2d5b87002cf51b8",
+   "delta": "Xena’s open question is due **October 8**. The app records its dispatch approval **today, October 5**, not yesterday. [[⟨id:12⟩]]\n\nCheck [Today](/today?view=waiting) again when it is due within a day; a reminder copy will be available then."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a51a6d1267faf59006b32924f23f087d1a2d5b87002cf51b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a51a6d1267faf59006b32924f23f087d1a2d5b87002cf51b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19802,
+     "noCache": 3,
+     "cacheRead": 19586,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19802,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 213
+      },
+      "cached_tokens": 19586
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19889
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a51a6d1267faf59006b32924e207c87d1a20f291cb94739d8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

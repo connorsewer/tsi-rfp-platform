@@ -1,0 +1,77 @@
+{
+ "key": "a6e9907069667fa05fb36affbb70bd6a",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b65b1c409f1a799006b329275b8b887d18b29d813dc6a903c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b65b1c409f1a799006b329275b8b887d18b29d813dc6a903c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b65b1c409f1a799006b329275b8b887d18b29d813dc6a903c",
+   "delta": "You can try the reminder again when Xena’s question is due within a day or becomes late. Her open question is due October 8. [[/rfps/⟨id:6⟩/review]]\n\nToday records approval for dispatch, but says nothing was sent from the app. [[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b65b1c409f1a799006b329275b8b887d18b29d813dc6a903c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b65b1c409f1a799006b329275b8b887d18b29d813dc6a903c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22230,
+     "noCache": 3,
+     "cacheRead": 21909,
+     "cacheWrite": 318
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22230,
+     "input_tokens_details": {
+      "cache_write_tokens": 318,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 318
+      },
+      "cached_tokens": 21909
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22320
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b65b1c409f1a799006b329274bbfc87d1849f4d33f0ed8793",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -87,7 +87,7 @@ const BASICS: TourStep[] = [
   {
     path: "/settings",
     title: "Settings",
-    body: "The team and their roles, the rules the AI works to, the CRM connection, agents and the system. A super admin sets most of it once.",
+    body: "The team and their roles, the rules the AI works to, the CRM connection, agents, and how Signet runs. A super admin sets most of it once.",
     anchor: "nav[aria-label='Settings views']",
   },
   {
@@ -280,7 +280,7 @@ const INTAKE: TourStep[] = [
   },
   {
     path: "/intake",
-    title: "The system's read",
+    title: "Signet's read",
     body: "The AI reads each item and suggests what it is and what to do, with a fit line from past bids. A blue dot means it waits on a person.",
     anchor: "table[aria-label='Intake queue'], ul[aria-label='Intake queue']",
   },
@@ -468,7 +468,7 @@ export const TOUR_CHAPTERS: TourChapter[] = [
   { key: "people", title: "People and experts", blurb: "Owners, backups and away dates", minutes: 1, roles: EVERYONE, rfp: false, steps: PEOPLE },
   { key: "insights", title: "Insights", blurb: "How bids, the library and the team are doing", minutes: 1, roles: EVERYONE, rfp: false, steps: INSIGHTS },
   { key: "crm", title: "How the CRM connects", blurb: "What comes in, what goes back, and Same RFP?", minutes: 1, roles: EVERYONE, rfp: true, steps: CRM },
-  { key: "admin", title: "Settings", blurb: "Workspace, policy, CRM, agents and the system", minutes: 1, roles: EVERYONE, rfp: false, steps: ADMIN },
+  { key: "admin", title: "Settings", blurb: "Workspace, policy, CRM, agents and how Signet runs", minutes: 1, roles: EVERYONE, rfp: false, steps: ADMIN },
 ];
 
 /** The stage-by-stage chapter, for its callers. */

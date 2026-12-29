@@ -96,7 +96,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
       return (
         <Context>
           <p className="flex flex-wrap items-center gap-2 text-table">
-            System recommendation: <GovernanceChip family="neutral" icon="circle-dashed" label={label(pkg.recommended_decision)} suggested />
+            Signet recommends: <GovernanceChip family="neutral" icon="circle-dashed" label={label(pkg.recommended_decision)} suggested />
             <ConfidenceMeter value={pkg.recommendation_confidence} />
             <span className="text-muted-foreground">Suggested tier: {labelInSentence(pkg.recommended_support_tier)}</span>
           </p>

@@ -100,7 +100,7 @@ function gateOn(db: Db, rfp_id: string, gate_id: string) {
 export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
   if (!found) return "That gate is not on this RFP.";
-  if (!proposable(found.gate, found.category)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
+  if (!proposable(found.gate, found.category)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that Signet cannot read as met and nobody has decided.";
   if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting on Facts for a writer to confirm it.";
   const statement = i.statement.trim();
   if (!statement) return "Say what is true first.";

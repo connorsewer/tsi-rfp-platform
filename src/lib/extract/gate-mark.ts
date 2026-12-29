@@ -44,7 +44,7 @@ export type MadeVia = "row" | "owner";
 export const OWNER_CLEARED = "Its owner was cleared.";
 
 /** What a person-made gate says where the system's would give its reasons. */
-export const PERSON_MADE_RATIONALE = "A person made this a gate. The system did not suggest it.";
+export const PERSON_MADE_RATIONALE = "A person made this a gate. Signet did not suggest it.";
 
 
 
