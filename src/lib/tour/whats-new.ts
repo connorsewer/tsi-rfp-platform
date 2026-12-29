@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2026-12-29", place: "People", text: "The Department column shows only the departments on People. Someone in none says No department, and the (i) beside it says which department is listed for them.", href: "/people", ...writers },
   { date: "2026-12-29", place: "RFPs", text: "Signet now reads more Excel questionnaires, such as one with a Response Type column. It puts each answer in the vendor's column, and Add a submitted proposal finds the answers in such a file.", topic: "library-add-proposal", ...writers },
   { date: "2026-12-29", place: "Draft › Proposal", text: "In the Word proposal, a question that starts with a typed bullet (•) is now a Word bullet, without the typed mark. To make a question you added a bullet, type • in front of its words.", topic: "proposal", ...writers },
   { date: "2026-12-29", place: "RFPs", text: "Every page now says Signet when Signet suggests or reads something, such as Signet suggests and Signet's read. Start says gates, as the Overview does, such as 33 gates to decide.", href: "/rfps", ...writers },
