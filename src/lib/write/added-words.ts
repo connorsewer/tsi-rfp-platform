@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import { workflow_events } from "@/lib/domain/schema";
 import { clip } from "@/lib/text/clip";
 import { plainText } from "@/lib/text/rich";
@@ -30,8 +31,10 @@ const recorded = (m: unknown): AddedWords | null => {
   return { ...(a as AddedWords), ...(typeof version === "number" ? { version } : {}) };
 };
 
-/** Every addition recorded on the RFP's answers (or one question's), by question, oldest first: one read for a whole list. */
-export function addedWordsByQuestion(db: Db, rfp_id: string, requirement_id?: string): Map<string, AddedWords[]> {
+/** Every addition recorded on the RFP's answers, by question, oldest first: one read for a whole list, kept until the RFP's record changes (D-655). */
+export const addedWordsByQuestion = (db: Db, rfp_id: string): ReadonlyMap<string, readonly AddedWords[]> => keptAtRevision(db, "added_words", rfp_id, "", () => readAddedWords(db, rfp_id));
+
+function readAddedWords(db: Db, rfp_id: string): Map<string, AddedWords[]> {
   const events = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
@@ -40,7 +43,6 @@ export function addedWordsByQuestion(db: Db, rfp_id: string, requirement_id?: st
         eq(workflow_events.rfp_id, rfp_id),
         eq(workflow_events.event_type, "response_item.edited"),
         sql`json_extract(${workflow_events.metadata}, '$.added_words') is not null`,
-        ...(requirement_id ? [sql`json_extract(${workflow_events.metadata}, '$.requirement_id') = ${requirement_id}`] : []),
       ),
     )
     .orderBy(workflow_events.sequence)
@@ -76,7 +78,7 @@ export function addedWordsIn(version: { version: number; response_text: string }
 
 /** One answer's added words, for a single read: the library's carry. */
 export const addedWordsOn = (db: Db, version: { rfp_id: string; requirement_id: string; version: number; response_text: string }) =>
-  addedWordsIn(version, addedWordsByQuestion(db, version.rfp_id, version.requirement_id).get(version.requirement_id) ?? []);
+  addedWordsIn(version, addedWordsByQuestion(db, version.rfp_id).get(version.requirement_id) ?? []);
 
 /**
  * What the answer's page marks: the additions since D-540, and the words a version written under D-421 names in its

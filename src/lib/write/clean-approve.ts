@@ -11,9 +11,9 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { approveResponse } from "@/lib/review/states";
 import { storedBinding } from "@/lib/review/binding";
 import { plainText } from "@/lib/text/rich";
-import { questionChangedSince } from "./question-changed";
+import { changedQuestionAnswers } from "./question-changed";
 import { outlineSections } from "./sections";
-import { addedWordsByQuestion, addedWordsIn, type AddedWords } from "./added-words";
+import { addedWordsByQuestion, addedWordsIn } from "./added-words";
 
 /** D-530: the only unverified flags Approve clean lets through at the default: about the source, never the words' facts. */
 const SOURCE_ONLY = new Set(["citation_check", "trust_status"]);
@@ -46,7 +46,7 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
   const binding = storedBinding(db, open.map(({ r, requirement }) => ({ key: r.response_item_id, requirement, answer: r.response_text })));
   const commitLine = policy.drafting.binding_accept.value;
   // D-521: an answer written on words its question no longer has is read on its own.
-  const moved = questionChangedSince(db, open.map(({ r }) => r));
+  const moved = changedQuestionAnswers(db, rfp_id);
   const asked = openQuestionsByRun(db, open.map(({ r }) => r.ai_run_id));
   // An answer with a change or a best guess waiting on it waits for a person to decide that first (Lite Draft page).
   const waiting = new Set(
@@ -57,7 +57,7 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
       .all()
       .map((w) => w.id),
   );
-  let added: Map<string, AddedWords[]> | null = null;
+  let added: ReturnType<typeof addedWordsByQuestion> | null = null;
   return open
     .filter(({ r, limit }) => {
       if (!checked.has(r.response_item_id) || changed.has(r.response_item_id) || moved.has(r.response_item_id) || waiting.has(r.requirement_id)) return false;

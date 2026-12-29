@@ -19,7 +19,7 @@ List at `/intake`, list-detail at `/intake/[id]` (the list stays on the left so 
 |        |---------------------------| [Not classified yet] [Possible duplicate] | Bidders No. 2…"    |
 |        | ● RE: RFP 26-26 Notice... | [Run classifier]                           |                    |
 |        |   SGI · Not classified    |-------------------------------------------|                    |
-|        |   Unity Health bad debt.. | What the system read                       |                    |
+|        |   Unity Health bad debt.. | Signet's read                              |                    |
 |        |   Denver Health 1190 ...  |  Not classified yet. Run the classifier,   |                    |
 |        |   5 collections trends..  |  or route it by hand.                      |                    |
 |        |   SGI 26-26 notice  Conv. |-------------------------------------------|                    |
@@ -34,7 +34,7 @@ List at `/intake`, list-detail at `/intake/[id]` (the list stays on the left so 
 +--------+---------------------------+-------------------------------------------+--------------------+
 ```
 - List pane: `DataTable` compact variant at `/intake/[id]`; full-width `DataTable` at `/intake`.
-- Detail: reading column (68ch) with why it came in, its files (open or download before converting; a watched notice's documents link to the portal), the system's reading, the outcome form, then a `Tabs` strip: Source, Duplicates, Activity.
+- Detail: reading column (68ch) with why it came in, its files (open or download before converting; a watched notice's documents link to the portal), Signet's read, the outcome form, then a `Tabs` strip: Source, Duplicates, Activity.
 - Evidence panel opens a citation from the classifier (`?ev=chunk:<intake_event_id>:<locator>`); the message itself is the source.
 
 ## Elements
@@ -55,10 +55,10 @@ List at `/intake`, list-detail at `/intake/[id]` (the list stays on the left so 
 | List | State | `StatePill` | | `state`; link to `converted_rfp_id` via `convertedRfpName()` | `mine` when `human_review_required` and not reviewed |
 | List | Review | `StatePill` | `ReviewNeeded` | `review_outcome` | Column that was clipped at 1440 (AUDIT) now fits |
 | Detail | Run classifier | `Button` secondary | `components/intake/review-form.tsx` | `classify(intake_event_id)` | Shows `JobStatus` "Classifying" while running |
-| Detail | What the system read | reading text + `CitationRef` list | `app/intake/[id]/page.tsx` | `recommendation_rationale`; citations from the last `intake_event.classified` event metadata | Each citation opens the panel |
+| Detail | Signet's read | reading text + `CitationRef` list | `app/intake/[id]/page.tsx` | `recommendation_rationale`; citations from the last `intake_event.classified` event metadata | Each citation opens the panel |
 | Detail | Suggested action, LOB, human review | definition list | | `recommended_action`, `recommended_line_of_business`, `human_review_required` | Labelled "suggested" |
 | Detail | Record an outcome | `HumanActForm` inline, `RadioGroup` | `ReviewForm` | `review`: review_outcome, reason, reviewed_by | No default outcome (today preselects "Deleted untracked"). Reason required for the two closing outcomes (`CLOSING`), optional otherwise |
-| Detail | Convert to RFP | `Button` secondary → `Sheet` with `HumanActForm` | `ConvertDialog` | `convert`: rfp_name, issuer_name, solicitation_number, line_of_business, reason, converted_by | Prefilled from the system's reading and marked "suggested"; reason required |
+| Detail | Convert to RFP | `Button` secondary → `Sheet` with `HumanActForm` | `ConvertDialog` | `convert`: rfp_name, issuer_name, solicitation_number, line_of_business, reason, converted_by | Prefilled from Signet's reading and marked "suggested"; reason required |
 | Tabs | Source | definition list | detail page | `sender_*`, `source_*`, `portal_*`, `intakeDetail().notes` | |
 | Section | Files | link list | detail page | `intakeDetail().files` via `/intake/[id]/file/[checksum]`; `portalDocuments(intakeDetail().portal)` | Above the outcome so a person reads them before deciding. Staged files open in a tab (PDF, text, images) or download; portal documents open on the portal |
 | Tabs | Duplicates | `Item` list | detail page | `duplicateCandidates()` | "Matched on subject, issuer inside 30 days and file checksum. No model involved." |

@@ -1,0 +1,77 @@
+{
+ "key": "90d46bff3a019982528d8d8520221a66",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0098f7f75f331b73006b328c34c88887d188afe82fd6743edb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0098f7f75f331b73006b328c34c88887d188afe82fd6743edb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0098f7f75f331b73006b328c34c88887d188afe82fd6743edb",
+   "delta": "Xena has no expert link, and no questions are waiting for her. A new link was not made. [[/people]]\n\nYou can check her status on **People**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0098f7f75f331b73006b328c34c88887d188afe82fd6743edb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0098f7f75f331b73006b328c34c88887d188afe82fd6743edb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18120,
+     "noCache": 3,
+     "cacheRead": 18059,
+     "cacheWrite": 58
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18120,
+     "input_tokens_details": {
+      "cache_write_tokens": 58,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 58
+      },
+      "cached_tokens": 18059
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18160
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0098f7f75f331b73006b328c33f77c87d18064b2c84cb280ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
