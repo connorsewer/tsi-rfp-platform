@@ -584,7 +584,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/lib/ingest/text/docx.ts:date": 1,
   "src/lib/ingest/text/docx.ts:name": 1,
   "src/lib/ingest/text/xlsx.test.ts:name": 7,
-  "src/lib/ingest/text/xlsx.ts:name": 8,
+  "src/lib/ingest/text/xlsx.ts:name": 7,
   "src/lib/ingest/zip-guard.ts:name": 1,
   "src/lib/insights/data-fix.test.ts:name": 8,
   "src/lib/insights/export.test.ts:name": 5,
