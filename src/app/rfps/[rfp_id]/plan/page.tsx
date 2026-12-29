@@ -42,6 +42,7 @@ import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { planPage } from "@/lib/decide/plan-page";
+import { planPrimary } from "@/lib/decide/plan-primary";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
 import { me } from "@/lib/shell/me";
 import { monthDay, plannedDay, plannedLateDays } from "@/lib/format/date";
@@ -147,6 +148,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   // D-113, D-536: anyone who edits the plan changes the kick-off questions here.
   const canEditQuestions = canEdit;
   const team = teamFeaturesOn();
+  const needsTier = canSetTier && !tier && !closed;
+  // Before a pursue decision there is nothing to back-plan, so the plan's act is the way to one.
+  const needsPursue = !pursued && !milestones.length && !approved && shownNow(`/rfps/${rfp_id}/decision`) !== null;
+  const needsOwner = canEdit && !rfp.opportunity_owner_id && !rfp.rfp_lead_id && !rfp.proposal_writer_ids.length;
+  const primary = planPrimary({ canConfirm, needsTier, needsPursue, needsOwner: team && needsOwner, unassigned: load.unowned.questions, hasPlan: milestones.length > 0 });
 
   const kickoffForm = (
     <KickoffAnswers
@@ -325,7 +331,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       )}
 
       {/* D-220. Past confirming with no tier on record (an RFP the CRM brought in planning): the tier is the page's main act. */}
-      {canSetTier && !tier && !closed && (
+      {needsTier && (
         <Card id="tier-h" title="Set the support tier" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           <p className="text-table text-pretty text-muted-foreground">
             The plan is approved, but no tier is on record.
@@ -347,8 +353,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         load={load}
         canChange={canEdit}
         move={
-          canEdit && !closed && !rfp.opportunity_owner_id && !rfp.rfp_lead_id ? (
-            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: (canSetTier && !tier) || canConfirm ? "outline" : "default" })}>
+          needsOwner ? (
+            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: primary === "owner" ? "default" : "outline" })}>
               Assign a deal owner and lead
             </Link>
           ) : undefined
@@ -364,7 +370,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)]}
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
-              primary={!(canSetTier && !tier && !closed) && !!(rfp.opportunity_owner_id || rfp.rfp_lead_id)}
+              primary={primary === "assign"}
             />
           ) : undefined
         }
@@ -384,10 +390,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               : "Drafted for the suggested tier once the RFP is pursued"
         }
         actions={
-          // Drafting the plan and the pursue decision are a writer's. Before a
-          // pursue decision there is nothing to back-plan, so the primary is the way to one.
-          !canEdit ? undefined : !pursued && !milestones.length && !approved && shownNow(`/rfps/${rfp_id}/decision`) ? (
-            <Link href={`/rfps/${rfp_id}/decision#pursue-h`} className={buttonVariants({ variant: "default" })}>
+          // Drafting the plan and the pursue decision are a writer's.
+          !canEdit ? undefined : needsPursue ? (
+            <Link href={`/rfps/${rfp_id}/decision#pursue-h`} className={buttonVariants({ variant: primary === "pursue" ? "default" : "outline" })}>
               Record pursue decision
             </Link>
           ) : (
@@ -398,8 +403,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               label={milestones.length ? "Draft the plan again" : "Draft the plan"}
               busyLabel={tier || suggested ? "Back-planning from the deadline" : "Suggesting a tier and back-planning"}
               running={planRunning}
-              // D-545: with Confirm tier and plan on the page, that is its one primary.
-              variant={milestones.length || canConfirm ? "outline" : "default"}
+              variant={primary === "draft" ? "default" : "outline"}
               hint={milestones.length ? "Replaces the current plan" : undefined}
             />
           )

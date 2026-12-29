@@ -245,7 +245,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
   - How far along: the run chart; while held (until a drafted or approved line has two points) its sentence is a footer line of Where it stands.
   - Side column: Your next step (one card, ending "N more of yours on this RFP · Today"), Recent activity (five lines).
-- **Not here:** The analysis and the system's read in full are owned by Decision. Tier, deadline and owner are the header's. The gates count is the "Gates decided" tile's, so the analysis line does not repeat it. The person's queue is Today's: no Next up card ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
+- **Not here:** The analysis and Signet's read in full are owned by Decision. Tier, deadline and owner are the header's. The gates count is the "Gates decided" tile's, so the analysis line does not repeat it. The person's queue is Today's: no Next up card ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
 - **Budget at 1280:** At most five cards in all, the main column no longer than about 1,000 px. One primary (Your next step). No section that restates a header fact.
 
 ### Files and checks · `/rfps/[rfp_id]/package`
@@ -273,7 +273,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** Toolbar on one row with the rail open. No., Requirement and Gate always; Type, Requirement level and Answer type only when they vary. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
 
 ### Fields · `/rfps/[rfp_id]/extraction`
-- **Job:** Check the fields the system extracted and confirm them.
+- **Job:** Check the fields Signet read and confirm them.
 - **Who, how often:** The triager, once per RFP.
 - **Primary act:** Confirm a field, in its own row's dock: a person looks at each value and its source before standing behind it, so there is no batch confirm (the dates and the deadline feed Plan, Today and the checklist). "Fill the missing ones" is the toolbar's one button while any field is missing.
 - **Regions, in order:**
@@ -285,7 +285,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Decision · `/rfps/[rfp_id]/decision`
 - **Hidden while team features are off** ([app map](app-map.md#while-team-features-are-off-d-619)).
-- **Job:** Hold the decision package, the system's recommendation with its evidence, and the recorded decision.
+- **Job:** Hold the decision package, Signet's recommendation with its evidence, and the recorded decision.
 - **Who, how often:** Nikki and leadership, once per RFP, and again if the package is regenerated.
 - **Primary act:** Record the pursue decision. If a reason is required and missing, the press says so. "Generate a new version" is the secondary.
 - **Regions, in order:**
@@ -312,7 +312,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Plan & assign · `/rfps/[rfp_id]/plan`
 - **Job:** Name who owns the response, assign the questions and confirm the project plan.
 - **Who, how often:** The lead, once per RFP and when people change.
-- **Primary act:** Assign questions, which reads "Assign a writer to N questions" while some have none (D-302). If there are none to assign the press says so. Nothing fills writers by itself. The act "Assign a deal owner and lead" has this one name everywhere.
+- **Primary act:** Assign questions, the ink button while some have no writer and no tier, plan or pursue decision waits here (`planPrimary`, D-657). With the team features on it reads "Assign a writer to N questions" (D-302). If there are none to assign the press says so. Nothing fills writers by itself. The act "Assign a deal owner and lead" has this one name everywhere.
 - **Regions, in order:**
   - Who works on it: owner, lead and writer as one line with "Assign a deal owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
   - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), Key dates (questions due, then pre-bid meeting, answers posted and award expected when the RFP has them; one found and not confirmed is a dotted suggestion with one "Confirm on Fields" line, D-259) and submission method.
@@ -468,7 +468,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Export · `/rfps/[rfp_id]/export`
 - **Job:** Hand over each file the RFP can produce and say how ready the answers are.
 - **Who, how often:** Nikki, a few times near submission.
-- **Primary act:** Download the file the buyer gets: the branded proposal (D-581). Once the open list is clear, Sending's act is the page's one primary and the proposal's button is quiet.
+- **Primary act:** Download the file the buyer gets: the branded proposal (D-581). Once it is downloaded, Authorize the submission is the page's one primary; once authorized, or past the due day, It went out is, even with work still open (D-650). After the receipt there is none (`exportPrimary`). While that button takes the person's next step, the header's chip is quiet words here (D-657).
 - **Regions, in order:**
   - Count line ("1 of 83 approved · 61 empty cells").
   - For the buyer: only the files the buyer gets (branded proposal, separate files, portal answers, the buyer's workbooks), one line per file with its download.

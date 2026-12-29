@@ -168,7 +168,7 @@ async function main() {
     override_reason: `Recorded as pursue against a ${p.recommended_decision.replace(/_/g, " ")} recommendation: the gate is administrative, not disqualifying.`,
     correlation_id,
   });
-  console.log(`  ${decision.bid_decision.decision} by ${decision.bid_decision.decision_owner_id} | system recommended ${decision.bid_decision.system_recommendation} | override ${decision.override_flag ? `yes — ${decision.bid_decision.override_reason?.slice(0, 70)}` : "no"}`);
+  console.log(`  ${decision.bid_decision.decision} by ${decision.bid_decision.decision_owner_id} | Signet recommended ${decision.bid_decision.system_recommendation} | override ${decision.override_flag ? `yes — ${decision.bid_decision.override_reason?.slice(0, 70)}` : "no"}`);
   console.log(`  ${decision.previous_state} -> ${decision.new_state}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 

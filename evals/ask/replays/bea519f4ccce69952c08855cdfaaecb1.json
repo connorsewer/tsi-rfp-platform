@@ -1,0 +1,77 @@
+{
+ "key": "bea519f4ccce69952c08855cdfaaecb1",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ea9fe2d45fa0a1a006b328c0a2f2c87d1bee32edef44b40d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea9fe2d45fa0a1a006b328c0a2f2c87d1bee32edef44b40d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ea9fe2d45fa0a1a006b328c0a2f2c87d1bee32edef44b40d4",
+   "delta": "The **Information security** section is Section 3 on Cedar Plains’ Document page. It has three drafted answers and one question without an answer. [[⟨id:12⟩]][[/rfps/⟨id:6⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. Its review status is not set now. [[/rfps/⟨id:6⟩/drafting/document]] I do not know which control on that page makes the change.\n\nUse the **Document** button below to go to the section."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ea9fe2d45fa0a1a006b328c0a2f2c87d1bee32edef44b40d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea9fe2d45fa0a1a006b328c0a2f2c87d1bee32edef44b40d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10620,
+     "noCache": 3,
+     "cacheRead": 10403,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 174,
+     "text": 174,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10620,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 214
+      },
+      "cached_tokens": 10403
+     },
+     "output_tokens": 174,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10794
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ea9fe2d45fa0a1a006b328c0938e887d1a7273ade45633821",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

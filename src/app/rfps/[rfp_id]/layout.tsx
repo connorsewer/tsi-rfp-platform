@@ -4,6 +4,7 @@ import { duplicateCandidates, handClose } from "@/lib/rfp/close";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { startCount } from "@/lib/rfp/tab-counts";
 import { RfpHeader } from "@/components/rfp/rfp-header";
+import { exportTakes } from "@/lib/export/send-page";
 import { takesWord } from "@/lib/export/takes-word";
 import { ChainLine } from "@/components/rfp/chain-line";
 import { ChainWatch } from "@/components/rfp/chain-watch";
@@ -77,7 +78,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const record = onRecord(frame, undefined, teamFeaturesOn());
   const { rfp } = frame;
   // D-289: the act this RFP waits on the person for; a closed RFP waits on no one.
-  const move = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;
+  const waiting = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;
+  const move = waiting && { ...waiting, alsoOn: exportTakes(db, rfp_id, waiting.id) ? `/rfps/${rfp_id}/export` : null };
   // A closed RFP runs no steps, so its bar carries no working line.
   const working = CLOSED_STATES.has(rfp.lifecycle_state) ? undefined : <ChainLine rfpId={rfp_id} status={status} act={stopAct} />;
   const view = await myRfpViewChoice();
