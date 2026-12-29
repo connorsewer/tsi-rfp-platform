@@ -267,7 +267,7 @@ export function outline(db: Db, rfp_id: string): Outline {
  */
 export function printOutline(db: Db, rfp_id: string, items: readonly Pick<OutlineItem, keyof Item>[], answers: AnswerSource, matrix = printedMatrix(db, rfp_id)): BodyItem[] {
   const ordered = inTreeOrder(items);
-  const ids = [...new Set(ordered.flatMap((i) => (i.kind === "answer" && i.requirement_id ? [i.requirement_id] : [])))];
+  const ids = [...new Set(ordered.flatMap((i) => ((i.kind === "answer" || i.fixed_type === "form") && i.requirement_id ? [i.requirement_id] : [])))];
   const rows = new Map<string, typeof requirements.$inferSelect>();
   for (let i = 0; i < ids.length; i += 500) for (const r of db.select().from(requirements).where(inArray(requirements.requirement_id, ids.slice(i, i + 500))).all()) rows.set(r.requirement_id, r);
   const latest = latestResponses(db, rfp_id);
@@ -281,9 +281,9 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
 
   const own = (i: (typeof ordered)[number]): BodyItem | null => {
     if (i.kind === "section") return { kind: "heading", ...(i.requirement_id ? { id: i.requirement_id } : {}), level: levelOfItem(i), text: i.words, ...(i.inside !== null ? { inside: i.inside } : {}) };
-    const look = { ...(i.bullet ? { bullet: true } : {}), ...(i.joined ? { joined: true } : {}), ...(!i.print_words ? { answer_only: true } : {}) };
+    const q = i.requirement_id ? rows.get(i.requirement_id) : undefined;
+    const look = { ...(i.bullet ? { bullet: true } : {}), ...(i.joined ? { joined: true } : {}), ...(q?.response_type === "checkbox" ? { checkbox: true } : {}), ...(!i.print_words ? { answer_only: true } : {}) };
     if (i.kind === "answer") {
-      const q = i.requirement_id ? rows.get(i.requirement_id) : undefined;
       if (!q) return null;
       const found = latest.get(q.requirement_id);
       const answer = found && (answers === "latest" || isApprovedStatus(found.status)) ? found : undefined;

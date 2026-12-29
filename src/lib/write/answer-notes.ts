@@ -1,5 +1,3 @@
-import { eq } from "drizzle-orm";
-import { response_items } from "@/lib/domain/schema";
 import type { Db } from "@/lib/domain/db";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
@@ -8,7 +6,7 @@ import { sourceChanges, type SourceChange } from "@/lib/library/source-changes";
 import { buyerQuestionsByRequirement, type BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
 import { sameQuestionNote, sameQuestions, type SameQuestion, type SameQuestionNote } from "./reworded";
 import { isApprovedStatus } from "@/lib/review/approved";
-import { questionChangedSince } from "./question-changed";
+import { changedQuestionAnswers } from "./question-changed";
 
 /**
  * The things to know about a question that aren't in its words: a cited entry that
@@ -64,7 +62,7 @@ export function notesContext(db: Db, rfp_id: string, labels: ReadonlyMap<string,
     buyer: buyerQuestionsByRequirement(db, rfp_id),
     groups: sameQuestions(db, rfp_id),
     labels,
-    moved: questionChangedSince(db, db.select({ response_item_id: response_items.response_item_id, requirement_id: response_items.requirement_id, created_at: response_items.created_at }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()),
+    moved: changedQuestionAnswers(db, rfp_id),
   };
 }
 

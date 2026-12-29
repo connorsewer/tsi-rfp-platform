@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs as jobRows } from "@/lib/domain/schema";
-import { isJobLive, withExpiry } from "@/lib/extract/jobs";
+import { isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { latestDraftingJob } from "@/lib/draft/batch";
 import { CHECKS_KIND } from "@/lib/draft/check-answer";
 import { count } from "@/lib/format/count";
@@ -34,6 +34,8 @@ export interface ChainStatus {
   drafting: string | null;
   /** Answers whose checks are waiting or running. */
   checking: number;
+  /** The drafting run and the checks those two lines stand for, by job, so one that ends as another starts still shows. */
+  runs: string[];
   /** The newest step that stopped, until it runs again or a person dismisses it. */
   failed: ChainJob | null;
   /** The act this RFP waits on a person for. */
@@ -81,27 +83,26 @@ export function chainProgress(db: Db, rfp_id: string): ChainProgress {
       .all()
       .some((r) => !r.payload.package_item_id);
   const failed = jobs.find((j) => j.status === "failed" && raw.get(j.job_id)?.status !== "cancelled" && !raw.get(j.job_id)?.payload.dismissed_at && !reread(j)) ?? null;
-  const drafting = draftingLine(db, rfp_id);
-  const checking = checkingCount(db, rfp_id);
-  return { running, drafting, checking, failed, jobs };
+  const draftRun = latestDraftingJob(db, rfp_id);
+  const drafter = draftRun && isJobLive(draftRun) ? draftRun : null;
+  const checks = liveChecks(db, rfp_id);
+  return { running, drafting: drafter && draftingLine(drafter), checking: checks.length, runs: [...(drafter ? [drafter.job_id] : []), ...checks].sort(), failed, jobs };
 }
 
-/** "Drafting 12 answers, 3 done", from the drafting run's own row; null when none is live. */
-function draftingLine(db: Db, rfp_id: string): string | null {
-  const job = latestDraftingJob(db, rfp_id);
-  if (!job || !isJobLive(job)) return null;
+/** "Drafting 12 answers, 3 done", from the live drafting run's own row. */
+function draftingLine(job: Pick<JobRow, "payload" | "progress">): string {
   const queued = Number((job.payload as { queued?: number }).queued) || 0;
   if (!queued) return "Drafting answers";
   const done = Math.round(job.progress * queued);
   return `Drafting ${count(queued, "answer")}${done ? `, ${done} done` : ""}`;
 }
 
-/** Answers on this RFP whose checks are waiting or running. */
-function checkingCount(db: Db, rfp_id: string): number {
+function liveChecks(db: Db, rfp_id: string): string[] {
   return db
     .select()
     .from(jobRows)
     .where(and(eq(jobRows.rfp_id, rfp_id), eq(jobRows.kind, CHECKS_KIND), inArray(jobRows.status, ["queued", "running"])))
     .all()
-    .filter((j) => withExpiry(j)?.status !== "failed").length;
+    .filter((j) => withExpiry(j)?.status !== "failed")
+    .map((j) => j.job_id);
 }

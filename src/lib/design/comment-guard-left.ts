@@ -936,7 +936,7 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/test/people.ts:name": 2,
   "tests/e2e/answer-pictures.spec.ts:name": 7,
   "tests/e2e/app.spec.ts:name": 10,
-  "tests/e2e/chain-poll.spec.ts:name": 8,
+  "tests/e2e/chain-poll.spec.ts:name": 1,
   "tests/e2e/edges.spec.ts:name": 3,
   "tests/e2e/edges.spec.ts:pr": 1,
   "tests/e2e/every-page.ts:name": 2,

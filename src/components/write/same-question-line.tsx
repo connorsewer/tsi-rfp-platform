@@ -53,7 +53,7 @@ export function SameQuestionLine({ rfpId, requirementId, others, from, canUse, d
       if (which === "use" && url.searchParams.has("version")) {
         url.searchParams.delete("version");
         router.replace(`${url.pathname}?${url.searchParams}`, { scroll: false });
-      } else router.refresh();
+      } else if (!r.ok) router.refresh();
     });
   };
 

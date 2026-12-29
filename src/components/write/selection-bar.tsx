@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChosenTo } from "@/lib/review/sme";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { openAsk } from "@/components/ask/open-ask";
@@ -97,7 +97,6 @@ export function SelectionBar({
 }) {
   const keys = usePlatformKeys();
   const team = useTeamFeatures();
-  const router = useRouter();
   const path = usePathname();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [running, setRunning] = useState<PassageAct | null>(null);
@@ -152,7 +151,6 @@ export function SelectionBar({
     clearEvidenceCache();
     window.getSelection()?.removeAllRanges();
     setPicked(null);
-    router.refresh();
   };
 
   const runRevise = (act: PassageAct, p: Picked) => {
@@ -168,7 +166,7 @@ export function SelectionBar({
         return;
       }
       const revised = r.response_item_id;
-      toast(r.message, revised ? { action: { label: "Undo", onClick: () => void undo(rfpId, revised).then((u) => (u.ok ? (toast(u.message), router.refresh()) : toast.error(u.message))) } } : undefined);
+      toast(r.message, revised ? { action: { label: "Undo", onClick: () => void undo(rfpId, revised).then((u) => (u.ok ? toast(u.message) : toast.error(u.message))) } } : undefined);
       land();
     });
   };

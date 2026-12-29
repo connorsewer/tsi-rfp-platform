@@ -10,7 +10,7 @@ export function SystemMark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1 text-label-xs text-muted-foreground", className)}>
       <Cpu aria-hidden className="size-3" />
-      System
+      Signet
     </span>
   );
 }

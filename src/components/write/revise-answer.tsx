@@ -23,7 +23,7 @@ export interface NoteLine {
 
 const LINK = LINK_ALONE;
 
-/** After an act: drop a pinned ?version= so the new latest shows, else refresh. */
+/** After an act: drop a pinned ?version= so the new latest shows. */
 function useLand() {
   const router = useRouter();
   return () => {
@@ -32,7 +32,7 @@ function useLand() {
     if (url.searchParams.has("version")) {
       url.searchParams.delete("version");
       router.replace(`${url.pathname}?${url.searchParams}`, { scroll: false });
-    } else router.refresh();
+    }
   };
 }
 

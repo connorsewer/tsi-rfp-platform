@@ -503,6 +503,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-653 | 2026-12-22 | The TSI Style Template is the one source of TSI's Word styles; the As in Word view becomes an editor in those styles (PR 1 of 3: the style list, and the templates follow it; PR 2: edit on the paper in every offered style) | here | Nikki call 11-11; Connor approved 11-11 |
 | D-655 | 2026-12-23 | An RFP's open work is worked out again only when that RFP's record, or the team's, has changed; triggers count the changes | here | Connor 12-22: Signet is slow, RFPs most of all; approved 12-23 |
 | D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
+| D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452; built 2026-12-28 |
+| D-657 | 2026-12-28 | The app calls itself Signet, never "the system"; one name for gates, one ink button on Plan, no second link to Export's act | here | Weekly review 12-28, change 5 (Connor approved); X-63, S-60, X-64, E-59, P-39, S-61 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4514,3 +4516,20 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Word.** Each prints in its TSI character style (`w:rStyle`, no colour of the run's own) in every template and the working copy, and an upload reads it back. An upload says how many paragraphs were in a Word style that Signet does not keep.
 - **Colours.** On the paper and in the light theme, the template's colour (D-261). In the dark theme, the same hue made lighter until it reads on the dark page as it reads on white, from 4.5 to 9.5 to 1.
 - **Fact links.** The certification check reads past the marks, so `LINK_RULES` goes from 4 to 5 (D-085). No stored answer has a mark yet, so no link changes.
+
+## D-458 · 2026-11-10 · A question that starts with a typed bullet prints in TSI Question Bullet
+
+- **What.** In the branded proposal, a question printed as one paragraph whose words start with a typed bullet (•, ●, ▪ and the rest of `TYPED_BULLET` in `src/lib/export/proposal/fill.ts`) prints in TSI Question Bullet, and the typed mark comes off, so Word shows one bullet. The label stays in front ("A.  words"). This is the rule D-452 already used for each line of a joined row; it now holds for every question, and for one sent to the buyer's form.
+- **Why.** Joana (10 Nov): an attachment was added by hand on Requirements. A question gets TSI Question Bullet only when its first RFP passage was a bullet (`bulletRows`), and a question a person adds has no passage, so it printed in TSI Question, with the "●" she typed as text and no indent. Connor said go on the decision card (10 Nov).
+- **Marks that stay.** A Checkbox question keeps its □ and ■: they are the buyer's boxes and TSI's choice (D-333), on every line. A question printed as one paragraph with more typed marks after the first (a list the reader kept in one question, boxes to choose from) keeps them all, as before.
+- **Not a new setting.** No column and no control: a person bullets a question by typing a bullet in front of its words, as the RFP would. A question with no typed bullet prints as before.
+- **Not here.** The Word working copy, the approved export and Draft › Document show the question's words as they are.
+## D-657 · 2026-12-28 · The app calls itself Signet, never "the system"
+- **Why.** Overview and Intake item said "the system" where Activity, Intake and Today said "Signet", even for the same event. DESIGN.md rule 4 and an example in words.md asked for the old word; tables.md (D-618) forbade it.
+- **The rule (X-63).** Words a person reads name Signet: "Signet suggests", "Signet's read". Only the page Settings › System keeps its name. DESIGN.md rule 4, words.md and tables.md now say the same, and `plain-words.ts` refuses "the system". Recent activity on the Overview takes its actor from `whoActedOn`, as Activity does, so an agent reads "An agent" and the CRM "The CRM" there too.
+- **Left as it is.** A gate a person made before this keeps its stored reason ("The system did not suggest it."): rewriting live rows needs Connor's go. Database columns and code names (`system_recommendation`, `SystemMark`) keep theirs.
+- **Start says gates (X-64).** Its heading counts gates, so it names them: "33 gates to decide." This replaces D-581's "requirements to check".
+- **Export's chip (S-60).** While Export's ink button takes the person's next step (`exportTakes`), the header's chip is quiet words there, as on the act's own page.
+- **Plan's one ink button (E-59).** `planPrimary` names it: Confirm tier and plan, a missing tier, the pursue decision, the deal owner and lead, Assign questions while a question has no writer, then Draft the plan. With the team features off Assign questions keeps its short label (D-636).
+- **Smaller.** Help asks "How do I answer the Same RFP question?" (P-39). Export's charter names the D-650 case (S-61).
+- Test: `src/lib/design/plain-words.test.ts`, `src/lib/rfp/overview.test.ts`, `src/lib/rfp/needs-heading.test.ts`, `src/lib/export/send-page.test.ts`, `src/components/rfp/your-move-chip.test.tsx`, `src/lib/decide/plan-primary.test.ts`.
