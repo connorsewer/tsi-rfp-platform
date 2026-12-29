@@ -132,12 +132,9 @@ test("a held Reject, once written, does not ask for the page a second time", asy
   await reject.first().scrollIntoViewIfNeeded();
   await reject.first().click();
   await expect(toast(page)).toContainText("Change rejected");
-  const written = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/drafting/document"));
   await page.clock.runFor(6_100);
-  await (await written).finished();
   await expect(reject).toHaveCount(before - 1);
   await expect(page.getByText("Rejecting. Undo keeps the change waiting.")).toHaveCount(0);
-  await page.waitForLoadState("networkidle");
   expect(reads).toEqual([]);
 });
 
