@@ -39,7 +39,7 @@ export interface Held<D = unknown> {
   back?: string;
   /** What the form held, given back to `useRestore(key)` after Undo or a failed write. */
   data?: D;
-  /** After a successful write. The page refreshes either way. */
+  /** After a successful write, whose own answer carries the page again (`serverAction`). */
   onCommitted?: (r: Result) => void;
 }
 
@@ -156,9 +156,10 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     store.setAfterWrite((held, r) => {
-      if (r.ok) held.onCommitted?.(r);
-      else toast.error(r.message, { duration: 10_000, action: { label: "Open", onClick: () => goBack(held.back, held.key, held.data) } });
       clearEvidenceCache();
+      if (r.ok) return void held.onCommitted?.(r);
+      toast.error(r.message, { duration: 10_000, action: { label: "Open", onClick: () => goBack(held.back, held.key, held.data) } });
+      // A refused write sends no page, and what refused it may be on the record by now.
       router.refresh();
     });
   }, [store, router, goBack]);

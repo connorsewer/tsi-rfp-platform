@@ -6,14 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import * as acts from "@/lib/today/acts";
-import { railActs, railCounts, todayCount } from "./counts";
+import { heldRfpActs, railActs, railCounts, todayCount } from "./counts";
 import { shellState } from "./state";
 import { teamViewer } from "@/lib/today/viewer";
 import { actorId } from "@/lib/people/ids";
 
 vi.mock("@/lib/today/acts", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/today/acts")>();
-  return { ...real, openActs: vi.fn(real.openActs) };
+  return { ...real, openActs: vi.fn(real.openActs), rfpActs: vi.fn(real.rfpActs) };
 });
 const openActs = vi.mocked(acts.openActs);
 
@@ -70,13 +70,13 @@ describe("todayCount", () => {
     expect(after).toBe(before - 1);
   });
 
-  it("works it out again when the minute turns", () => {
+  it("works it out again every five minutes, for the clock", () => {
     const { db, rfp } = seed();
     const before = todayCount(db, teamViewer(), NOW);
-    // A write with no event (none should exist) trails by at most the rest of the minute.
+    // A write with no event (none should exist) trails by at most five minutes.
     db.update(S.rfp_opportunities).set({ opportunity_owner_id: NIKKI }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-    expect(todayCount(db, teamViewer(), later(40_000))).toBe(before);
-    expect(todayCount(db, teamViewer(), later(60_000))).toBe(before - 1);
+    expect(todayCount(db, teamViewer(), later(4 * 60_000))).toBe(before);
+    expect(todayCount(db, teamViewer(), later(5 * 60_000))).toBe(before - 1);
     expect(runs()).toBe(2);
   });
 
@@ -109,6 +109,37 @@ describe("todayCount", () => {
     base = calls();
     expect(railCounts(db, teamViewer(), NOW, list).today).toBe(list.filter((a) => a.group !== "waiting").length);
     expect(runs()).toBe(0);
+  });
+});
+
+describe("heldRfpActs (an RFP's own pages)", () => {
+  const worked = vi.mocked(acts.rfpActs);
+  const read = (db: ReturnType<typeof openDb>, rfp_id: string, now = NOW) => {
+    const before = worked.mock.calls.length;
+    const got = heldRfpActs(db, teamViewer(), rfp_id, now);
+    const runs = worked.mock.calls.length - before;
+    expect(got).toEqual(acts.rfpActs(db, teamViewer(), rfp_id, now));
+    return { ids: got.map((a) => a.id), runs };
+  };
+
+  it("works the acts out once while nothing changes, and for each RFP and viewer on its own", () => {
+    const { db, rfp } = seed();
+    expect(read(db, rfp.rfp_id).runs).toBe(1);
+    expect(read(db, rfp.rfp_id, later(20_000)).runs).toBe(0);
+    expect(read(db, "another-rfp").ids).toEqual([]);
+    const writer = { ids: [actorId("a.writer")], keeper: false, role: "writer" as const };
+    expect(heldRfpActs(db, writer, rfp.rfp_id, NOW)).toEqual(acts.rfpActs(db, writer, rfp.rfp_id, NOW));
+    expect(read(db, rfp.rfp_id).runs).toBe(0);
+  });
+
+  it("shows a press at once, a change that records no event too, and a deadline that passed", () => {
+    const { db, rfp } = seed();
+    const first = read(db, rfp.rfp_id).ids;
+    assignOwner(db, rfp.rfp_id);
+    expect(read(db, rfp.rfp_id).ids).not.toEqual(first);
+    db.update(S.rfp_opportunities).set({ opportunity_owner_id: null }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(read(db, rfp.rfp_id).ids).toEqual(first);
+    read(db, rfp.rfp_id, later(24 * 3_600_000));
   });
 });
 

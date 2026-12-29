@@ -6,7 +6,8 @@ import { mayAdminister, mayEdit } from "@/lib/auth/may";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { adminGateOn, isAdmin } from "./admin-gate";
-import { openActs, rfpActs, type Act } from "@/lib/today/acts";
+import { openActs, type Act } from "@/lib/today/acts";
+import { heldRfpActs } from "@/lib/shell/counts";
 import { teamViewer, viewerOf, type Viewer } from "@/lib/today/viewer";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "./actor";
 import { actorName } from "./people";
@@ -63,8 +64,8 @@ export async function myViewer(): Promise<Viewer> {
 /** One Today computation per request: the layout's rail count and the Today page share it. */
 export const myActs = cache(async (): Promise<Act[]> => openActs(getDb(), await myViewer()));
 
-/** D-469: one RFP's acts, for that RFP's pages, without working out every other open RFP's. Once per request. */
-export const myRfpActs = cache(async (rfp_id: string): Promise<Act[]> => rfpActs(getDb(), await myViewer(), rfp_id));
+/** D-469: one RFP's acts, for that RFP's pages, without working out every other open RFP's. */
+export const myRfpActs = cache(async (rfp_id: string): Promise<Act[]> => heldRfpActs(getDb(), await myViewer(), rfp_id));
 
 /** The actor id for reads ("my" acts, "you" labels). */
 export const actorId = async () => (await me()).actorId;

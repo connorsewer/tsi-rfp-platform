@@ -5,6 +5,10 @@ import { entryRows } from "@/lib/library/load";
 import { questionStates } from "@/lib/review/question-done";
 import { openWork } from "@/lib/rfp/open-work";
 import { answerRecord } from "@/lib/today/acts";
+import { sourceChanges } from "@/lib/library/source-changes";
+import { addedWordsByQuestion } from "@/lib/write/added-words";
+import { answerRows } from "@/lib/write/answers";
+import { changedQuestionAnswers } from "@/lib/write/question-changed";
 import { openDb, type Db } from "./db";
 import { keptAtRevision, REVISED_BY_RFP, REVISED_BY_TEAM, revisionOf } from "./revisions";
 import * as E from "./enums";
@@ -80,6 +84,13 @@ describe("the record's revisions (D-655)", () => {
       expect([...tablesRead(db, () => answerRecord(db, id))].filter((t) => !covered.includes(t))).toEqual([]);
       expect([...tablesRead(db, () => questionStates(db, id))].filter((t) => !covered.includes(t))).toEqual([]);
     }
+  });
+
+  it("covers every table the Draft page's kept reads read", () => {
+    const db = openDb(":memory:", seeded);
+    const covered: readonly string[] = [...REVISED_BY_RFP, ...REVISED_BY_TEAM, "record_revisions"];
+    const reads: Array<(id: string) => unknown> = [(id) => answerRows(db, id, []), (id) => sourceChanges(db, { rfp_id: id }), (id) => addedWordsByQuestion(db, id), (id) => changedQuestionAnswers(db, id)];
+    for (const id of rfps) for (const read of reads) expect([...tablesRead(db, () => read(id))].filter((t) => !covered.includes(t))).toEqual([]);
   });
 
   it("covers every table the Library list's kept entries read", () => {
