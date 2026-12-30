@@ -214,7 +214,7 @@ const isoWeekday = (date: string) => {
 export function nextFireAt(at_time: string, days: readonly number[], after: Date): Date | null {
   if (!days.length) return null;
   for (let i = 0; i <= 8; i++) {
-    const date = dayInZone(new Date(after.getTime() + i * DAY_MS), teamZone());
+    const date = dayInZone(after, teamZone(), i);
     if (!days.includes(isoWeekday(date))) continue;
     const at = zonedWallToUtc(date, at_time, teamZone());
     if (at > after) return at;
