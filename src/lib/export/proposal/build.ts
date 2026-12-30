@@ -22,7 +22,7 @@ import { documentFormat } from "@/lib/response/format";
 import { solicitationWord } from "@/lib/rfp/rfx-type";
 import { fillProposal, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { clientAt } from "@/lib/rfp/client-name";
-import { fieldTarget, isWordField, printedWords, withClient, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
+import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
 import { rowBody } from "@/lib/response/outline";
@@ -670,8 +670,8 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
 /** D-277. The client as the file names it after its first mention: the short name a person set, else the client. */
 const shortOf = (rfp: Rfp, fields: ProposalFields) => rfp.client_short_name?.trim() || fields.client.trim();
 
-/** An answer's words as the proposal prints them, its client-name placeholders filled. */
-export const answerAsPrinted = (db: Db, rfp_id: string, words: string): string => withClient(words, shortOf(rfpOf(db, rfp_id), proposalSettings(db, rfp_id).settings.fields));
+/** The client's name as the proposal fills it into an answer's placeholders. */
+export const printedClient = (db: Db, rfp_id: string): string => shortOf(rfpOf(db, rfp_id), proposalSettings(db, rfp_id).settings.fields);
 
 /** D-277. The words the file prints for a line now. */
 export function printedNow(db: Db, rfp_id: string, field: WordField): string {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { sameWordsKey } from "../word-tags";
+import { sameWordsKey, unmarked } from "../word-tags";
 import { ABBREVIATIONS } from "@/lib/text/rich";
 import { clientAt } from "@/lib/rfp/client-name";
 import { asClause } from "./clause";
@@ -51,12 +51,13 @@ function startsSentence(before: string): boolean {
 /**
  * D-659. Client-name placeholders filled as the name reads there: a capital at a sentence's start (not after "U.S."), one "the".
  * The file and the comparison with an edited copy both fill by this, so an unedited copy brings no change.
+ * The file's words have lost their citation marks by then, the stored ones have not, so the marks are read past.
  */
 export function withClient(text: string, client: string): string {
   const name = client.trim();
   if (!name) return text;
   return text.replace(CLIENT_TOKEN, (_token: string, at: number) => {
-    const before = text.slice(0, at);
+    const before = unmarked(text.slice(0, at));
     if (AFTER_THE.test(before)) return clientAt(name, "header");
     return startsSentence(before) ? clientAt(name, "start") : name;
   });

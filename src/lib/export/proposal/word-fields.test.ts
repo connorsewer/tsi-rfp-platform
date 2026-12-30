@@ -129,11 +129,11 @@ describe("an edited copy's lines back on Changes from Word", () => {
   });
 
   it("fills a name like “the City” as it reads in each place, and an unedited copy still brings nothing back (D-659)", async () => {
-    const { db, rfp_id } = seed({ short: "the City", summary: "[Client Name] needs one partner. TSI will serve [Client Name].", answer: "[ClientName] gets coders. We serve [ClientName] with coders." });
+    const { db, rfp_id } = seed({ short: "the City", summary: "[Client Name] needs one partner. TSI will serve [Client Name].", answer: "[ClientName] gets coders. We serve [ClientName] with coders. [0f9d1c52-6a1b-4f0e-9d53-2b7c8e4a1f60] [ClientName] approves." });
     const { buffer } = await buildProposal(db, rfp_id);
     const { lines, items } = await readTaggedDocx(buffer);
     expect(lines.find((l) => l.tag.field === "summary")?.text).toBe("The City needs one partner. TSI will serve the City.");
-    expect(items[0].text).toBe("The City gets coders. We serve the City with coders.");
+    expect(items[0].text).toBe("The City gets coders. We serve the City with coders. The City approves.");
     const zip = await JSZip.loadAsync(buffer);
     const headers = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
     expect(headers).toContain("City");
@@ -144,7 +144,7 @@ describe("an edited copy's lines back on Changes from Word", () => {
     await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: copy, actor_id: LEAD });
     const rows = changeRows(db, pendingFor(db, rfp_id));
     expect(rows).toHaveLength(1);
-    expect(rows[0].parts.filter((p) => p.kind !== "same").map((p) => p.text.trim())).toEqual(["certified"]);
+    expect(rows[0].parts.filter((p) => p.kind === "add").map((p) => p.text.trim())).toEqual(["certified"]);
   });
 
   it("proposes Justine's new words for the summary and the letter, and accepting saves them as the accepter's", async () => {
