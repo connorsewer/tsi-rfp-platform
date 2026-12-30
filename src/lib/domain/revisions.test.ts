@@ -9,7 +9,13 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { addedWordsByQuestion } from "@/lib/write/added-words";
 import { answerRows } from "@/lib/write/answers";
 import { changedQuestionAnswers } from "@/lib/write/question-changed";
+import { destinations } from "@/lib/extract/destinations";
+import { factUsage } from "@/lib/governance/registry";
+import { reviewRanks } from "@/lib/review/triage";
+import { cleanAnswerIds } from "@/lib/write/clean-approve";
+import { leadInOf } from "@/lib/write/lead-in";
 import { openDb, type Db } from "./db";
+import { latestResponses } from "./latest-version";
 import { keptAtRevision, REVISED_BY_RFP, REVISED_BY_TEAM, revisionOf } from "./revisions";
 import * as E from "./enums";
 import * as S from "./schema";
@@ -89,8 +95,26 @@ describe("the record's revisions (D-655)", () => {
   it("covers every table the Draft page's kept reads read", () => {
     const db = openDb(":memory:", seeded);
     const covered: readonly string[] = [...REVISED_BY_RFP, ...REVISED_BY_TEAM, "record_revisions"];
-    const reads: Array<(id: string) => unknown> = [(id) => answerRows(db, id, []), (id) => sourceChanges(db, { rfp_id: id }), (id) => addedWordsByQuestion(db, id), (id) => changedQuestionAnswers(db, id)];
+    const reads: Array<(id: string) => unknown> = [(id) => answerRows(db, id, []), (id) => sourceChanges(db, { rfp_id: id }), (id) => addedWordsByQuestion(db, id), (id) => changedQuestionAnswers(db, id), (id) => latestResponses(db, id), (id) => destinations(db, id), (id) => leadInOf(db, id, "")];
     for (const id of rfps) for (const read of reads) expect([...tablesRead(db, () => read(id))].filter((t) => !covered.includes(t))).toEqual([]);
+  });
+
+  it("reads the words of a bid's answers once for every reader of the Draft page, and again after a save", () => {
+    const db = openDb(":memory:", seeded);
+    const { rfp_id, response_item_id } = db.select().from(S.response_items).all()[0];
+    const page = () => {
+      const sent = vi.spyOn(db.$client, "prepare");
+      for (const read of [reviewRanks, cleanAnswerIds, factUsage, latestResponses]) read(db, rfp_id);
+      const whole = sent.mock.calls.filter(([s]) => /select[^]*"response_text"[^]*from "response_items"/i.test(s)).length;
+      sent.mockRestore();
+      return whole;
+    };
+    expect(page()).toBe(1);
+    expect(page()).toBe(0);
+    db.update(S.response_items).set({ response_text: "Saved words." }).where(eq(S.response_items.response_item_id, response_item_id)).run();
+    expect(page()).toBe(1);
+    const newest = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, rfp_id)).all();
+    for (const r of latestResponses(db, rfp_id).values()) expect(r).toEqual(newest.filter((n) => n.requirement_id === r.requirement_id).sort((a, b) => b.version - a.version)[0]);
   });
 
   it("covers every table the Library list's kept entries read", () => {
