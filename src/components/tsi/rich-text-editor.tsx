@@ -9,7 +9,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { ListItem } from "@tiptap/extension-list";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
-import { Slice } from "@tiptap/pm/model";
+import { Fragment, Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, SquareSplitHorizontal, TableCellsMerge, Undo2 } from "lucide-react";
@@ -347,6 +347,24 @@ const AnswerTables = [
 ];
 
 /**
+ * What a paste into a cell brings: a paragraph for each heading, styled line and list line, which a cell can hold.
+ * Left as they are, ProseMirror joins them into one line with no space between. A table or a figure is left alone.
+ */
+function pastedInCell(slice: Slice, state: EditorState): Slice {
+  const { $from } = state.selection;
+  const inCell = Array.from({ length: $from.depth }, (_, d) => $from.node(d + 1)).some((n) => n.type === state.schema.nodes.tableCell || n.type === state.schema.nodes.tableHeader);
+  if (!inCell) return slice;
+  const lines: PmNode[] = [];
+  let other = false;
+  slice.content.descendants((n) => {
+    if (n.isTextblock) lines.push(state.schema.nodes.paragraph.create(null, n.content));
+    else if (n.isInline || n.isAtom || n.type === state.schema.nodes.table) other = true;
+    return !n.isTextblock;
+  });
+  return other || !lines.length ? slice : new Slice(Fragment.from(lines), Math.min(slice.openStart, 1), Math.min(slice.openEnd, 1));
+}
+
+/**
  * D-280: Shift+Enter starts a new paragraph, as Enter does: TSI's Word styles are paragraph styles,
  * so there is no line break inside one. A pasted line break still reads; it prints as a paragraph.
  * ⌘↵ belongs to the page (save, record).
@@ -637,7 +655,8 @@ export function RichTextEditor({
     editorProps: {
       // D-334: two or more paragraphs pasted before words keep the last one its own line; left open, it
       // would join the words after the cursor. One pasted paragraph (a phrase copied from Word) still goes in the line.
-      transformPasted: (slice, view) => {
+      transformPasted: (clip, view) => {
+        const slice = pastedInCell(clip, view.state);
         const { $to } = view.state.selection;
         const wordsAfter = $to.parentOffset < $to.parent.content.size;
         return wordsAfter && slice.content.childCount > 1 && slice.openEnd > 0 ? new Slice(slice.content, slice.openStart, 0) : slice;
