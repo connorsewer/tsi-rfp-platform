@@ -65,7 +65,7 @@ export function WeightSliders({
         Under these weights: <b className="font-semibold">{label(ranked.recommendation).toLowerCase()}</b>
         {ranked.weighted_score !== null && <span className="text-muted-foreground tabular-nums">, {ranked.weighted_score.toFixed(2)} of 5</span>}.{" "}
         <span className="text-muted-foreground">
-          {ranked.recommendation === systemRecommendation ? "Same as the system recommendation." : `The system recommendation stays ${label(systemRecommendation).toLowerCase()}; this view changes nothing on the record.`}
+          {ranked.recommendation === systemRecommendation ? "The same as Signet recommends." : `Signet still recommends ${label(systemRecommendation).toLowerCase()}; this view changes nothing on the record.`}
         </span>
       </p>
       <p className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">

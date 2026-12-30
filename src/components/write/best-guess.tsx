@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Fragment, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,7 +34,6 @@ function said(r: Proposed): { ok: boolean; message: string } {
  * change below the answer; nothing reaches the answer until a person keeps it.
  */
 export function WriteBestGuess({ rfpId, requirementId, cost, write, label = "Write a best guess" }: { rfpId: string; requirementId: string; cost: string | null; write: Write; label?: string }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -46,10 +44,8 @@ export function WriteBestGuess({ rfpId, requirementId, cost, write, label = "Wri
         onClick={() =>
           start(async () => {
             const r = said(await write(rfpId, requirementId));
-            if (r.ok) {
-              toast(r.message);
-              router.refresh();
-            } else toast.error(r.message);
+            if (r.ok) toast(r.message);
+            else toast.error(r.message);
           })
         }
       >

@@ -6,11 +6,11 @@ Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). Folded into DESIGN.m
 - Do show the evidence for every AI output one click away, in the evidence panel.
 - Do name the actor on every human act before and after it's recorded.
 - Do use the primary color for one action per region.
-- Don't preselect the human choice in a decision form, even when the system recommends it.
+- Don't preselect the human choice in a decision form, even when Signet recommends it.
 - Don't show a bare confidence number or a bare percentage without its band.
 - Do use an identity hue only with its word, and only for a name or a kind.
 - Don't put green or any celebratory colour on a count, a finished stage or an "all good" line; finished is ink.
-- Don't let an identity hue, a card or a tint make a system output look approved; the system's read stays in its labelled well with its dashed "suggested" mark.
+- Don't let an identity hue, a card or a tint make Signet's output look approved; Signet's read stays in its labelled well with its dashed "suggested" mark.
 - Don't use 500 on running text or on a table cell other than the row's title cell.
 - Don't put intro paragraphs or a guidance strip under page titles (D-360).
 - Don't show a count in the RFP header, or the same fact twice on one screen.

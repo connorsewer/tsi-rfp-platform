@@ -1,0 +1,77 @@
+{
+ "key": "309e116ace344f36a15540c2ccd2f5df",
+ "pages": "88f7816318f22aef",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003817fa9aba64a6006b3291bfaf3887d1b73a6a6b5cf35891",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003817fa9aba64a6006b3291bfaf3887d1b73a6a6b5cf35891",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003817fa9aba64a6006b3291bfaf3887d1b73a6a6b5cf35891",
+   "delta": "The **Information security** section is on Cedar Plains’ Document page. It is not marked ready for review. Three of its four answers are drafted; question #34 has no answer yet. [[⟨id:12⟩]][[/rfps/⟨id:6⟩/drafting/document]]\n\nA writer or super admin can mark the section ready on Document. I do not know where that control is on the page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003817fa9aba64a6006b3291bfaf3887d1b73a6a6b5cf35891",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003817fa9aba64a6006b3291bfaf3887d1b73a6a6b5cf35891",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12361,
+     "noCache": 3,
+     "cacheRead": 12116,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12361,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 242
+      },
+      "cached_tokens": 12116
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12485
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003817fa9aba64a6006b3291beca3087d19411da5f9c75ba74",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

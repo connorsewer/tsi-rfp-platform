@@ -12,6 +12,7 @@ import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
 import { ensureDemoActor } from "./actor-kind";
 import { registerEmailKey } from "@/lib/people/email-sql";
+import { ensureFts } from "../retrieve/fts";
 
 /** The hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
 export const ROOT_ON_LIVE_DB =
@@ -21,7 +22,7 @@ export const rootOnLiveDb = (file: string, uid: number | undefined) => uid === 0
 
 /**
  * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:", and may pass `from`: the bytes of a
- * seeded in-memory database to start a copy from. FTS5 tables are plain SQL migrations in ./drizzle (retrieve module owns them).
+ * seeded in-memory database to start a copy from. The library search table (FTS5, `retrieve/fts.ts`) is made here too.
  */
 export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite", from?: Buffer) {
   // A fresh clone has no data/ folder, and SQLite will not create one.
@@ -43,6 +44,7 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite", 
   sqlite.pragma("temp_store = MEMORY");
   const db = drizzle(sqlite, { schema });
   if (!snapshot) migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  ensureFts(db);
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
   sqlite.pragma("optimize = 0x10002");
   storeDatesAsInstants(sqlite);

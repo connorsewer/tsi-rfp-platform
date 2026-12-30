@@ -90,7 +90,7 @@ describe("rfpOverview", () => {
     pkg(db, rfp.rfp_id);
     const ov = rfpOverview(db, rfp.rfp_id)!;
     expect(ov.verdict.word).toBe("Not yet recorded");
-    expect(ov.verdict.system).toMatchObject({ says: "The system suggests pursue", pending: true });
+    expect(ov.verdict.system).toMatchObject({ says: "Signet suggests pursue", pending: true });
     // The system's read is the package's summary, three sentences at most.
     expect(ov.verdict.read).not.toContain("fourth");
     expect(ov.brief.facts[0]).toMatchObject({ label: "Estimated value", sub: "over the term" });
@@ -104,7 +104,7 @@ describe("rfpOverview", () => {
       .run();
     const ov = rfpOverview(db, rfp.rfp_id)!;
     expect(ov.verdict.word).toBe("Pursue");
-    expect(ov.verdict.system).toMatchObject({ says: "The system also recommended pursue", pending: false });
+    expect(ov.verdict.system).toMatchObject({ says: "Signet also recommended pursue", pending: false });
   });
 
   it("names a won RFP's value as won, the header's figure, not an estimate", () => {
@@ -128,7 +128,7 @@ describe("Ask's view of the Overview", () => {
     const r = await readView(db, nikki, `/rfps/${rfp.rfp_id}/overview`, [overviewView]);
     if (!r.ok) throw new Error(r.message);
     expect(r.title).toBe("Overview");
-    expect(r.data).toMatchObject({ decision: { word: "Not yet recorded", system_says: { recommendation: "The system suggests pursue", undecided: true }, system_read: { untrusted: true, source: "buyer_file" } } });
+    expect(r.data).toMatchObject({ decision: { word: "Not yet recorded", system_says: { recommendation: "Signet suggests pursue", undecided: true }, system_read: { untrusted: true, source: "buyer_file" } } });
     expect(JSON.stringify(r.data)).not.toContain(PLANTED);
   });
 });
@@ -176,6 +176,16 @@ describe("done: one line for a step repeated in a row", () => {
     expect(done).toHaveLength(1);
     const last = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "package.inventory_recorded").at(-1)!;
     expect(done[0].sequence).toBe(last.sequence);
+  });
+
+  it("names who acted as Activity does: Signet, an agent or the person (D-657)", () => {
+    const { db, rfp } = setup();
+    db.insert(S.people).values({ person_id: "pat.doe", name: "Pat Doe" }).run();
+    const acted = (event_type: "package.inventory_recorded" | "kickoff.answers_recorded" | "bid_decision.recorded", actor_id: string) => recordEvent(db, { correlation_id: event_type, rfp_id: rfp.rfp_id, event_type, actor_id, metadata: {} } as Parameters<typeof recordEvent>[1]);
+    acted("package.inventory_recorded", "ingest.runInventory");
+    acted("kickoff.answers_recorded", "agent.helper");
+    acted("bid_decision.recorded", "pat.doe");
+    expect(rfpOverview(db, rfp.rfp_id)!.done.map((d) => [d.who, d.actorId])).toEqual([["Pat Doe", "pat.doe"], ["An agent", null], ["Signet", null]]);
   });
 });
 

@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { eq } from "drizzle-orm";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
+import { addRequirement, editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
 import { REQUIREMENT_REVERSERS, unjoinRows } from "@/lib/extract/requirement-undo";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -180,5 +181,53 @@ describe("joined rows in the branded proposal (D-452)", () => {
     const xml = await documentXml([body[0], form]);
     const out = lines(xml, xml.slice(xml.lastIndexOf("<w:p>", xml.indexOf("Exhibit A: Executive Summary"))));
     expect(out.slice(1, 5).map((l) => l.split(":")[0])).toEqual(["TSIQuestionBullet", "TSIQuestionBullet", "TSIQuestionBullet", "TSIBodyText"]);
+  });
+});
+
+/** A bid with one heading and, under it, the questions a person added by hand. */
+function withAdded(...texts: string[]): Db {
+  const db = openDb(":memory:");
+  db.insert(S.rfp_opportunities).values({ rfp_id: RFP, rfp_name: "Sample bid", issuer_name: "Sample buyer", lifecycle_state: "drafting" }).run();
+  db.insert(S.people).values({ person_id: "p-wendy", name: "Wendy Writer" }).run();
+  const heading = { requirement_text: "Exhibit A: Executive Summary", normalized_requirement: "Exhibit A: Executive Summary", category: "general", kind: "heading", heading_level: 2, mandatory_level: "mandatory" } as const;
+  db.insert(S.requirements).values({ requirement_id: id(1), rfp_id: RFP, ordinal: 1, ...heading }).run();
+  for (const text of texts)
+    expect(addRequirement(db, { rfp_id: RFP, after: id(1), text, mandatory_level: "mandatory", kind: "question", actor_id: "p-wendy" })).toMatchObject({ ok: true });
+  return db;
+}
+
+describe("a typed bullet at the start of a question (D-458)", () => {
+  it("prints a question a person added with a typed bullet as TSI Question Bullet, without the typed mark", async () => {
+    const db = withAdded("\u25cf Attachment A: Declarations", "\u2022 Attachment B: Exceptions");
+    const out = lines(await documentXml(proposalBody(db, RFP, "latest")));
+    expect(out).toContain("TSIQuestionBullet: Attachment A: Declarations");
+    expect(out).toContain("TSIQuestionBullet: Attachment B: Exceptions");
+    expect(out.join("\n")).not.toMatch(/[\u25cf\u2022]/);
+  });
+
+  it("keeps the label in front, and prints a question with no typed bullet as before", async () => {
+    const plain: BodyItem = { kind: "question", label: "A.", text: "Describe your reporting.", answer: { tag: "t", alias: "Answer A.", text: "" } };
+    const dotted: BodyItem = { ...plain, text: "\u25cf Describe your reporting." };
+    const xml = await documentXml([{ kind: "heading", level: 2, text: "Exhibit A: Executive Summary" }, plain, dotted]);
+    expect(lines(xml).slice(1)).toEqual(["TSIQuestionwithoutNumber: A.  Describe your reporting.", "[answer Answer A.]", "TSIQuestionBullet: A.  Describe your reporting.", "[answer Answer A.]"]);
+  });
+
+  it.each([
+    ["on one line", "\u25a1 Yes \u25a1 No", ["\u25a0 Yes \u25a1 No"]],
+    ["on a line each", "\u25a1 Yes\n\u25a1 No", ["\u25a0 Yes", "\u25a1 No"]],
+    ["alone", "\u25a1 Yes", ["\u25a0 Yes"]],
+  ])("keeps the boxes of a Checkbox question and TSI's choice, %s", async (_where, text, printed) => {
+    const db = withAdded(text);
+    db.update(S.requirements).set({ response_type: "checkbox", options_chosen: ["Yes"] }).where(eq(S.requirements.kind, "question")).run();
+    const body = proposalBody(db, RFP, "latest");
+    const wanted = printed.map((w) => `TSIQuestionwithoutNumber: ${w}`);
+    const words = (out: string[]) => out.filter((l) => l.startsWith("TSIQuestion")).map((l) => l.replace(/#\d+ +/, ""));
+    expect(words(lines(await documentXml(body)))).toEqual(wanted);
+  });
+
+  it("leaves the marks of a list the reader kept in one question as they are", async () => {
+    const list: BodyItem = { kind: "question", label: null, text: "\u2022 One\n\u2022 Two", answer: { tag: "t", alias: "Answer", text: "" } };
+    const out = lines(await documentXml([{ kind: "heading", level: 2, text: "Exhibit A: Executive Summary" }, list]));
+    expect(out[1]).toMatch(/^TSIQuestionwithoutNumber: \u2022 One\s\u2022 Two$/);
   });
 });
