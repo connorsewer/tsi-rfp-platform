@@ -10,6 +10,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { recordEvent } from "@/lib/domain/events";
+import { ordinaryNamePattern } from "@/lib/rfp/client-name";
 
 /**
  * D-123 (review item 13). A registry fact that a library answer states differently
@@ -132,7 +133,8 @@ export type ClientMatch = (text: string) => boolean;
 /**
  * D-396. The buyers and clients Signet knows (each RFP's issuer and short name, each shipped bid's
  * buyer): a figure in a sentence that names one is that client's, not all of TSI's.
- * A short name ("FAU") matches in its own case; a longer one in any case. Null when there are none.
+ * A short name ("FAU") matches in its own case; a longer one in any case; one that is also ordinary
+ * words ("the City") with its capitals (D-659). Null when there are none.
  */
 export function knownClients(db: Db): ClientMatch | null {
   const names = new Set<string>();
@@ -141,9 +143,11 @@ export function knownClients(db: Db): ClientMatch | null {
   const usable = [...names].filter((n) => n.length >= 3 && !/^(?:TSI|Transworld)\b/i.test(n)).sort((a, b) => b.length - a.length);
   if (!usable.length) return null;
   const pattern = (list: string[], flags: string) => (list.length ? new RegExp(`(?<!\\w)(?:${list.map(escape).join("|")})(?!\\w)`, flags) : null);
-  const long = pattern(usable.filter((n) => n.length >= 6), "i");
-  const short = pattern(usable.filter((n) => n.length < 6), "");
-  return (text) => !!long?.test(text) || !!short?.test(text);
+  const ordinary = usable.flatMap((n) => ordinaryNamePattern(n) ?? []);
+  const named = usable.filter((n) => !ordinaryNamePattern(n));
+  const long = pattern(named.filter((n) => n.length >= 6), "i");
+  const short = pattern(named.filter((n) => n.length < 6), "");
+  return (text) => !!long?.test(text) || !!short?.test(text) || ordinary.some((p) => p.test(text));
 }
 
 /** Every sentence or line of `body` that states `mention` as a whole figure: the edit changes them all. */

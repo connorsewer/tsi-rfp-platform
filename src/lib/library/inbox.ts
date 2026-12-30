@@ -28,6 +28,7 @@ import { createContentItem, editContentItem } from "./edit";
 import { editProposals, lastEditSweep } from "./edit-proposals";
 import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { issuerNamedIn } from "@/lib/rfp/client-name";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEditsExcept, pieceQuestion, trueAsOf } from "./shipped";
@@ -136,16 +137,6 @@ export interface Inbox {
 }
 
 const DECIDED_EVENTS = ["content.created", "content.edited", "content.candidate_dismissed", "content.candidate_replaced"] as const;
-const GENERIC = new Set(["the", "of", "and", "for", "county", "city", "state", "department", "dept", "office", "agency", "authority", "district", "board", "commission", "services", "service", "health", "university", "college", "inc", "llc", "corp", "corporation", "company", "group", "public", "government", "division", "bureau"]);
-
-/** A distinctive word of the issuer's name that the text uses, e.g. "Maricopa" in "Maricopa County". */
-export function issuerNamedIn(issuer: string, text: string): string | null {
-  const lower = ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
-  const whole = issuer.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  if (whole && lower.includes(` ${whole} `)) return issuer;
-  const words = whole.split(" ").filter((w) => w.length >= 4 && !GENERIC.has(w));
-  return words.some((w) => lower.includes(` ${w} `)) ? issuer : null;
-}
 
 /** Candidate ids a person already decided: added, used for an update, or dismissed. Edit proposals share them. */
 export function decidedIds(db: Db): Set<string> {

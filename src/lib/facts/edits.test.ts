@@ -98,4 +98,13 @@ describe("a fact change proposes the edits (D-123)", () => {
     expect(statesSameThing("Our fau-lt free team works from 3 sites.", "Locations", "3 sites", sites, clients)).toBe(true);
     expect(statesSameThing("TSI works from 3 sites across the country.", "Locations", "3 sites", sites, clients)).toBe(true);
   });
+
+  it("still offers the edit where a sentence only uses the ordinary words of a client's short name (D-659)", () => {
+    const sites = { label: "Operational scale — sites", value_text: "20+ sites" };
+    const db = openDb(":memory:");
+    db.insert(rfp_opportunities).values({ rfp_name: "Regina", issuer_name: "City of Regina", client_short_name: "the City" }).run();
+    const clients = knownClients(db)!;
+    expect(statesSameThing("We work from 3 sites in the city center.", "Locations", "3 sites", sites, clients)).toBe(true);
+    expect(statesSameThing("The City is served from 3 sites.", "Locations", "3 sites", sites, clients)).toBe(false);
+  });
 });

@@ -13,7 +13,7 @@ import { headingLevel, headingStyle, PARAGRAPH_STYLES, parseBlocks, spansToMd, t
 import { CHARACTER_STYLES } from "@/lib/export/styles/offered";
 import { fromRuns } from "@/lib/text/table-spans";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
-import { lineFromWord } from "./proposal/build";
+import { answerAsPrinted, lineFromWord } from "./proposal/build";
 import { isWordField, LETTER_OUTSIDE } from "./proposal/word-fields";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
@@ -511,6 +511,8 @@ export async function importEditedDocument(
   // D-653: paragraphs of the file's answers and entries, changed or not, in a Word style Signet does not keep: a style set with no word changed is lost too.
   let restyledIn = 0;
   const proposals: Proposal[] = [];
+  // Only the branded proposal has these lines, and only it prints the client's name for "[Client Name]" in an answer (D-659).
+  const proposalCopy = read.lines.length > 0;
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
   const seen = (target_id: string, uploaded: string) => proposedBefore(db, target_id, uploaded);
@@ -567,7 +569,8 @@ export async function importEditedDocument(
       const shown = base?.response_text ?? "";
       const pics = base ? picturesToDecide(db, { rfp_id: req.rfp_id, requirement_id: req.requirement_id, base_text: shown, base_version: base.version, pictures: item.pictures }) : [];
       pictureRows.push(...pics);
-      const baseWords = withoutFigures(shown);
+      const stored = withoutFigures(shown);
+      const baseWords = proposalCopy ? answerAsPrinted(db, req.rfp_id, stored) : stored;
       if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
         continue;

@@ -7,7 +7,7 @@ import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { approvalsAwaitingReceipt, approvedCandidate, decideCandidate, issuerNamedIn, asShown, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+import { approvalsAwaitingReceipt, approvedCandidate, decideCandidate, asShown, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
 import { libraryStamp } from "./fingerprint";
 import { setRefreshScheduler, type Step } from "./held-matches";
 import { promoteContentItem } from "@/lib/domain/trust";
@@ -76,14 +76,6 @@ function seed(db: Db) {
 function ship(db: Db, rfp_id: string, ids: string[]) {
   db.insert(submission_receipts).values({ rfp_id, submitted_at: "2026-09-22T12:00:00.000Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: ids, delivery_status: "submitted" }).run();
 }
-
-describe("issuerNamedIn", () => {
-  it("finds a distinctive word of the issuer's name, not the generic ones", () => {
-    expect(issuerNamedIn("Maricopa County", "Maricopa data is kept apart.")).toBe("Maricopa County");
-    expect(issuerNamedIn("Maricopa County", "Each county we serve gets a dedicated team.")).toBeNull();
-    expect(issuerNamedIn("SGI", "SGI accounts are reported monthly.")).toBe("SGI");
-  });
-});
 
 describe("libraryInbox", () => {
   it("offers approved and expert answers: copies stay out, close ones revise their entry, the rest are new", () => {

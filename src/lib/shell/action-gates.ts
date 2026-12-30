@@ -246,9 +246,10 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveProposalAct: ["writer"],
     setFormatAct: ["writer"],
     setRfxTypeAct: ["writer"],
+    setShortNameAct: ["writer"],
     undoAsksEditAction: ["writer"],
+    undoDetailsAct: ["writer"],
     undoFormatAct: ["writer"],
-    undoRfxTypeAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],

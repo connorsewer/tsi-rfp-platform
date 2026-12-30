@@ -60,10 +60,8 @@ export interface ProposalFormProps {
   save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
   /** The file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
   canDownload?: boolean;
-  /** The client's short name from the RFP's details: what the proposal says after the first mention. */
-  clientShort?: string | null;
-  /** Whether the header's Edit RFP details opens for this person (the RFP layout's rule, D-111); anyone else is told who can. */
-  canEditDetails?: boolean;
+  /** D-659. The client's short name, under Client name (`ClientShortName`). It is the RFP's own detail, so it saves itself. */
+  shortName?: React.ReactNode;
   /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
   /** D-265. The summary's page limit as Signet read it from the RFP, for a person to confirm. */
@@ -325,7 +323,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", rfxType, people = [], asks, format }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, shortName, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", rfxType, people = [], asks, format }: ProposalFormProps) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
@@ -366,9 +364,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const setSummary = (next: Partial<{ on: boolean; pages: number | null }>) => change({ ...s, summary: { ...summary, ...next } });
   const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
   const field = { fields: s.fields, set, missing };
-  const short = clientShort?.trim();
-  // The header's More › Edit RFP details opens on ?details=true, so the link lands on the form itself.
-  const details = <TextLink href="?details=true">the RFP&apos;s details</TextLink>;
   const peopleList = useId();
   // A name that is someone in People brings their title, email and phone with it, into each field
   // that is empty or still shows the person named before; what someone typed there stays.
@@ -616,16 +611,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
           <Section n={2} id="proposal-cover" title="Cover">
             <Text k="response_title" label="Cover title" placeholder="Revenue recovery for Acme Health" {...field} />
-            <Text
-              k="client"
-              label="Client name"
-              hint={
-                short ? (
-                  canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A writer changes the short name in the RFP&apos;s details.</>
-                ) : undefined
-              }
-              {...field}
-            />
+            <Text k="client" label="Client name" {...field} />
+            {shortName}
             {/* D-583: the type beside the number it names; Date on its own row until there is room for three. */}
             <div className={cn("grid gap-3", rfxType ? "@3xl:grid-cols-[7rem_1fr_1fr]" : "@lg:grid-cols-2")}>
               <div className={cn(rfxType ? "grid grid-cols-[7rem_1fr] gap-3" : "flex flex-col", "@3xl:contents")}>
