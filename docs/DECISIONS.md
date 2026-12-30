@@ -504,6 +504,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-655 | 2026-12-23 | An RFP's open work is worked out again only when that RFP's record, or the team's, has changed; triggers count the changes | here | Connor 12-22: Signet is slow, RFPs most of all; approved 12-23 |
 | D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
 | D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452; built 2026-12-28 |
+| D-660 | 2026-12-30 | The buyer never reads a name Signet made for a row ("#14"): its own number, or its own words | here | Weekly review 12-28, change 6 (Connor approved); replaces #951, D-433 |
 | D-657 | 2026-12-28 | The app calls itself Signet, never "the system"; one name for gates, one ink button on Plan, no second link to Export's act | here | Weekly review 12-28, change 5 (Connor approved); X-63, S-60, X-64, E-59, P-39, S-61 |
 | D-436 | 2026-11-08 | Values people change at run time live once per server process: policy values, the team zone and the CRM sync status | here | Follows D-090, D-164 |
 
@@ -4545,3 +4546,12 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **The rule.** A value people change at run time and other code reads lives in `processWide` (`src/lib/shell/process-wide.ts`), one object per process on `globalThis`: the policy values in force (`config/policy.ts` `policy`; the literal stays the code's proposal, read by `policyEntries("proposed")`), the team zone (`time/zone.ts`), and the CRM sync's last run and running flag (`crm/sync.ts`). A change writes the database first, then the shared value. Policy values are read when used (rule 9), never copied into a module constant.
 - **What a person may notice.** A writer may be refused, or allowed, right after an approval on /policy, where before the old limit held until a deploy.
 - **Not here.** Scripts are separate processes and read the values when they open the database (`openAppDb`).
+
+## D-660 · 2026-12-30 · The buyer never reads a name Signet made for a row
+- **Why.** A row the RFP does not number is called "#14" on Signet's pages (D-585). That name also went to the buyer: "Tied to #14." and the answer boxes' titles in the Word files, "Where answered" in the compliance matrix, the package, and "Regarding #14:" in the questions a writer copies. The buyer's RFP has no #14.
+- **The rule.** To the buyer, a row is the RFP's own number. A row with no number is its own words in quotes, on one line, cut at a word to 60 characters: Tied to 1.02, “Describe your service plan”. A heading is its number and words.
+- **Where answered.** A question with no number answers itself, and Requirement beside it already prints its words, so the cell says only "Page 4". A link to another row prints that row's words and its page.
+- **Answer boxes.** An unnumbered question's box is titled "Answer". An upload finds the answer by the box's tag, not its title, so files sent before still come back.
+- **Suggested questions.** The model knows an unnumbered row as "#14". Where it writes that in a question, Signet puts the row's words in its place. Questions saved before this keep their words.
+- **The guard.** `BuyerRef` and `RowName` are two types (`extract/row-name.ts`), so the compiler refuses one for the other. `export/buyer-names.test.ts` builds every buyer output and looks for a Signet name, in the text and in the box titles.
+- **Not here.** Signet's own pages, the working copy and the Mandatory requirements workbook keep "#14". No migration, schema or prompt change.

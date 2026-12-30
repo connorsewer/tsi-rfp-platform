@@ -13,7 +13,7 @@ import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { numberSpots, readFileSpots, spotSegments, type FileSpotsOfFile, type FileSpotsRead } from "./file-spots";
 import { askBuyer } from "./buyer-questions";
-import { rowNamer } from "@/lib/extract/row-name";
+import { buyerRef, rowNamer, type BuyerRef } from "@/lib/extract/row-name";
 
 /**
  * D-120. Questions for the buyer, suggested while there is still time to ask. Once the
@@ -162,7 +162,9 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
   if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions could not be made safely.");
   const byLabel = new Map(reqs.map((r) => [r.label.toLowerCase(), r]));
   const bySpot = new Map(spots.map((s) => [s.id.toLowerCase(), s]));
-  const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((s) => {
+  const own = new Map(reqs.filter((r) => !r.source_label).map((r) => [r.label as string, buyerRef(r, () => null)] as const));
+  const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((raw) => {
+    const s = { ...raw, question: inBuyersWords(raw.question, own) };
     const about = s.about?.trim().toLowerCase() ?? "";
     // A requirement's label wins over a spot id: a row may be labeled "F1" by the buyer.
     const r = about ? byLabel.get(about) : undefined;
@@ -192,9 +194,14 @@ function record(db: Db, rfp_id: string, correlation_id: string, suggestions: Buy
   });
 }
 
+/** D-660. The model knows a row with no number as "#14"; the buyer does not, so its words stand in ("requirement “Describe your…”"). */
+function inBuyersWords(question: string, own: ReadonlyMap<string, BuyerRef>): string {
+  return question.replace(/#\d+[a-z]?(?!\w)/g, (name) => own.get(name) ?? name);
+}
+
 /** "Regarding requirement 1.03, could SGI…" → "Could SGI…": the label already leads the question (and the copied list). */
 export function withoutLead(question: string): string {
-  const q = question.trim().replace(/^(?:regarding|re:?|about|for|in|under)\s+(?:requirement|question|section|item)\s+[\w.-]+\s*[,:]\s*/i, "");
+  const q = question.trim().replace(/^(?:regarding|re:?|about|for|in|under)\s+(?:requirement|question|section|item)\s+(?:“[^”]*”|[\w.-]+)\s*[,:]\s*/i, "");
   return q.charAt(0).toUpperCase() + q.slice(1);
 }
 

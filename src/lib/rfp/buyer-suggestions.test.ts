@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb } from "@/lib/domain/db";
@@ -91,6 +92,16 @@ describe("suggested questions for the buyer (D-120)", () => {
   it("drops a lead-in naming the question, since the label already leads", () => {
     expect(withoutLead("Regarding requirement 1.03, could SGI provide Schedule A?")).toBe("Could SGI provide Schedule A?");
     expect(withoutLead("Regarding requirements 1.08 and 3.19.6, does the Canada-only rule apply to backups?")).toBe("Regarding requirements 1.08 and 3.19.6, does the Canada-only rule apply to backups?");
+  });
+
+  it("puts a row's own words where the model wrote the name Signet gave it, since the buyer reads the question (D-660)", async () => {
+    const { db, rfp, q1, q2 } = seed();
+    for (const q of [q1, q2]) db.update(S.requirements).set({ source_label: null }).where(eq(S.requirements.requirement_id, q.requirement_id)).run();
+    const said = (question: string) => ({ question, about: "#1", why: "w", basis: "missing_information" });
+    const model = { generate: async () => ({ ai_run_id: "r", output: { status: "ok", failure: null, result: { suggestions: [said("Regarding requirement #1, does #2 apply to calls?"), said("Is TSI's #1 call centre in scope, and is form #9 needed?")] } } }) } as unknown as AiGateway;
+    const [a, b] = await suggestBuyerQuestions(db, model, rfp.rfp_id, "c");
+    expect(a).toMatchObject({ requirement_id: q1.requirement_id, question: "Does “Accounts will be placed monthly in the format described in…” apply to calls?" });
+    expect(b.question).toContain("form #9");
   });
 
   it("isn't started after the deadline, and the chain's start runs only the first time", async () => {

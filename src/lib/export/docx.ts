@@ -9,6 +9,8 @@ import { isApprovedStatus } from "@/lib/review/approved";
 import { answersOut } from "./answers-out";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
+import { buyerNumber } from "@/lib/extract/row-name";
+import { answerTitle } from "./word-tags";
 import { DARK, type BodyPart, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingsToWrite, printedHeading, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
@@ -23,7 +25,6 @@ import { figureIds } from "@/lib/exhibits/figures";
 import { packageExhibits } from "@/lib/exhibits/package";
 import { appendixLines, seeLabels, separateFiles } from "@/lib/exhibits/separate-files";
 import { teamDay } from "@/lib/time/days";
-import { rowNamer } from "@/lib/extract/row-name";
 
 /**
  * WO-export item 1. A TSI-branded Word document of each question's latest answer (D-565: approved or
@@ -90,12 +91,12 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
   // D-610: the file is reused only when every row it reads is the same. Each row goes into the key whole, so a
   // question's words, number, level or place can never print as they were; a change that prints nothing only
-  // costs a new file. "rows:1": a file keyed before D-610 is not reused.
+  // costs a new file. "rows:2": a file keyed before D-660 is not reused.
   const rowKey = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.requirement_id)).all().map((r) => JSON.stringify(r));
   // A heading's print can come from another RFP (D-261 carried), so it is keyed as it reads, not from the row.
   const printKey = [...prints].map(([id, p]) => `${id}:${p.value}`);
   const placeKey = [...places].map(([id, d]) => `${id}:${d.value}:${d.from}:${d.noCell ? "no-cell" : ""}`).sort();
-  const key = exportKey(["rows:1", rfp.rfp_name, rfp.issuer_name ?? "", ...rowKey, "prints", ...printKey, "places", ...placeKey, "answers", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${approvalWords(r.answer.status)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
+  const key = exportKey(["rows:2", rfp.rfp_name, rfp.issuer_name ?? "", ...rowKey, "prints", ...printKey, "places", ...placeKey, "answers", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${approvalWords(r.answer.status)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -103,7 +104,6 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
 
   const children: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
-  const named = rowNamer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
   // A heading is written once, above the first answer under it; one with no answer under it waits.
   const written = new Set<string>();
@@ -114,7 +114,6 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
   const answerOf = new Map(rows.map((r) => [r.requirement.requirement_id, r.answer] as const));
   const formIds = new Set(forms.map((r) => r.requirement_id));
   for (const requirement of ordered.filter((r) => answerOf.has(r.requirement_id) || formIds.has(r.requirement_id))) {
-    const label = named(requirement);
     const path = paths.get(requirement.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
@@ -125,7 +124,7 @@ export async function exportBuyerDocx(db: Db, rfp_id: string, actor_id = "export
       children.push(para(FORM_LINE, { after: 120 }));
       continue;
     }
-    children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
+    children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, answerTitle(buyerNumber(requirement, fix)), answer.response_text, [], figures).paragraphs);
 
     // D-238: the export alone says it; the answer's own words don't change.
     const see = seeLabels(seeOf.get(requirement.requirement_id) ?? []);
