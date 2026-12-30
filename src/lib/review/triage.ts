@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, response_items, sme_questions, type GovernanceFlag } from "@/lib/domain/schema";
 import type { ResponseItemRow } from "./states";
 import { weakestCheck } from "@/lib/draft/confidence";
@@ -73,7 +74,8 @@ export function riskFromFlags(flags: GovernanceFlag[]): number {
 
 /** Riskiest first, then the shakiest confidence, then package order. */
 export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
-  const items = db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all();
+  // Only the version a reviewer would act on.
+  const latest = latestResponses(db, rfp_id);
   const answered = db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id));
   const reqs = new Map(
     db
@@ -84,10 +86,6 @@ export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
       .map((r) => [r.requirement_id, r] as const),
   );
   const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all();
-
-  // Only the version a reviewer would act on.
-  const latest = new Map<string, ResponseItemRow>();
-  for (const item of items) if ((latest.get(item.requirement_id)?.version ?? 0) < item.version) latest.set(item.requirement_id, item);
 
   const binding = committingTsi(db, [...latest.values()], (id) => reqs.get(id)?.requirement_text ?? "");
   const checked = checkedVersions(db, [...latest.values()].map((v) => v.response_item_id));

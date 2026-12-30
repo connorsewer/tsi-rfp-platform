@@ -8,6 +8,7 @@ import { emit } from "@/lib/decide/context";
 import type { Principal } from "@/lib/actions/principal";
 import { alreadyReversed, reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
+import { keptAtRevision } from "@/lib/domain/revisions";
 import { ANSWER_DESTINATION, type AnswerDestination, type WorkflowEventType } from "@/lib/domain/enums";
 import { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
 import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
@@ -239,7 +240,8 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
 
 /** Where every heading and question on the RFP goes, by requirement id. Other rows aren't in it. */
 export function destinations(db: Db, rfp_id: string, roster?: Map<string, string>, read?: RowsRead): Map<string, Destination> {
-  return resolve(work(db, rfp_id, read), roster);
+  if (roster || read) return resolve(work(db, rfp_id, read), roster);
+  return new Map(keptAtRevision(db, "destinations", rfp_id, "", () => resolve(work(db, rfp_id))));
 }
 
 /** Whether a question's answer goes in the buyer's spreadsheet, filled in place or after Word. */

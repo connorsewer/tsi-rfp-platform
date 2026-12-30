@@ -3,6 +3,7 @@ import type { Db } from "./db";
 import { momentWords } from "@/lib/format/date";
 import { FORMER_COLLEAGUE, FORMER_PREFIX } from "@/lib/shell/people";
 import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
+import { keptAtRevision } from "./revisions";
 import { accounts, agent_keys, people, response_items, workflow_events } from "./schema";
 
 export type ResponseItem = typeof response_items.$inferSelect;
@@ -19,14 +20,18 @@ export const IS_LATEST = sql`${response_items.version} = (select max(v.version) 
  */
 export const APPROVED_CURRENT = and(IS_LATEST, inArray(response_items.status, [...APPROVED_STATUSES]))!;
 
+/** D-655: one page needs every answer's words several times, so they are read once per revision. */
+const newestAnswers = (db: Db, rfp_id: string): readonly ResponseItem[] =>
+  keptAtRevision(db, "newest_answers", rfp_id, "", () => db.select().from(response_items).where(and(eq(response_items.rfp_id, rfp_id), IS_LATEST)).all());
+
 /**
- * The latest `response_items` version per requirement for one RFP, keyed by requirement_id.
+ * The latest `response_items` version per requirement for one RFP, keyed by requirement_id. Its rows are shared: never change one.
  * With `approvedOnly`, a requirement is kept only when that latest version is approved: an
  * approved v2 under an unapproved v3 is an open question, and nothing ships for it.
  */
 export function latestResponses(db: Db, rfp_id: string, opts: { approvedOnly?: boolean } = {}): Map<string, ResponseItem> {
   const latest = new Map<string, ResponseItem>();
-  for (const row of db.select().from(response_items).where(and(eq(response_items.rfp_id, rfp_id), IS_LATEST)).all()) latest.set(row.requirement_id, row);
+  for (const row of newestAnswers(db, rfp_id)) latest.set(row.requirement_id, row);
   if (opts.approvedOnly) for (const [id, row] of latest) if (!isApprovedStatus(row.status)) latest.delete(id);
   return latest;
 }
