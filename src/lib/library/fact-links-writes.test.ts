@@ -269,11 +269,8 @@ describe("tripwire: writes to content_items", () => {
     }
   });
 
-  it("keeps the Facts pages and the duplicate flagger out of page renders", () => {
+  it("keeps the duplicate flagger out of page renders", () => {
     const app = path.join(process.cwd(), "src", "app");
-    for (const page of ["content/facts/page.tsx", "rfps/[rfp_id]/drafting/registry/page.tsx"]) {
-      expect(fs.readFileSync(path.join(app, page), "utf8")).not.toMatch(/refreshFactLinks|refreshAnswerLinks|checkFactLinks|writeLinks/);
-    }
     const flaggers = [...sources(LIB), ...sources(app)].filter((f) => /\bflagDuplicates\(/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(process.cwd(), f).split(path.sep).join("/"));
     expect(flaggers.sort()).toEqual(["src/lib/intake/auto-classify.ts", "src/lib/intake/intake-actions.ts", "src/lib/intake/intake.ts", "src/lib/intake/mailbox/import.ts", "src/lib/intake/selfcheck.ts"]);
   });

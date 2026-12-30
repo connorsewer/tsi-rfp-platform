@@ -5,7 +5,7 @@ import { answerImageShas, readsOf, readText } from "@/lib/media/reads";
 /**
  * FTS5 index over `content_items` (WO-retrieve item 7).
  *
- * `ensureFts(db)` runs at first use, not as a drizzle migration: hand-writing
+ * `ensureFts(db)` runs when the database opens (`openDb`), not as a drizzle migration: hand-writing
  * `drizzle/meta/_journal.json` for a raw-SQL migration is fragile and drizzle-kit regenerates
  * it, while a `CREATE VIRTUAL TABLE IF NOT EXISTS` at open is idempotent and works the same for
  * `:memory:` test databases. The importer keeps the index in sync with explicit writes
