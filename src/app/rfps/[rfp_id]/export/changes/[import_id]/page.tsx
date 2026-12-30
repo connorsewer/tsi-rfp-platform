@@ -1,3 +1,4 @@
+import { wholeDocument } from "@/lib/write/document-link";
 import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { WordChanges } from "@/components/exhibits/word-pictures";
@@ -107,7 +108,7 @@ export default async function RfpChangesPage({
         {fromWord && (
           <p>
             {fromWord}.{" "}
-            <TextLink inline href={`/rfps/${rfp_id}/drafting/document`}>
+            <TextLink inline href={wholeDocument(rfp_id)}>
               Read them on the Document
             </TextLink>
           </p>

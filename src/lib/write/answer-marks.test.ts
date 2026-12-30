@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { ASK_FIXTURE_NOW, seedAskFixture } from "@/lib/ask/eval/fixture";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { answerMark, answerMarks, type MarkFacts } from "./answer-marks";
-import { filterCounts, needsYou, shows } from "./answer-mark";
+import { filterCounts, needsYou, openingShow, shows } from "./answer-mark";
 import { editRequirement } from "@/lib/extract/edit";
 import { cleanAnswerIds } from "./clean-approve";
 
@@ -72,6 +72,48 @@ describe("answerMarks", () => {
     expect(clean).not.toContain(b.answer_id);
     const { marks } = answerMarks(db, fx.rfps.DRAFT);
     expect([marks.get(a.requirement_id), marks.get(b.requirement_id)]).toEqual(["proposed_change", "best_guess"]);
+  });
+
+  it("approving an answer after its question changed settles it, and a later change marks it again", () => {
+    const { db, fx } = seeded();
+    const q = Object.values(fx.questions).find((x) => x.state === "clean" && x !== fx.questions["#32"])!;
+    const change = (text: string) => {
+      const row = db.select().from(S.requirements).where(eq(S.requirements.requirement_id, q.requirement_id)).get()!;
+      expect(editRequirement(db, { rfp_id: fx.rfps.DRAFT, requirement_id: q.requirement_id, actor_id: "a.b", text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind }).ok).toBe(true);
+      return Date.parse(db.select({ at: S.workflow_events.event_at }).from(S.workflow_events).where(eq(S.workflow_events.related_object_id, q.requirement_id)).all().at(-1)!.at);
+    };
+    const mark = () => answerMarks(db, fx.rfps.DRAFT).marks.get(q.requirement_id);
+    vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    const at = change("Describe the plan. Include the year.");
+    expect(mark()).toBe("question_changed");
+    db.update(S.response_items).set({ status: "approved", final_approved_at: new Date(at + 1).toISOString() }).where(eq(S.response_items.response_item_id, q.answer_id!)).run();
+    expect(mark()).toBe("approved");
+    vi.setSystemTime(at + 60_000);
+    change("Describe the plan. Include the year and the city.");
+    expect(mark()).toBe("question_changed");
+  });
+
+  it("a best guess written on an older version no longer marks its answer, drafted or not", () => {
+    const { db, fx } = seeded();
+    const drafted = Object.values(fx.questions).find((x) => x.state === "clean" && x !== fx.questions["#32"])!;
+    const empty = Object.values(fx.questions).find((x) => !x.answer_id)!;
+    for (const [target_id, base_version] of [[drafted.requirement_id, 0], [empty.requirement_id, 1]] as const)
+      db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source: "best_guess", batch_id: "t", target_type: "response_item", target_id, base_version, base_text: "", current_version: base_version, proposed_text: "y", decision: "pending", created_by: "system" }).run();
+    const { marks } = answerMarks(db, fx.rfps.DRAFT);
+    expect([marks.get(drafted.requirement_id), marks.get(empty.requirement_id)]).toEqual(["to_read", "not_drafted"]);
+  });
+
+  it("the Document opens on Needs you for a writer with answers to settle, and on All for a reader unless a link opened an answer", () => {
+    const at = { asked: undefined, needs: 3, canWrite: true, answerOpened: false };
+    expect(openingShow(at)).toBe("needs");
+    expect(openingShow({ ...at, needs: 0 })).toBe("all");
+    // The open answer stays, even when the last answer that needed a person was settled elsewhere.
+    expect(openingShow({ ...at, needs: 0, answerOpened: true })).toBe("needs");
+    expect(openingShow({ ...at, canWrite: false })).toBe("all");
+    expect(openingShow({ ...at, canWrite: false, answerOpened: true })).toBe("needs");
+    expect(openingShow({ ...at, canWrite: false, asked: "needs" })).toBe("needs");
+    expect(openingShow({ ...at, asked: "nonsense" })).toBe("needs");
   });
 
   it("marks a blank To confirm, and the counts read the same marks", () => {

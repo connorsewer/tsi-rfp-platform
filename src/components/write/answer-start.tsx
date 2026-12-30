@@ -57,7 +57,7 @@ export function AnswerStart({ rfpId, requirementId, label, cost, declined, held,
         <Button ref={first} variant={lead ? "default" : "outline"} size={lead ? "default" : "sm"} onClick={draft} disabled={pending}>
           {pending && <Spinner />}
           {pending ? "Drafting…" : declined ? "Try drafting again" : "Draft from the library"}
-          {!pending && cost && <span className="text-tertiary">{cost}</span>}
+          {!pending && cost && <span className={lead ? undefined : "text-tertiary"}>{cost}</span>}
         </Button>
         <TextLink href={answersHref}>
           Write it, or ask an expert

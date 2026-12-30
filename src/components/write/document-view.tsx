@@ -41,9 +41,10 @@ import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
 import { isApprovedStatus } from "@/lib/review/approved";
-import { filterCounts, MARK_WORDS, shows, stepFrom, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
+import { filterCounts, MARK_WORDS, nextOpen, shows, stepFrom, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
 import { useHeldKeys } from "@/components/shell/undo";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
+import { NextAnswerProvider } from "@/components/write/next-answer";
 import { NeedsKeys, NeedsList } from "@/components/write/needs-list";
 import { usePathname, useRouter } from "next/navigation";
 import { Sheet as SidePanel, SheetContent as SidePanelContent, SheetTitle as SidePanelTitle } from "@/components/ui/sheet";
@@ -76,6 +77,8 @@ const outLine = (o: SectionOut) =>
   o.mine
     ? `In Word with you since ${o.since}. Bring the file back to end it.`
     : `In Word with ${o.name} since ${o.since}. An edit made here meanwhile comes back beside theirs, to pick or merge.`;
+/** A hash that names a place in the whole document. */
+const DOCUMENT_PLACE = /^#(q|section)-/;
 const answerAnchor = (requirementId: string) => `q-${requirementId}`;
 
 
@@ -153,9 +156,8 @@ export function DocumentView({
   const [confirmClean, setConfirmClean] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   // D-590: one file's questions, as the Requirements File menu names it. The page-wide count, Draft all, Approve N clean and Word keep the whole RFP.
-  // Not shallow: Needs you's order and open card are built on the server for the file shown.
-  const [fileParam, setFile] = useQueryState("file", { shallow: false });
-  const [, setOpen] = useQueryState("a");
+  const [fileParam] = useQueryState("file");
+  const [open] = useQueryState("a");
   const file = chosenFile(files, fileParam);
   const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
   // A section's hand-off (Mark ready, its count of answers left, Approve its clean answers) is the whole section's, whichever file shows.
@@ -201,10 +203,21 @@ export function DocumentView({
   const mineAnswers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer" && b.mine);
   const yours = mineAnswers.length ? { count: mineAnswers.length, undrafted: mineAnswers.filter((a) => !a.item).length } : null;
   const keepPlace = useReadingPlace();
+  // The answer Needs you opened stays open: with no name in the address, a page refresh would open whichever answer is first by then and drop the words being typed.
+  const opened = needs?.show === "needs" ? needs.focusId : null;
+  useEffect(() => {
+    if (!opened || open || DOCUMENT_PLACE.test(window.location.hash)) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("a", opened);
+    window.history.replaceState(null, "", url);
+  }, [opened, open]);
   // A saved link names its place by hash, which the server never sees; Needs you does not draw the whole document, so it opens All there.
   useEffect(() => {
     const { hash } = window.location;
-    if (needs?.show === "needs" && /^#(q|section)-/.test(hash)) router.replace(`${hrefOf({ show: "all" })}${hash}`);
+    if (!DOCUMENT_PLACE.test(hash)) return;
+    if (needs?.show === "needs") router.replace(`${hrefOf({ show: "all" })}${hash}`);
+    // The browser looks for the place once, often before the document has arrived.
+    else document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -232,6 +245,10 @@ export function DocumentView({
       {!print && draftAll?.running && " · drafting the rest now"}
     </>
   );
+  const nextAnswer = (id: string) => {
+    const next = nextOpen(order, id);
+    return next && hrefOf({ a: next });
+  };
   const step = (by: 1 | -1) => {
     const id = stepFrom(order, focusId, by);
     if (id) void goTo({ a: id });
@@ -248,7 +265,7 @@ export function DocumentView({
             label="Show"
             wide
             className="@xl:w-auto"
-            value={show === "clean" ? "needs" : show}
+            value={show}
             onValueChange={(v) => void goTo({ show: v })}
             options={[
               { value: "needs", label: "Needs you", name: "Needs you", count: counts.needs },
@@ -282,8 +299,8 @@ export function DocumentView({
             count={(v) => files.find((f) => f.id === v)?.questions ?? 0}
             onChange={async (v) => {
               if (!(await confirmLeave())) return;
-              void setOpen(null);
-              void setFile(v);
+              const q = new URLSearchParams({ ...(show === "needs" ? {} : { show }), ...(v ? { file: v } : {}) });
+              router.replace(`${pathname}?${q}`, { scroll: false });
             }}
           />
         )}
@@ -331,7 +348,7 @@ export function DocumentView({
           </button>
         </p>
       ) : approve.clean > 0 ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-success/30 bg-success/5 px-4 py-3 text-table">
+        <div className={cn("flex max-w-[820px] flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-success/30 bg-success/5 px-4 py-3 text-table", outline && "@4xl:max-w-[1052px]")}>
           <p className="min-w-0 flex-[1_1_18rem] text-pretty">
             <span className="font-semibold">{approve.clean === 1 ? "1 clean answer is ready." : `${approve.clean.toLocaleString()} clean answers are ready.`}</span> {CLEAN_RULE}
           </p>
@@ -381,7 +398,9 @@ export function DocumentView({
 
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
         {onNeeds ? (
-          <NeedsList sections={page} order={order} focusId={focusId} focus={focusId ? needs.focus : null} markOf={markOf} running={needs.running} hrefOf={(id) => hrefOf({ a: id })} />
+          <NextAnswerProvider value={nextAnswer}>
+          <NeedsList sections={page} order={order} focusId={focusId} focus={focusId ? needs.focus : null} markOf={markOf} running={needs.running} canWrite={canWrite} hrefOf={(id) => hrefOf({ a: id })} />
+          </NextAnswerProvider>
         ) : (
         <Sheet ref={keepPlace} print={print} format={paperFormat}>
           {page.map((s) => (

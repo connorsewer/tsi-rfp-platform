@@ -48,10 +48,22 @@ export const MARK_WORDS: Record<AnswerMark, { mark: string | null; act: string |
   approved: { mark: null, act: null },
 };
 
+/** D-658: the word an answer carries in Needs you, where each one says why it needs a person. */
+export function needsWord(mark: AnswerMark | undefined, running: boolean): string | null {
+  if (!mark) return null;
+  if (mark === "not_drafted") return running ? "Signet is drafting" : "Not drafted";
+  return mark === "to_read" ? "To read" : MARK_WORDS[mark].mark;
+}
+
 /** D-658: Draft's filter. A question with no mark yet needs a person too. Needs you, clean and approved add up to All. */
 export type ShowFilter = "needs" | "all" | "approved" | "clean";
 export const SHOW_FILTERS: readonly ShowFilter[] = ["needs", "all", "approved", "clean"];
 export const needsYou = (mark: AnswerMark | undefined): boolean => mark !== "clean" && mark !== "approved";
+/** What the Document opens on: what the address asks for; then the answer it names, which stays open whatever its mark becomes; then Needs you while an answer needs a person. A reader has nothing to settle, so their page opens on All. */
+export function openingShow(p: { asked: string | undefined; needs: number; canWrite: boolean; answerOpened: boolean }): ShowFilter {
+  const asked = SHOW_FILTERS.find((f) => f === p.asked);
+  return asked ?? (p.answerOpened || (p.needs > 0 && p.canWrite) ? "needs" : "all");
+}
 export function shows(filter: ShowFilter, mark: AnswerMark | undefined): boolean {
   if (filter === "all") return true;
   if (filter === "needs") return needsYou(mark);

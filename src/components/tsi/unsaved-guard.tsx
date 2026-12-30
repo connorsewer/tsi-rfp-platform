@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
  * The question is the app's own dialog (`LeaveConfirmHost`, mounted once in the root layout);
  * only a reload or closing the tab falls back to the browser's.
  */
-const guards = new Set<string>();
+const guards = new Map<symbol, string>();
 
 let asking: { message: string; settle: (leave: boolean) => void } | null = null;
 const listeners = new Set<() => void>();
@@ -42,7 +42,7 @@ function answer(leave: boolean) {
 
 /** For code that navigates on its own (J/K): true when nothing is unsaved or the person chose Discard. */
 export function confirmLeave(): Promise<boolean> {
-  const message = [...guards][0];
+  const message = [...guards.values()][0];
   return message ? ask(message) : Promise.resolve(true);
 }
 
@@ -53,31 +53,31 @@ let passing: HTMLAnchorElement | null = null;
 export function useUnsavedGuard(active: boolean, message: string, leaves: (to: URL) => boolean = otherPath) {
   useEffect(() => {
     if (!active) return;
-    guards.add(message);
+    const id = Symbol();
+    guards.set(id, message);
     const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
     // Capture on the document runs before Next's Link handler; stopping here keeps the page.
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
-      if (a === passing) {
-        passing = null;
-        return;
-      }
+      if (a === passing) return;
       const to = new URL(a.href, window.location.href);
       if (to.origin !== window.location.origin || !leaves(to)) return;
       e.preventDefault();
-      e.stopPropagation();
+      // Immediate, so with two edits open the person is asked once.
+      e.stopImmediatePropagation();
       void ask(message).then((leave) => {
         if (!leave) return;
         passing = a;
         a.click();
+        passing = null;
       });
     };
     window.addEventListener("beforeunload", onUnload);
     document.addEventListener("click", onClick, true);
     return () => {
-      guards.delete(message);
+      guards.delete(id);
       window.removeEventListener("beforeunload", onUnload);
       document.removeEventListener("click", onClick, true);
     };

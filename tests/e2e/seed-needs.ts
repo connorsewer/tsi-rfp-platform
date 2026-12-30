@@ -5,7 +5,7 @@
  */
 import { openDb } from "@/lib/domain/db";
 import { eq } from "drizzle-orm";
-import { ai_runs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, answer_comments, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { bindingPromptHash } from "@/lib/review/binding";
 
@@ -30,7 +30,11 @@ answer(moved.requirement_id, "Our readers follow a winter route plan and carry i
 recordEvent(db, { rfp_id: rfp.rfp_id, event_type: "requirement.edited", actor_type: "user", actor_id: "lead.writer", correlation_id: "needs-moved", related_object_type: "requirement", related_object_id: moved.requirement_id, metadata: { changed: ["requirement_text"], before: { requirement_text: "Describe how you read meters in winter." }, after: { requirement_text: moved.requirement_text } } });
 const read = question(2, "N-3", "Describe your meter reading schedule.");
 answer(read.requirement_id, "We read every meter once a month on a fixed route.");
+db.insert(answer_comments).values({ rfp_id: rfp.rfp_id, requirement_id: read.requirement_id, comment_id: "needs-open-comment", thread_id: "needs-open-comment", body: "Say which day of the month.", author_id: "lead.writer", author_name: "Lead Writer" }).run();
 question(3, "N-4", "List the meter brands your readers are trained on.");
+// A best guess whose answer was taken back since: it cannot be kept, so the question is simply not drafted.
+const stale = question(4, "N-5", "State how many meters each reader visits in a day.");
+db.insert(proposed_changes).values({ rfp_id: rfp.rfp_id, source: "best_guess", batch_id: "needs-stale", target_type: "response_item", target_id: stale.requirement_id, base_version: 1, base_text: "", current_version: 1, proposed_text: "Each reader visits [To confirm: meters a day] meters.", decision: "pending", created_by: "system" }).run();
 
 /**
  * A longer RFP with 6 clean answers, so the clean line shows, and 18 Library answers to read,

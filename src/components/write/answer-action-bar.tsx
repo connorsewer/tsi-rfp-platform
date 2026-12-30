@@ -47,7 +47,7 @@ export function AnswerActionBar({
   detail: Detail;
   checked: boolean;
   checkingNow: boolean;
-  nextHref: string | null;
+  nextHref?: string | null;
   drafterWords: boolean;
   routing: ReturnType<typeof askRouting>;
   roster: Array<{ id: string; name: string; department: string | null }>;

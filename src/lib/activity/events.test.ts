@@ -24,6 +24,8 @@ describe("activity words", () => {
     expect(objectHome("r", "response_item", "response_item.approved")).toEqual({ href: "/rfps/r/drafting", stage: "Draft" });
     expect(objectHome("r", null, "bid_decision.recorded")).toEqual({ href: "/rfps/r/decision", stage: "Triage" });
     expect(objectHome("r", null, "export.docx_created")).toEqual({ href: "/rfps/r/export", stage: "Submit" });
+    // Comments show only in All (D-658).
+    expect(objectHome("r", null, "comment.added")).toEqual({ href: "/rfps/r/drafting/document?show=all", stage: "Draft" });
     expect(objectHome("r", "ai_run", "ai_run.completed")).toBeNull();
   });
 });

@@ -28,6 +28,8 @@ import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { useNextAnswer } from "@/components/write/next-answer";
+import { leavesAnswer } from "@/lib/write/leaves-answer";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeld, useUndo } from "@/components/shell/undo";
 import { focusWhenReady } from "@/components/shell/focus";
@@ -133,12 +135,6 @@ export const useActs = () => {
 };
 /** The acts where an answer page holds them, else null: a block shown on the Document page too reads this. */
 export const useActsIfAny = () => useContext(ActsContext);
-
-/** Leaving this answer means another question, another version, another page, or another view of the Document (its open answer, filter or file). */
-function leavesAnswer(to: URL) {
-  const here = new URL(window.location.href);
-  return to.pathname !== here.pathname || ["requirement", "version", "a", "show", "file"].some((k) => to.searchParams.get(k) !== here.searchParams.get(k));
-}
 
 /**
  * Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save).
@@ -344,7 +340,7 @@ export interface ActionBarProps {
   askTo?: Record<string, string>;
   /** D-537: who a question goes to on each row whose expert a person chose; null when that choice names nobody. */
   chosenTo?: ChosenTo;
-  /** Where approving moves on to, the next answer in the filter that needs a read. */
+  /** Where approving moves on to, the next answer in the filter that needs a read; on the Document, `useNextAnswer` says. */
   nextHref?: string | null;
   approve: Act;
   save: Act;
@@ -375,7 +371,7 @@ export interface ActionBarProps {
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
   /** "quiet" draws Approve and Edit at normal weight: Draft's open card has its own one dark button. */
   lead?: "approve" | "quiet";
-  /** The waiting change above the bar has the one Edit and Reject, so the bar hides Edit answer (and E) and moves Send back into More. */
+  /** The waiting change above the bar has the one Edit and Reject, so the bar hides Approve and Edit answer (and their keys) and moves Send back into More. */
   changeWaiting?: boolean;
   /** The card shows the answer's edit as its own step (Fill the blank, Read again); the bar hides Edit answer. E still edits. */
   editShown?: boolean;
@@ -401,7 +397,9 @@ const WIDE = "@max-xl/acts:hidden";
 const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
-  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref, extras } = props;
+  const { rfpId, responseItemId, version, latestVersion, status, overrides, extras } = props;
+  const nextAnswer = useNextAnswer();
+  const nextHref = nextAnswer ? nextAnswer(props.requirementId) : props.nextHref;
   const { mode, setMode, text, original, headingProblem, asking, ask, closeAsk, editorEscapeRef, base, savedFirst, setSavedFirst, savingRef } = useActs();
   // The dialog of the act picked from More, opened outside the menu so it stays when the menu closes.
   const [extra, setExtra] = useState<"redraft" | "tie" | "graphic" | null>(null);
@@ -436,7 +434,8 @@ export function ActionBar(props: ActionBarProps) {
   const changeWaiting = !!props.changeWaiting;
   const approved = isApprovedStatus(status) || heldApproval;
   const isLatest = version === latestVersion;
-  const canApprove = !approved && isLatest;
+  // D-658: while a change waits, the card shows its new words, so nothing here approves the old ones. Accept or Reject comes first.
+  const canApprove = !approved && isLatest && !changeWaiting;
   // An older version is read, not edited. Its one act is to come back as the next version.
   const canRestore = !isLatest && !!props.restorable && !!props.restore;
   const dirty = text !== original;
@@ -480,7 +479,7 @@ export function ActionBar(props: ActionBarProps) {
       router.push(nextHref, { scroll: false });
       // Focus rule 1: on the next answer's row, so J, K and ⌘↵ carry on from there.
       const next = new URL(nextHref, window.location.href).searchParams.get("requirement");
-      focusWhenReady(() => document.querySelector<HTMLElement>(`[data-rid="${next}"][aria-current=page]`));
+      if (next) focusWhenReady(() => document.querySelector<HTMLElement>(`[data-rid="${next}"][aria-current=page]`));
       return;
     }
     // The last answer to read: approving stays here, so it is written now and the bar shows the result.
@@ -737,6 +736,7 @@ export function ActionBar(props: ActionBarProps) {
                 variant={quiet ? "outline" : "default"}
                 onClick={approve}
                 pending={act.pending}
+                className={cn(props.lead === "approve" && "@max-sm/acts:w-full")}
               >
                 <Morph>{overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
                 {/* DESIGN rule 11: a key is drawn only on the page's one primary submit. Draft's focus card names A in its keys line. */}

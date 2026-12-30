@@ -8,6 +8,7 @@ import type { UploadResult } from "./upload";
 import { TOO_DIFFERENT, type ExcelBackResult } from "./excel-back";
 import { appWords, readWordExtras } from "./word-extras";
 import { proposalWords } from "./proposal/build";
+import { wholeDocument } from "@/lib/write/document-link";
 
 /**
  * What an edited Word copy's upload says once it's in, on the page and on Ask's card alike (D-218):
@@ -73,7 +74,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const comments = fromWordLine(result.comments);
   return {
     message: [[rfpSummary(result), loose, letter, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer"), cannotShow(result.pictures_unshown), notKept(result.restyled)].filter(Boolean).join(" "),
-    href: result.changed || result.pictures || loose || letter ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
+    href: result.changed || result.pictures || loose || letter ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? wholeDocument(rfp_id) : undefined,
   };
 }
 

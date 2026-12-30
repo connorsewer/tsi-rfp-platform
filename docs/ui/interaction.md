@@ -46,6 +46,7 @@ A key means one thing across the app. Page-specific letters exist only where the
 | `Esc` in Ask | Stop the answer while one runs, else leave full size | The Ask panel |
 | `⌘↵` | Record the act: submit the form focus is in, or the page's one primary act | Every act |
 | `1`–`9` | Pick the Nth choice in the open decision; in Write, open citation N | Decision forms, Write |
+| `A` | Approve the open answer, as its button does | Draft › Document, Answers and To approve |
 | `E` | Edit the selected thing | Write, a Library entry, extracted fields |
 | `N` | New (RFP, intake) | Portfolio, Intake |
 | `X`, `⇧X` | Pick a row, pick all | Library, Library used |

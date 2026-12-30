@@ -23,7 +23,7 @@ import { acceptApproveRfpChange, approveCleanAnswersAction, decideRfpChange, dra
 import { pendingFor } from "@/lib/changes/proposed";
 import { changeRows, type ChangeRow } from "@/lib/export/changes-view";
 import { answerMarks } from "@/lib/write/answer-marks";
-import { needsOrder, nextOpen, SHOW_FILTERS, type ShowFilter } from "@/lib/write/answer-mark";
+import { needsOrder, openingShow } from "@/lib/write/answer-mark";
 import type { DocumentAnswer } from "@/lib/write/document";
 import { FocusCard } from "@/components/write/focus-card";
 import { guessView } from "@/lib/write/best-guess-view";
@@ -94,10 +94,10 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
   const file = chosenFile(files, query.file);
   const shown = file ? answers.filter((b) => b.file === file) : answers;
   const order = needsOrder(shown, marked.marks, { mineFirst: signed.role === "writer", running });
-  const show: ShowFilter = SHOW_FILTERS.includes(query.show as ShowFilter) ? (query.show as ShowFilter) : order.length ? "needs" : "all";
-  const focusId = shown.find((b) => b.requirement_id === query.a)?.requirement_id ?? (show === "needs" ? (order[0] ?? null) : null);
+  const opened = shown.find((b) => b.requirement_id === query.a)?.requirement_id;
+  const show = openingShow({ asked: query.show, needs: order.length, canWrite, answerOpened: !!opened });
+  const focusId = opened ?? (show === "needs" ? (order[0] ?? null) : null);
   const focusAnswer = focusId ? answers.find((b) => b.requirement_id === focusId)! : null;
-  const hrefTo = (id: string | null) => (id ? `/rfps/${rfp_id}/drafting/document?a=${encodeURIComponent(id)}${file ? `&file=${encodeURIComponent(file)}` : ""}` : null);
   const focus = focusAnswer ? (
     <FocusCard
       db={db}
@@ -106,7 +106,6 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
       mark={marked.marks.get(focusAnswer.requirement_id)}
       position={order.indexOf(focusAnswer.requirement_id) + 1 || null}
       total={order.length}
-      nextHref={hrefTo(nextOpen(order, focusAnswer.requirement_id))}
       running={running}
       canWrite={canWrite}
       me={signed.name}
@@ -114,6 +113,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
       perDraft={perDraft}
       guess={canWrite ? (guesses[focusAnswer.requirement_id] ?? null) : null}
       changes={changes[focusAnswer.requirement_id] ?? []}
+      openComments={(threads[focusAnswer.requirement_id] ?? []).filter((t) => !t.resolved).length}
     />
   ) : null;
   return (

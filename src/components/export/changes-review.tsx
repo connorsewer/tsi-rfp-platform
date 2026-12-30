@@ -19,6 +19,8 @@ import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { ANSWERS_PAGE } from "@/lib/changes/no-redo";
 import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
+import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { leavesAnswer } from "@/lib/write/leaves-answer";
 
 /** D-250: "Accept and approve", one press for a change to an approved answer. */
 export type AcceptApprove = (input: { change_id: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
@@ -315,7 +317,7 @@ function ChangeCard({
 }: {
   row: ChangeRow;
   lead?: boolean;
-  /** On its own answer's row (Draft's document): the row names the question, so the card does not. */
+  /** On its own answer's row (Draft's document): the row names the question, so the card does not. Only there does leaving the page lose an edit: Ask's panel stays. */
   inline?: boolean;
   decide: Decide;
   acceptApprove?: AcceptApprove;
@@ -343,6 +345,7 @@ function ChangeCard({
   const heldKey = `change:${row.change_id}`;
   const held = useHeld(heldKey);
   const [heldAs, setHeldAs] = useState<"accepted" | "rejected" | "resolve" | "letter">("accepted");
+  useUnsavedGuard(!!inline && editing && !held && text !== row.editable, "Discard your changes to the proposed words?", leavesAnswer);
   // D-522: Accept and Reject wait UNDO_MS before they are written, as Accept and resolve does (D-100, D-204): Undo cancels the write.
   const act = (decision: "accepted" | "rejected") => {
     const edited = decision === "accepted" && editing ? { edited_text: text } : {};
