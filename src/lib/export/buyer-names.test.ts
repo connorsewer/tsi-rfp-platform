@@ -115,7 +115,7 @@ describe("nothing the buyer receives carries a Signet name (D-660)", () => {
     expect(questionsToSend(buyerQa(db, rfp_id).drafts)).toContain("1. Regarding “Describe your company.”: Can you say more about this?");
     const row = printedMatrix(db, rfp_id)!.rows[0];
     const where = (anchored: string[]) => matrixTable([row], new Set(anchored)).replace(/<[^>]+>/g, "|");
-    expect(where([row.id])).toContain("|Page |");
+    expect(where([row.id])).toContain("|Page\u00a0|");
     expect(where([row.id])).not.toContain("“");
     expect(where([])).toContain("|“Describe your company.”|");
   });
