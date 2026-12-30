@@ -9,13 +9,13 @@
  * add `> ./data/rematch-dry-run.txt` (the app's own data folder) and read it with `cat`. The dry run's "would set N" is the count --apply prints.
  * No model calls. Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { applyRematch, planRematch, rematchReport, revertRematch } from "@/lib/library/rematch";
 
 const ACTOR = "script.rematch-shipped";
 
 function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const [flag, arg] = process.argv.slice(2);
   if (flag === "--apply") {
     const r = applyRematch(db, ACTOR);

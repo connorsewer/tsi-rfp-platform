@@ -19,7 +19,7 @@
  *   railway ssh -- npx tsx scripts/mark-restricted.ts --from /app/data/records.jsonl
  */
 import { readFileSync } from "node:fs";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { restrictedOf, restrictedReasonsIn, setRestricted, type RestrictedReason } from "@/lib/library/restricted";
 
@@ -54,7 +54,7 @@ function readRecords(file: string): Array<Record<string, unknown>> {
 }
 
 function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const items = db
     .select({
       content_item_id: content_items.content_item_id,

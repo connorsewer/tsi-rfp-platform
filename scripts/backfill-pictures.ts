@@ -19,7 +19,7 @@ try {
 }
 import { gateway } from "@/lib/ai-gateway/index";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { picturesOnVolume, planBackfill, runBackfill } from "@/lib/media/backfill";
 
 function flag(name: string): string | null {
@@ -34,7 +34,7 @@ const IN_TOKENS = 2_100;
 const OUT_TOKENS = 300;
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const pictures = picturesOnVolume(db);
   const plan = planBackfill(db, pictures);
   const tiers = await getTiers(db);

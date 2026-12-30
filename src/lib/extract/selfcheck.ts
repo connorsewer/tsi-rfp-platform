@@ -16,7 +16,7 @@ try {
   // No .env file: the variables come from the environment.
 }
 import { desc, eq, like } from "drizzle-orm";
-import { openDb, type Db } from "@/lib/domain/db";
+import { openAppDb, type Db } from "@/lib/domain/db";
 import { extracted_fields, required_artifacts, requirement_gates, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway, AiTask, GenerateOptions } from "@/lib/ai-gateway/contracts";
 import type { AiProvider } from "@/lib/domain/enums";
@@ -44,7 +44,7 @@ async function realGateway(): Promise<AiGateway> {
 }
 
 async function main() {
-  const db = openDb(); // DATABASE_PATH points a rehearsal at a copy
+  const db = openAppDb(); // DATABASE_PATH points a rehearsal at a copy
   const rfp = db.select().from(rfp_opportunities).where(like(rfp_opportunities.rfp_name, "%Saskatchewan%")).get();
   if (!rfp) {
     console.error("[selfcheck] No Saskatchewan RFP in data/rfp.sqlite. Run `npx tsx src/lib/ingest/selfcheck.ts` first.");

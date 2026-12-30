@@ -14,7 +14,7 @@
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
 import { readFileSync } from "node:fs";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { importShipped } from "@/lib/library/shipped";
 import { readProposalFolder, type FolderPiece } from "@/lib/retrieve/import/proposals";
 
@@ -37,7 +37,7 @@ async function main() {
     dated = pieces.filter((p) => !undated.has(p.bid_key));
     if (undated.size) console.log(`Left out, no date: ${[...undated].join(", ")}`);
   }
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const r = importShipped(db, dated);
   console.log(`\n${r.added} added, ${r.updated} updated. ${r.bids_matched} of ${r.bids} bids matched to a CRM record.`);
   console.log(`Against the Library: ${r.by_match.same} repeat an entry, ${r.by_match.newer} reword one after it was written (${r.entries_with_newer} entries), ${r.by_match.older} reword one before, ${r.by_match.new} match none.`);

@@ -28,7 +28,7 @@ import { randomUUID } from "node:crypto";
 import { notInArray } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import { judge } from "@/lib/ai-gateway/judge";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { buildPairs, readPairs, scoreReads, type EvalPair } from "@/lib/evals/judge-eval";
 import { readLabeledPairs } from "@/lib/evals/judge-labels";
@@ -46,7 +46,7 @@ async function main() {
   // Recordings go through the streamed transport wherever they are made, so a cloud proxy's 30-second
   // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts).
   setStreaming(true);
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const out = flag("out") ?? "./data/evals";
   fs.mkdirSync(out, { recursive: true });
 
