@@ -32,9 +32,9 @@
     "styles:sync": "tsx scripts/styles-sync.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.58",
-    "@ai-sdk/azure": "^4.0.76",
-    "@ai-sdk/google": "^4.0.76",
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/azure": "^4.0.153",
+    "@ai-sdk/google": "^4.0.149",
     "@ai-sdk/openai": "^4.0.72",
     "@base-ui/react": "^1.8.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -52,7 +52,7 @@
     "@tiptap/starter-kit": "^3.31.3",
     "@typesafe-ai/sdk": "^0.6.0",
     "@xmldom/xmldom": "^0.8.15",
-    "ai": "^7.0.108",
+    "ai": "^7.1.21",
     "better-sqlite3": "^13.0.3",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
