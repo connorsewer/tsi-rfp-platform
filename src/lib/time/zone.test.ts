@@ -48,6 +48,14 @@ describe("zones (D-052)", () => {
     expect(readInstant("not a date")).toBeNull();
   });
 
+  it("moves by calendar days, so the 23- and 25-hour days of a daylight change are each one day", () => {
+    // Monday 9 March 2026, 12:30 am in Chicago, after the 23-hour Sunday.
+    expect(dayInZone(new Date("2026-03-09T05:30:00Z"), "America/Chicago", -1)).toBe("2026-03-08");
+    // Sunday 1 November 2026, 12:30 am in Chicago, before the 25-hour day ends.
+    expect(dayInZone(new Date("2026-11-01T05:30:00Z"), "America/Chicago", 1)).toBe("2026-11-02");
+    expect(dayInZone(new Date("2026-12-31T18:00:00Z"), "America/Chicago", 1)).toBe("2027-01-01");
+  });
+
   it("makes a picked review date the end of that day on TSI's clock", () => {
     expect(endOfDayOrNull("2026-10-01")).toBe("2026-10-02T03:59:00.000Z");
     expect(endOfDayOrNull("2026-13-01")).toBeNull();

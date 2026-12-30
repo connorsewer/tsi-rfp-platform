@@ -16,6 +16,11 @@ describe("markers between turns (DESIGN.md Ask Markers)", () => {
     expect(dayWords("2026-10-06T15:00:00Z", Z, NOW)).toBe("Tue, Oct 6");
   });
 
+  it("calls the short day of the spring change Yesterday just after midnight", () => {
+    // Monday 9 March 2026, 12:30 am in Chicago; Sunday had 23 hours.
+    expect(dayWords("2026-03-08T18:00:00Z", Z, new Date("2026-03-09T05:30:00Z"))).toBe("Yesterday");
+  });
+
   it("breaks the day only where it changes, and above the first turn only when that wasn't today", () => {
     expect(markersBefore(null, at("2026-10-09T15:00:00Z"), Z, NOW)).toEqual([]);
     expect(markersBefore(null, at("2026-10-08T15:00:00Z"), Z, NOW)).toEqual(["Yesterday"]);
