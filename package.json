@@ -51,7 +51,7 @@
     "@tiptap/react": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
     "@typesafe-ai/sdk": "^0.6.0",
-    "@xmldom/xmldom": "^0.8.15",
+    "@xmldom/xmldom": "^0.9.12",
     "ai": "^7.0.108",
     "better-sqlite3": "^13.0.3",
     "class-variance-authority": "^0.7.1",
