@@ -6,7 +6,6 @@ import { notYet } from "./flow";
  * what they need.
  */
 notYet("Requirements: a bold title inside a question", "Waits for D-427 to be live.");
-notYet("Requirements: Move rows", "To write: Move on Requirements.");
 notYet("Requirements: a row with only a form", "To write: D-426's buyer's-form row.");
 notYet("Requirements: Read again during an edit", "Read again calls the AI reader, so it waits for a stub.");
 notYet("Gates: send to a department or an expert", "Waits for D-409 to be live.");
