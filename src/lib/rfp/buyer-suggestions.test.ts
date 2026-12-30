@@ -5,7 +5,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { buyerQa } from "./buyer-questions";
-import { dropSuggestion, keepSuggestion, withoutLead, openSuggestions, startBuyerSuggestions, suggestBuyerQuestions, suggestionsState } from "./buyer-suggestions";
+import { dropSuggestion, keepSuggestion, inBuyersWords, withoutLead, openSuggestions, startBuyerSuggestions, suggestBuyerQuestions, suggestionsState } from "./buyer-suggestions";
 import { teamViewer } from "@/lib/today/viewer";
 
 const NOW = new Date("2026-10-01T12:00:00Z");
@@ -98,10 +98,19 @@ describe("suggested questions for the buyer (D-120)", () => {
     const { db, rfp, q1, q2 } = seed();
     for (const q of [q1, q2]) db.update(S.requirements).set({ source_label: null }).where(eq(S.requirements.requirement_id, q.requirement_id)).run();
     const said = (question: string) => ({ question, about: "#1", why: "w", basis: "missing_information" });
-    const model = { generate: async () => ({ ai_run_id: "r", output: { status: "ok", failure: null, result: { suggestions: [said("Regarding requirement #1, does #2 apply to calls?"), said("Is TSI's #1 call centre in scope, and is form #9 needed?")] } } }) } as unknown as AiGateway;
+    const model = { generate: async () => ({ ai_run_id: "r", output: { status: "ok", failure: null, result: { suggestions: [said("Regarding requirement #1, does #2 apply to calls?"), said("Regarding #1, what is due?")] } } }) } as unknown as AiGateway;
     const [a, b] = await suggestBuyerQuestions(db, model, rfp.rfp_id, "c");
     expect(a).toMatchObject({ requirement_id: q1.requirement_id, question: "Does “Accounts will be placed monthly in the format described in…” apply to calls?" });
-    expect(b.question).toContain("form #9");
+    expect(b.question).toBe("What is due?");
+  });
+
+  it("keeps the buyer's own #N in a suggested question, and replaces only a name Signet gave (D-660)", () => {
+    const own = new Map([["#1", "“First”"], ["#2", "“Second”"], ["#14", "“Fourteenth”"]]);
+    const words = (q: string, given = "") => inBuyersWords(q, own, given);
+    for (const q of ["Does Addendum #1 replace Attachment #2, or both?", "Do Addenda #1 and #2 both apply?", "Is TSI's #1 call centre in scope?", "Is form #9 needed?"]) expect(words(q)).toBe(q);
+    expect(words("Is Building #2 in scope?", "Work happens in Building\n#2.")).toBe("Is Building #2 in scope?");
+    expect(words("Is Building #2 in scope?", "Work happens in Building #21.")).toBe("Is Building “Second” in scope?");
+    expect(words("Does requirement #14 apply to #1, or to requirements #1 and #2?")).toBe("Does requirement “Fourteenth” apply to “First”, or to requirements “First” and “Second”?");
   });
 
   it("isn't started after the deadline, and the chain's start runs only the first time", async () => {
