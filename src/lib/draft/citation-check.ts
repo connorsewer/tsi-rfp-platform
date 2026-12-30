@@ -10,7 +10,7 @@ import { REVIEWS, routingFor } from "./confidence";
 import { staleCheck } from "./freshness";
 import { frozenSourcesFor } from "./sources";
 import { readChoice } from "@/lib/ai-gateway/judge-read";
-import { MAX_SENTENCES, answerSentences, bestPassage } from "./sentences";
+import { MAX_SENTENCES, answerSentences, bestPassage, bestPassageIn, passageIndex } from "./sentences";
 import { APPLICATION, applicationSentences } from "./drafting-rule";
 
 /** D-595: what a person reads under a sentence the drafter wrote as how TSI applies its practice to this buyer. */
@@ -66,9 +66,10 @@ export function verdictFor(choice: string, probability: number, accept: number):
  * the passage of each of its best-matching sources. Pure; the judge-pairs sampler builds the same.
  */
 export function citationPairs(sentences: string[], sliceById: Map<string, string>): Array<{ sentence: string; source_id: string; text: string; overlap: number }> {
+  const sources = [...sliceById].map(([source_id, text]) => ({ source_id, index: passageIndex(text) }));
   return sentences.slice(0, MAX_SENTENCES).flatMap((sentence) =>
-    [...sliceById.entries()]
-      .map(([source_id, text]) => ({ source_id, ...bestPassage(sentence, text) }))
+    sources
+      .map(({ source_id, index }) => ({ source_id, ...bestPassageIn(index, sentence) }))
       .filter((c) => c.overlap > 0)
       .sort((a, b) => b.overlap - a.overlap)
       .slice(0, SOURCES_PER_SENTENCE)

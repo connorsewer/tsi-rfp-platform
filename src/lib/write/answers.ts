@@ -21,7 +21,7 @@ import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./an
 import { boxesOf } from "./checkbox-options";
 import { costLabel, markChoices } from "@/lib/export/sheet-mark-words";
 import { suggestionView } from "./suggested-mark";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, latestResponses } from "@/lib/domain/latest-version";
 import { peopleNames } from "@/lib/people/roster";
 import { rowNamer } from "@/lib/extract/row-name";
 
@@ -137,10 +137,7 @@ function readRows(db: Db, rfpId: string): Array<{ row: AnswerRow; people: Array<
     .where(and(eq(requirements.rfp_id, rfpId), eq(requirements.kind, "question")))
     .orderBy(asc(requirements.ordinal))
     .all();
-  const latest = new Map<string, typeof response_items.$inferSelect>();
-  for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
-    if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
-  }
+  const latest = latestResponses(db, rfpId);
   const roster = peopleNames(db);
   const named = rowNamer(db, rfpId);
   const outline = outlineFor(db, rfpId);

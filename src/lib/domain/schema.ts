@@ -511,6 +511,8 @@ export const ai_runs = sqliteTable(
     // The drafting page's cache key and the judge's stored-read lookup.
     index("ai_runs_prompt_idx").on(t.prompt_hash, t.status, t.generated_at),
     index("ai_runs_task_idx").on(t.task_id, t.status),
+    // D-661: the newest judge version and the day's judge reads, asked at every Save and every read, without opening a row and its `output`.
+    index("ai_runs_judge_idx").on(t.judge_adapter, t.status, t.generated_at, t.model_id),
     // An Ask turn's cost by its correlation id: every conversation the panel loads, and the super admin's trace.
     index("ai_runs_correlation_idx").on(t.correlation_id),
   ],
