@@ -1,7 +1,6 @@
 import Database from "better-sqlite3";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
-import { SGI } from "./every-page";
 
 /**
  * D-659. The client's short name on Draft › Proposal's Cover saves when the person leaves the field, by the D-563
@@ -9,22 +8,24 @@ import { SGI } from "./every-page";
  */
 test.describe("the short name on the Cover", () => {
   let db: Database.Database;
+  let rfpId: string;
   let before: string | null;
-  const stored = () => (db.prepare("select client_short_name n from rfp_opportunities where rfp_id = ?").get(SGI) as { n: string | null }).n;
-  const saves = () => (db.prepare("select count(*) n from workflow_events where rfp_id = ? and event_type = 'rfp.details_edited'").get(SGI) as { n: number }).n;
+  const stored = () => (db.prepare("select client_short_name n from rfp_opportunities where rfp_id = ?").get(rfpId) as { n: string | null }).n;
+  const saves = () => (db.prepare("select count(*) n from workflow_events where rfp_id = ? and event_type = 'rfp.details_edited'").get(rfpId) as { n: number }).n;
   const field = (page: Page) => page.getByRole("textbox", { name: "Short name" });
   const open = async (page: Page) => {
-    await page.goto(`/rfps/${SGI}/drafting/proposal`);
+    await page.goto(`/rfps/${rfpId}/drafting/proposal`);
     await page.waitForLoadState("networkidle");
   };
 
   test.beforeAll(() => {
     db = new Database(E2E.db);
+    rfpId = (db.prepare("select rfp_id id from rfp_opportunities where lifecycle_state = 'drafting' order by rfp_name limit 1").get() as { id: string }).id;
     before = stored();
   });
-  test.beforeEach(() => void db.prepare("update rfp_opportunities set client_short_name = null where rfp_id = ?").run(SGI));
+  test.beforeEach(() => void db.prepare("update rfp_opportunities set client_short_name = null where rfp_id = ?").run(rfpId));
   test.afterAll(() => {
-    db.prepare("update rfp_opportunities set client_short_name = ? where rfp_id = ?").run(before, SGI);
+    db.prepare("update rfp_opportunities set client_short_name = ? where rfp_id = ?").run(before, rfpId);
     db.close();
   });
 
@@ -49,14 +50,14 @@ test.describe("the short name on the Cover", () => {
     await expect(field(page)).toHaveValue("");
     await field(page).press("Tab");
     // A save that did start would land before this one, so the count tells.
-    await field(page).fill("SGI");
+    await field(page).fill("QLX");
     await field(page).press("Tab");
-    await expect.poll(stored).toBe("SGI");
+    await expect.poll(stored).toBe("QLX");
     expect(saves()).toBe(undone + 1);
   });
 
   test("a refusal shows under the field and keeps the words; emptying the field removes the name", async ({ page }) => {
-    db.prepare("update rfp_opportunities set client_short_name = 'SGI' where rfp_id = ?").run(SGI);
+    db.prepare("update rfp_opportunities set client_short_name = 'QLX' where rfp_id = ?").run(rfpId);
     await open(page);
     const long = "the Regional Transportation Authority of the North";
     await field(page).fill(long);
@@ -64,7 +65,7 @@ test.describe("the short name on the Cover", () => {
     await expect(field(page)).toHaveAccessibleDescription(/Keep the short name to 40 characters/);
     await expect(field(page)).toHaveAttribute("aria-invalid", "true");
     await expect(field(page)).toHaveValue(long);
-    expect(stored()).toBe("SGI");
+    expect(stored()).toBe("QLX");
 
     await field(page).fill("");
     await field(page).press("Tab");
@@ -74,7 +75,7 @@ test.describe("the short name on the Cover", () => {
 
   test("leaving the page with the cursor in the field saves the words", async ({ page }) => {
     await open(page);
-    await page.goto(`/rfps/${SGI}/drafting`);
+    await page.goto(`/rfps/${rfpId}/drafting`);
     await page.waitForLoadState("networkidle");
     await page.locator('a[href$="/drafting/proposal"]').first().click();
     await expect(field(page)).toBeVisible();

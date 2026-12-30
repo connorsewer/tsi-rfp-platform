@@ -1004,7 +1004,6 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = [...leftovers(documentXml), ...(guidance ? [guidance] : [])];
-  // D-659: a header says "City" for "the City"; a full name keeps its "The".
   const running = { ...f, client: input.client_short?.trim() ? clientAt(short, "header") : short };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
     const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));

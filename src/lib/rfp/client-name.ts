@@ -1,8 +1,4 @@
-/**
- * D-659. How a client's name stands in TSI's words, and whether some words name that client. A short
- * name is stored as it reads inside a sentence: "the City", "FAU". Pure, so the Library, the fact
- * check and the Word file share one reading.
- */
+/** D-659. How a client's name stands in TSI's words, and whether words name that client. A short name is stored as it reads inside a sentence ("the City"). */
 
 const GENERIC = new Set(["the", "of", "and", "for", "county", "city", "state", "department", "dept", "office", "agency", "authority", "district", "board", "commission", "services", "service", "health", "university", "college", "inc", "llc", "corp", "corporation", "company", "group", "public", "government", "division", "bureau"]);
 /** Words a name writes small: "Department of Health". */

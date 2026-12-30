@@ -37,7 +37,6 @@ const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
 const OPENERS = String.raw`(?:\[\[run:[^\]]*\]\]|[*_"“‘(])*`;
 /** At the start of a line, after its style, heading or list mark, or at the start of a table cell or a line inside one. */
 const LINE_START = new RegExp(String.raw`(?:^|\n|<br\s*/?>|(?:^|\n)[ \t]*\|(?:[^\n]*\|)?)[ \t]*(?:\[\[style:[^\]]*\]\][ \t]*)?(?:(?:[-*•]|\d+[.)]|#+)[ \t]+)*${OPENERS}$`);
-/** After a sentence's stop, with the letters of the word before it. */
 const AFTER_STOP = new RegExp(String.raw`(\p{L}*)[.!?](?:\[\[/run\]\]|[*_"”’)])*\s+${OPENERS}$`, "u");
 const AFTER_THE = new RegExp(String.raw`\bthe\s+${OPENERS}$`, "i");
 
@@ -46,13 +45,11 @@ function startsSentence(before: string): boolean {
   const stop = AFTER_STOP.exec(before);
   if (!stop) return false;
   const word = stop[1].toLowerCase();
-  // "U.S. [Client Name]" and "Inc. [Client Name]" are inside a sentence.
   return word.length !== 1 && !ABBREVIATIONS.has(word);
 }
 
 /**
- * D-659. Words with their client-name placeholders filled as the name reads there: "the City", "The City"
- * where a sentence starts, and one "the" where the words already have it ("the [Client Name] team").
+ * D-659. Client-name placeholders filled as the name reads there: a capital at a sentence's start (not after "U.S."), one "the".
  * The file and the comparison with an edited copy both fill by this, so an unedited copy brings no change.
  */
 export function withClient(text: string, client: string): string {

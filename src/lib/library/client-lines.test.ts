@@ -47,7 +47,7 @@ describe("splitClientLines (D-226 step 3)", () => {
 
   it("keeps a general sentence that uses the short name's ordinary words, and leaves out the one that names the client (D-659)", () => {
     const entry = "We report every month. Our agents are licensed in the city where they work. We record every call.";
-    const names = ["City of Regina", "the City"];
+    const names = ["City of Northfield", "the City"];
     const general = entry.replace("month", "week");
     expect(splitClientLines(entry, general, names)).toEqual({ kind: "general" });
     expect(splitClientLines(entry, `${general} The City's office gets a copy.`, names)).toEqual({ kind: "split", text: general, out: 1, client: "the City" });

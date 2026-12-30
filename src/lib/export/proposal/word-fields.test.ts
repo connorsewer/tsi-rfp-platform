@@ -15,6 +15,8 @@ import { fieldOfTarget, fieldTarget, printedWords, withClient, wordsHash } from 
 
 // D-277: the proposal's own lines a person writes come back from Word as changes, as answers do.
 
+/** The seeded RFP's lead, by the id their name gives. */
+const LEAD = "nikki.parker";
 const RFP = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
 const fields: ProposalFields = {
   response_title: "Revenue recovery for Acme Health",
@@ -106,7 +108,7 @@ function seed(o: { short?: string; summary?: string; answer?: string } = {}): { 
   const q = db.insert(S.requirements).values({ rfp_id, ordinal: 1, requirement_text: "Describe your staffing.", normalized_requirement: "", category: "general", kind: "question", source_label: "4.02" }).returning().get();
   db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: o.answer ?? "Our coders are certified." }).run();
   const now = proposalSettings(db, rfp_id).settings;
-  saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { ...now, fields: { ...now.fields, outcome: "Keep coding accurate.", summary: o.summary ?? "[ClientName] needs coding it can **trust**.", lead: "" } } });
+  saveProposalSettings(db, { rfp_id, actor_id: LEAD, choices: { ...now, fields: { ...now.fields, outcome: "Keep coding accurate.", summary: o.summary ?? "[ClientName] needs coding it can **trust**.", lead: "" } } });
   return { db, rfp_id };
 }
 
@@ -121,7 +123,7 @@ describe("an edited copy's lines back on Changes from Word", () => {
   it("brings nothing back from a copy nobody changed", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await buildProposal(db, rfp_id);
-    const r = await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: LEAD });
     expect(r).toMatchObject({ ok: true, found: 1, changed: 0, lines_changed: 0 });
     expect(r.ok && r.unchanged).toBeGreaterThan(1);
   });
@@ -136,10 +138,10 @@ describe("an edited copy's lines back on Changes from Word", () => {
     const headers = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
     expect(headers).toContain("City");
     expect(headers).not.toMatch(/the City/i);
-    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: LEAD })).toMatchObject({ ok: true, changed: 0 });
 
     const copy = await edited(buffer, (xml) => xml.replace("We serve the City with coders.", "We serve the City with certified coders."));
-    await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: copy, actor_id: "nikki.parker" });
+    await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: copy, actor_id: LEAD });
     const rows = changeRows(db, pendingFor(db, rfp_id));
     expect(rows).toHaveLength(1);
     expect(rows[0].parts.filter((p) => p.kind !== "same").map((p) => p.text.trim())).toEqual(["certified"]);
@@ -157,7 +159,7 @@ describe("an edited copy's lines back on Changes from Word", () => {
         .replace(/(<w:tag w:val="tsi:p:[^"]+:lead:[^"]+"\/>(?:(?!<\/w:sdtPr>)[\s\S])*?)<w:showingPlcHdr\/>/, "$1")
         .replace(/\[One or two sentences[^\]]*\]/, "RIHCA gets certified coders from day one."),
     );
-    const r = await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: LEAD });
     expect(r).toMatchObject({ ok: true, changed: 3, lines_changed: 3 });
     if (!r.ok) return;
     expect((await rfpCopyOutcome(db, rfp_id, copy, r)).message).toMatch(/^No answer changed, 3 proposal lines changed/);
@@ -179,25 +181,25 @@ describe("an edited copy's lines back on Changes from Word", () => {
     // The diff reads against what the copy printed: the client's short name, not the token.
     expect(summary.parts.filter((p) => p.kind === "add").map((p) => p.text.trim())).toEqual([", every claim"]);
 
-    for (const row of rows) expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id, seen_version: row.current_version })).toMatchObject({ ok: true, message: "Saved on Draft › Proposal." });
+    for (const row of rows) expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: LEAD, rfp_id, seen_version: row.current_version })).toMatchObject({ ok: true, message: "Saved on Draft › Proposal." });
     const after = proposalSettings(db, rfp_id).settings.fields;
     expect(after.summary).toBe("RIHCA needs coding it can **trust, every claim**.");
     expect(after.letter_body).toContain("will keep coding accurate and audits clean.");
     expect(after.letter_body.split("\n\n")).toHaveLength(2);
     expect(after.lead).toBe("RIHCA gets certified coders from day one.");
-    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "nikki.parker" });
-    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "nikki.parker" });
+    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: LEAD });
+    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: LEAD });
 
     // The next copy carries the accepted words and comes back unchanged.
     const again = await buildProposal(db, rfp_id);
-    expect(await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: again.buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: again.buffer, actor_id: LEAD })).toMatchObject({ ok: true, changed: 0 });
   });
 
   it("says when the letter changed in Signet after the download, and asks for a fresh read", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await buildProposal(db, rfp_id);
     const copy = await edited(buffer, (xml) => xml.replace("will keep coding accurate.", "will keep every code accurate."));
-    await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
+    await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: LEAD });
     const before = changeRows(db, pendingFor(db, rfp_id))[0];
     expect(before.current_text).toBeNull();
 
@@ -206,8 +208,8 @@ describe("an edited copy's lines back on Changes from Word", () => {
     const row = changeRows(db, pendingFor(db, rfp_id))[0];
     expect(row.current_text).toBe("Thank you for the chance to respond.\n\nRIHCA wants accurate coding.");
     expect(row.current_version).toBeGreaterThan(before.current_version);
-    expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id, seen_version: before.current_version })).toMatchObject({ ok: false, code: "moved_on" });
-    expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id, seen_version: row.current_version })).toMatchObject({ ok: true });
+    expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: LEAD, rfp_id, seen_version: before.current_version })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: LEAD, rfp_id, seen_version: row.current_version })).toMatchObject({ ok: true });
     expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toContain("will keep every code accurate.");
   });
 
@@ -216,13 +218,13 @@ describe("an edited copy's lines back on Changes from Word", () => {
     const was = proposalSettings(db, rfp_id).settings.fields.letter_body;
     const { buffer } = await buildProposal(db, rfp_id);
     const copy = await edited(buffer, (xml) => xml.replace("will keep coding accurate.", "will keep every code accurate."));
-    await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
+    await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: LEAD });
     const row = changeRows(db, pendingFor(db, rfp_id))[0];
-    expect(decideProposed(db, { change_id: row.change_id, decision: "rejected", actor_id: "nikki.parker", rfp_id })).toMatchObject({ ok: true, message: "Rejected. The line stays as it was." });
+    expect(decideProposed(db, { change_id: row.change_id, decision: "rejected", actor_id: LEAD, rfp_id })).toMatchObject({ ok: true, message: "Rejected. The line stays as it was." });
     expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toBe(was);
 
     const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", line_of_business: "HCRCM", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
-    const r = await importEditedDocument(db, { rfp_id: other, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
+    const r = await importEditedDocument(db, { rfp_id: other, file_name: "Justine.docx", buffer: copy, actor_id: LEAD });
     expect(r.ok && r.lines_changed).toBe(0);
   });
 

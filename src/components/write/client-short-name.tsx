@@ -31,7 +31,6 @@ export function ClientShortName({ rfpId, value, set, undo }: { rfpId: string; va
     if (!set) return null;
     const r = await set(rfpId, name).catch(() => ({ ok: false, message: OFFLINE, undo_id: undefined }));
     if (!r.ok) {
-      // Once the page is left there is no field to say it under.
       if (here.current) setRefused(r.message);
       else toast.error(r.message);
       return null;
@@ -59,8 +58,7 @@ export function ClientShortName({ rfpId, value, set, undo }: { rfpId: string; va
         : {}),
     });
     router.refresh();
-    // An RFP's details have no version: 0 tells the box that the save landed.
-    return 0;
+    return 0; // RFP details have no version: 0 says the save landed.
   };
   useEffect(() => box.connect(save));
   useEffect(() => box.arrived(value, 0), [box, value]);
@@ -105,14 +103,13 @@ export function ClientShortName({ rfpId, value, set, undo }: { rfpId: string; va
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape") setRefused(null);
-          // Enter is this field's, never the page's Save, also when nothing changed.
           if (box.key({ key: e.key, shiftKey: e.shiftKey, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, isComposing: e.nativeEvent.isComposing })) e.preventDefault();
         }}
         onBlur={() => void box.leave()}
       />
       {refused && <FormError id={`${id}-refused`}>{refused}</FormError>}
       <p id={`${id}-hint`} className="text-meta text-pretty text-muted-foreground">
-        As it reads in a sentence, such as “the City” or “FAU”.
+        As it reads in a sentence, such as “the City” or “ABC”.
       </p>
     </div>
   );
