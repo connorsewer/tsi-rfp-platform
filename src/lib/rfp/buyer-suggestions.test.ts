@@ -111,6 +111,8 @@ describe("suggested questions for the buyer (D-120)", () => {
     expect(words("Is Building #2 in scope?", "Work happens in Building\n#2.")).toBe("Is Building #2 in scope?");
     expect(words("Is Building #2 in scope?", "Work happens in Building #21.")).toBe("Is Building “Second” in scope?");
     expect(words("Does requirement #14 apply to #1, or to requirements #1 and #2?")).toBe("Does requirement “Fourteenth” apply to “First”, or to requirements “First” and “Second”?");
+    expect(words("Does item #14 apply?")).toBe("Does item “Fourteenth” apply?");
+    expect(words("Does item #2 apply?", "Price Item #2 by the hour.")).toBe("Does item #2 apply?");
   });
 
   it("isn't started after the deadline, and the chain's start runs only the first time", async () => {

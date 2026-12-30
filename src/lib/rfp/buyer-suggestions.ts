@@ -196,7 +196,7 @@ function record(db: Db, rfp_id: string, correlation_id: string, suggestions: Buy
 }
 
 /** The buyer's own "#2" follows one of these, or a possessive ("TSI's #1 site"); the name Signet gave a row does not. */
-const BUYERS_NUMBER = /^(?:addend(?:um|a)|amendments?|modifications?|attachments?|append(?:ix|ices)|annex(?:es)?|exhibits?|schedules?|forms?|lots?|parts?|phases?|tasks?|tables?|figures?|notes?|pages?|items?|options?|sites?|bids?|rf[a-z]|contracts?|our|your|their|.*['’]s)$/i;
+const BUYERS_NUMBER = /^(?:addend(?:um|a)|amendments?|modifications?|attachments?|append(?:ix|ices)|annex(?:es)?|exhibits?|schedules?|forms?|lots?|parts?|phases?|tasks?|tables?|figures?|notes?|pages?|options?|sites?|bids?|rf[a-z]|contracts?|our|your|their|.*['’]s)$/i;
 
 /**
  * D-660. The model knows a row with no number as "#14"; the buyer does not, so its words stand in ("requirement
