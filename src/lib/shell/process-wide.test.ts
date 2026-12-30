@@ -60,6 +60,21 @@ describe("one value per server process (D-436)", () => {
     expect(ticks.zone.teamZone()).toBe("America/New_York");
   });
 
+  it("a page that read the team zone before a save does not put the old zone back when it renders on the server", async () => {
+    const db = openDb(":memory:");
+    const pages = await copy();
+    const was = pages.zone.teamZone();
+    undo = () => pages.zone.setTeamZone(was);
+    const read = pages.zone.teamZone();
+    expect(pages.teamZone.saveTeamZone(db, read === "America/New_York" ? "America/Chicago" : "America/New_York", "sam.admin").ok).toBe(true);
+    const saved = pages.zone.teamZone();
+    const { renderToString } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { ZoneProvider } = await import("@/components/shell/zone");
+    renderToString(createElement(ZoneProvider, { team: read, zone: read, children: "page" }));
+    expect(pages.zone.teamZone()).toBe(saved);
+  });
+
   it("Settings › CRM reads the last sync another copy made", async () => {
     const db = openDb(":memory:");
     const ticks = await copy();
