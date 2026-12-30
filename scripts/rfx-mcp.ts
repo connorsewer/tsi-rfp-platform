@@ -21,7 +21,7 @@ try {
 }
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { gateway } from "@/lib/ai-gateway/index";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { buildMcpServer } from "@/lib/agent/mcp-server";
 import { openReadOnly } from "@/lib/agent/open";
 import { localAgent } from "@/lib/agent/registry";
@@ -31,6 +31,6 @@ console.log = console.error;
 
 const write = process.argv.includes("--write") || process.env.RFX_AGENT_WRITE === "1";
 const agent = localAgent({ write });
-const db = write ? openDb() : openReadOnly();
+const db = write ? openAppDb() : openReadOnly();
 
 void buildMcpServer({ db, gateway, agent }).connect(new StdioServerTransport());

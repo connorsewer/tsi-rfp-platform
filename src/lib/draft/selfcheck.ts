@@ -22,7 +22,7 @@ try {
 }
 
 import fs from "node:fs";
-import { openDb, type Db } from "@/lib/domain/db";
+import { openAppDb, type Db } from "@/lib/domain/db";
 import { document_chunks, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { draftResponse, openQuestionsFor } from "./draft";
@@ -99,7 +99,7 @@ function overlap(draft: string, real: string) {
 const band = (name: string, value: number) => `${name} ${value.toFixed(2)} (${bandFor(value)})`;
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const rfp = process.env.RFP_ID
     ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, process.env.RFP_ID)).get()
     : db.select().from(rfp_opportunities).where(like(rfp_opportunities.rfp_name, "Saskatchewan%")).get();

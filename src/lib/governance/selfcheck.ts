@@ -18,7 +18,7 @@ try {
 }
 
 import { desc } from "drizzle-orm";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { facts_registry, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "./certifications";
@@ -74,7 +74,7 @@ function judgeOnlyGateway(gateway: AiGateway): AiGateway {
 }
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const { gateway } = await import("@/lib/ai-gateway");
   const judgeOnly = judgeOnlyGateway(gateway);
   console.log(`Judge: ${process.env.TYPESAFE_API_KEY ? "TypeSafe (calibrated)" : "unavailable — number check runs exact-match only"}`);

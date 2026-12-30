@@ -17,7 +17,7 @@ try {
   // No .env: keys, if any, are already in the environment.
 }
 import { gateway } from "@/lib/ai-gateway/index";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { openReadOnly } from "@/lib/agent/open";
 import { localAgent, opsFor, runOp, servedOps } from "@/lib/agent/registry";
 import { agentActsOn } from "@/lib/agent/switch";
@@ -40,7 +40,7 @@ for (let i = 0; i < rest.length; i += 2) {
 }
 
 const agent = localAgent({ write });
-const db = write ? openDb() : openReadOnly();
+const db = write ? openAppDb() : openReadOnly();
 runOp({ db, gateway, agent }, name, args)
   .then((result) => {
     console.log(JSON.stringify(result, null, 2));

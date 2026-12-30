@@ -14,7 +14,7 @@
  */
 import path from "node:path";
 import { eq, like } from "drizzle-orm";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { package_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { approveResponse } from "@/lib/review/states";
 import { exportBuyerDocx } from "./docx";
@@ -30,7 +30,7 @@ const say = (ok: boolean, text: string) => console.log(`  ${ok ? "ok     " : "re
 const ACTOR = "selfcheck";
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const rfp = process.env.RFP_ID
     ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, process.env.RFP_ID)).get()
     : db.select().from(rfp_opportunities).where(like(rfp_opportunities.rfp_name, "Saskatchewan%")).get();

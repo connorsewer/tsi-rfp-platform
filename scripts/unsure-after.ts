@@ -8,7 +8,7 @@
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
 import { eq, inArray } from "drizzle-orm";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { package_items, requirement_reads, rfp_opportunities as rfps } from "@/lib/domain/schema";
 import { fileOfRows, listStates } from "@/lib/extract/list-confirm";
 import { obligationPhrase } from "@/lib/extract/obligation";
@@ -34,7 +34,7 @@ const line = (m: Map<string, number>) =>
     .map(([k, n]) => `${k} ${n}`)
     .join(", ") || "none";
 
-function report(db: ReturnType<typeof openDb>, rfp_id: string) {
+function report(db: ReturnType<typeof openAppDb>, rfp_id: string) {
   const rfp = db.select({ name: rfps.rfp_name }).from(rfps).where(eq(rfps.rfp_id, rfp_id)).get();
   const rows = inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r));
   const fileOf = fileOfRows(db, rfp_id, rows);
@@ -75,7 +75,7 @@ function report(db: ReturnType<typeof openDb>, rfp_id: string) {
 }
 
 function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const ids = process.argv.slice(2).filter((a) => !a.startsWith("--"));
   const todo = ids.length ? ids : [...new Set(db.select({ id: requirement_reads.rfp_id }).from(requirement_reads).all().map((r) => r.id))];
   for (const id of todo) report(db, id);

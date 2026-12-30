@@ -12,14 +12,14 @@
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
 import type { Principal } from "@/lib/actions/principal";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { undoCandidateBatch } from "@/lib/library/inbox-decide";
 import { readAgainSince } from "@/lib/library/proposal-read-again";
 
 const ACTOR = "script.read-proposals-again";
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const args = process.argv.slice(2);
   const at = (flag: string) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
   const undo = at("--undo");

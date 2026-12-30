@@ -7,7 +7,7 @@
  *
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { SHELF_LABELS, SHELVES } from "@/lib/library/shelves";
 import { importDocuments } from "@/lib/retrieve/import/documents";
 
@@ -24,7 +24,7 @@ async function main() {
     console.error('Usage: npx tsx scripts/import-library-docs.ts "<folder>"');
     process.exit(2);
   }
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const r = await importDocuments(db, { root, onProgress: (m) => console.log(m) });
 
   console.log(`\n${r.files_seen} files in ${r.root}: ${r.added} added, ${r.updated} updated.`);

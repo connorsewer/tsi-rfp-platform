@@ -5,7 +5,7 @@
  */
 process.loadEnvFile?.(".env"); // CONVENTIONS.keys: keys live only in .env; standalone tsx scripts load it themselves.
 import { eq, like } from "drizzle-orm";
-import { openDb, type Db } from "@/lib/domain/db";
+import { openAppDb, type Db } from "@/lib/domain/db";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
 import type { AiProvider } from "@/lib/domain/enums";
@@ -103,7 +103,7 @@ function ensureDeadline(db: Db, rfp_id: string): void {
 }
 
 async function main() {
-  const db = openDb("./data/rfp.sqlite");
+  const db = openAppDb("./data/rfp.sqlite");
   const rfp = db.select().from(rfp_opportunities).where(like(rfp_opportunities.rfp_name, "%Saskatchewan%")).get();
   if (!rfp) {
     console.error("[selfcheck] No Saskatchewan RFP in data/rfp.sqlite. Run `npx tsx src/lib/extract/selfcheck.ts` first.");

@@ -16,7 +16,7 @@ try {
 import { randomUUID } from "node:crypto";
 import { notInArray } from "drizzle-orm";
 import { judge } from "@/lib/ai-gateway/judge";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { readStaleness } from "@/lib/library/stale-read";
@@ -29,7 +29,7 @@ function flag(name: string): string | null {
 const has = (name: string) => process.argv.includes(`--${name}`);
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const maxJev = flag("max-jev") !== null ? Number(flag("max-jev")) : 500;
   const rows = db.select().from(content_items).where(notInArray(content_items.trust_status, [...RETIRED_TRUST])).all();
   const todo = rows
