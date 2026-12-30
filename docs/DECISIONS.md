@@ -505,6 +505,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
 | D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452; built 2026-12-28 |
 | D-657 | 2026-12-28 | The app calls itself Signet, never "the system"; one name for gates, one ink button on Plan, no second link to Export's act | here | Weekly review 12-28, change 5 (Connor approved); X-63, S-60, X-64, E-59, P-39, S-61 |
+| D-436 | 2026-11-08 | Values people change at run time live once per server process: policy values, the team zone and the CRM sync status | here | Follows D-090, D-164 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4537,3 +4538,10 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Plan's one ink button (E-59).** `planPrimary` names it: Confirm tier and plan, a missing tier, the pursue decision, the deal owner and lead, Assign questions while a question has no writer, then Draft the plan. With the team features off Assign questions keeps its short label (D-636).
 - **Smaller.** Help asks "How do I answer the Same RFP question?" (P-39). Export's charter names the D-650 case (S-61).
 - Test: `src/lib/design/plain-words.test.ts`, `src/lib/rfp/overview.test.ts`, `src/lib/rfp/needs-heading.test.ts`, `src/lib/export/send-page.test.ts`, `src/components/rfp/your-move-chip.test.tsx`, `src/lib/decide/plan-primary.test.ts`.
+
+## D-436 · 2026-11-08 · Values people change at run time live once per server process: policy values, the team zone and the CRM sync status
+
+- **Why.** Next builds the start-up code (instrumentation), the API routes and the pages as separate bundles, and each loads its own copy of every module. On a built copy of main one server process held the database open four times. A policy value approved on /policy (D-090) or a team zone saved in Settings (D-164) was laid over the copy that served the press only, so Ask's spend check, the agent endpoint, the job worker and the scheduled ticks kept the old value until the next deploy. Settings › CRM read a last-sync status the timer never wrote to.
+- **The rule.** A value people change at run time and other code reads lives in `processWide` (`src/lib/shell/process-wide.ts`), one object per process on `globalThis`: the policy values in force (`config/policy.ts` `policy`; the literal stays the code's proposal, read by `policyEntries("proposed")`), the team zone (`time/zone.ts`), and the CRM sync's last run and running flag (`crm/sync.ts`). A change writes the database first, then the shared value. Policy values are read when used (rule 9), never copied into a module constant.
+- **What a person may notice.** A writer may be refused, or allowed, right after an approval on /policy, where before the old limit held until a deploy.
+- **Not here.** Scripts are separate processes and read the values when they open the database (`openAppDb`).
