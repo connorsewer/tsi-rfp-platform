@@ -91,7 +91,7 @@ export function DepartmentsCard({
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const shown = rows.find((r) => r.department_id === editing) ?? null;
-  const allEmpty = rows.length > 1 && rows.every((r) => r.members.length === 0);
+  const allEmpty = rows.every((r) => r.members.length === 0);
   return (
     <Card id="departments-h" title="Departments" meta={departmentsMeta(rows)} actions={admin && <AddDepartment act={acts.create} />}>
       <Table fixed inset="card" aria-labelledby="departments-h">
