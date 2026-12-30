@@ -110,7 +110,7 @@
       "unzipper": "0.12.5"
     },
     "@axe-core/playwright": {
-      "playwright-core": "1.63.0"
+      "playwright-core": "$@playwright/test"
     }
   }
 }
