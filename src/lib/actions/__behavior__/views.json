@@ -27358,7 +27358,7 @@
      "from": null,
      "to": null,
      "reason": null,
-     "opens": "/rfps/<id 1>/drafting/document"
+     "opens": "/rfps/<id 1>/drafting/document?show=all"
     },
     {
      "event": "event:119",
@@ -27369,7 +27369,7 @@
      "from": null,
      "to": null,
      "reason": null,
-     "opens": "/rfps/<id 1>/drafting/document"
+     "opens": "/rfps/<id 1>/drafting/document?show=all"
     },
     {
      "event": "event:118",
