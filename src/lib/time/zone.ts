@@ -138,10 +138,11 @@ function wallParts(at: Date, zone: string): WallParts {
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 
-/** The calendar day ("2026-10-15") in `zone` at `at`. */
-export function dayInZone(at: Date, zone: string): string {
+/** The calendar day ("2026-10-15") in `zone` at `at`, moved `days` calendar days, never 24-hour steps (a daylight day has 23 or 25). */
+export function dayInZone(at: Date, zone: string, days = 0): string {
   const p = wallParts(at, zone);
-  return `${pad(p.year, 4)}-${pad(p.month)}-${pad(p.day)}`;
+  const d = new Date(Date.UTC(p.year, p.month - 1, p.day + days));
+  return `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
 /** The time of day ("23:59:00") in `zone` at `at`. */
