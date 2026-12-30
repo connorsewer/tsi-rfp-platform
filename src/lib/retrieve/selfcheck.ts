@@ -18,7 +18,7 @@ try {
   // No .env here. The rerank falls back to lexical order and says so.
 }
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { importAll } from "./import";
 import { rawClient } from "./fts";
 import { searchContent } from "./search";
@@ -53,7 +53,7 @@ async function main() {
   timer.unref();
   const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = openDb(file);
+  const db = openAppDb(file);
   console.log(`db: ${file}`);
 
   const started = Date.now();

@@ -38,3 +38,41 @@ describe("opening the database the way the app does", () => {
     expect([policy.spend.super_admin_usd.value, teamZone()]).toEqual([PROPOSED + 7, "America/New_York"]);
   });
 });
+
+/** Code outside tests that may call openDb: each opens an in-memory database, a copy, or a fixture it builds from nothing. */
+const OPEN_DB_KEEPS: Record<string, string> = {
+  "scripts/_planted-probe.ts": "in-memory database",
+  "scripts/eval-proposal-reader.ts": "in-memory database",
+  "scripts/eval-retrieval.ts": "a copy of the database",
+  "scripts/eval-sheet-marks.ts": "in-memory database",
+  "scripts/pack-hosted-data.ts": "a copy of the database",
+  "scripts/sample-judge-pairs.ts": "a copy of the database",
+  "scripts/seed-ask-fixture.ts": "a fixture it builds",
+  "scripts/seed-document-file-shots.ts": "a fixture it builds",
+  "scripts/seed-from-rfps-bids-shots.ts": "a fixture it builds",
+  "scripts/seed-sent-bid-shots.ts": "a fixture it builds",
+  "scripts/seed-ui-fixture.ts": "a fixture it builds",
+  "scripts/seed-writer-word-shots.ts": "a fixture it builds",
+  "src/lib/ask/eval/run.ts": "in-memory database",
+  "src/lib/domain/db.ts": "openDb itself and openAppDb",
+  "src/lib/evals/scratch-db.ts": "in-memory database",
+  "src/lib/intake/selfcheck.ts": "a copy of the database",
+};
+
+function openDbCallers(dir: string, root: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return e.name === "node_modules" ? [] : openDbCallers(full, root);
+    if (!/\.(?:ts|tsx|mjs)$/.test(e.name) || /\.(?:test|spec)\.tsx?$/.test(e.name)) return [];
+    return /\bopenDb\(/.test(fs.readFileSync(full, "utf8")) ? [path.relative(root, full).replace(/\\/g, "/")] : [];
+  });
+}
+
+describe("who opens a real database", () => {
+  it("opens it with openAppDb, so approved policy values and the team zone apply", () => {
+    const root = process.cwd();
+    const callers = ["scripts", "src"].flatMap((d) => openDbCallers(path.join(root, d), root)).sort();
+    expect(callers.filter((f) => !(f in OPEN_DB_KEEPS))).toEqual([]);
+    expect(Object.keys(OPEN_DB_KEEPS).filter((f) => !callers.includes(f))).toEqual([]);
+  });
+});

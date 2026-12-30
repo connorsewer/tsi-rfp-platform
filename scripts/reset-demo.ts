@@ -21,7 +21,7 @@ process.loadEnvFile?.(".env");
 import fs from "node:fs";
 import path from "node:path";
 import { eq, inArray, sql } from "drizzle-orm";
-import { openDb, type Db } from "@/lib/domain/db";
+import { openAppDb, type Db } from "@/lib/domain/db";
 import { declaredChange, noteDemoRemoval } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -88,7 +88,7 @@ function removeOrphanFolders(db: Db): void {
 
 async function main() {
   const empty = process.argv.includes("--empty");
-  const db = openDb();
+  const db = openAppDb();
 
   const demoRfps = db.select().from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_name, DEMO_RFP_NAMES)).all();
   console.log(`[reset] removing ${demoRfps.length} demo RFPs and everything derived from them`);
