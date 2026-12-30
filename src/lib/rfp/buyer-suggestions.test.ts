@@ -106,13 +106,23 @@ describe("suggested questions for the buyer (D-120)", () => {
 
   it("keeps the buyer's own #N in a suggested question, and replaces only a name Signet gave (D-660)", () => {
     const own = new Map([["#1", "“First”"], ["#2", "“Second”"], ["#14", "“Fourteenth”"]]);
-    const words = (q: string, given = "") => inBuyersWords(q, own, given);
-    for (const q of ["Does Addendum #1 replace Attachment #2, or both?", "Do Addenda #1 and #2 both apply?", "Is TSI's #1 call centre in scope?", "Is form #9 needed?"]) expect(words(q)).toBe(q);
+    const words = (q: string, rfp = "") => inBuyersWords(q, own, [rfp]);
+    for (const q of ["Does Addendum #1 replace Attachment #2, or both?", "Do Addenda #1 and #2 both apply?", "Is TSI's #1 call centre in scope?", "Is form #9 needed?", "Does Task Order #1 end in Option Year #2?", "Does Amendment No. #1 apply?"]) expect(words(q)).toBe(q);
     expect(words("Is Building #2 in scope?", "Work happens in Building\n#2.")).toBe("Is Building #2 in scope?");
     expect(words("Is Building #2 in scope?", "Work happens in Building #21.")).toBe("Is Building “Second” in scope?");
     expect(words("Does requirement #14 apply to #1, or to requirements #1 and #2?")).toBe("Does requirement “Fourteenth” apply to “First”, or to requirements “First” and “Second”?");
     expect(words("Does item #14 apply?")).toBe("Does item “Fourteenth” apply?");
     expect(words("Does item #2 apply?", "Price Item #2 by the hour.")).toBe("Does item #2 apply?");
+  });
+
+  it("takes the buyer's own #N from the RFP, across a line break, and not from what Signet wrote (D-660)", async () => {
+    const { db, rfp, q1, q2 } = seed();
+    db.update(S.requirements).set({ source_label: null, requirement_text: "Staff work in Building\n#2." }).where(eq(S.requirements.requirement_id, q1.requirement_id)).run();
+    db.update(S.requirements).set({ source_label: null }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    db.insert(S.buyer_questions).values({ rfp_id: rfp.rfp_id, question_text: "Does requirement #2 apply to calls?", asked_by: "writer.one" }).run();
+    const model = { generate: async () => ({ ai_run_id: "r", output: { status: "ok", failure: null, result: { suggestions: [{ question: "Is Building #2 open when requirement #2 starts?", about: null, why: "w", basis: "missing_information" }] } } }) } as unknown as AiGateway;
+    const [s] = await suggestBuyerQuestions(db, model, rfp.rfp_id, "c");
+    expect(s.question).toBe("Is Building #2 open when requirement “Accounts will be placed monthly in the format described in…” starts?");
   });
 
   it("isn't started after the deadline, and the chain's start runs only the first time", async () => {
