@@ -35,6 +35,7 @@ export function ClientShortName({ rfpId, value, set, undo }: { rfpId: string; va
       else toast.error(r.message);
       return null;
     }
+    setRefused(null);
     const undoId = r.undo_id;
     toast(name ? `Short name saved. The proposal says “${name}” after the full name.` : "Short name removed", {
       duration: UNDO_TOAST_MS,

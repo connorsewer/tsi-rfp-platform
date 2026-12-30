@@ -73,6 +73,22 @@ test.describe("the short name on the Cover", () => {
     expect(stored()).toBeNull();
   });
 
+  test("a save that fails and then lands with the same words takes its error away", async ({ page }) => {
+    await open(page);
+    await page.route("**/drafting/proposal", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 500, body: "" }) : route.continue()));
+    await field(page).fill("the City");
+    await field(page).press("Tab");
+    await expect(field(page)).toHaveAccessibleDescription(/That did not save/);
+    expect(stored()).toBeNull();
+
+    await page.unrouteAll();
+    await field(page).focus();
+    await field(page).press("Tab");
+    await expect.poll(stored).toBe("the City");
+    await expect(field(page)).not.toHaveAccessibleDescription(/That did not save/);
+    await expect(field(page)).not.toHaveAttribute("aria-invalid", "true");
+  });
+
   test("leaving the page with the cursor in the field saves the words", async ({ page }) => {
     await open(page);
     await page.goto(`/rfps/${rfpId}/drafting`);

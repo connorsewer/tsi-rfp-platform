@@ -439,7 +439,7 @@ function waiting(db: Db): string[] {
 function convertProblem(i: { rfp_name: string; issuer_name: string; client_short_name?: string | null; due?: string | null }): string | null {
   if (!cleanLine(i.rfp_name)) return "Name the RFP.";
   if (!cleanLine(i.issuer_name)) return "Name the issuer.";
-  if (cleanLine(i.client_short_name).length > CLIENT_SHORT_NAME_MAX) return `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.`;
+  if (cleanLine(i.client_short_name).length > CLIENT_SHORT_NAME_MAX) return `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters.`;
   const due = i.due?.trim();
   if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return "Enter the due date as a day, or leave it blank.";
   return null;
