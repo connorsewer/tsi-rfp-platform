@@ -1,5 +1,6 @@
 # G-06. Monthly update PRs for npm and the CI actions. Nobody merges these PRs: they say what is out of
-# date. A thread rebuilds one group at a time on its own branch, so ci.yml runs nothing on them.
+# date. A thread rebuilds one group at a time on its own branch, so ci.yml tests nothing on them
+# and fails their check.
 # A group is what must move together or breaks together. A package no group names gets its own PR, and
 # so does every major: xmldom, the TypeSafe SDK and axe need more than a new version, and nodemailer and
 # the MCP SDK face the outside.
