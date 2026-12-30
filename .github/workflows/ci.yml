@@ -16,6 +16,7 @@
 # requires check: marking a draft ready always starts a new run on that commit, and its result (green,
 # failed, or cancelled) replaces the skipped one. Never add a required job that drafts skip unless the
 # ready run also runs it.
+# A PR that Dependabot opened runs nothing either, ready or not: nobody merges it (dependabot.yml).
 # Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
 #
 # Actions minutes are paid for past the plan's allowance (about 9,500 a week in mid October, D-237), so
@@ -57,7 +58,7 @@ permissions:
 
 jobs:
   plan:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -313,7 +314,7 @@ jobs:
   # fails it. It runs even when a part failed (so it says so, red), but not when the run was cancelled.
   check:
     needs: [plan, build, unit, evals, e2e]
-    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && !cancelled()
+    if: (github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]')) && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

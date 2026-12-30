@@ -1,15 +1,61 @@
-# G-06. Monthly update PRs for npm and the CI actions (weekly until D-237: each PR is a full CI run).
-# Minor and patch updates come grouped, one PR each; majors come one by one. Security updates open as
-# soon as an advisory lands, whatever the schedule.
+# G-06. Monthly update PRs for npm and the CI actions. Nobody merges these PRs: they say what is out of
+# date. A thread rebuilds one group at a time on its own branch, so ci.yml runs nothing on them.
+# A group is what must move together or breaks together. A package no group names gets its own PR, and
+# so does every major: xmldom, the TypeSafe SDK and axe need more than a new version, and nodemailer and
+# the MCP SDK face the outside.
+# Dependabot opens security PRs only while Dependabot alerts are on in the repository's settings;
+# security.yml checks for high and critical advisories every week either way.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    # Room for every group and single package at once, so none waits unseen.
+    open-pull-requests-limit: 20
+    rebase-strategy: disabled
     groups:
-      minor-and-patch:
+      ai:
+        patterns: ["ai", "@ai-sdk/*"]
+        update-types: [minor, patch]
+      next-react:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+        update-types: [minor, patch]
+      tiptap:
+        patterns: ["@tiptap/*"]
+        update-types: [minor, patch]
+      ui:
+        patterns:
+          - "@base-ui/react"
+          - "@number-flow/react"
+          - "@shadcn/react"
+          - "@tailwindcss/*"
+          - "@tanstack/*"
+          - "class-variance-authority"
+          - "cmdk"
+          - "cn"
+          - "geist"
+          - "lucide-react"
+          - "nuqs"
+          - "react-resizable-panels"
+          - "shadcn"
+          - "sonner"
+          - "tailwindcss"
+          - "tw-animate-css"
+        update-types: [minor, patch]
+      files:
+        patterns: ["docx", "exceljs", "jszip", "mammoth", "postal-mime", "sharp"]
+        update-types: [minor, patch]
+      # pdf.js draws on canvas: apart, npm installs two copies and drawing a page fails. tesseract reads
+      # the drawn page, so the scan floors (evals/floors.json) judge them together.
+      pdf:
+        patterns: ["pdfjs-dist", "@napi-rs/canvas", "tesseract.js", "tesseract.js-core", "@tesseract.js-data/eng"]
+        update-types: [minor, patch]
+      database:
+        patterns: ["better-sqlite3", "@types/better-sqlite3", "drizzle-orm", "drizzle-kit"]
+        update-types: [minor, patch]
+      dev-tools:
+        patterns: ["@playwright/test", "@types/node", "autocannon", "eslint", "fast-check", "tsx", "typescript", "vitest"]
         update-types: [minor, patch]
     # Majors for these two need their own planned change, not a bump PR.
     ignore:
@@ -18,6 +64,7 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
-    directory: /
+    # "/" reads .github/workflows only, so the shared setup action is named too.
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: monthly
