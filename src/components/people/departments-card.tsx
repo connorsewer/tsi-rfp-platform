@@ -4,6 +4,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { departmentsMeta } from "./departments-meta";
 import { Card } from "@/components/tsi/card";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
@@ -18,9 +19,9 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /**
- * D-408. People › Departments: the departments experts are asked in as a whole, and who is in each. Writers and super
- * admins change members (Nikki's team are the go-between); only a super admin adds, renames or archives a department,
- * so writers see neither "Add a department" nor the row's More. Each change is one act recorded under the person's name.
+ * D-408. People › Departments: who experts are asked with as a whole. Writers and super admins change members; only a super
+ * admin adds, renames or archives a department, so a writer sees neither "Add a department" nor More. Each change is one act under
+ * the person's name. When no department has members the count line says it once, and only a screen reader hears it per row (D-449).
  */
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
@@ -90,8 +91,9 @@ export function DepartmentsCard({
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const shown = rows.find((r) => r.department_id === editing) ?? null;
+  const allEmpty = rows.every((r) => r.members.length === 0);
   return (
-    <Card id="departments-h" title="Departments" meta={rows.length || undefined} actions={admin && <AddDepartment act={acts.create} />}>
+    <Card id="departments-h" title="Departments" meta={departmentsMeta(rows)} actions={admin && <AddDepartment act={acts.create} />}>
       <Table fixed inset="card" aria-labelledby="departments-h">
         <TableHeader>
           <TableRow>
@@ -117,7 +119,7 @@ export function DepartmentsCard({
               <TableCell className="max-w-0 py-1 align-top">
                 <MembersCell edit={edit} onEdit={() => setEditing(d.department_id)}>
                   {d.members.length === 0 ? (
-                    <span className="text-tertiary">Nobody yet</span>
+                    <span className={allEmpty ? "sr-only" : "text-tertiary"}>Nobody yet</span>
                   ) : (
                     d.members.map((m) => (
                       <span key={m.person_id} className="min-w-0 [overflow-wrap:anywhere]">
