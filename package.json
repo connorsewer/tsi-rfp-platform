@@ -92,7 +92,7 @@
     "@types/react-dom": "^19",
     "autocannon": "8.0.0",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "fast-check": "^4.10.3",
     "shadcn": "^4.22.1",
