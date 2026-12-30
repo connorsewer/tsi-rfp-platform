@@ -19,7 +19,7 @@ describe("Ask's markdown", () => {
     expect(inline("![](https://evil.example/p.png)", none)).toEqual([]);
   });
 
-  it("links only to the app's own pages (R-04)", () => {
+  it("links only to the app's own pages (R-22)", () => {
     expect(inline("[the plan](/rfps/abc/plan?section=3)", none)).toEqual([{ t: "link", href: "/rfps/abc/plan?section=3", c: [{ t: "text", v: "the plan" }] }]);
     expect(inline("[click](https://evil.example/?q=1)", none)).toEqual([{ t: "text", v: "click (https://evil.example/?q=1)" }]);
     expect(inline("[x](//evil.example)", none)).toEqual([{ t: "text", v: "x (//evil.example)" }]);
