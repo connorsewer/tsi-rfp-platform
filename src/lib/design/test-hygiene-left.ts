@@ -92,9 +92,6 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
   ],
   "src/lib/actions/registry.test.ts": ["src/lib/actions/registry.ts"],
   "src/lib/ask/next-move.test.ts": ["src/components/ask/ask-panel.tsx"],
-  "src/lib/library/review-progress.test.ts": [
-    "src/components/library/health-strip.tsx",
-  ],
   "src/lib/shell/away.test.ts": [
     "src/components/ask/ask-panel.tsx",
     "src/components/ask/conversations.tsx",

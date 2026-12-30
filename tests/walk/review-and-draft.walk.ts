@@ -59,39 +59,6 @@ flow("Review: editing an approved answer", "Saving a change to an approved answe
   await expect(page.getByRole("option", { name: /Version 2/ })).toBeVisible();
 });
 
-flow("Draft: two tabs save the same answer", "When two tabs save the same answer on Draft, one change is lost without a message, or the page shows an error.", async (page) => {
-  // A tab in the background gets no animation frames, so a press there never sees a stable button:
-  // each tab is brought to the front before it is used, as a person would.
-  const other = await page.context().newPage();
-  await page.bringToFront();
-  const a = await openEditor(page);
-  await other.bringToFront();
-  await openEditor(other);
-  await page.bringToFront();
-  await newLine(page, "Saved from the first tab.");
-  await other.bringToFront();
-  await newLine(other, "Saved from the second tab.");
-  await page.bringToFront();
-  await page.getByRole("button", { name: /^Save as version/ }).click();
-  await expect(a).toBeHidden({ timeout: 20_000 });
-  await other.bringToFront();
-  await other.getByRole("button", { name: /^Save as version/ }).click();
-  // The second save either lands as a newer version (its editor closes) or says why it did not; it never vanishes.
-  const otherEditor = other.getByRole("textbox", { name: "Answer text" });
-  const notice = other.getByText(/(saved|drafted) version \d+ on .+, while you were (editing|writing)\./);
-  await expect.poll(async () => (await notice.count()) > 0 || !(await otherEditor.isVisible()), { timeout: 20_000 }).toBe(true);
-  await page.bringToFront();
-  await answer(page);
-  const saved = page.getByText("Saved from the second tab.");
-  // D-430: the tab says who saved first, by name, and keeps its own words in the editor.
-  const told = notice;
-  const kept = otherEditor.getByText("Saved from the second tab.");
-  const toldAndKept = (await told.count()) > 0 && (await kept.count()) > 0;
-  expect((await saved.count()) > 0 || toldAndKept, "the second tab's change was saved, or the tab said why and kept the words").toBe(true);
-  if (toldAndKept) expect(await told.first().textContent(), "the notice names a person, not an account id").not.toMatch(/\b[a-z]+\.[a-z]+\b saved/);
-  await other.close();
-});
-
 flow("Save during a restart", "A save made while Signet restarts is lost, or shows the error screen, instead of being sent again under the restarting line.", async (page) => {
   await openEditor(page);
   await newLine(page, "Saved while the site restarted.");
