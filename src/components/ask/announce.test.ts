@@ -74,6 +74,8 @@ describe("the live region's words", () => {
     // Sunday evening: Monday is tomorrow.
     expect(pausedWords(spend, zone, new Date("2026-10-11T23:00:00Z"))).toBe("Signet is paused until tomorrow.");
     expect(pausedWords({ resets_at: "2026-10-08T05:00:00.000Z", period: "day" }, zone, wed)).toBe("Signet is paused until tomorrow.");
+    // Sunday 1 November 2026, 12:30 am, the long day of the fall change: Monday is still tomorrow.
+    expect(pausedWords({ ...spend, resets_at: "2026-11-02T06:00:00.000Z" }, "America/Chicago", new Date("2026-11-01T05:30:00Z"))).toBe("Signet is paused until tomorrow.");
   });
 
   // A failed turn says only what is true of what it left, as the server read it.
