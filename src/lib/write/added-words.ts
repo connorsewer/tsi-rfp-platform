@@ -63,6 +63,7 @@ function readAddedWords(db: Db, rfp_id: string): Map<string, AddedWords[]> {
  * marked after a person approves it: approving is reading it, and the library still leaves it for a person (D-423's rule).
  */
 export function addedWordsIn(version: { version: number; response_text: string }, added: readonly AddedWords[]): AddedMark[] {
+  if (!added.length) return [];
   const fold = (s: string) => oneLine(plainText(s));
   const text = fold(version.response_text);
   const seen = new Set<string>();
