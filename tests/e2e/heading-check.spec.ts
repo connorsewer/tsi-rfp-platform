@@ -63,3 +63,43 @@ test("a heading that starts small is marked and refused, with the edits kept; my
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Answer text" })).toHaveCount(0);
 });
+
+test("Backspace before a heading or a Lead line under a list joins its words to the last list line, and Undo brings it back", async ({ page }) => {
+  const editor = await openEditor(page);
+  const under = editor.locator("p[data-heading='2'], p[data-style='lead']").last();
+  await editor.focus();
+  await editor.press("ControlOrMeta+End");
+  for (const [words, style, nested, key] of [
+    ["Alpha", "ControlOrMeta+Alt+2", false, "Backspace"],
+    ["Bravo", "ControlOrMeta+Alt+4", false, "Backspace"],
+    ["Charlie", "ControlOrMeta+Alt+2", true, "Backspace"],
+    ["Delta", "ControlOrMeta+Alt+2", false, "ControlOrMeta+Backspace"],
+  ] as const) {
+    await page.keyboard.press("Enter");
+    await page.keyboard.type(`- ${words} one`);
+    await page.keyboard.press("Enter");
+    if (nested) await page.keyboard.press("Tab");
+    await page.keyboard.type(`${words} two`);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    if (nested) await page.keyboard.press("Enter");
+    await page.keyboard.type(`${words} head`);
+    await page.keyboard.press(style);
+    await expect(under).toHaveText(`${words} head`);
+    await page.keyboard.press("Home");
+    await page.keyboard.press(key);
+    const joined = editor.locator("li p", { hasText: `${words} two` });
+    await expect(joined).toHaveText(`${words} two${words} head`);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(under).toHaveText(`${words} head`);
+    await expect(joined).toHaveText(`${words} two`);
+    // The cursor stays where the words met, so the next letters go there.
+    await page.keyboard.press(key);
+    await page.keyboard.type(": ");
+    await expect(joined).toHaveText(`${words} two: ${words} head`);
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    if (nested) await page.keyboard.press("Enter");
+  }
+});

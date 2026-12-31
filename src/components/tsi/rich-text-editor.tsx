@@ -8,7 +8,8 @@ import { CellSelection } from "@tiptap/pm/tables";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { ListItem } from "@tiptap/extension-list";
-import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
+import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from "@tiptap/pm/state";
+import { closeHistory } from "@tiptap/pm/history";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
@@ -385,6 +386,37 @@ const LineBreak = HardBreak.extend({
  */
 const AnswerListItem = ListItem.extend({ content: "paragraph (paragraph | list)*" });
 
+/**
+ * Backspace at the start of a heading or a styled line under a list joins its words to the last list line.
+ * Tiptap's own list key would leave the heading below and put the cursor in the list, whose letters the next Backspace deletes.
+ */
+const JoinToList = Extension.create({
+  name: "joinToList",
+  priority: 1000,
+  addKeyboardShortcuts() {
+    const join = () =>
+      this.editor.commands.first(({ commands }) => [
+        () => commands.undoInputRule(),
+        () =>
+          commands.command(({ state, tr, dispatch }) => {
+            const { $from, empty } = state.selection;
+            const { heading, styled, bulletList, orderedList } = state.schema.nodes;
+            if (!empty || $from.parentOffset > 0 || ($from.parent.type !== heading && $from.parent.type !== styled)) return false;
+            const before = state.doc.resolve($from.before());
+            const list = before.nodeBefore;
+            const end = list && (list.type === bulletList || list.type === orderedList) ? Selection.findFrom(before, -1, true) : null;
+            if (!end) return false;
+            if (dispatch) {
+              closeHistory(tr).delete($from.before(), $from.after()).insert(end.to, $from.parent.content);
+              tr.setSelection(TextSelection.create(tr.doc, end.to)).scrollIntoView();
+            }
+            return true;
+          }),
+      ]);
+    return { Backspace: join, "Mod-Backspace": join };
+  },
+});
+
 const KIT = StarterKit.configure({
   listItem: false,
   hardBreak: false,
@@ -649,7 +681,7 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, AnswerListItem, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
+    extensions: [KIT, AnswerListItem, JoinToList, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
