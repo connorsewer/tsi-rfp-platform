@@ -2,6 +2,7 @@ import { mayEdit } from "@/lib/auth/may";
 import { asc, eq } from "drizzle-orm";
 import { PageFrame } from "@/components/tsi/page-header";
 import { DocumentFormatChoice } from "@/components/write/document-format";
+import { ClientShortName } from "@/components/write/client-short-name";
 import { RfxTypeChoice } from "@/components/write/rfx-type-choice";
 import { formatFromRfp, rfpFormat } from "@/lib/response/format";
 import { ProposalForm } from "@/components/write/proposal-form";
@@ -19,7 +20,7 @@ import { takesWord } from "@/lib/export/takes-word";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { signInOn } from "@/lib/shell/actor";
-import { checkAsksAction, confirmLetterWordsAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftLetterAct, redraftSummaryAct, saveProposalAct, setFormatAct, setRfxTypeAct, undoAsksEditAction, undoFormatAct, undoRfxTypeAct } from "./actions";
+import { checkAsksAction, confirmLetterWordsAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftLetterAct, redraftSummaryAct, saveProposalAct, setFormatAct, setRfxTypeAct, setShortNameAct, undoAsksEditAction, undoFormatAct, undoDetailsAct } from "./actions";
 import { asksView } from "@/lib/export/proposal/asks";
 import { matrixPrintsAny, matrixSettings } from "@/lib/export/matrix";
 import { TextLink } from "@/components/tsi/text-link";
@@ -49,8 +50,8 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const plan = summaryDraftPlan(db, rfp_id);
   const viewer = await me();
   const canDraft = takesWord(viewer.role);
-  // D-583: the type is one of the RFP's details, so whoever may save them changes it here too, while the RFP is open (as Details).
-  const mayChangeType = (!signInOn() || mayEdit(viewer.role)) && !isClosed(rfp.lifecycle_state);
+  // D-583, D-659: the type and the short name are the RFP's details, so whoever may save them changes them here too, while the RFP is open (as Details).
+  const mayChangeDetails = (!signInOn() || mayEdit(viewer.role)) && !isClosed(rfp.lifecycle_state);
   // D-414: the letter's body, the same way as the summary.
   const lw = letterWriter(db, rfp_id);
   const lplan = letterDraftPlan(db, rfp_id);
@@ -86,8 +87,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         })()}
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}
-        clientShort={rfp.client_short_name}
-        canEditDetails={!signInOn() || mayEdit(viewer.role)}
+        shortName={<ClientShortName rfpId={rfp_id} value={rfp.client_short_name ?? ""} set={mayChangeDetails ? (setShortNameAct as never) : undefined} undo={mayChangeDetails ? (undoDetailsAct as never) : undefined} />}
         summaryFrom={summaryQuestion(db, rfp_id)}
         summaryRead={summaryRead(db, rfp_id)}
         summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}
@@ -101,7 +101,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         myName={canDraft ? viewer.name : null}
         closed={isClosed(rfp.lifecycle_state)}
         rfxWord={solicitationWord(rfp.rfx_type)}
-        rfxType={<RfxTypeChoice rfpId={rfp_id} value={rfp.rfx_type} set={mayChangeType ? (setRfxTypeAct as never) : undefined} undo={mayChangeType ? (undoRfxTypeAct as never) : undefined} />}
+        rfxType={<RfxTypeChoice rfpId={rfp_id} value={rfp.rfx_type} set={mayChangeDetails ? (setRfxTypeAct as never) : undefined} undo={mayChangeDetails ? (undoDetailsAct as never) : undefined} />}
         format={<DocumentFormatChoice rfpId={rfp_id} format={rfpFormat(db, rfp_id).format} fromRfp={formatFromRfp(db, rfp_id)} set={canDraft && !isClosed(rfp.lifecycle_state) ? (setFormatAct as never) : undefined} undo={canDraft && !isClosed(rfp.lifecycle_state) ? (undoFormatAct as never) : undefined} />}
         people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
       />

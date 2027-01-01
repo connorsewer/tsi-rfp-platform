@@ -90,10 +90,12 @@ export function restoreMarkers(text: string, base: string): string {
   });
 }
 
+/** The markers taken out, and every other character as it was. */
+export const unmarked = (text: string): string => text.replace(MARKER, "");
+
 /** Clean copy: no markers at all, paragraphs kept. */
 export function withoutMarkers(text: string): string {
-  return text
-    .replace(MARKER, "")
+  return unmarked(text)
     .split("\n")
     .map((l) => l.replace(/[ \t]+$/g, ""))
     .join("\n");

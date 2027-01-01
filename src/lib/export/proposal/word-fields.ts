@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { sameWordsKey } from "../word-tags";
+import { sameWordsKey, unmarked } from "../word-tags";
+import { ABBREVIATIONS } from "@/lib/text/rich";
+import { clientAt } from "@/lib/rfp/client-name";
 import { asClause } from "./clause";
 
 /**
@@ -29,7 +31,37 @@ export const WORD_FIELD_LABEL: Record<WordField, string> = {
 };
 
 /** The client-name placeholders answers carry from the library ([ClientName], [Client Name]). */
-export const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
+const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
+
+/** Marks and opening quotes that can stand between a line's or sentence's start and its first word. */
+const OPENERS = String.raw`(?:\[\[run:[^\]]*\]\]|[*_"“‘(])*`;
+/** At the start of a line, after its style, heading or list mark, or at the start of a table cell or a line inside one. */
+const LINE_START = new RegExp(String.raw`(?:^|\n|<br\s*/?>|(?:^|\n)[ \t]*\|(?:[^\n]*\|)?)[ \t]*(?:\[\[style:[^\]]*\]\][ \t]*)?(?:(?:[-*•]|\d+[.)]|#+)[ \t]+)*${OPENERS}$`);
+const AFTER_STOP = new RegExp(String.raw`(\p{L}*)[.!?](?:\[\[/run\]\]|[*_"”’)])*\s+${OPENERS}$`, "u");
+const AFTER_THE = new RegExp(String.raw`\bthe\s+${OPENERS}$`, "i");
+
+function startsSentence(before: string): boolean {
+  if (LINE_START.test(before)) return true;
+  const stop = AFTER_STOP.exec(before);
+  if (!stop) return false;
+  const word = stop[1].toLowerCase();
+  return word.length !== 1 && !ABBREVIATIONS.has(word);
+}
+
+/**
+ * D-659. Client-name placeholders filled as the name reads there: a capital at a sentence's start (not after "U.S."), one "the".
+ * The file and the comparison with an edited copy both fill by this, so an unedited copy brings no change.
+ * The file's words have lost their citation marks by then, the stored ones have not, so the marks are read past.
+ */
+export function withClient(text: string, client: string): string {
+  const name = client.trim();
+  if (!name) return text;
+  return text.replace(CLIENT_TOKEN, (_token: string, at: number) => {
+    const before = unmarked(text.slice(0, at));
+    if (AFTER_THE.test(before)) return clientAt(name, "header");
+    return startsSentence(before) ? clientAt(name, "start") : name;
+  });
+}
 
 /**
  * D-414. The reason a letter change carries when its words were typed in the letter outside the
@@ -41,7 +73,7 @@ export const LETTER_OUTSIDE = "Typed outside the Letter box. Nothing changes unt
 export function printedWords(field: WordField, value: string, short: string): string {
   const v = value.trim();
   if (field === "outcome" || field === "goal") return asClause(v);
-  if (field === "summary" || field === "letter_body") return (short ? v.replace(CLIENT_TOKEN, short) : v).trim();
+  if (field === "summary" || field === "letter_body") return withClient(v, short).trim();
   return v;
 }
 

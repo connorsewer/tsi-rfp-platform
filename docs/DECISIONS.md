@@ -508,6 +508,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-657 | 2026-12-28 | The app calls itself Signet, never "the system"; one name for gates, one ink button on Plan, no second link to Export's act | here | Weekly review 12-28, change 5 (Connor approved); X-63, S-60, X-64, E-59, P-39, S-61 |
 | D-661 | 2026-12-30 | The AI log has an index for the newest Jev version and the day's Jev reads, so a Save never reads the whole log | here | Connor 12-22: Signet is slow; continues D-654 |
 | D-436 | 2026-11-08 | Values people change at run time live once per server process: policy values, the team zone and the CRM sync status | here | Follows D-090, D-164 |
+| D-659 | 2026-12-30 | The client's short name is set on Draft › Proposal's Cover, reads right where it stands ("The City", "the City", "City"), and names the client only when the words do | here | Amends D-219, D-226, D-396; replaces the closed #946 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -4557,6 +4558,13 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **What a person may notice.** A writer may be refused, or allowed, right after an approval on /policy, where before the old limit held until a deploy.
 - **Not here.** Scripts are separate processes and read the values when they open the database (`openAppDb`).
 
+## D-659 · 2026-12-30 · The client's short name is set on the Cover, reads right where it stands, and names the client only when the words do
+- **Why.** Nikki asked on 6 Nov for short names such as "the City". With one, the proposal wrote "the City needs one partner." at a sentence's start, and any sentence with "the city" in it counted as naming the client, so general words stayed out of the Library and out of the fact check. The Cover showed the short name only once one was set.
+- **On the Cover.** A Short name field stands under Client name. It saves when the person leaves it, by the D-563 field rules (`FieldBox`), through `rfp_save_details` with only that detail; the toast's Undo is `rfp_save_details_undo`. It is the same value the RFP's details keep. On a closed RFP, or for someone who cannot edit, it is words.
+- **Stored as it reads inside a sentence.** `clientAt` (`src/lib/rfp/client-name.ts`) gives "The City" for a sentence's start and "City" for a page header. Only a leading "the" ever changes.
+- **One fill.** `withClient` (`word-fields.ts`) fills `[Client Name]` in the summary, the letter and the answers: a capital where a sentence, a line, a list item or a table cell starts, not after "Inc." or "U.S.", and one "the" in "the [Client Name] team". The comparison with an edited proposal copy fills by the same function, answers too, so an unedited copy brings no change.
+- **Whether words name the client.** `issuerNamedIn` moves to `client-name.ts`. A name that is also ordinary words (only common ones, as "Department of Health", or "the" and one word, as "the Hospital") names the client only where each main word has its capital in the text, however the name is stored. "The Hartford" may lose its "the" in the text; "the City" may not. Every other name matches as before. `knownClients` (D-396) reads these names by the same pattern.
+- **Not here.** Answers already drafted keep their words, and no prompt changes. A Word copy downloaded before this, for a short name that starts with "the", can show the new capital as one change. No migration, schema or act change.
 ## D-660 · 2026-12-30 · The buyer never reads a name Signet made for a row
 - **Why.** A row the RFP does not number is called "#14" on Signet's pages (D-585). That name also went to the buyer: "Tied to #14." and the answer boxes' titles in the Word files, "Where answered" in the compliance matrix, the package, and "Regarding #14:" in the questions a writer copies. The buyer's RFP has no #14.
 - **The rule.** To the buyer, a row is the RFP's own number. A row with no number is its own words in quotes, on one line, cut at a word to 60 characters: Tied to 1.02, “Describe your service plan”. A heading is its number and words.

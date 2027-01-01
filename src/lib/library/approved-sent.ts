@@ -7,7 +7,8 @@ import { FOLD_LEXICAL } from "@/lib/retrieve/refine";
 import { qualityFlags } from "@/lib/retrieve/refine-checks";
 import { bulkTrustDecision, newBatchId } from "./bulk";
 import { asSentCondition, sentLabel } from "./add-trust";
-import { decideCandidate, issuerNamedIn, libraryInbox } from "./inbox";
+import { issuerNamedIn } from "@/lib/rfp/client-name";
+import { decideCandidate, libraryInbox } from "./inbox";
 
 /**
  * D-380. A proposal TSI approved before it was sent (for BFS, the CEO signed it off), added from the

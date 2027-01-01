@@ -82,7 +82,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/evals": 590, // the drafting eval holds the age of the library's last-used dates
   "lib/evidence": 90, // D-637: fact sections
   "lib/exhibits": 274,
-  "lib/export": 2100, // D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
+  "lib/export": 2110, // D-659: one fill for the client's name, and why an edited copy reads by it; D-653: the Style Template is the one source of TSI styles, how the templates follow it, the offered styles and the paper look
   "lib/extract": 2920, // D-651: when a table is one the buyer wants filled in; D-652: a removed file writes no rows; the list frame keeps no row a view reads; the lessons read keeps every Undo
   "lib/facts": 820, // D-640: valid-through days on facts and the license facts a licensing matrix makes; D-637: fact sections
   "lib/feedback": 42,
@@ -109,7 +109,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/retention": 34,
   "lib/retrieve": 1060, // D-639: how a resume name is read; D-638: library Word tables as stored tables; D-614: notes on the new invariant
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
-  "lib/rfp": 1440, // D-652: Undo of adding files
+  "lib/rfp": 1450, // D-659: when a text names the client, one rule moved here from the Library; D-652: Undo of adding files
   "lib/settings": 41,
   "lib/shell": 860, // the rail's acts are shared by pages and the shell; D-436: why process-wide values live on globalThis
   "lib/text": 380, // D-653: the general style mark and the word-style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
