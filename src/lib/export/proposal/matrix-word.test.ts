@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import type { BuyerRef } from "@/lib/extract/row-name";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
@@ -120,7 +121,7 @@ describe("the compliance matrix in Word (D-298)", () => {
   });
 
   it("prints a link to something outside the file by its name alone", () => {
-    const xml = matrixTable([{ id: "r", section: "4.2", requirement: "A transition plan.", comply: "Yes", where: [{ ref: "Exhibit D", target_id: "x" }], notes: null }], new Set());
+    const xml = matrixTable([{ id: "r", section: "4.2", requirement: "A transition plan.", comply: "Yes", where: [{ ref: "Exhibit D" as BuyerRef, target_id: "x" }], notes: null }], new Set());
     expect(xml).toContain("Exhibit D");
     expect(xml).not.toContain("PAGEREF");
   });

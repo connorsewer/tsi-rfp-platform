@@ -21,6 +21,7 @@ import { formatDocx } from "../format/apply";
 import { documentFormat } from "@/lib/response/format";
 import { solicitationWord } from "@/lib/rfp/rfx-type";
 import { fillProposal, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
+import { clientAt } from "@/lib/rfp/client-name";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
@@ -669,6 +670,9 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
 /** D-277. The client as the file names it after its first mention: the short name a person set, else the client. */
 const shortOf = (rfp: Rfp, fields: ProposalFields) => rfp.client_short_name?.trim() || fields.client.trim();
 
+/** The client's name as the proposal fills it into an answer's placeholders. */
+export const printedClient = (db: Db, rfp_id: string): string => shortOf(rfpOf(db, rfp_id), proposalSettings(db, rfp_id).settings.fields);
+
 /** D-277. The words the file prints for a line now. */
 export function printedNow(db: Db, rfp_id: string, field: WordField): string {
   const rfp = rfpOf(db, rfp_id);
@@ -685,7 +689,7 @@ export function lineLeadIn(db: Db, rfp_id: string, field: WordField): string | n
   const { settings } = proposalSettings(db, rfp_id);
   if (field === "outcome") return `${TEMPLATES[settings.template].brand} will`;
   const short = shortOf(rfpOf(db, rfp_id), settings.fields);
-  return short ? `${short} is working to` : "The client is working to";
+  return short ? `${clientAt(short, "start")} is working to` : "The client is working to";
 }
 
 /**

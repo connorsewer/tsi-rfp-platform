@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { exhibit_versions, rfp_exhibits } from "@/lib/domain/schema";
+import { buyerRefsOf, type BuyerRef } from "@/lib/extract/row-name";
 import { exhibitsOf, type ExhibitKind } from "./read";
 
 /**
@@ -23,9 +24,9 @@ export interface PackageExhibit {
   size_bytes: number;
   /** Its name in the package, "Exhibit 2 - Financial statements 2025.pdf". */
   file_name: string;
-  /** The requirements it is tied to, by id and as their pages call them. */
+  /** The requirements it is tied to, by id and as the buyer reads them (D-660). */
   requirement_ids: string[];
-  for: string[];
+  for: BuyerRef[];
 }
 
 /** A name with no path in it and no character a file system refuses, short enough for a zip. */
@@ -64,6 +65,7 @@ export function packageExhibits(db: Db, rfp_id: string): PackageExhibit[] {
       .all()
       .map(({ v }) => [v.version_id, v] as const),
   );
+  const refs = buyerRefsOf(db, rfp_id, tied.flatMap((e) => e.ties.map((t) => t.requirement_id)));
   return tied.flatMap((e) => {
     const v = versions.get(e.version.version_id);
     if (!v || !readable(v)) return [];
@@ -79,7 +81,7 @@ export function packageExhibits(db: Db, rfp_id: string): PackageExhibit[] {
         size_bytes: v.size_bytes,
         file_name: packageName(e.number, e.name, v.ext),
         requirement_ids: e.ties.map((t) => t.requirement_id),
-        for: e.ties.map((t) => t.label),
+        for: e.ties.flatMap((t) => refs.get(t.requirement_id) ?? []),
       },
     ];
   });

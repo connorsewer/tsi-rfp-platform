@@ -1,10 +1,11 @@
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { requirements } from "@/lib/domain/schema";
 import { keptAtOutline } from "@/lib/domain/revisions";
-import { restoreByFile } from "@/lib/rfp/source-label";
+import { labelFixer, restoreByFile } from "@/lib/rfp/source-label";
 import { clipAtWord } from "@/lib/text/clip";
+import { rowsAsWords } from "@/lib/text/rich";
 import { headingWords } from "./heading-words";
 import { outlineFiles, outlineRows } from "./rfp-outline";
 import { rowFiles } from "./row-file";
@@ -16,6 +17,9 @@ import { headingPaths, isHeading, REMOVED_STATUS } from "./outline";
  * page shows "#69a", "#12" for a heading).
  */
 export type RowName = string & { readonly __brand: "RowName" };
+
+/** D-660. A row as the buyer reads it. Its own brand, so the compiler refuses a `RowName`, which Signet may have made ("#14"). */
+export type BuyerRef = string & { readonly __brand: "BuyerRef" };
 
 /** The columns the rules read. A heading's text is read; a question's is not needed. */
 export interface NamedRow {
@@ -91,6 +95,18 @@ export function nameRows(rows: readonly NamedRow[], files?: RowFileOf): Map<stri
     names.set(r.requirement_id, clipped(name, NAME_MAX) as RowName);
   }
   return names;
+}
+
+type Fix = (label: string | null) => string | null;
+
+/** D-660. The RFP's own number for a row, restored; null when the RFP gives it none. */
+export const buyerNumber = (row: Pick<NamedRow, "source_label">, fix: Fix) => fix(row.source_label) as BuyerRef | null;
+
+/** D-660. A row for the buyer: its number, a heading's number and words, or a row's own words in quotes. `fix` is the RFP's `labelFixer`. */
+export function buyerRef(row: Pick<NamedRow, "kind" | "source_label" | "requirement_text">, fix: Fix): BuyerRef {
+  const label = buyerNumber(row, fix);
+  if (isHeading(row)) return clipped(headingWords(row, () => label), NAME_MAX) as BuyerRef;
+  return (label ?? `“${clipped(rowsAsWords(row.requirement_text).trim().replace(/\s*:+$/, ""), TITLE_MAX)}”`) as BuyerRef;
 }
 
 /** A connection or a transaction: names are read inside a write too, as the write sees the rows. */
@@ -177,4 +193,17 @@ export function rowNamesFor(db: Reader, requirement_ids: readonly string[]): Map
   const out = new Map<string, RowName>();
   for (const list of byRfp.values()) for (const [id, name] of nameRows(list, filesOf(db, list))) if (wanted.has(id)) out.set(id, name);
   return out;
+}
+
+/** D-660. Some rows of one RFP as the buyer reads them (`buyerRef`), by requirement id. */
+export function buyerRefsOf(db: Db, rfp_id: string, requirement_ids: readonly string[]): Map<string, BuyerRef> {
+  const ids = [...new Set(requirement_ids)];
+  if (!ids.length) return new Map();
+  const fix = labelFixer(db, rfp_id);
+  const rows = db
+    .select({ requirement_id: requirements.requirement_id, kind: requirements.kind, source_label: requirements.source_label, requirement_text: requirements.requirement_text })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), inArray(requirements.requirement_id, ids)))
+    .all();
+  return new Map(rows.map((r) => [r.requirement_id, buyerRef(r, fix)] as const));
 }

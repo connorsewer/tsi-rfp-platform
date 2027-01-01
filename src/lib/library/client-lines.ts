@@ -1,4 +1,4 @@
-import { issuerNamedIn } from "./inbox";
+import { issuerNamedIn } from "@/lib/rfp/client-name";
 import { jaccard, shingles } from "@/lib/retrieve/refine-similarity";
 
 /**

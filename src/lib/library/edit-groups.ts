@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { applyChange, bare, editChanges, squash, type EditChange } from "./edit-diff";
-import { issuerNamedIn } from "./inbox";
+import { issuerNamedIn } from "@/lib/rfp/client-name";
 import { DAY_MS } from "@/lib/time/day";
 
 /** A change counts once it was made in at least this many answers, across at least this many RFPs. */

@@ -20,7 +20,10 @@ export const undoFormatAct = serverAction("set_document_format_undo", (rfp_id: s
 
 /** D-583. The RFP's type from the Cover: the details act with only the type, so every other detail stays as it is. Toast Undo puts it back. */
 export const setRfxTypeAct = serverAction("rfp_save_details", (rfp_id: string, rfx_type: string) => ({ rfp_id, rfx_type }));
-export const undoRfxTypeAct = serverAction("rfp_save_details_undo", (rfp_id: string, undo_id: string) => ({ rfp_id, undo_id }));
+/** D-659. The client's short name from the Cover, by the same act with only the name. */
+export const setShortNameAct = serverAction("rfp_save_details", (rfp_id: string, client_short_name: string) => ({ rfp_id, client_short_name }));
+/** Takes back either save, from its toast. */
+export const undoDetailsAct = serverAction("rfp_save_details_undo", (rfp_id: string, undo_id: string) => ({ rfp_id, undo_id }));
 
 /** D-265. The summary page drafted again from the answers, charged to the person. Defined once in `lib/export/proposal/proposal-actions.ts`. */
 export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_id: string) => ({ rfp_id }));

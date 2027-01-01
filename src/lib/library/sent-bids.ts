@@ -10,7 +10,7 @@ import { notDuplicate } from "@/lib/rfp/duplicates";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { isAddedBid } from "./added-bid";
 import { rfpsWithFinal } from "./final-pairs";
-import { issuerNamedIn } from "./inbox";
+import { issuerNamedIn } from "@/lib/rfp/client-name";
 import { DAY_MS } from "@/lib/time/day";
 import { dayInZone, endOfDayIn, readInstant, teamZone } from "@/lib/time/zone";
 import { stepLateWords } from "@/lib/rfp/deadline-state";

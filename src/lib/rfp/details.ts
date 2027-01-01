@@ -99,7 +99,7 @@ export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">)
   const qsIso = qs ? instantOrNull(qs, zone) : null;
   if (qs && !qsIso) return { ok: false, message: "Enter the questions deadline as a date and time." };
   const short = input.client_short_name === undefined ? undefined : cleanLine(input.client_short_name);
-  if (short && short.length > CLIENT_SHORT_NAME_MAX) return { ok: false, message: `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.` };
+  if (short && short.length > CLIENT_SHORT_NAME_MAX) return { ok: false, message: `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters.` };
   const rfx = input.rfx_type?.trim();
   if (rfx && !(RFX_TYPE as readonly string[]).includes(rfx)) return { ok: false, message: "Choose an RFP type from the list." };
   if (input.account_type !== undefined && !(ACCOUNT_TYPE as readonly string[]).includes(input.account_type)) return { ok: false, message: "Choose an account type from the list." };

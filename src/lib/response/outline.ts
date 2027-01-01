@@ -12,14 +12,14 @@ import { printedMatrix } from "@/lib/export/matrix";
 import { bulletRows } from "@/lib/export/proposal/bullets";
 import type { AnswerSource } from "@/lib/export/proposal/build";
 import type { BodyItem } from "@/lib/export/proposal/fill";
-import { formatTag, textForMode } from "@/lib/export/word-tags";
+import { answerTitle, formatTag, textForMode } from "@/lib/export/word-tags";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { questionAbove, questionWords } from "@/lib/write/checkbox-options";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import type { DeliverableKind, FixedPartType, OutlineItemKind } from "./kinds";
-import { rowNamer } from "@/lib/extract/row-name";
+import { buyerNumber } from "@/lib/extract/row-name";
 
 /**
  * D-573. A response outline: the deliverables the buyer asks TSI to send, each a tree of sections,
@@ -271,7 +271,7 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
   const rows = new Map<string, typeof requirements.$inferSelect>();
   for (let i = 0; i < ids.length; i += 500) for (const r of db.select().from(requirements).where(inArray(requirements.requirement_id, ids.slice(i, i + 500))).all()) rows.set(r.requirement_id, r);
   const latest = latestResponses(db, rfp_id);
-  const named = rowNamer(db, rfp_id);
+  const fix = labelFixer(db, rfp_id);
   const byId = new Map(ordered.map((i) => [i.id, i] as const));
   const levelOfItem = (i: Pick<OutlineItem, "level" | "parent_id">): number => {
     if (i.level !== null) return i.level;
@@ -295,7 +295,7 @@ export function printOutline(db: Db, rfp_id: string, items: readonly Pick<Outlin
         ...look,
         answer: {
           tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
-          alias: `Answer ${named(q)}`,
+          alias: answerTitle(buyerNumber(q, fix)),
           text: answer ? textForMode(answer.response_text, "s") : "",
         },
       };

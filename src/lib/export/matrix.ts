@@ -10,7 +10,7 @@ import { withoutTrailingColon } from "@/lib/extract/heading-words";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { rowsAsWords } from "@/lib/text/rich";
 import { latestNotes } from "./matrix-notes";
-import { rowNamer } from "@/lib/extract/row-name";
+import { buyerRef, rowNamer, type BuyerRef } from "@/lib/extract/row-name";
 
 /**
  * D-298. The compliance matrix a buyer reads: whether the response carries one, which rows print,
@@ -175,8 +175,9 @@ export interface MatrixLink {
   link_id: string;
   requirement_id: string;
   answered_by: string;
-  /** "Business Requirements row 12" or "Exhibit D: Implementation": how the place reads. */
+  /** "Business Requirements row 12" or "Exhibit D: Implementation": how the place reads in Signet; `buyer_ref`, to the buyer (D-660). */
   ref: string;
+  buyer_ref: BuyerRef;
   kind: "question" | "heading";
   confirmed_by: string;
   confirmed_at: string;
@@ -194,6 +195,7 @@ export function matrixLinks(db: Db, rfp_id: string): Map<string, MatrixLink[]> {
   if (!rows.length) return out;
   const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
   const ref = refOf(db, rfp_id);
+  const fix = labelFixer(db, rfp_id);
   for (const l of rows) {
     const to = reqs.get(l.answered_by_requirement_id);
     if (!to) continue;
@@ -203,6 +205,8 @@ export function matrixLinks(db: Db, rfp_id: string): Map<string, MatrixLink[]> {
       requirement_id: l.requirement_id,
       answered_by: to.requirement_id,
       ref: to.kind === "heading" ? to.requirement_text : ref(to),
+      // D-416: a heading prints without the RFP's trailing colon, here as in the response.
+      buyer_ref: to.kind === "heading" ? (withoutTrailingColon(to.requirement_text) as BuyerRef) : buyerRef(to, fix),
       kind: to.kind === "heading" ? "heading" : "question",
       confirmed_by: l.confirmed_by,
       confirmed_at: l.confirmed_at,
@@ -265,6 +269,7 @@ export function unlinkMatrixRow(db: Db, principal: Principal, input: { rfp_id: s
 export interface BuyerMatrixRow {
   id: string;
   ref: string;
+  buyer_ref: BuyerRef;
   /** False when the RFP gave the row no number and `ref` is Signet's own "#N", which the buyer's RFP doesn't have. */
   labelled: boolean;
   /** The nearest heading above the row, as the RFP reads it. */
@@ -320,6 +325,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     rows.push({
       id: r.requirement_id,
       ref: ref(r),
+      buyer_ref: buyerRef(r, fix),
       labelled: fix(r.source_label) != null,
       section,
       requirement: rowsAsWords(r.requirement_text),
@@ -444,8 +450,8 @@ export interface PrintedMatrixRow {
   requirement: string;
   /** "Yes" or "Yes, with exception"; empty while Comply isn't set, or is a Yes its gate no longer holds. */
   comply: string | null;
-  /** The questions or headings that answer the row, each by its label; the Word file adds the page it starts on. */
-  where: { ref: string; target_id: string }[];
+  /** What answers the row, as the buyer reads it (D-660), and its page. `page_only`: a question with no number, whose words Requirement already prints. */
+  where: { ref: BuyerRef; target_id: string; page_only?: true }[];
   /** The latest notes, approved or not (D-565): on a row nothing else answers, or beside an exception. */
   notes: string | null;
 }
@@ -478,8 +484,7 @@ export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: s
         section: r.labelled ? r.ref : "",
         requirement: r.requirement,
         comply: r.comply && !r.comply_stale ? complyWords(r.comply) : null,
-        // D-416: a heading prints without the RFP's trailing colon, here as in the response.
-        where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.kind === "heading" ? withoutTrailingColon(l.ref) : l.ref, target_id: l.answered_by })),
+        where: r.kind === "question" ? [{ ref: r.buyer_ref, target_id: r.id, ...(!r.labelled && { page_only: true as const }) }] : r.links.map((l) => ({ ref: l.buyer_ref, target_id: l.answered_by })),
         // D-565: the latest notes print, approved or not; approval stays a record on the matrix.
         notes: r.note && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
       })),

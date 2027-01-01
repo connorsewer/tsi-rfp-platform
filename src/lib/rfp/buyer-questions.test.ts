@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import type { BuyerRef } from "@/lib/extract/row-name";
 import { askBuyer, buyerQa, buyerQuestionsFor, editBuyerQuestion, markBuyerQuestionsSent, questionsToSend, recordBuyerAnswer, withdrawBuyerQuestion } from "./buyer-questions";
 
 const NIKKI = "nikki.parker";
@@ -105,8 +106,8 @@ describe("buyer questions (D-102)", () => {
     expect(
       questionsToSend(
         [
-          { label: "3.04", question_text: "Is MFA required\nfor service accounts?" },
-          { label: null, question_text: "Is a bid bond required?" },
+          { buyer_ref: "3.04" as BuyerRef, question_text: "Is MFA required\nfor service accounts?" },
+          { buyer_ref: null, question_text: "Is a bid bond required?" },
         ],
         "SGI Managed Services",
       ),
