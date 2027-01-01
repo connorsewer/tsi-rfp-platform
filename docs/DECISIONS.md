@@ -505,6 +505,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-656 | 2026-12-23 | An RFP's outline (row order, headings, names, labels, files, section gates) is worked out again only when the outline changes; triggers count the changes | here | Connor 12-22: Signet is slow; extends D-655 |
 | D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452; built 2026-12-28 |
 | D-657 | 2026-12-28 | The app calls itself Signet, never "the system"; one name for gates, one ink button on Plan, no second link to Export's act | here | Weekly review 12-28, change 5 (Connor approved); X-63, S-60, X-64, E-59, P-39, S-61 |
+| D-661 | 2026-12-30 | The AI log has an index for the newest Jev version and the day's Jev reads, so a Save never reads the whole log | here | Connor 12-22: Signet is slow; continues D-654 |
 | D-436 | 2026-11-08 | Values people change at run time live once per server process: policy values, the team zone and the CRM sync status | here | Follows D-090, D-164 |
 | D-659 | 2026-12-30 | The client's short name is set on Draft › Proposal's Cover, reads right where it stands ("The City", "the City", "City"), and names the client only when the words do | here | Amends D-219, D-226, D-396; replaces the closed #946 |
 
@@ -4482,6 +4483,15 @@ Connor approved picks 1 to 4 of the 12-21 design check-in ("all"). Part 1 (this 
 - **Order.** The Overview still adds the costs in the order they were written. A new index changes the read order, and a sum of fractions can then differ in its last digit, which Ask sends to the model as it is.
 - **Test.** `src/lib/domain/big-row-reads.test.ts` asks SQLite how it runs the statements these pages send. It fails on the old indexes.
 - **Not here.** Open work is computed again each minute for every open RFP: the next PR.
+
+## D-661 · 2026-12-30 · A Save never reads the whole AI log
+
+- **Why.** On live, a Save on Draft usually took under half a second, and now and then 4 to 9 seconds, with every other person waiting behind it. The checks that start with a Save ask which Jev version answered last (`currentJevModel`), at most once a minute, and Draft's own page asks it too. No index served that question, so SQLite read every row of `ai_runs` up to its date, which is stored after the whole AI result.
+- **What.** Migration 0134 adds one index, `ai_runs_judge_idx`, that holds every column the question needs. The day's count of Jev reads (`jevCallsToday`), asked before every read, uses it too.
+- **The sentence check.** It read every passage of every source again for each sentence. It now reads each source once (`passageIndex`) and finds the same passages.
+- **Rows on live.** None changes.
+- **Measured** on a made-up log of 40,000 runs (500 MB, all in memory): the newest version took 155 ms and takes under 0.1 ms. Forty sentences against eight sources took 284 ms and take 15 ms.
+- **Test.** `src/lib/domain/big-row-reads.test.ts` asks SQLite how it runs both questions. It fails without the index.
 
 ## D-656 · 2026-12-23 · An RFP's outline is kept until the outline changes
 

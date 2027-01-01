@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { currentJevModel } from "@/lib/ai-gateway/judge";
+import { jevCallsToday } from "@/lib/ai-gateway/spend";
 import { waitingConversations } from "@/lib/ask/waiting";
 import { pendingFor } from "@/lib/changes/proposed";
 import { rfpOverview } from "@/lib/rfp/overview";
@@ -42,6 +44,16 @@ describe("tables with large rows", () => {
       const found = plans(db, "proposed_changes", "decision", read);
       expect(found.length).toBeGreaterThan(0);
       for (const p of found) expect(p).toMatch(/^SEARCH/);
+    }
+  });
+
+  // D-661: every Save, and every read by the judge, asks these two.
+  it("finds the newest judge version and counts the day's reads without opening the results", () => {
+    const db = openDb(":memory:");
+    for (const [column, read] of [["model_id", () => currentJevModel(db)], ["count(*)", () => jevCallsToday(db)]] as const) {
+      const found = plans(db, "ai_runs", column, read);
+      expect(found.length).toBeGreaterThan(0);
+      for (const p of found) expect(p).toMatch(/^SEARCH .*COVERING INDEX/);
     }
   });
 });

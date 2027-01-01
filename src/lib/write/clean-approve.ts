@@ -1,6 +1,7 @@
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
 import { proposed_changes, requirements, response_items } from "@/lib/domain/schema";
 import { countVerdicts, encodeFlag } from "@/lib/tsi/governance-map";
 import { policy } from "@/config/policy";
@@ -29,15 +30,16 @@ const SOURCE_ONLY = new Set(["citation_check", "trust_status"]);
  * those out too, as before D-530 (write-answers.md).
  */
 export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.clean_strict.value): string[] {
-  const rows = db
-    .select({ r: response_items, limit: requirements.character_limit, requirement: requirements.requirement_text })
-    .from(response_items)
-    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-    .where(and(eq(response_items.rfp_id, rfp_id), eq(requirements.kind, "question")))
-    .all();
-  const latest = new Map<string, (typeof rows)[number]>();
-  for (const row of rows) if ((latest.get(row.r.requirement_id)?.r.version ?? 0) < row.r.version) latest.set(row.r.requirement_id, row);
-  const open = [...latest.values()].filter(({ r }) => r.status === "drafted" || r.status === "needs_domain_review" || r.status === "owner_review");
+  const latest = latestResponses(db, rfp_id);
+  const open = db
+    .select({ id: requirements.requirement_id, limit: requirements.character_limit, requirement: requirements.requirement_text })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
+    .all()
+    .flatMap(({ id, ...question }) => {
+      const r = latest.get(id);
+      return r && (r.status === "drafted" || r.status === "needs_domain_review" || r.status === "owner_review") ? [{ r, ...question }] : [];
+    });
   if (!open.length) return [];
   const checked = checkedVersions(db, open.map(({ r }) => r.response_item_id));
   const changed = new Set(sourceChanges(db, { rfp_id }).map((c) => c.response_item_id));

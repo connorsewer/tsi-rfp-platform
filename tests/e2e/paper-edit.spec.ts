@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
+import { paste } from "./answer-table";
 import { open } from "./every-page";
 
 /**
@@ -55,6 +56,33 @@ test("words typed in an answer stay when the view switches, both ways", async ({
   await expect(page.locator('form[aria-label^="Edit"]').getByRole("textbox").first()).toContainText("Typed before the switch.");
   await page.getByText("As in Word", { exact: true }).first().click();
   await expect(page.locator('form[aria-label^="Edit"]').getByRole("textbox").first()).toContainText("Typed before the switch.");
+});
+
+test("a table or heading put in from inside a list is in the text that Save stores", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await paper(page);
+  const form = page.locator('form[aria-label^="Edit"]');
+  const box = form.getByRole("textbox").first();
+  await page.getByRole("button", { name: /^Edit / }).first().click();
+  await box.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- First point");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Second point");
+  await paste(page, "<ul><li><p>Pasted point</p><table><tr><td>Pasted cell</td><td>One</td></tr><tr><td>Next</td><td>Two</td></tr></table></li></ul><h2>Pasted Heading</h2><h2>Next Heading</h2>");
+  await box.getByText("First point").click();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await form.getByRole("button", { name: /^Table, two columns/ }).click();
+  await page.keyboard.type("Typed cell");
+  // The other view opens the same edit from the text a Save would store.
+  await page.getByText("Writing", { exact: true }).first().click();
+  await expect(form.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+  await expect(box.locator("td", { hasText: "Typed cell" })).toBeVisible();
+  await expect(box.locator("td", { hasText: "Pasted cell" })).toBeVisible();
+  await expect(box.locator("p[data-heading]", { hasText: "Next Heading" })).toBeVisible();
+  await expect(box.locator("li", { hasText: "First point" })).toHaveText("First point");
 });
 
 test("in the dark theme the controls on the paper keep their light colours", async ({ page }) => {

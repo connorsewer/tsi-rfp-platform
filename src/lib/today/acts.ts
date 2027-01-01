@@ -8,6 +8,7 @@ import { onPackage } from "@/lib/domain/package-files";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { dayInZone, daysLeft, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
+import { latestResponses, type ResponseItem } from "@/lib/domain/latest-version";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
@@ -416,23 +417,10 @@ function carried(l: OpenLine, k: Kept): boolean {
   return l.check === "answers_checked" && k.rechecked;
 }
 
-type AnswerVersion = Pick<typeof response_items.$inferSelect, "response_item_id" | "requirement_id" | "status" | "governance_flags" | "owner_approved_by">;
-
-/** One RFP's answer versions and approvals, newest approval first. The words stay unread: a long RFP has megabytes of them, and this runs after every press. */
+/** The question of each answer version on one RFP, and its approvals, newest first. The answers themselves come from `latestResponses`, which every page shares: this runs after every press. */
 export const answerRecord = (db: Db, rfp_id: string) =>
   keptAtRevision(db, "answer_record", rfp_id, "", () => {
-    const versions: AnswerVersion[] = db
-      .select({
-        response_item_id: response_items.response_item_id,
-        requirement_id: response_items.requirement_id,
-        status: response_items.status,
-        governance_flags: response_items.governance_flags,
-        owner_approved_by: response_items.owner_approved_by,
-      })
-      .from(response_items)
-      .where(eq(response_items.rfp_id, rfp_id))
-      .orderBy(asc(response_items.version))
-      .all();
+    const versions = db.select({ id: response_items.response_item_id, requirement_id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all();
     const approvals = db
       .select({ related_object_id: workflow_events.related_object_id, metadata: workflow_events.metadata, reason: workflow_events.reason, actor_id: workflow_events.actor_id })
       .from(workflow_events)
@@ -440,8 +428,7 @@ export const answerRecord = (db: Db, rfp_id: string) =>
       .orderBy(desc(workflow_events.sequence))
       .all();
     return {
-      versionById: new Map(versions.map((v) => [v.response_item_id, v] as const)),
-      latestAnswer: new Map(versions.map((v) => [v.requirement_id, v] as const)),
+      questionOf: new Map(versions.map((v) => [v.id, v.requirement_id] as const)),
       approvals,
     };
   });
@@ -731,8 +718,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
     }
 
     // review_answers and recheck_override read the latest version per requirement.
-    const { versionById, latestAnswer, approvals } = answerRecord(db, rfp.rfp_id);
-    const waitingApproval = (v: AnswerVersion | undefined): v is AnswerVersion =>
+    const { questionOf, approvals } = answerRecord(db, rfp.rfp_id);
+    const latestAnswer = latestResponses(db, rfp.rfp_id);
+    const waitingApproval = (v: ResponseItem | undefined): v is ResponseItem =>
       !!v && (v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
 
     // Writer view W1: a section marked ready is one review, read in document order from its first answer.
@@ -857,12 +845,12 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
     let named: ReturnType<typeof rowNamer> | null = null;
     for (const ev of approvals) {
       const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
-      const item = ev.related_object_id ? versionById.get(ev.related_object_id) : undefined;
-      if (!item || seenReq.has(item.requirement_id)) continue;
-      seenReq.add(item.requirement_id);
+      const question = ev.related_object_id ? questionOf.get(ev.related_object_id) : undefined;
+      if (!question || seenReq.has(question)) continue;
+      seenReq.add(question);
       if (overridden.length === 0) continue;
-      const current = latestAnswer.get(item.requirement_id);
-      if (!current || current.response_item_id !== item.response_item_id || !isApprovedStatus(item.status)) continue;
+      const item = latestAnswer.get(question);
+      if (!item || item.response_item_id !== ev.related_object_id || !isApprovedStatus(item.status)) continue;
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
       // D-585: the row's name as open work names it, so the two match.
