@@ -7,7 +7,7 @@ import { buyer_questions, package_items, requirements, rfp_opportunities, workfl
 import { count } from "@/lib/format/count";
 import { sendBack } from "@/lib/review/states";
 import { sha256Hex } from "@/lib/text/hash";
-import { rowNamesFor } from "@/lib/extract/row-name";
+import { buyerRefsOf, rowNamesFor, type BuyerRef } from "@/lib/extract/row-name";
 
 export { questionsToSend } from "./buyer-questions-text";
 
@@ -24,6 +24,8 @@ export type BuyerQuestion = typeof buyer_questions.$inferSelect;
 export interface BuyerQuestionRow extends BuyerQuestion {
   /** The RFP question it is about ("3.04"), when it is about one. */
   label: string | null;
+  /** The same question as the buyer reads it, for the copied list (D-660). */
+  buyer_ref: BuyerRef | null;
   /** The addendum the answer came in, by name. */
   source_name: string | null;
   /** The latest drafted answer to its RFP question, when there is one a buyer answer could change. */
@@ -189,6 +191,7 @@ function rows(db: Db, rfp_id: string, where = eq(buyer_questions.rfp_id, rfp_id)
   if (!qs.length) return [];
   const reqIds = [...new Set(qs.map((q) => q.requirement_id).filter((x): x is string => !!x))];
   const reqs = rowNamesFor(db, reqIds);
+  const refs = buyerRefsOf(db, rfp_id, reqIds);
   const fileIds = [...new Set(qs.map((q) => q.answer_package_item_id).filter((x): x is string => !!x))];
   const files = new Map(
     (fileIds.length ? db.select().from(package_items).where(inArray(package_items.package_item_id, fileIds)).all() : []).map((f) => [f.package_item_id, f.original_filename ?? f.normalized_display_name] as const),
@@ -199,6 +202,7 @@ function rows(db: Db, rfp_id: string, where = eq(buyer_questions.rfp_id, rfp_id)
     return {
       ...q,
       label: q.requirement_id ? (reqs.get(q.requirement_id) ?? null) : null,
+      buyer_ref: q.requirement_id ? (refs.get(q.requirement_id) ?? null) : null,
       source_name: q.answer_package_item_id ? (files.get(q.answer_package_item_id) ?? null) : null,
       drafted_response_item_id: draft && draft.status !== "not_started" && draft.status !== "needs_source" ? draft.response_item_id : null,
     };

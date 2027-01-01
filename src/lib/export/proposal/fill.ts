@@ -642,7 +642,7 @@ export function matrixTable(rows: PrintedMatrixRow[], anchored: Set<string>): st
   const body = rows.map((r) => {
     const where = r.where.length
       ? r.where.map((w) => {
-          const p = protoParagraph(text, [{ text: xmlChars(anchored.has(w.target_id) ? `${w.ref}, page ` : w.ref) }]);
+          const p = protoParagraph(text, [{ text: xmlChars(!anchored.has(w.target_id) ? w.ref : w.page_only ? "Page\u00a0" : `${w.ref}, page\u00a0`) }]);
           return anchored.has(w.target_id) ? `${p.slice(0, -"</w:p>".length)}${pageRef(anchorName(w.target_id), text.rPr)}</w:p>` : p;
         })
       : [protoParagraph(text, [])];

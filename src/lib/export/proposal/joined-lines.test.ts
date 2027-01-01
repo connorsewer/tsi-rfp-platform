@@ -89,7 +89,7 @@ describe("joined rows in the branded proposal (D-452)", () => {
       `TSIQuestionBullet: ${EXEC[0]}`,
       `TSIQuestionBullet: ${EXEC[1]}`,
       `TSIQuestionBullet: ${EXEC[2]}`,
-      "[answer Answer #111]",
+      "[answer Answer]",
     ]);
     // The last bullet stays on the page with its answer box; the lines above it may break across pages.
     const xml = response(await documentXml(proposalBody(db, RFP, "latest")));
@@ -126,7 +126,7 @@ describe("joined rows in the branded proposal (D-452)", () => {
     const before = response(await documentXml(proposalBody(db, RFP, "latest")));
     expect(joinWithNext(db, { rfp_id: RFP, requirement_id: id(110), next_id: id(111), actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     const out = lines(await documentXml(proposalBody(db, RFP, "latest"))).slice(0, 5);
-    expect(out).toEqual(["Heading2: Exhibit A: Executive Summary", `TSIQuestionBullet: ${EXEC[0]}`, `TSIQuestionBullet: ${EXEC[1]}`, "[answer Answer #111]", `TSIQuestionBullet: ${EXEC[2]}`]);
+    expect(out).toEqual(["Heading2: Exhibit A: Executive Summary", `TSIQuestionBullet: ${EXEC[0]}`, `TSIQuestionBullet: ${EXEC[1]}`, "[answer Answer]", `TSIQuestionBullet: ${EXEC[2]}`]);
     // Taken back the way Undo this turn does; withoutReversed then cancels the join.
     const events = db.select().from(S.workflow_events).all() as WorkflowEventRow[];
     for (const e of events.reverse()) {
