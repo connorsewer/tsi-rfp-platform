@@ -56,7 +56,7 @@ export function useUnsavedGuard(active: boolean, message: string, leaves: (to: U
     const id = Symbol();
     guards.set(id, message);
     const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
-    // Capture on the document runs before Next's Link handler; stopping here keeps the page.
+    // Capture on the document runs before Next's Link handler. Stopping it at once keeps the page, and two open edits ask once.
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -65,7 +65,6 @@ export function useUnsavedGuard(active: boolean, message: string, leaves: (to: U
       const to = new URL(a.href, window.location.href);
       if (to.origin !== window.location.origin || !leaves(to)) return;
       e.preventDefault();
-      // Immediate, so with two edits open the person is asked once.
       e.stopImmediatePropagation();
       void ask(message).then((leave) => {
         if (!leave) return;
