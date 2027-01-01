@@ -95,7 +95,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "fast-check": "^4.10.3",
+    "fast-check": "^5.0.1",
     "shadcn": "^4.22.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
