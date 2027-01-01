@@ -7,6 +7,7 @@ import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 import { CellSelection } from "@tiptap/pm/tables";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
+import { ListItem } from "@tiptap/extension-list";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
@@ -322,6 +323,14 @@ function leaveTable(editor: Editor): boolean {
   return chain.setTextSelection(after + 1).scrollIntoView().run();
 }
 
+/** A new table where the cursor is; from inside a list, after the whole list, as a picture goes (`putPictureAfter`). */
+function addTable(editor: Editor): boolean {
+  const { $to } = editor.state.selection;
+  const chain = editor.chain().focus();
+  if (editor.isActive("listItem")) chain.insertContentAt($to.after(1), { type: "paragraph" }).setTextSelection($to.after(1) + 1);
+  return chain.insertTable({ rows: 3, cols: 2, withHeaderRow: false }).run();
+}
+
 /**
  * D-278. Tables in an answer: no column resizing (the stored form has no widths), and a cell holds
  * lines of words, so a list or a table pasted into one comes in as its words. Tab moves to the next
@@ -351,7 +360,15 @@ const LineBreak = HardBreak.extend({
   },
 });
 
+/**
+ * A list item holds what its stored line can (`ListItem` in lib/text/rich.ts): words, then lists under them.
+ * With no more than that here, a table, picture or heading lands beside the list instead of being lost on Save.
+ * Tiptap turns a line back to plain with the first type allowed after it, so that must be a paragraph.
+ */
+const AnswerListItem = ListItem.extend({ content: "paragraph (paragraph | list)*" });
+
 const KIT = StarterKit.configure({
+  listItem: false,
   hardBreak: false,
   heading: false,
   blockquote: false,
@@ -533,7 +550,7 @@ function Toolbar({ editor, pictures, sticky }: { editor: Editor; pictures?: { bo
         label={s.table ? "Leave the table. Tab moves to the next cell" : "Table, two columns by three rows"}
         keys={s.table ? "Esc" : "Tab between cells"}
         active={s.table}
-        onRun={() => (s.table ? leaveTable(editor) : chain().insertTable({ rows: 3, cols: 2, withHeaderRow: false }).run())}
+        onRun={() => (s.table ? leaveTable(editor) : addTable(editor))}
       >
         <Table2 aria-hidden className="size-4" />
       </Tool>
@@ -614,7 +631,7 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
+    extensions: [KIT, AnswerListItem, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {

@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { facts_registry } from "@/lib/domain/schema";
 import { hasCertificationFacts } from "@/lib/facts/certification";
 import { CERTIFICATIONS_LABEL } from "./certifications-fact";
 import { APP_SOURCE } from "@/lib/facts/terms";
@@ -127,20 +127,11 @@ const RANK = { green: 0, amber: 1, red: 2, blocked: 3 } as const;
 
 /** Facts the RFP's current answers' number checks resolved to, with the answers that cite each. */
 export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
-  const all = db
-    .select({ requirement_id: response_items.requirement_id, version: response_items.version, flags: response_items.governance_flags })
-    .from(response_items)
-    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-    .where(eq(response_items.rfp_id, rfp_id))
-    .all();
-  const current = new Map<string, (typeof all)[number]>();
-  for (const r of all) if ((current.get(r.requirement_id)?.version ?? 0) < r.version) current.set(r.requirement_id, r);
-
   const out = new Map<string, FactUse[]>();
   const named = rowNamer(db, rfp_id);
-  for (const a of current.values()) {
+  for (const a of latestResponses(db, rfp_id).values()) {
     const worst = new Map<string, FactUse["verdict"]>();
-    for (const f of a.flags) {
+    for (const f of a.governance_flags) {
       if (f.kind !== "number_check" || !f.fact_id) continue;
       const was = worst.get(f.fact_id);
       if (!was || RANK[f.verdict] > RANK[was]) worst.set(f.fact_id, f.verdict);

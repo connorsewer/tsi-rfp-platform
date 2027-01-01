@@ -1,8 +1,9 @@
 import { and, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { keptAtRevision } from "@/lib/domain/revisions";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { keptForEach } from "@/lib/domain/revisions";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { content_item_versions, content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_item_versions, content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -40,37 +41,25 @@ export interface SourceChange {
   changed_by: string | null;
 }
 
-/** Open answers whose cited library text changed after they were written or approved. Oldest change first. One RFP's are kept until its record or the library's changes (D-655). */
-export const sourceChanges = (db: Db, opts: { rfp_id?: string } = {}): readonly SourceChange[] =>
-  opts.rfp_id ? keptAtRevision(db, "source_changes", opts.rfp_id, "", () => readSourceChanges(db, opts)) : readSourceChanges(db, opts);
+/** Open answers whose cited library text changed after they were written or approved. Oldest change first. Each RFP's are kept until its record or the library's changes (D-655), so a press on one never reads the others again. */
+export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): readonly SourceChange[] {
+  const read = (rfp_id: string) => readSourceChanges(db, rfp_id);
+  if (opts.rfp_id) return keptForEach(db, "source_changes", [opts.rfp_id], read)[0];
+  // D-132: across RFPs, practice RFPs stay out; asked about one RFP, it answers for that RFP.
+  const open = db.select({ rfp_id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(and(notInArray(rfp_opportunities.lifecycle_state, SETTLED), notPractice(rfp_opportunities.rfp_id))).all();
+  return keptForEach(db, "source_changes", open.map((r) => r.rfp_id), read).flat().sort(oldestFirst);
+}
 
-function readSourceChanges(db: Db, opts: { rfp_id?: string }): SourceChange[] {
-  const rfps = db
-    .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name })
+const oldestFirst = (x: SourceChange, y: SourceChange) => x.changed_at.localeCompare(y.changed_at) || x.label.localeCompare(y.label);
+
+function readSourceChanges(db: Db, rfp_id: string): SourceChange[] {
+  const rfp = db
+    .select({ rfp_name: rfp_opportunities.rfp_name })
     .from(rfp_opportunities)
-    // D-132: across RFPs, practice RFPs stay out; asked about one RFP, it answers for that RFP.
-    .where(opts.rfp_id ? and(eq(rfp_opportunities.rfp_id, opts.rfp_id), notInArray(rfp_opportunities.lifecycle_state, SETTLED)) : and(notInArray(rfp_opportunities.lifecycle_state, SETTLED), notPractice(rfp_opportunities.rfp_id)))
-    .all();
-  if (!rfps.length) return [];
-  const rfpName = new Map(rfps.map((r) => [r.rfp_id, r.rfp_name] as const));
-
-  // Only the columns the flag reads: this runs inside every Today and RFP-page read, and the answer's
-  // own text and JSON columns are the bulk of each row.
-  const latest = new Map<string, Pick<typeof response_items.$inferSelect, "response_item_id" | "rfp_id" | "requirement_id" | "version" | "source_content_item_ids" | "created_at" | "owner_approved_at">>();
-  for (const r of db
-    .select({
-      response_item_id: response_items.response_item_id,
-      rfp_id: response_items.rfp_id,
-      requirement_id: response_items.requirement_id,
-      version: response_items.version,
-      source_content_item_ids: response_items.source_content_item_ids,
-      created_at: response_items.created_at,
-      owner_approved_at: response_items.owner_approved_at,
-    })
-    .from(response_items).where(inArray(response_items.rfp_id, [...rfpName.keys()])).all()) {
-    if ((latest.get(r.requirement_id)?.version ?? 0) < r.version) latest.set(r.requirement_id, r);
-  }
-  const answers = [...latest.values()].filter((r) => r.source_content_item_ids.length > 0);
+    .where(and(eq(rfp_opportunities.rfp_id, rfp_id), notInArray(rfp_opportunities.lifecycle_state, SETTLED)))
+    .get();
+  if (!rfp) return [];
+  const answers = [...latestResponses(db, rfp_id).values()].filter((r) => r.source_content_item_ids.length > 0);
   const cited = [...new Set(answers.flatMap((a) => a.source_content_item_ids))];
   if (!cited.length) return [];
 
@@ -132,7 +121,7 @@ function readSourceChanges(db: Db, opts: { rfp_id?: string }): SourceChange[] {
         kind: "retired",
         retired: retired.length,
         rfp_id: a.rfp_id,
-        rfp_name: rfpName.get(a.rfp_id) ?? "",
+        rfp_name: rfp.rfp_name,
         requirement_id: a.requirement_id,
         label: rowNames.get(a.requirement_id) ?? "",
         owner_id: q?.owner ?? null,
@@ -150,7 +139,7 @@ function readSourceChanges(db: Db, opts: { rfp_id?: string }): SourceChange[] {
       kind: "text",
       retired: 0,
       rfp_id: a.rfp_id,
-      rfp_name: rfpName.get(a.rfp_id) ?? "",
+      rfp_name: rfp.rfp_name,
       requirement_id: a.requirement_id,
       label: rowNames.get(a.requirement_id) ?? "",
       owner_id: q?.owner ?? null,
@@ -162,5 +151,5 @@ function readSourceChanges(db: Db, opts: { rfp_id?: string }): SourceChange[] {
       changed_by: names.get(change.actor_id) ?? null,
     });
   }
-  return out.sort((x, y) => x.changed_at.localeCompare(y.changed_at) || x.label.localeCompare(y.label));
+  return out.sort(oldestFirst);
 }
