@@ -10,7 +10,7 @@ import { hasNew, isNew, todayEastern } from "@/lib/shell/whats-new-seen";
 
 describe("What is new (D-345)", () => {
   it("is dated from Oct 19, with the newest day on the dot", () => {
-    for (const l of WHATS_NEW) expect(l.date, l.text).toMatch(/^2026-\d\d-\d\d$/);
+    for (const l of WHATS_NEW) expect(l.date, l.text).toMatch(/^\d{4}-\d\d-\d\d$/);
     expect(WHATS_NEW.every((l) => l.date >= "2026-10-19")).toBe(true);
     expect(LATEST_NEW).toBe(WHATS_NEW[0].date);
     // A line dated after today (Eastern) keeps Help's dot on after What is new is opened, since opening it stores today.

@@ -1,3 +1,4 @@
+import type { BuyerRef } from "@/lib/extract/row-name";
 import JSZip from "jszip";
 
 /**
@@ -133,6 +134,8 @@ export function sameWordsKey(text: string): string {
     .replace(/[‐‑‒–—―]/g, "-")
     .trim();
 }
+
+export const answerTitle = (label: BuyerRef | null) => (label ? `Answer ${label}` : "Answer");
 
 /** The text a document carries for an item, given the item's words and the copy's mode. */
 export function textForMode(text: string, mode: TagMode): string {

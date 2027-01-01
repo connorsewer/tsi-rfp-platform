@@ -13,7 +13,7 @@ import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { numberSpots, readFileSpots, spotSegments, type FileSpotsOfFile, type FileSpotsRead } from "./file-spots";
 import { askBuyer } from "./buyer-questions";
-import { rowNamer } from "@/lib/extract/row-name";
+import { buyerRef, rowNamer } from "@/lib/extract/row-name";
 
 /**
  * D-120. Questions for the buyer, suggested while there is still time to ask. Once the
@@ -162,7 +162,11 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
   if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions could not be made safely.");
   const byLabel = new Map(reqs.map((r) => [r.label.toLowerCase(), r]));
   const bySpot = new Map(spots.map((s) => [s.id.toLowerCase(), s]));
-  const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((s) => {
+  const own = new Map(reqs.filter((r) => !r.source_label).map((r) => [r.label as string, buyerRef(r, () => null)] as const));
+  // Only the buyer's words: a gate's reason and an older question can hold the name Signet gave a row.
+  const buyers = [...reqs.map((r) => r.requirement_text), ...open_fields.map((f) => f.value ?? ""), ...spots.flatMap((s) => [s.label, s.words])];
+  const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((raw) => {
+    const s = { ...raw, question: inBuyersWords(raw.question, own, buyers) };
     const about = s.about?.trim().toLowerCase() ?? "";
     // A requirement's label wins over a spot id: a row may be labeled "F1" by the buyer.
     const r = about ? byLabel.get(about) : undefined;
@@ -192,9 +196,29 @@ function record(db: Db, rfp_id: string, correlation_id: string, suggestions: Buy
   });
 }
 
+/** The buyer's own "#2" follows one of these, or a possessive ("TSI's #1 site"); the name Signet gave a row does not. */
+const BUYERS_NUMBER = /^(?:addend(?:um|a)|amendments?|modifications?|attachments?|append(?:ix|ices)|annex(?:es)?|exhibits?|schedules?|forms?|lots?|parts?|phases?|tasks?|orders?|years?|tables?|figures?|notes?|pages?|options?|sites?|bids?|rf[a-z]|contracts?|our|your|their|.*['’]s)$/i;
+
+/**
+ * D-660. The model knows a row with no number as "#14"; the buyer does not, so its words stand in ("requirement
+ * “Describe your…”"). A "#2" of the buyer's stays: it follows a word above, or the RFP itself (`buyers`) has it after the same word.
+ */
+export function inBuyersWords(question: string, own: ReadonlyMap<string, string>, buyers: readonly string[]): string {
+  const fold = (t: string) => t.toLowerCase().replace(/\s+/g, " ");
+  const read = buyers.map(fold);
+  return question.replace(/(?:([\p{L}\p{N}'’-]+)\s+([Nn]o\.\s*)?)?#\d+[a-z]?\b(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or|to)\s+|\s*&\s*)#\d+[a-z]?\b)*/gu, (run, word: string | undefined, no = "") => {
+    if (word && BUYERS_NUMBER.test(word)) return run;
+    return run.replace(/#\d+[a-z]?\b/g, (name) => {
+      const at = word ? fold(`${word} ${no}${name}`) : null;
+      const theirs = at !== null && read.some((t) => t.split(at).slice(1).some((after) => !/^\w/.test(after)));
+      return theirs ? name : (own.get(name) ?? name);
+    });
+  });
+}
+
 /** "Regarding requirement 1.03, could SGI…" → "Could SGI…": the label already leads the question (and the copied list). */
 export function withoutLead(question: string): string {
-  const q = question.trim().replace(/^(?:regarding|re:?|about|for|in|under)\s+(?:requirement|question|section|item)\s+[\w.-]+\s*[,:]\s*/i, "");
+  const q = question.trim().replace(/^(?:regarding|re:?|about|for|in|under)\s+(?:(?:(?:requirement|question|section|item)\s+)?“[^”]*”|(?:requirement|question|section|item)\s+[\w.-]+)\s*[,:]\s*/i, "");
   return q.charAt(0).toUpperCase() + q.slice(1);
 }
 
