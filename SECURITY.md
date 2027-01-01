@@ -30,7 +30,7 @@ A short, honest summary for anyone assessing it. Evidence is in the code paths n
   company (buyer documents, emails) is marked untrusted before a model reads it, and the AI can't
   approve or submit anything. Spend has weekly limits per person and per provider (D-182).
 - **Dependencies.** CI fails on a high or critical advisory in what the app ships
-  (`src/lib/deps/audit-gate.ts`), scans for committed secrets, and Dependabot proposes updates weekly.
+  (`src/lib/deps/audit-gate.ts`), scans for committed secrets, and Dependabot proposes updates monthly.
 - **Data.** One SQLite database and files on one Railway volume, US-hosted, with nightly backups
   to a separate bucket once it is set up (D-165). Nothing is encrypted at the application level.
 

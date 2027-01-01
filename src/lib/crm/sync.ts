@@ -6,6 +6,7 @@ import { applyZohoImport, planZohoImport, type CrmImportPlan, type CrmImportResu
 import { CRM_SYNC_ACTOR, type CrmAdapter } from "./adapter";
 import { applyCrmWriteBack, crmUsers, crmWriteStarted, planCrmWriteBack, writeSummary } from "./write-back";
 import { crmOwnedWrites, crmWriteSwitchedOff } from "./write-switch";
+import { processWide } from "@/lib/shell/process-wide";
 
 /**
  * D-136 phase 1: the CRM feeds the app. A sync reads every RFP record from the CRM and runs
@@ -30,14 +31,11 @@ export interface CrmSyncRun {
   message: string;
 }
 
-/** The last run this process made, for Settings › CRM. Gone after a restart, like any timer. */
-let lastRun: CrmSyncRun | null = null;
-let running = false;
-/** D-266: how many records the last run left out as future RFPs, so the log says so when it changes. */
-let lastFuture: number | null = null;
+/** The last run and whether one is going, once per server process (D-436): the timer and Settings › CRM run in different bundles. */
+const crm = processWide("crm-sync", (): { lastRun: CrmSyncRun | null; running: boolean; lastFuture: number | null } => ({ lastRun: null, running: false, lastFuture: null }));
 
 export function lastCrmSync(): CrmSyncRun | null {
-  return lastRun;
+  return crm.lastRun;
 }
 
 /** Whether a person has run a sync from the CRM. Until then the timer does nothing. */
@@ -62,7 +60,7 @@ export async function previewCrmSync(db: Db, adapter: CrmAdapter): Promise<CrmIm
 export async function runCrmSync(db: Db, adapter: CrmAdapter, actor_id: string): Promise<CrmImportResult> {
   const { rows, headers } = await adapter.readRfps();
   const result = applyZohoImport(db, rows, actor_id, headers, { source: "crm" });
-  lastRun = { at: new Date().toISOString(), ok: true, message: summary(result) };
+  crm.lastRun = { at: new Date().toISOString(), ok: true, message: summary(result) };
   return result;
 }
 
@@ -71,8 +69,8 @@ export async function runCrmSync(db: Db, adapter: CrmAdapter, actor_id: string):
  * plan has something to add or update, so a quiet CRM leaves no trace in Activity.
  */
 export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: boolean } = {}): Promise<CrmSyncRun | null> {
-  if (running || !adapter.configured() || !crmSyncStarted(db)) return null;
-  running = true;
+  if (crm.running || !adapter.configured() || !crmSyncStarted(db)) return null;
+  crm.running = true;
   const at = new Date().toISOString();
   try {
     const { rows, headers } = await adapter.readRfps();
@@ -81,10 +79,10 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
     // D-148: a first "same RFP?" question is written too, so Today can ask it.
     // D-296: so is the note that a deleted record is now marked future.
     if (plan.counts.new + plan.counts.update + plan.suggestions + plan.future_holds === 0) {
-      lastRun = { at, ok: true, message: `No changes in the CRM (${rows.length} records read).` };
+      crm.lastRun = { at, ok: true, message: `No changes in the CRM (${rows.length} records read).` };
     } else {
       const result = applyZohoImport(db, rows, CRM_SYNC_ACTOR, headers, { actor_type: "integration", source: "crm" });
-      lastRun = { at, ok: true, message: summary(result) };
+      crm.lastRun = { at, ok: true, message: summary(result) };
     }
     // D-139. The rows just read are what the CRM holds now; the app writes only what differs.
     // A super admin's off switch on Settings › CRM stops it too.
@@ -94,22 +92,22 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
       const writePlan = planCrmWriteBack(db, rows, { users });
       if (writePlan.counts.fields > 0) {
         const wrote = await applyCrmWriteBack(db, adapter, writePlan, CRM_SYNC_ACTOR, "integration");
-        lastRun = { at, ok: wrote.failed.length === 0, message: `${lastRun.message} ${writeSummary(wrote)}` };
+        crm.lastRun = { at, ok: wrote.failed.length === 0, message: `${crm.lastRun.message} ${writeSummary(wrote)}` };
       }
     }
   } catch (err) {
-    lastRun = { at, ok: false, message: err instanceof Error ? err.message : String(err) };
+    crm.lastRun = { at, ok: false, message: err instanceof Error ? err.message : String(err) };
   } finally {
-    running = false;
+    crm.running = false;
   }
-  return lastRun;
+  return crm.lastRun;
 }
 
 /** Logs the records left out as future RFPs (D-266) when their count changes, not every five minutes. */
 function noteFuture(plan: CrmImportPlan) {
   const n = plan.rows.filter((r) => r.future).length;
-  if (n !== lastFuture) log.info("crm", "records marked future left out", { count: n });
-  lastFuture = n;
+  if (n !== crm.lastFuture) log.info("crm", "records marked future left out", { count: n });
+  crm.lastFuture = n;
 }
 
 export function summary(r: CrmImportResult): string {
@@ -125,7 +123,7 @@ export function summary(r: CrmImportResult): string {
 
 /** Test seam: forget the last run. */
 export function resetCrmSyncState() {
-  lastRun = null;
-  running = false;
-  lastFuture = null;
+  crm.lastRun = null;
+  crm.running = false;
+  crm.lastFuture = null;
 }

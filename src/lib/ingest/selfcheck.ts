@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import ExcelJS from "exceljs";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { document_chunks, package_items } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { loadDemoPackage, type DemoPackageName } from "./demo-load";
@@ -37,7 +37,7 @@ async function resolveGateway(): Promise<AiGateway> {
 }
 
 async function main() {
-  const db = openDb("./data/rfp.sqlite");
+  const db = openAppDb("./data/rfp.sqlite");
   const gateway = await resolveGateway();
 
   const packages: DemoPackageName[] = ["saskatchewan", "unity", "denver"];

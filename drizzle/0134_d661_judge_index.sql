@@ -1,0 +1,1 @@
+CREATE INDEX `ai_runs_judge_idx` ON `ai_runs` (`judge_adapter`,`status`,`generated_at`,`model_id`);

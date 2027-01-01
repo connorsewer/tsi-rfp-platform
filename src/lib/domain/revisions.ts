@@ -34,10 +34,16 @@ const client = (db: Db | Tx): BetterSqlite3.Database => {
 
 /** The revision of one RFP's record, of its outline (D-656: the only one passages move) and of the team's, as one string to compare. One small read. */
 export function revisionOf(db: Db | Tx, rfp_id: string): string {
-  const row = client(db)
-    .prepare("SELECT (SELECT revision FROM record_revisions WHERE scope = ?) AS mine, (SELECT revision FROM record_revisions WHERE scope = ?) AS outline, (SELECT revision FROM record_revisions WHERE scope = 'team') AS team")
-    .get(rfp_id, `outline:${rfp_id}`) as { mine: number | null; outline: number | null; team: number | null };
-  return `${row.mine ?? 0}:${row.outline ?? 0}:${row.team ?? 0}`;
+  return revisionsOf(db, [rfp_id])[0];
+}
+
+function revisionsOf(db: Db | Tx, rfp_ids: readonly string[]): string[] {
+  const rows = client(db)
+    .prepare(
+      "SELECT coalesce((SELECT revision FROM record_revisions WHERE scope = value), 0) || ':' || coalesce((SELECT revision FROM record_revisions WHERE scope = 'outline:' || value), 0) || ':' || coalesce((SELECT revision FROM record_revisions WHERE scope = 'team'), 0) AS stamp FROM json_each(?) ORDER BY key",
+    )
+    .all(JSON.stringify(rfp_ids)) as { stamp: string }[];
+  return rows.map((r) => r.stamp);
 }
 
 /** `read()` once for each `stamp`, a number from the file. Inside a transaction a kept value may be given back, and nothing new is kept. */
@@ -55,10 +61,15 @@ function keptAt<T>(db: Db | Tx, key: string, stamp: string, read: () => T): T {
  * `also` names what else the read depends on: the day, a switch. Every caller shares the value, so none may
  * change it. The revision is read before the work, so a write during the work makes the entry old. Inside a
  * transaction nothing new is kept: a rollback takes the revision back, and a later write would reach the same
- * number with a different record.
+ * number with a different record. `keptForEach` does it for several RFPs, so a press on one reads only that one again.
  */
 export const keptAtRevision = <T>(db: Db | Tx, name: string, rfp_id: string, also: string, read: () => T): T =>
   keptAt(db, `${name}|${rfp_id}`, `${revisionOf(db, rfp_id)}|${also}`, read);
+
+export function keptForEach<T>(db: Db | Tx, name: string, rfp_ids: readonly string[], read: (rfp_id: string) => T): T[] {
+  const stamps = revisionsOf(db, rfp_ids);
+  return rfp_ids.map((id, i) => keptAt(db, `${name}|${id}`, `${stamps[i]}|`, () => read(id)));
+}
 
 /**
  * D-656: the columns of `requirements` that make an RFP's outline, meaning its rows' order, headings, labels and

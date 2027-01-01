@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { caseStub, STUB_DIR } from "@/lib/ask/case-stub";
 import { flaggedTurns } from "@/lib/ask/turn-flags";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {
@@ -25,7 +25,7 @@ const opt = (name: string) => {
 const has = (name: string) => args.includes(`--${name}`);
 
 function main() {
-  const db = openDb(opt("db"));
+  const db = openAppDb(opt("db"));
   if (has("list")) {
     const rows = flaggedTurns(db, { open: false });
     if (!rows.length) return console.log("No turns are flagged.");

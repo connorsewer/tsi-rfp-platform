@@ -16,6 +16,8 @@
 # requires check: marking a draft ready always starts a new run on that commit, and its result (green,
 # failed, or cancelled) replaces the skipped one. Never add a required job that drafts skip unless the
 # ready run also runs it.
+# On a ready PR that Dependabot opened, plan is skipped and check fails: GitHub counts a skipped check as
+# passed, and nobody may merge these PRs (dependabot.yml).
 # Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
 #
 # Actions minutes are paid for past the plan's allowance (about 9,500 a week in mid October, D-237), so
@@ -57,7 +59,7 @@ permissions:
 
 jobs:
   plan:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -65,7 +67,7 @@ jobs:
       full: ${{ steps.plan.outputs.full }}
       tree: ${{ steps.plan.outputs.tree }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit and its parents: a PR's merge commit's first parent is the base it tested against.
           fetch-depth: 2
@@ -156,7 +158,7 @@ jobs:
     # About 10 minutes on 12-01.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # G-06: what the running app ships, checked against known advisories (src/lib/deps/audit-gate.ts).
       # A skipping run tested a lockfile that already passed; security.yml catches advisories published since.
@@ -168,7 +170,7 @@ jobs:
       # only what changed. Neither changes what is checked: tsc and ESLint (no type-aware rules here)
       # drop any entry whose file, config or dependency tree differs. Restored after npm ci, which
       # empties node_modules; the ESLint cache lives outside the checkout so it never lands in it.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             tsconfig.tsbuildinfo
@@ -183,7 +185,7 @@ jobs:
       - run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
       # D-604: the model of one read of an RFP's rows at a time holds, and each config that takes a safeguard out
       # breaks it (models/rfp-reads). TLC is a pinned jar, checked by its sha256; Java is on the runner. About 20 seconds.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/tla
           key: tla-v1.7.4
@@ -203,7 +205,7 @@ jobs:
       - run: tar --exclude=.next/cache --exclude='*.map' -cf next-build.tar .next
       # One name for the whole run, not per attempt: re-running only a failed e2e shard keeps the green build
       # from the first attempt and reads its artifact; a re-run that builds again replaces it.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: next-build-${{ github.run_id }}
           path: next-build.tar
@@ -222,7 +224,7 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # Vitest leaves one core for itself by default, which is one worker on a 2-core runner; the same
       # tests on both cores take about 40% less time.
@@ -235,7 +237,7 @@ jobs:
     # About 13 minutes on 12-01.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # The scanned-page tests (the real engine, one file at a time), vitest.config.ts's second project.
       - timeout-minutes: 8
@@ -257,9 +259,9 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: next-build-${{ github.run_id }}
       - run: tar -xf next-build.tar && rm next-build.tar
@@ -274,14 +276,14 @@ jobs:
           echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
           echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
       - id: browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install chromium
       - id: debs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/playwright-debs
           key: playwright-debs-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.image }}
@@ -301,7 +303,7 @@ jobs:
       - timeout-minutes: 18
         run: npx playwright test --shard=${{ matrix.shard }}/2
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ github.run_id }}-${{ matrix.shard }}
           path: playwright-report
@@ -320,12 +322,14 @@ jobs:
       - name: Every part passed
         env:
           PLAN: ${{ needs.plan.result }}
+          DEPENDABOT: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
           FULL: ${{ needs.plan.outputs.full }}
           BUILD: ${{ needs.build.result }}
           UNIT: ${{ needs.unit.result }}
           EVALS: ${{ needs.evals.result }}
           E2E: ${{ needs.e2e.result }}
         run: |
+          if [ "$DEPENDABOT" = true ]; then echo "::error::Nobody merges Dependabot's PRs. A thread rebuilds the update on its own branch, where the full run tests it."; exit 1; fi
           [ "$PLAN" = success ] || { echo "::error::plan: $PLAN"; exit 1; }
           if [ "$FULL" != true ]; then echo "Nothing new to prove; see plan's summary."; exit 0; fi
           bad=0
@@ -336,7 +340,7 @@ jobs:
       - if: needs.plan.outputs.full == 'true'
         run: echo "${{ github.sha }}" > check-passed.txt
       - if: needs.plan.outputs.full == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: check-passed-${{ needs.plan.outputs.tree }}
           path: check-passed.txt
@@ -355,7 +359,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The same heap the build job's build gets: at the runner's default the type check ran out of memory.
       - run: docker build --build-arg BUILD_NODE_OPTIONS=--max-old-space-size=4096 -t signet:ci .
       - name: Start the image and wait for its healthcheck

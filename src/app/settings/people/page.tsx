@@ -31,6 +31,8 @@ import { onboardingProgress } from "@/lib/tour/checklist";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { count } from "@/lib/format/count";
 import { Tip } from "@/components/tsi/tip";
+import { InfoTip } from "@/components/tsi/info-tip";
+import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { subjectIn } from "@/lib/people/export";
 
@@ -51,19 +53,16 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
 }
 
 /**
- * D-408. Everyone's Department column: the departments on People they are in ("Finance, HR"). Someone in none shows the
- * department the expert list gave them, quietly and marked as such; it is never turned into a membership.
+ * D-408, D-449. Everyone's Department column says the departments on People they are in ("Finance, HR"), the one meaning
+ * the Departments card has. The department the expert list gave someone in none is behind the (i), never a membership. By touch the (i) is itself 44 px (layout.md › Hit areas).
  */
-function DepartmentCell({ departments, listed }: { departments: string[] | null; listed: string | null }) {
-  if (departments) {
-    const text = departments.join(", ");
-    return <span className="block text-muted-foreground [overflow-wrap:anywhere]">{text}</span>;
-  }
-  if (!listed) return <span className="block truncate text-tertiary">Not set</span>;
+function DepartmentCell({ name, canAdd, departments, listed, className }: { name: string; canAdd: boolean; departments: string[] | null; listed: string | null; className?: string }) {
+  if (departments) return <span className={cn("block text-muted-foreground [overflow-wrap:anywhere]", className)}>{departments.join(", ")}</span>;
   return (
-    <Tip plain text="From the expert list. Not a department on People.">
-      <span className="block text-tertiary [overflow-wrap:anywhere]">{listed} · expert list</span>
-    </Tip>
+    <span className={cn("flex min-w-0 items-center gap-1 text-tertiary", className)}>
+      <span className="truncate">No department</span>
+      {listed && <InfoTip label={`About ${name}'s department`} text={`${listed} is listed for ${name}.${canAdd ? ` Add ${name} to a department to show it here.` : ""}`} className="pointer-coarse:size-11 pointer-coarse:after:inset-0" />}
+    </span>
   );
 }
 
@@ -337,10 +336,10 @@ export default async function PeoplePage() {
                       )}
                     </span>
                   </Tip>
-                  {(deptsOf.get(p.person_id) ?? p.department) && <span className="block pl-8 text-meta text-muted-foreground [overflow-wrap:anywhere] @3xl:hidden">{deptsOf.get(p.person_id)?.join(", ") ?? `${p.department} · expert list`}</span>}
+                  <DepartmentCell name={p.name} canAdd={canAway && !p.left} departments={deptsOf.get(p.person_id) ?? null} listed={p.department} className="pl-8 text-meta @3xl:hidden pointer-coarse:mt-2" />
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
-                  <DepartmentCell departments={deptsOf.get(p.person_id) ?? null} listed={p.department} />
+                  <DepartmentCell name={p.name} canAdd={canAway && !p.left} departments={deptsOf.get(p.person_id) ?? null} listed={p.department} />
                 </TableCell>
                 {showCounts && (
                   <>

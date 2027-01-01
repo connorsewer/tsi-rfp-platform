@@ -1,4 +1,4 @@
-import { openDb, type Db } from "@/lib/domain/db";
+import { openAppDb, type Db } from "@/lib/domain/db";
 import { rawClient } from "@/lib/retrieve/fts";
 
 /**
@@ -6,7 +6,7 @@ import { rawClient } from "@/lib/retrieve/fts";
  * so a bug in an op can't change data, whatever it calls.
  */
 export function openReadOnly(file?: string): Db {
-  const db = openDb(file);
+  const db = openAppDb(file);
   rawClient(db).pragma("query_only = ON");
   return db;
 }

@@ -12,10 +12,10 @@ try {
 } catch {
   // On the server the variables come from the service, not a file.
 }
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { verifyChain } from "@/lib/domain/event-chain";
 
-const r = verifyChain(openDb());
+const r = verifyChain(openAppDb());
 if (r.ok) {
   console.log(`The event record holds: ${r.checked} events checked.`);
   if (r.head) console.log(`Newest: event ${r.head.sequence}, hash ${r.head.hash}`);

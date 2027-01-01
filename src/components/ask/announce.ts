@@ -5,7 +5,7 @@ import type { MySpend } from "@/lib/ask/spend";
 import type { FailedWrote } from "@/lib/ask/undo";
 import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
-import { DAY_MS } from "@/lib/time/day";
+import { dayInZone } from "@/lib/time/zone";
 
 /** What a turn says in words, for the panel's live region and the ending line. Pure, so it's tested without a browser. */
 
@@ -59,8 +59,7 @@ export function proposedFor(p: ToolPart): string | null {
 export function pausedWords(spend: Pick<MySpend, "resets_at" | "period">, zone: string, now: Date = new Date()): string {
   if (spend.period === "day") return "Signet is paused until tomorrow.";
   const reset = new Date(spend.resets_at);
-  const day = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: zone });
-  return `Signet is paused until ${day(reset) === day(new Date(now.getTime() + DAY_MS)) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
+  return `Signet is paused until ${dayInZone(reset, zone) === dayInZone(now, zone, 1) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
 }
 
 /** The last page the turn linked or read, else the page the question was asked on. */

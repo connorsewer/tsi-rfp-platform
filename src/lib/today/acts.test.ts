@@ -639,7 +639,8 @@ it("a press on one RFP never reads another RFP's answers again, and shows on the
   const sent = vi.spyOn(db.$client, "prepare");
   onTestFinished(() => sent.mockRestore());
   expect(toReview()).toEqual([other.rfp_id]);
-  const reads = sent.mock.calls.filter(([q]) => /"governance_flags".* from "response_items" where "response_items"\."rfp_id" = \?/.test(q));
+  rfpActs(db, teamViewer(), pressed.rfp_id, NOW);
+  const reads = sent.mock.calls.filter(([q]) => /^select [^(]*("governance_flags"|"source_content_item_ids")[^(]* from "response_items" where /.test(q));
   expect(reads).toHaveLength(1);
 });
 

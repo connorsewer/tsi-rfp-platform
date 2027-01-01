@@ -9,12 +9,12 @@
  * A live data change: a super admin runs it over railway ssh, the dry run first. No model calls.
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { readWordDocumentsAgain } from "@/lib/library/word-documents-again";
 
 async function main() {
   const apply = process.argv.includes("--apply");
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const lines = await readWordDocumentsAgain(db, { apply });
   const changed = lines.filter((l) => l.outcome === "changed");
   const out = [`# Word documents read again ${apply ? "(applied)" : "(dry run: nothing written)"}`, ""];

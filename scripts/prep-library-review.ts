@@ -17,7 +17,7 @@ try {
   // No .env: the key must already be in the environment.
 }
 import { judge } from "@/lib/ai-gateway/judge";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { groupFamilies } from "@/lib/library/families";
 import { checkLibraryFacts } from "@/lib/library/facts-check";
 
@@ -29,7 +29,7 @@ const has = (name: string) => process.argv.includes(`--${name}`);
 const num = (name: string) => (flag(name) !== null ? Number(flag(name)) : undefined);
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const dry = has("dry-run");
   const maxJudgeCalls = num("max-jev") ?? 3_000;
   const say = (m: string) => console.log(m);

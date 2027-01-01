@@ -14,7 +14,7 @@
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { rawClient } from "@/lib/retrieve/fts";
 import { importAll } from "@/lib/retrieve/import";
 
@@ -33,7 +33,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const dbFile = flag("db") ?? path.join(out, "prep.sqlite");
   if (!flag("db")) for (const ext of ["", "-wal", "-shm"]) rmSync(`${dbFile}${ext}`, { force: true });
-  const db = openDb(dbFile);
+  const db = openAppDb(dbFile);
   const started = Date.now();
   const counts = await importAll(db, {
     responsiveDocs: positional,

@@ -55,7 +55,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
   "components/write": 1260, // D-658: the open answer on Draft and when an open edit asks first; D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
-  "config": 89,
+  "config": 100, // D-436: why the values in force live once per server process
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,
   "lib": 30, // D-635: shared lanes for model calls; rules.ts: the rules every change follows
@@ -111,9 +111,9 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "lib/review": 1547, // D-613 and D-614: notes on the new invariants
   "lib/rfp": 1440, // D-652: Undo of adding files
   "lib/settings": 41,
-  "lib/shell": 850, // the rail's acts are shared by pages and the shell
+  "lib/shell": 860, // the rail's acts are shared by pages and the shell; D-436: why process-wide values live on globalThis
   "lib/text": 380, // D-653: the general style mark and the word-style mark; D-463: table-spans.ts, the one reader and writer of merged-cell marks
-  "lib/time": 109,
+  "lib/time": 110, // D-436: the team zone lives once per server process
   "lib/today": 360, // why the acts never read an answer's words; zoom-out step 5: the final the team submitted
   "lib/tour": 161,
   "lib/tsi": 35,

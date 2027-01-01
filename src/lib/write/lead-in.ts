@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { keptAtOutline } from "@/lib/domain/revisions";
 import { inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { rowsAsWords } from "@/lib/text/rich";
@@ -76,7 +77,7 @@ function trim(run: LeadIn[]): LeadIn[] {
 
 /** One question's lead-in, for a page that shows a single question (an expert's link, Answers). */
 export function leadInOf(db: Db, rfp_id: string, requirement_id: string): LeadIn[] {
-  return leadIns(inDocumentOrder(db, rfp_id), labelFixer(db, rfp_id)).get(requirement_id) ?? [];
+  return keptAtOutline(db, "lead_ins", rfp_id, () => leadIns(inDocumentOrder(db, rfp_id), labelFixer(db, rfp_id))).get(requirement_id) ?? [];
 }
 
 /**

@@ -233,6 +233,11 @@ describe("routines (D-103)", () => {
     expect(nextFireAt("07:30", [], new Date())).toBeNull();
   });
 
+  it("does not skip the short day of the spring change", () => {
+    // 8 March 2026: Chicago springs forward, so that Sunday has 23 hours. Saturday 11:30 pm is 05:30Z.
+    expect(nextFireAt("08:00", [7], new Date("2026-03-08T05:30:00Z"))?.toISOString()).toBe("2026-03-08T13:00:00.000Z");
+  });
+
   it("wakes on new events only, batched, and only for the agent's own requests", () => {
     const { db, key } = setup();
     setHook(

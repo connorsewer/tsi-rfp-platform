@@ -30,7 +30,10 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
-  { date: "2026-12-29", place: "Draft › Document", text: "Draft now opens on Needs you: the answers a person still has to read, one open at a time with its next step. Press J or K to move, A to approve and E to edit. All shows the whole document, as before.", topic: "needs-you", ...writers },
+  { date: "2027-01-01", place: "Draft › Document", text: "Draft now opens on Needs you: the answers a person still has to read, one open at a time with its next step. Press J or K to move, A to approve and E to edit. All shows the whole document, as before.", topic: "needs-you", ...writers },
+  { date: "2026-12-30", place: "Draft › Answers", text: "A table you add while the cursor is in a list now goes after the list, and Save keeps it. Before, Save could leave the table out without telling you. A pasted heading in a list also stays.", topic: "revise", ...writers },
+  { date: "2026-12-29", place: "Policy", text: "A policy value you approve, or a team time zone you save in Settings, now takes effect at once in Ask, the agent connection and the background work. Before, those kept the old value until Signet was next updated.", href: "/policy", ...admins },
+  { date: "2026-12-29", place: "People", text: "The Department column shows only the departments on People. Someone in none says No department, and the (i) beside it says which department is listed for them.", href: "/people", ...writers },
   { date: "2026-12-29", place: "RFPs", text: "Signet now reads more Excel questionnaires, such as one with a Response Type column. It puts each answer in the vendor's column, and Add a submitted proposal finds the answers in such a file.", topic: "library-add-proposal", ...writers },
   { date: "2026-12-29", place: "Draft › Proposal", text: "In the Word proposal, a question that starts with a typed bullet (•) is now a Word bullet, without the typed mark. To make a question you added a bullet, type • in front of its words.", topic: "proposal", ...writers },
   { date: "2026-12-29", place: "RFPs", text: "Every page now says Signet when Signet suggests or reads something, such as Signet suggests and Signet's read. Start says gates, as the Overview does, such as 33 gates to decide.", href: "/rfps", ...writers },

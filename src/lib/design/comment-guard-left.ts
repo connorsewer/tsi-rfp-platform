@@ -128,7 +128,6 @@ export const WORDS_LEFT: Record<string, number> = {
   "src/components/package/addendum-check.tsx:name": 1,
   "src/components/package/attest-form.tsx:name": 1,
   "src/components/package/stage-checks.tsx:name": 1,
-  "src/components/people/departments-card.tsx:name": 1,
   "src/components/policy/policy-view.tsx:name": 1,
   "src/components/rfp/crm-match-line.tsx:name": 2,
   "src/components/rfp/details-dialog.tsx:name": 1,

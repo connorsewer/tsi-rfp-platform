@@ -10,7 +10,7 @@
  * back, so nothing is written. With `--apply` it keeps them. Run the dry run first.
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { companyName, effectiveFacts, FACT_COMPANIES } from "@/lib/facts/resolve";
 import { fanOutCompanyValue, type FanOutReport } from "@/lib/library/fact-links";
@@ -22,7 +22,7 @@ const actor = (i === -1 ? null : process.argv[i + 1]) || "Connor Laughlin";
 class DryRun extends Error {}
 
 function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const facts = effectiveFacts(db.select().from(facts_registry).all());
   const reports: Array<{ company: string; report: FanOutReport }> = [];
   try {

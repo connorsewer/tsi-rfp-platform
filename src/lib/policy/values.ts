@@ -16,7 +16,7 @@ import { recordEvent } from "@/lib/domain/events";
 type Entry = PolicyValue<unknown>;
 
 /** What the code proposed, kept before any row is laid over it, so Reset can put it back. */
-const PROPOSED = new Map(policyEntries().map(({ path, entry }) => [path, { value: structuredClone(entry.value), status: entry.status, approved_by: entry.approved_by, approved_at: entry.approved_at }]));
+const PROPOSED = new Map(policyEntries("proposed").map(({ path, entry }) => [path, { value: structuredClone(entry.value), status: entry.status, approved_by: entry.approved_by, approved_at: entry.approved_at }]));
 
 function entryAt(path: string): Entry | null {
   const [group, key] = path.split(".");
