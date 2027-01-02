@@ -93,7 +93,7 @@ describe("For on a comment (D-204, PR C)", () => {
     expect(acts[0]).toMatchObject({
       id: `comment_for_you:${t}`,
       title: "Nikki asked you about 3.3.1",
-      href: `/rfps/${rfp_id}/drafting/document#q-${q1}`,
+      href: `/rfps/${rfp_id}/drafting/document?show=all#q-${q1}`,
       mine: true,
       formKind: "link",
     });

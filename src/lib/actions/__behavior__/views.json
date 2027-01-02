@@ -2930,6 +2930,7 @@
       "How do I fill the other cells of a spreadsheet row?",
       "How do I make answers fuller or shorter?",
       "How do I give the drafter notes for every answer?",
+      "How do I go through the answers that need a person?",
       "How do I read one file's questions at a time on the Document?",
       "How do I read the whole draft as it will look in Word?",
       "How do I accept a proposed change to an answer?",
@@ -27357,7 +27358,7 @@
      "from": null,
      "to": null,
      "reason": null,
-     "opens": "/rfps/<id 1>/drafting/document"
+     "opens": "/rfps/<id 1>/drafting/document?show=all"
     },
     {
      "event": "event:119",
@@ -27368,7 +27369,7 @@
      "from": null,
      "to": null,
      "reason": null,
-     "opens": "/rfps/<id 1>/drafting/document"
+     "opens": "/rfps/<id 1>/drafting/document?show=all"
     },
     {
      "event": "event:118",

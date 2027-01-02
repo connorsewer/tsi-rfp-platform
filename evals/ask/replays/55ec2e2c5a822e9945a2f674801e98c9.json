@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_d267f420fe284cfbb4f783930fb6395b",
+   "id": "call_32348d71e54f44a1868f84870badf05a",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_d267f420fe284cfbb4f783930fb6395b",
+   "id": "call_32348d71e54f44a1868f84870badf05a",
    "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_d267f420fe284cfbb4f783930fb6395b"
+   "id": "call_32348d71e54f44a1868f84870badf05a"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_d267f420fe284cfbb4f783930fb6395b",
+   "toolCallId": "call_32348d71e54f44a1868f84870badf05a",
    "toolName": "app_help",
    "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_086f36ff59a7bec8006b3292133ca887d19cb12bc4769bb107"
+     "itemId": "fc_0fb17cb024d8d474006b3443645bd887d19d0d625d1566134f"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8462,
+     "total": 8459,
      "noCache": 3,
      "cacheRead": 4803,
-     "cacheWrite": 3656
+     "cacheWrite": 3653
     },
     "outputTokens": {
      "total": 23,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8462,
+     "input_tokens": 8459,
      "input_tokens_details": {
       "cached_tokens": 4803,
-      "cache_write_tokens": 3656,
+      "cache_write_tokens": 3653,
       "cache_write_tokens_details": {
-       "ttl_30m_tokens": 3656,
+       "ttl_30m_tokens": 3653,
        "ttl_12h_tokens": 0
       }
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8485
+     "total_tokens": 8482
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_086f36ff59a7bec8006b329212d3c487d1ab4c7db0284f452f",
+     "responseId": "resp_0fb17cb024d8d474006b344363f75c87d1b00ee6cf0e7ec8d5",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

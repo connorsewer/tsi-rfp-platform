@@ -10,6 +10,8 @@ import { MoreMenu } from "@/components/tsi/more-menu";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { useActsIfAny } from "@/components/write/answer-acts";
 import { useHeld, useUndo } from "@/components/shell/undo";
+import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { leavesAnswer } from "@/lib/write/leaves-answer";
 import type { GuessView } from "@/lib/write/best-guess-view";
 import { cn } from "@/lib/utils";
 
@@ -181,6 +183,7 @@ export function BestGuessBlock({
   const heldKey = `guess:${guess.change_id}`;
   const held = useHeld(heldKey);
   const [heldAs, setHeldAs] = useState<"accepted" | "rejected">("accepted");
+  useUnsavedGuard(!held && !guess.stale && words !== guess.words, "Discard your changes to the best guess?", leavesAnswer);
   const left = words.match(new RegExp(BLANK.source, "gi")) ?? [];
 
   if (guess.stale) {

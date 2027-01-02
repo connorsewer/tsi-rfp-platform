@@ -54,7 +54,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/tsi": 840, // D-653: the style menu, the word styles, the paper context and how each offered style reads on screen
   "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
-  "components/write": 1240, // D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
+  "components/write": 1270, // D-658: the open answer on Draft and when an open edit asks first; D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections
   "config": 100, // D-436: why the values in force live once per server process
   "instrumentation-client.ts": 2,
   "instrumentation.ts": 42,

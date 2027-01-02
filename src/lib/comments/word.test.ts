@@ -9,6 +9,7 @@ import { COMMENTS_LINE, answersWorkingCopy } from "@/lib/export/word";
 import { appWords, readWordExtras } from "@/lib/export/word-extras";
 import { addComment, replyToThread, resolveThread, threadsByQuestion, withdrawComment } from "./comments";
 import { fromWordLine, wordKey } from "./word";
+import { rfpCopyOutcome } from "@/lib/export/upload-lines";
 
 const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c1" };
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.thomas", role: "writer", via: "button", correlation_id: "c2" };
@@ -168,6 +169,8 @@ describe("comments back from Word", () => {
     const r = await upload(back, now);
     expect(r).toMatchObject({ ok: true, comments: { replies: 1, added: 1, edited: 1, resolved: 1, kept_open: 0 } });
     expect(fromWordLine(r.ok ? r.comments : null)).toBe("4 comments came back: 1 reply, 1 new, 1 edited, 1 resolved in Word");
+    // Only comments came back, so the link opens All, where they show (D-658).
+    if (r.ok) expect((await rfpCopyOutcome(db, rfp_id, back, r)).href).toBe(`/rfps/${rfp_id}/drafting/document?show=all`);
 
     const thread = threadsByQuestion(db, rfp_id, ["p-nikki"]).get(q1)![0];
     expect(thread.comments.map((c) => [c.author, c.body])).toEqual([

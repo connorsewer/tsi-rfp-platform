@@ -348,15 +348,17 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** List header holds a count line, one filter and one button, before row 1. Detail holds one primary and one secondary. No second ink button on screen.
 
 ### Document · `/rfps/[rfp_id]/drafting/document`
-- **Job:** Read the whole response as the buyer will see it, and start the answers that are missing.
-- **Who, how often:** The lead and reviewers, on each pass.
-- **Primary act:** Read; the one act is "Start this answer" on a missing row. Draft all here is the same component as on Answers (one act, Answers owns it), shown as a secondary.
+- **Job:** Settle the answers that need a person, one at a time, then read the whole response as the buyer will see it (D-658).
+- **Who, how often:** The writer, many times a day; the lead and reviewers, on each pass.
+- **Primary act:** The open answer's own next step: Fill the blank, Read again, Accept, Approve or Draft this answer. In All the page is for reading, and the one act is "Start this answer" on a missing row. Draft all here is the same component as on Answers (one act, Answers owns it), shown as a secondary.
 - **Regions, in order:**
-  - Count line ("82 not drafted") with the mandatory-instruction note and the brief's one line (notes, win themes, each a link) in the same band.
-  - Toolbar on one row: Writing or As in Word, Draft all (secondary, its cost in the tooltip).
-  - The sheet; a missing answer is one quiet "Start this answer" link, with no "Not drafted yet" repeated.
+  - The filter on its own row: Needs you, All, Approved, each with its count.
+  - Toolbar on one row: Writing or As in Word, the File menu, Writer brief (a link that opens a side panel), Draft all (secondary, its cost in the tooltip), Word.
+  - The clean line, only while clean answers wait: Review them, and Approve N.
+  - Needs you: the open answer's card, with one line for its open comments, then the others one line each, 15 before Show N more. All, Approved and the clean answers: the sheet; a missing answer is one quiet "Start this answer" link, with no "Not drafted yet" repeated.
+  - At the foot of All, the mandatory-instruction note.
 - **Not here:** The brief (buyer, submit-by, notes, win themes) is Overview's; here it is a link. The drafted count belongs to the stage bar.
-- **Budget at 1280:** Two strata above the first requirement. One secondary act. The sheet marks only drafted rows.
+- **Budget at 1280:** One dark button. Three strata above the first answer with the clean line, two without it. The sheet marks only drafted rows.
 
 ### Proposed changes · `/rfps/[rfp_id]/drafting/changes`
 - **Job:** Show every change still waiting on this RFP's answers, from drafting notes, the consistency pass or a Word copy.

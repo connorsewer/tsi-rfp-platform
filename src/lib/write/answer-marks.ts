@@ -20,13 +20,16 @@ export function answerMarks(db: Db, rfp_id: string): { marks: Map<string, Answer
   for (const { r } of rows) if ((latest.get(r.requirement_id)?.version ?? 0) < r.version) latest.set(r.requirement_id, r);
   const clean = new Set(cleanAnswerIds(db, rfp_id));
   const asked = openQuestionsByRun(db, [...latest.values()].map((r) => r.ai_run_id));
-  const moved = questionChangedSince(db, [...latest.values()]);
+  // An approval settles the words the question had by then, so only a later change marks the answer again.
+  const readAt = (r: (typeof rows)[number]["r"]) => (isApprovedStatus(r.status) && (r.final_approved_at ?? r.owner_approved_at)) || r.created_at;
+  const moved = questionChangedSince(db, [...latest.values()].map((r) => ({ response_item_id: r.response_item_id, requirement_id: r.requirement_id, created_at: readAt(r) })));
   const waiting = db
-    .select({ id: proposed_changes.target_id, source: proposed_changes.source })
+    .select({ id: proposed_changes.target_id, source: proposed_changes.source, base: proposed_changes.base_version })
     .from(proposed_changes)
     .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.decision, "pending")))
     .all();
-  const guess = new Set(waiting.filter((w) => w.source === "best_guess").map((w) => w.id));
+  // A guess written on an older version can no longer be kept, so it is nobody's next step.
+  const guess = new Set(waiting.filter((w) => w.source === "best_guess" && w.base === (latest.get(w.id)?.version ?? 0)).map((w) => w.id));
   const change = new Set(waiting.filter((w) => w.source !== "best_guess").map((w) => w.id));
   const questions = db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).all();
   const out = new Map<string, AnswerMark>();
@@ -48,4 +51,4 @@ export function answerMarks(db: Db, rfp_id: string): { marks: Map<string, Answer
   return { marks: out, clean: clean.size };
 }
 
-export { answerMark, markCounts, type AnswerMark, type MarkFacts } from "./answer-mark";
+export { answerMark, type AnswerMark, type MarkFacts } from "./answer-mark";

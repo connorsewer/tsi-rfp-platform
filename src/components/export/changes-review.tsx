@@ -19,6 +19,8 @@ import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { ANSWERS_PAGE } from "@/lib/changes/no-redo";
 import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
+import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { leavesAnswer } from "@/lib/write/leaves-answer";
 
 /** D-250: "Accept and approve", one press for a change to an approved answer. */
 export type AcceptApprove = (input: { change_id: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
@@ -310,10 +312,12 @@ function ChangeCard({
   acceptApprove,
   redo,
   inline,
+  lead,
   children,
 }: {
   row: ChangeRow;
-  /** On its own answer's row (Draft's document): the row names the question, so the card does not. */
+  lead?: boolean;
+  /** On its own answer's row (Draft's document): the row names the question, so the card does not. Only there does leaving the page lose an edit: Ask's panel stays. */
   inline?: boolean;
   decide: Decide;
   acceptApprove?: AcceptApprove;
@@ -341,6 +345,7 @@ function ChangeCard({
   const heldKey = `change:${row.change_id}`;
   const held = useHeld(heldKey);
   const [heldAs, setHeldAs] = useState<"accepted" | "rejected" | "resolve" | "letter">("accepted");
+  useUnsavedGuard(!!inline && editing && !held && text !== row.editable, "Discard your changes to the proposed words?", leavesAnswer);
   // D-522: Accept and Reject wait UNDO_MS before they are written, as Accept and resolve does (D-100, D-204): Undo cancels the write.
   const act = (decision: "accepted" | "rejected") => {
     const edited = decision === "accepted" && editing ? { edited_text: text } : {};
@@ -478,7 +483,7 @@ function ChangeCard({
         <p className="flex min-h-8 items-center text-table text-muted-foreground">{HELD_LINE[heldAs](row.threads)}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim())} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
+          <Button size="sm" variant={lead ? "default" : "outline"} disabled={locked || (busy && !on("accepted")) || (editing && !text.trim())} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : row.outside ? "Use as the letter body" : "Accept"}
           </Button>
@@ -558,8 +563,10 @@ export function ChangesReview({
   acceptApprove,
   redo,
   inline = false,
+  lead = false,
 }: {
   rows: ChangeRow[];
+  lead?: boolean;
   /** Lite Draft page: one answer's waiting changes on its own row, with no frame, count line or title (the row says them). */
   inline?: boolean;
   decide: Decide;
@@ -693,7 +700,7 @@ export function ChangesReview({
       {rows.length > 0 && (
         <Framed on={framed && !inline}>
         <ul className={cn(framed && !inline && "px-4")}>
-          {rows.map((row) => (
+          {rows.map((row, i) => (
             <ChangeCard
               key={row.change_id}
               row={row}
@@ -709,6 +716,7 @@ export function ChangesReview({
               acceptApprove={acceptApprove}
               redo={redo}
               inline={inline}
+              lead={lead && i === 0}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>

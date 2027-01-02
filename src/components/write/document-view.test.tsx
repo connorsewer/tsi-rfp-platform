@@ -3,6 +3,7 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { describe, expect, it, vi } from "vitest";
 import type { DocumentAnswer, DocumentSection } from "@/lib/write/document";
 import { DocumentView } from "./document-view";
+import { NeedsList } from "./needs-list";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {}, push() {}, replace() {} }), usePathname: () => "/rfps/r-1/drafting/document", useSearchParams: () => new URLSearchParams() }));
 
@@ -73,7 +74,7 @@ describe("DocumentView, one file at a time (D-590)", () => {
     // Marking Approach ready marks all of it: three of its answers are left to draft, not the spreadsheet's two.
     expect(sheet).toContain("3 answers to draft before it is ready");
     expect(sheet).toContain("Draft all 3 in the RFP");
-    expect(sheet).toContain("not drafted in all files");
+    expect(sheet).toContain("File: Questionnaire.xlsx");
   });
 
   it("reads as before under All files", () => {
@@ -83,5 +84,15 @@ describe("DocumentView, one file at a time (D-590)", () => {
     expect(all).toContain("3 answers to draft before it is ready");
     expect(all).not.toContain("in the RFP");
     expect(all).not.toContain("in all files");
+  });
+});
+
+describe("NeedsList", () => {
+  it("names only the keys that work on the open answer", () => {
+    const keys = (canWrite: boolean, mark: "to_read" | "proposed_change") =>
+      text(renderToStaticMarkup(<NeedsList sections={[approach]} order={["a", "b"]} focusId="a" focus={<p>Card</p>} markOf={() => mark} running={false} canWrite={canWrite} hrefOf={(id) => id} />)).match(/Keys:.*/)![0].trim();
+    expect(keys(true, "to_read")).toBe("Keys: J next · K back · A approve · E edit.");
+    expect(keys(true, "proposed_change")).toBe("Keys: J next · K back.");
+    expect(keys(false, "to_read")).toBe("Keys: J next · K back.");
   });
 });

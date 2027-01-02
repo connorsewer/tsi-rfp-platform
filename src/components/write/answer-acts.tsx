@@ -28,6 +28,8 @@ import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { useNextAnswer } from "@/components/write/next-answer";
+import { leavesAnswer } from "@/lib/write/leaves-answer";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeld, useUndo } from "@/components/shell/undo";
 import { focusWhenReady } from "@/components/shell/focus";
@@ -133,12 +135,6 @@ export const useActs = () => {
 };
 /** The acts where an answer page holds them, else null: a block shown on the Document page too reads this. */
 export const useActsIfAny = () => useContext(ActsContext);
-
-/** Leaving this answer means another question, another version, or another page. */
-function leavesAnswer(to: URL) {
-  const here = new URL(window.location.href);
-  return to.pathname !== here.pathname || ["requirement", "version"].some((k) => to.searchParams.get(k) !== here.searchParams.get(k));
-}
 
 /**
  * Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save).
@@ -344,7 +340,7 @@ export interface ActionBarProps {
   askTo?: Record<string, string>;
   /** D-537: who a question goes to on each row whose expert a person chose; null when that choice names nobody. */
   chosenTo?: ChosenTo;
-  /** Where approving moves on to, the next answer in the filter that needs a read. */
+  /** Where approving moves on to, the next answer in the filter that needs a read; on the Document, `useNextAnswer` says. */
   nextHref?: string | null;
   approve: Act;
   save: Act;
@@ -373,6 +369,12 @@ export interface ActionBarProps {
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
+  /** "quiet" draws Approve and Edit at normal weight: Draft's open card has its own one dark button. */
+  lead?: "approve" | "quiet";
+  /** The waiting change above the bar has the one Edit and Reject, so the bar hides Approve and Edit answer (and their keys) and moves Send back into More. */
+  changeWaiting?: boolean;
+  /** The card shows the answer's edit as its own step (Fill the blank, Read again); the bar hides Edit answer. E still edits. */
+  editShown?: boolean;
   /** The answer's other acts, in More above the bar's own: each opens its own dialog, or downloads. */
   extras?: {
     redraft?: { cost: string | null; run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }> };
@@ -395,7 +397,9 @@ const WIDE = "@max-xl/acts:hidden";
 const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
-  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref, extras } = props;
+  const { rfpId, responseItemId, version, latestVersion, status, overrides, extras } = props;
+  const nextAnswer = useNextAnswer();
+  const nextHref = nextAnswer ? nextAnswer(props.requirementId) : props.nextHref;
   const { mode, setMode, text, original, headingProblem, asking, ask, closeAsk, editorEscapeRef, base, savedFirst, setSavedFirst, savingRef } = useActs();
   // The dialog of the act picked from More, opened outside the menu so it stays when the menu closes.
   const [extra, setExtra] = useState<"redraft" | "tie" | "graphic" | null>(null);
@@ -426,9 +430,12 @@ export function ActionBar(props: ActionBarProps) {
 
   // An approval held for Undo reads as approved here too (D-100).
   const heldApproval = useHeld(`approve:${props.requirementId}`);
+  const quiet = props.lead === "quiet";
+  const changeWaiting = !!props.changeWaiting;
   const approved = isApprovedStatus(status) || heldApproval;
   const isLatest = version === latestVersion;
-  const canApprove = !approved && isLatest;
+  // D-658: while a change waits, the card shows its new words, so nothing here approves the old ones. Accept or Reject comes first.
+  const canApprove = !approved && isLatest && !changeWaiting;
   // An older version is read, not edited. Its one act is to come back as the next version.
   const canRestore = !isLatest && !!props.restorable && !!props.restore;
   const dirty = text !== original;
@@ -472,7 +479,7 @@ export function ActionBar(props: ActionBarProps) {
       router.push(nextHref, { scroll: false });
       // Focus rule 1: on the next answer's row, so J, K and ⌘↵ carry on from there.
       const next = new URL(nextHref, window.location.href).searchParams.get("requirement");
-      focusWhenReady(() => document.querySelector<HTMLElement>(`[data-rid="${next}"][aria-current=page]`));
+      if (next) focusWhenReady(() => document.querySelector<HTMLElement>(`[data-rid="${next}"][aria-current=page]`));
       return;
     }
     // The last answer to read: approving stays here, so it is written now and the bar shows the result.
@@ -571,7 +578,9 @@ export function ActionBar(props: ActionBarProps) {
         },
       },
       { keys: "escape", moves: true, label: mode === "edit" ? "Stop editing" : "Cancel", enabled: mode !== "idle", run: () => void leave() },
-      { keys: "e", moves: true, label: "Edit the answer", enabled: mode === "idle" && isLatest, run: () => setMode("edit") },
+      { keys: "e", moves: true, label: "Edit the answer", enabled: mode === "idle" && isLatest && !changeWaiting, run: () => setMode("edit") },
+      // A is the button's own function, so a doubted claim asks for its second press here too (D-632).
+      { keys: "a", label: "Approve the answer", enabled: mode === "idle" && canApprove, run: approve },
       {
         keys: "c",
         label: "Run the checks (press twice)",
@@ -590,7 +599,7 @@ export function ActionBar(props: ActionBarProps) {
       ? []
       : [
           ...(canApprove ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
-          ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
+          ...(isLatest && !changeWaiting ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved && isLatest ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
@@ -648,7 +657,7 @@ export function ActionBar(props: ActionBarProps) {
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
           <>
-            {!approved && isLatest && (
+            {!approved && isLatest && !changeWaiting && (
               <Button variant="outline" onClick={() => (act.setError(null), setMode("sendback"))} className={WIDE}>
                 <Undo2 aria-hidden />
                 Send back
@@ -679,7 +688,7 @@ export function ActionBar(props: ActionBarProps) {
                   )}
                   {extras && Object.keys(extras).length > 0 && ask && <DropdownMenuSeparator />}
                   {ask && <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>}
-                  {narrow && !approved && isLatest && (
+                  {(narrow || changeWaiting) && !approved && isLatest && (
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
                   )}
                   {!props.checked && (
@@ -703,10 +712,10 @@ export function ActionBar(props: ActionBarProps) {
             {canApprove && props.drafterWords && (
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
-            {isLatest && (
+            {isLatest && !changeWaiting && !props.editShown && (
               <Tip text={approved ? `Edit · E. Change the words yourself. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Change the words yourself. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
-                variant={canApprove ? "outline" : "default"}
+                variant={canApprove || quiet ? "outline" : "default"}
                 onClick={() => setMode("edit")}
               >
                 <Pencil aria-hidden />
@@ -724,11 +733,14 @@ export function ActionBar(props: ActionBarProps) {
             )}
             {canApprove && (
               <Tip text={notRead ? (checking ? "The checks are still reading this version. Approving now records that." : "The checks have not read this version. Approving now records that.") : undefined}><Button
+                variant={quiet ? "outline" : "default"}
                 onClick={approve}
                 pending={act.pending}
+                className={cn(props.lead === "approve" && "@max-sm/acts:w-full")}
               >
                 <Morph>{overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
-                <KbdHint className={HINT} onDark>⌘↵</KbdHint>
+                {/* DESIGN rule 11: a key is drawn only on the page's one primary submit. Draft's focus card names A in its keys line. */}
+                {!props.lead && <KbdHint className={HINT} onDark>⌘↵</KbdHint>}
               </Button></Tip>
             )}
             {canApprove && !!withoutExpert?.asks.length && (

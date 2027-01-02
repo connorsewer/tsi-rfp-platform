@@ -87,6 +87,7 @@ import { stopsOnlyTheSend } from "@/lib/rfp/open-work";
 import { questionStates } from "@/lib/review/question-done";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
+import { answerInDocument, openAnswer, sectionInDocument } from "@/lib/write/document-link";
 import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
 import { threadsForYou } from "@/lib/comments/comments";
 import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
@@ -765,7 +766,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
           dueAt: blockerDue,
           dueLabel: null,
           evidenceSummary: `${by} sent ${name} back${state.reason ? `: “${state.reason}”` : ""}. Mark it ready again when it is done.`,
-          href: `${root}/drafting/document#section-${section.section_id}`,
+          href: sectionInDocument(rfp.rfp_id, section.section_id),
           stage: "Draft › Document",
           formKind: "link",
           priority: "milestone_delay",
@@ -830,7 +831,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
           dueAt: draftMilestone?.planned_at ?? null,
           dueLabel: null,
           evidenceSummary: `You own ${count(mine.length, "question")} on ${short} with no draft yet: ${shown}. The Document opens at the first.`,
-          href: `${root}/drafting/document#q-${mine[0].id}`,
+          href: openAnswer(rfp.rfp_id, mine[0].id),
           stage: "Draft › Document",
           formKind: "link",
           priority: "milestone_delay",
@@ -1291,7 +1292,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date, pa
         dueAt: draftMilestone?.planned_at ?? rfp.submission_deadline ?? null,
         dueLabel: null,
         evidenceSummary: `${t.asked_by} commented on ${ref} for you: "${words}" Reply on the Document, or resolve it once it is decided.`,
-        href: `/rfps/${rfp.rfp_id}/drafting/document#q-${t.requirement_id}`,
+        href: answerInDocument(rfp.rfp_id, t.requirement_id),
         stage: "Draft › Document",
         formKind: "link",
         priority: "content",

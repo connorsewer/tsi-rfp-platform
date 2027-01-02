@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 const LINES: WhatsNewLine[] = [
+  { date: "2027-01-01", place: "Draft › Document", text: "Draft now opens on Needs you: the answers a person still has to read, one open at a time with its next step. Press J or K to move, A to approve and E to edit. All shows the whole document, as before.", topic: "needs-you", ...writers },
   { date: "2027-01-01", place: "Draft › Proposal", text: "The Cover now has a Short name field for the client. Write it as it reads in a sentence, such as “the City”. The proposal writes “The City” when a sentence starts with it.", topic: "proposal", ...writers },
   { date: "2027-01-01", place: "Export", text: "The buyer no longer sees names such as #14 that Signet gives to questions with no number. The Word files, the compliance matrix and the questions you copy for the buyer now show the words of the question.", topic: "proposal", ...writers },
   { date: "2026-12-30", place: "Draft › Answers", text: "A table you add while the cursor is in a list now goes after the list, and Save keeps it. Before, Save could leave the table out without telling you. A pasted heading in a list also stays.", topic: "revise", ...writers },

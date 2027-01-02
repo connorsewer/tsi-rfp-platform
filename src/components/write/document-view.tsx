@@ -41,7 +41,13 @@ import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
 import { isApprovedStatus } from "@/lib/review/approved";
-import { MARK_WORDS, markCounts, shows, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
+import { filterCounts, MARK_WORDS, nextOpen, shows, stepFrom, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
+import { useHeldKeys } from "@/components/shell/undo";
+import { confirmLeave } from "@/components/tsi/unsaved-guard";
+import { NextAnswerProvider } from "@/components/write/next-answer";
+import { NeedsKeys, NeedsList } from "@/components/write/needs-list";
+import { usePathname, useRouter } from "next/navigation";
+import { Sheet as SidePanel, SheetContent as SidePanelContent, SheetTitle as SidePanelTitle } from "@/components/ui/sheet";
 import { ApproveCleanDialog } from "@/components/write/approve-clean-dialog";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -71,6 +77,8 @@ const outLine = (o: SectionOut) =>
   o.mine
     ? `In Word with you since ${o.since}. Bring the file back to end it.`
     : `In Word with ${o.name} since ${o.since}. An edit made here meanwhile comes back beside theirs, to pick or merge.`;
+/** A hash that names a place in the whole document. */
+const DOCUMENT_PLACE = /^#(q|section)-/;
 const answerAnchor = (requirementId: string) => `q-${requirementId}`;
 
 
@@ -80,8 +88,6 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
  * or notes, so the writer sees what the buyer will. While the right dock is open the notes
  * fold into a dot beside the answer; the dot opens the answer's sources in Evidence.
  */
-/** A Show menu value that goes to a section instead of filtering. */
-const GO_TO = "section:";
 
 export function DocumentView({
   rfpId,
@@ -105,6 +111,7 @@ export function DocumentView({
   guesses,
   changes,
   approve = null,
+  needs = null,
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -143,24 +150,41 @@ export function DocumentView({
   changes?: { rows: Record<string, ChangeRow[]>; decide: DecideChange; acceptApprove: AcceptApprove; redo: Redo; place: Place; placeFact: PlaceFact } | null;
   /** Approve N clean answers, on the page's top row (the same dialog and act as Answers). */
   approve?: { clean: number; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
+  /** D-658: the filter from the URL, the order J and K walk, and the open answer's card, built on the server. */
+  needs?: { show: ShowFilter; order: string[]; focusId: string | null; focus: React.ReactNode; running: boolean } | null;
 }) {
-  const [show, setShow] = useState<ShowFilter>("all");
   const [confirmClean, setConfirmClean] = useState(false);
-  // D-590: one file's questions, as the Requirements File menu names it. The page-wide count, Draft all, Approve N clean and Word keep the whole RFP, as they do under Show.
-  const [fileParam, setFile] = useQueryState("file");
+  const [briefOpen, setBriefOpen] = useState(false);
+  // D-590: one file's questions, as the Requirements File menu names it. The page-wide count, Draft all, Approve N clean and Word keep the whole RFP.
+  const [fileParam] = useQueryState("file");
+  const [open] = useQueryState("a");
   const file = chosenFile(files, fileParam);
   const page = useMemo(() => (file ? sectionsOfFile(sections, file) : sections), [sections, file]);
   // A section's hand-off (Mark ready, its count of answers left, Approve its clean answers) is the whole section's, whichever file shows.
   // Design: while one file shows, the acts that take the whole RFP say so.
   const scope = file ? " in the RFP" : undefined;
   const whole = useMemo(() => new Map(sections.map((s) => [anchor(s), s] as const)), [sections]);
+  const here = useMemo(() => (file ? new Set(page.flatMap((s) => s.blocks).map((b) => b.requirement_id)) : null), [file, page]);
   const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
-  const counts = useMemo(() => {
-    if (!file) return markCounts(markMap);
-    const here = new Set(page.flatMap((s) => s.blocks).map((b) => b.requirement_id));
-    return markCounts(new Map([...markMap].filter(([id]) => here.has(id))));
-  }, [file, page, markMap]);
-  const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "approved").length;
+  // D-100: an approval held for Undo is approved here at once, in every count and in J and K.
+  const heldKeys = useHeldKeys();
+  const held = useMemo(() => new Set(heldKeys.filter((k) => k.startsWith("approve:")).map((k) => k.slice("approve:".length))), [heldKeys]);
+  const markOf = (id: string): AnswerMark | undefined => (held.has(id) ? "approved" : markMap.get(id));
+  const counts = useMemo(() => filterCounts(here ? new Map([...markMap].filter(([id]) => here.has(id))) : markMap, held), [here, markMap, held]);
+  const order = useMemo(() => (needs?.order ?? []).filter((id) => !held.has(id) && (!here || here.has(id))), [needs?.order, held, here]);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [editing, setEditing] = useState<string | null>(null);
+  // An answer open for editing on the paper is not in Needs you: the whole document stays until the edit ends, so the typed words do (D-653).
+  const show: ShowFilter = editing ? "all" : (needs?.show ?? "all");
+  const hrefOf = (q: Record<string, string>) => `${pathname}?${new URLSearchParams(file ? { ...q, file } : q)}`;
+  // The filter, a section and J or K can close an open edit, so they ask first, as a link does.
+  const goTo = async (q: Record<string, string>) => {
+    if (await confirmLeave()) router.push(hrefOf(q), { scroll: false });
+  };
+  const focusId = needs?.focusId && !held.has(needs.focusId) ? needs.focusId : null;
+  const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markOf(b.requirement_id) === "approved").length;
+  const needsIn = (s: DocumentSection) => s.blocks.filter((b): b is DocumentAnswer => b.kind === "answer" && order.includes(b.requirement_id));
   // D-530: the section's "Approve N clean answers" counts the rows under it marked Clean, so the two always agree.
   const cleanIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "clean").length;
   const [mode, setMode] = useState<Mode>("writing");
@@ -176,10 +200,26 @@ export function DocumentView({
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
   // D-522: with marks, a question waiting on its best guess has that mark, not "not drafted", as the rows and Show say.
   const waitingDraft = marks ? Object.values(marks).filter((m) => m === "not_drafted").length : total - drafted;
-  const [editing, setEditing] = useState<string | null>(null);
   const mineAnswers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer" && b.mine);
   const yours = mineAnswers.length ? { count: mineAnswers.length, undrafted: mineAnswers.filter((a) => !a.item).length } : null;
   const keepPlace = useReadingPlace();
+  // The answer Needs you opened stays open: with no name in the address, a page refresh would open whichever answer is first by then and drop the words being typed.
+  const opened = needs?.show === "needs" ? needs.focusId : null;
+  useEffect(() => {
+    if (!opened || open || DOCUMENT_PLACE.test(window.location.hash)) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("a", opened);
+    window.history.replaceState(null, "", url);
+  }, [opened, open]);
+  // A saved link names its place by hash, which the server never sees; Needs you does not draw the whole document, so it opens All there.
+  useEffect(() => {
+    const { hash } = window.location;
+    if (!DOCUMENT_PLACE.test(hash)) return;
+    if (needs?.show === "needs") router.replace(`${hrefOf({ show: "all" })}${hash}`);
+    // The browser looks for the place once, often before the document has arrived.
+    else document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (window.location.hash !== "#start") return;
     const id = firstOpen(sections, mineFirst);
@@ -205,30 +245,44 @@ export function DocumentView({
       {!print && draftAll?.running && " · drafting the rest now"}
     </>
   );
-  const showOptions = [
-    { value: "all", label: `All ${counts.all}` },
-    ...(counts.best_guess ? [{ value: "best_guess", label: `Best guess ${counts.best_guess}` }] : []),
-    ...(counts.to_confirm ? [{ value: "to_confirm", label: `To confirm ${counts.to_confirm}` }] : []),
-    ...(counts.not_approved && counts.not_approved < counts.all ? [{ value: "not_approved", label: `Not approved ${counts.not_approved}` }] : []),
-    ...(someMine ? [{ value: "mine", label: "Only mine" }] : []),
-  ];
+  const nextAnswer = (id: string) => {
+    const next = nextOpen(order, id);
+    return next && hrefOf({ a: next });
+  };
+  const step = (by: 1 | -1) => {
+    const id = stepFrom(order, focusId, by);
+    if (id) void goTo({ a: id });
+  };
+  const listing = marks && needs && !print;
+  const onNeeds = listing && show === "needs";
   return (
     <div className="@container flex w-full min-w-0 flex-col gap-4">
-      {/* D-3, D-7: the count line says the norm once ("82 not drafted"); the stage bar owns the drafted count, so no "x of y". Rows that are not drafted say nothing of it. */}
-      <div className="flex flex-col gap-1">
-        {/* With the brief inline, the count leads its one counts line; the plain count shows only where the brief moves to the outline rail. */}
-        <p className={cn("text-meta text-tertiary tabular-nums", brief && !print && (outline ? "hidden @4xl:block" : "hidden"))}>
-          {countLine}
-        </p>
-        {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
-        {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
-        {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
-      </div>
+      {print && <p className="text-meta text-tertiary tabular-nums">{countLine}</p>}
+      {listing && <NeedsKeys enabled={!!onNeeds} step={step} />}
+      {listing && (
+        <div className="flex">
+          <Segmented
+            label="Show"
+            wide
+            className="@xl:w-auto"
+            value={show}
+            onValueChange={(v) => void goTo({ show: v })}
+            options={[
+              { value: "needs", label: "Needs you", name: "Needs you", count: counts.needs },
+              { value: "all", label: "All", name: "All", count: counts.all },
+              { value: "approved", label: "Approved", name: "Approved", count: counts.approved },
+            ]}
+          />
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Segmented
           label="How the page looks"
           value={mode}
-          onValueChange={setMode}
+          onValueChange={async (m) => {
+            // The paper has no open card, so its unsaved words would go.
+            if (!onNeeds || (await confirmLeave())) setMode(m);
+          }}
           options={[
             { value: "writing", label: "Writing" },
             { value: "print", label: "As in Word" },
@@ -243,56 +297,86 @@ export function DocumentView({
             labelFor={(v) => files.find((f) => f.id === v)?.name ?? v}
             faceFor={(v) => chipName(files.find((f) => f.id === v)?.name ?? v)}
             count={(v) => files.find((f) => f.id === v)?.questions ?? 0}
-            onChange={(v) => void setFile(v)}
+            onChange={async (v) => {
+              if (!(await confirmLeave())) return;
+              const q = new URLSearchParams({ ...(show === "needs" ? {} : { show }), ...(v ? { file: v } : {}) });
+              router.replace(`${pathname}?${q}`, { scroll: false });
+            }}
           />
         )}
-        {!print && marks && (
-          // At a phone's width the section list is gone, so the one Show menu also goes to a section and says how many are approved (Design, 14 Nov).
-          <>
-            <ChoiceSelect aria-label="Show" className={cn("w-auto", outline && "hidden @4xl:flex")} value={show} onValueChange={(v) => setShow(v as ShowFilter)} options={showOptions} />
-            {outline && (
-              <ChoiceSelect
-                aria-label="Show, or go to a section"
-                className="w-auto @4xl:hidden"
-                value={show}
-                onValueChange={(v) => (v.startsWith(GO_TO) ? document.getElementById(v.slice(GO_TO.length))?.scrollIntoView({ block: "start" }) : setShow(v as ShowFilter))}
-                options={showOptions}
-                more={{ label: "Go to section", options: listed.map((x) => ({ value: GO_TO + anchor(x), label: `${x.title ?? "Opening questions"} · ${approvedIn(x)} of ${x.total} approved` })) }}
-              />
-            )}
-          </>
+        {!print && marks && outline && (
+          <ChoiceSelect
+            aria-label="Go to a section"
+            className="w-auto @4xl:hidden"
+            value=""
+            placeholder="Go to section"
+            onValueChange={(v) => document.getElementById(v)?.scrollIntoView({ block: "start" })}
+            options={listed.map((x) => ({ value: anchor(x), label: `${x.title ?? "Opening questions"} · ${approvedIn(x)} of ${x.total} approved` }))}
+          />
+        )}
+        {brief && !print && (
+          <button type="button" className={cn(LINK_ALONE, "pointer-coarse:min-h-11")} onClick={() => setBriefOpen(true)}>
+            Writer brief
+          </button>
         )}
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
           <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} scope={scope} />
         )}
         {desk && <div className="ml-auto">{desk}</div>}
-        {!print && canWrite && approve && approve.clean > 0 && (
+        {!listing && !print && canWrite && approve && approve.clean > 0 && (
           <Button size="sm" className={cn(!desk && "ml-auto")} onClick={() => setConfirmClean(true)}>
             Approve {counted(approve.clean, "clean answer")}
             {scope}
           </Button>
         )}
       </div>
+      {brief && (
+        <SidePanel open={briefOpen} onOpenChange={setBriefOpen}>
+          <SidePanelContent side="right" className="w-full gap-4 overflow-y-auto px-5 pt-5 pb-8 sm:max-w-md">
+            <SidePanelTitle className="text-title-sm font-semibold">Writer brief</SidePanelTitle>
+            <WriterBriefCard bare brief={brief} yours={yours} />
+          </SidePanelContent>
+        </SidePanel>
+      )}
       {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} scope={scope} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
+      {listing && canWrite && approve && (show === "clean" ? (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
+          <span>{counted(counts.clean, "clean answer")}, as the document.</span>
+          <button type="button" className={cn(LINK_ALONE, "pointer-coarse:min-h-11")} onClick={() => void goTo({ show: "needs" })}>
+            Back to Needs you
+          </button>
+        </p>
+      ) : approve.clean > 0 ? (
+        <div className={cn("flex max-w-[820px] flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-success/30 bg-success/5 px-4 py-3 text-table", outline && "@4xl:max-w-[1052px]")}>
+          <p className="min-w-0 flex-[1_1_18rem] text-pretty">
+            <span className="font-semibold">{approve.clean === 1 ? "1 clean answer is ready." : `${approve.clean.toLocaleString()} clean answers are ready.`}</span> {CLEAN_RULE}
+          </p>
+          <Button variant="outline" className="pointer-coarse:min-h-11" onClick={() => void goTo({ show: "clean" })}>
+            Review them
+          </Button>
+          <Button variant="outline" className="pointer-coarse:min-h-11" onClick={() => setConfirmClean(true)}>
+            Approve {approve.clean.toLocaleString()}
+          </Button>
+        </div>
+      ) : null)}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
         {outline && (
           <nav aria-label="Sections" className="hidden @4xl:block">
             <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto">
-              {brief && <WriterBriefCard bare brief={brief} yours={yours} className="border-b border-border px-2 pb-4" />}
-              {marks && <p className="px-2 text-meta text-tertiary">Approved by section</p>}
+              {marks && <p className="px-2 text-meta text-tertiary">{show === "needs" ? "Needs you by section" : "Approved by section"}</p>}
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
-                    <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
+                    <a href={show === "needs" ? (needsIn(s)[0] ? hrefOf({ a: needsIn(s)[0].requirement_id }) : `${hrefOf({ show: "all" })}#${anchor(s)}`) : `#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
                       <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className={marks ? "line-clamp-2 text-pretty" : "truncate"}>{s.title ?? "Opening questions"}</span>
                         {out[s.requirement_id ?? "opening"] && <span className="truncate text-meta text-activity">In Word with {outWho(out[s.requirement_id ?? "opening"])}</span>}
                         {openIn(s) > 0 && <span className="truncate text-meta text-tertiary">{counted(openIn(s), "open comment")}</span>}
                       </span>
-                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : marks ? `${approvedIn(s)} of ${s.total}` : `${s.drafted}/${s.total}`}</span>
+                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : marks && show === "needs" ? needsIn(s).length : marks ? `${approvedIn(s)} of ${s.total}` : `${s.drafted}/${s.total}`}</span>
                     </a>
                   </li>
                 ))}
@@ -313,6 +397,11 @@ export function DocumentView({
         )}
 
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
+        {onNeeds ? (
+          <NextAnswerProvider value={nextAnswer}>
+          <NeedsList sections={page} order={order} focusId={focusId} focus={focusId ? needs.focus : null} markOf={markOf} running={needs.running} canWrite={canWrite} hrefOf={(id) => hrefOf({ a: id })} />
+          </NextAnswerProvider>
+        ) : (
         <Sheet ref={keepPlace} print={print} format={paperFormat}>
           {page.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
@@ -348,14 +437,14 @@ export function DocumentView({
                       {!print && b.label && <span className="mr-2 font-mono text-meta tabular-nums text-tertiary">{b.label}</span>}
                       {b.text}
                     </p>
-                  ) : !print && marks && !shows(show, markMap.get(b.requirement_id), b.mine) ? null : (
+                  ) : !print && marks && !shows(show, markOf(b.requirement_id)) ? null : (
                     <Fragment key={b.requirement_id}>
                     {/* With no headings set, the labels' sections head the page as Answers names them; the Word file has no such heading, so As in Word leaves them out. */}
                     {!print && b.group && b.group !== groupBefore(s.blocks, i) && <h3 className="mt-2 font-reading text-title font-semibold">{b.group}</h3>}
                     <Answer
                       rfpId={rfpId}
                       a={b}
-                      mark={markMap.get(b.requirement_id)}
+                      mark={markOf(b.requirement_id)}
                       waiting={print ? null : guesses?.views[b.requirement_id] ? (
                         <BestGuessBlock rfpId={rfpId} requirementId={b.requirement_id} guess={guesses.views[b.requirement_id]} me={guesses.me} cost={guesses.cost} canWrite={canWrite} decide={guesses.decide} write={guesses.write} quiet={!b.item} />
                       ) : changes?.rows[b.requirement_id]?.length ? (
@@ -396,10 +485,15 @@ export function DocumentView({
             </section>
           ))}
         </Sheet>
+        )}
       </div>
+      {/* D-208: the instructions line sits at the foot of the whole document. */}
+      {!print && canWrite && instructions && (!listing || show === "all") && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
     </div>
   );
 }
+
+const CLEAN_RULE = "From the Library, with no blanks, no prices and no promises.";
 
 function Answer({
   rfpId,

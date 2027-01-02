@@ -27,6 +27,9 @@ test.describe("on a touch screen", () => {
 
   test("each of Today's filter chips is 44 px tall to a finger", async ({ page }) => {
     await page.goto("/today");
+    // The seeded row is too long for the pane, so it folds into the select once measured. A wide row brings the chips back, to stay.
+    const row = page.locator('[data-slot="fit"][data-measured]').first();
+    await row.evaluate((el: HTMLElement) => void (el.style.width = "9000px"));
     const chips = page.getByRole("navigation", { name: /Filter/ }).getByRole("link");
     await expect(chips.first()).toBeVisible();
     const tall = await chips.evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el, "::after").height)));
