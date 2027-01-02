@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { pasteTraining } from "./answer-table";
+import { paste, pasteTraining } from "./answer-table";
 
 /**
  * D-463. A table pasted with merged cells keeps them, and the table bar merges the selected cells or
@@ -55,4 +55,21 @@ test("a pasted table keeps its merged cells, and the table bar merges and splits
   await merge.click();
   await expect(page.getByText("Merge cells in the header row or in the rows under it, not both.")).toBeVisible();
   await shot(page, "4-refused");
+});
+
+test("headings, styled lines and a list pasted into a cell come in one line each", async ({ page }) => {
+  const table = await pasteTraining(page);
+  for (const [words, html, lines] of [
+    ["Collections Overview", "<h2>Quarter one</h2><h2>Recovery rate</h2>", ["Quarter one", "Recovery rate"]],
+    ["Compliance", `<p data-style="lead">95%</p><p data-style="lead">Right party contact</p>`, ["95%", "Right party contact"]],
+    ["Federal collection laws", "<ul><li>Intake</li><li>Review</li></ul>", ["Intake", "Review"]],
+  ] as const) {
+    const cell = table.locator("td", { hasText: words });
+    await cell.click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await paste(page, html);
+    await expect(cell.locator("p")).toHaveText([words, ...lines]);
+  }
+  await expect(table.locator("tr")).toHaveCount(3);
 });

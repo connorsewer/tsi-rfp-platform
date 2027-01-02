@@ -51,7 +51,7 @@ export const COMMENTS_LEFT: Readonly<Record<string, number>> = {
   "components/shell": 620, // Held Undo: Sonner dismisses every toast when given no id.
   "components/submission": 91, // zoom-out step 5: the final the team submitted
   "components/today": 228,
-  "components/tsi": 840, // D-653: the style menu, the word styles, the paper context and how each offered style reads on screen
+  "components/tsi": 850, // D-653: the style menu, the word styles, the paper context and how each offered style reads on screen; what the editor does where tiptap 3.35 would join pasted lines or delete list letters
   "components/ui": 210, // useRowWindow: one table body that draws only the rows on screen.
   "components/work": 20,
   "components/write": 1270, // D-658: the open answer on Draft and when an open edit asks first; D-653: Comment and Edit on the paper; D-640: the fact panel's Valid through row and why its next check follows that day; D-637: fact sections

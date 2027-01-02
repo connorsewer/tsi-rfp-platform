@@ -8,8 +8,9 @@ import { CellSelection } from "@tiptap/pm/tables";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { ListItem } from "@tiptap/extension-list";
-import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
-import { Slice } from "@tiptap/pm/model";
+import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from "@tiptap/pm/state";
+import { closeHistory } from "@tiptap/pm/history";
+import { Fragment, Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, SquareSplitHorizontal, TableCellsMerge, Undo2 } from "lucide-react";
@@ -347,6 +348,24 @@ const AnswerTables = [
 ];
 
 /**
+ * What a paste into a cell brings: a paragraph for each heading, styled line and list line, which a cell can hold.
+ * Left as they are, ProseMirror joins them into one line with no space between. A table or a figure is left alone.
+ */
+function pastedInCell(slice: Slice, state: EditorState): Slice {
+  const { $from } = state.selection;
+  const inCell = Array.from({ length: $from.depth }, (_, d) => $from.node(d + 1)).some((n) => n.type === state.schema.nodes.tableCell || n.type === state.schema.nodes.tableHeader);
+  if (!inCell) return slice;
+  const lines: PmNode[] = [];
+  let other = false;
+  slice.content.descendants((n) => {
+    if (n.isTextblock) lines.push(state.schema.nodes.paragraph.create(null, n.content));
+    else if (n.isInline || n.isAtom || n.type === state.schema.nodes.table) other = true;
+    return !n.isTextblock;
+  });
+  return other || !lines.length ? slice : new Slice(Fragment.from(lines), Math.min(slice.openStart, 1), Math.min(slice.openEnd, 1));
+}
+
+/**
  * D-280: Shift+Enter starts a new paragraph, as Enter does: TSI's Word styles are paragraph styles,
  * so there is no line break inside one. A pasted line break still reads; it prints as a paragraph.
  * ⌘↵ belongs to the page (save, record).
@@ -366,6 +385,37 @@ const LineBreak = HardBreak.extend({
  * Tiptap turns a line back to plain with the first type allowed after it, so that must be a paragraph.
  */
 const AnswerListItem = ListItem.extend({ content: "paragraph (paragraph | list)*" });
+
+/**
+ * Backspace at the start of a heading or a styled line under a list joins its words to the last list line.
+ * Tiptap's own list key would leave the heading below and put the cursor in the list, whose letters the next Backspace deletes.
+ */
+const JoinToList = Extension.create({
+  name: "joinToList",
+  priority: 1000,
+  addKeyboardShortcuts() {
+    const join = () =>
+      this.editor.commands.first(({ commands }) => [
+        () => commands.undoInputRule(),
+        () =>
+          commands.command(({ state, tr, dispatch }) => {
+            const { $from, empty } = state.selection;
+            const { heading, styled, bulletList, orderedList } = state.schema.nodes;
+            if (!empty || $from.parentOffset > 0 || ($from.parent.type !== heading && $from.parent.type !== styled)) return false;
+            const before = state.doc.resolve($from.before());
+            const list = before.nodeBefore;
+            const end = list && (list.type === bulletList || list.type === orderedList) ? Selection.findFrom(before, -1, true) : null;
+            if (!end) return false;
+            if (dispatch) {
+              closeHistory(tr).delete($from.before(), $from.after()).insert(end.to, $from.parent.content);
+              tr.setSelection(TextSelection.create(tr.doc, end.to)).scrollIntoView();
+            }
+            return true;
+          }),
+      ]);
+    return { Backspace: join, "Mod-Backspace": join };
+  },
+});
 
 const KIT = StarterKit.configure({
   listItem: false,
@@ -631,13 +681,14 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, AnswerListItem, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
+    extensions: [KIT, AnswerListItem, JoinToList, LineBreak, WordStyle, paper ? AnswerHeading.configure({ paper }) : AnswerHeading, paper ? StyledParagraph.configure({ paper }) : StyledParagraph, HeadingCheck, ...AnswerTables, HeadlessTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
       // D-334: two or more paragraphs pasted before words keep the last one its own line; left open, it
       // would join the words after the cursor. One pasted paragraph (a phrase copied from Word) still goes in the line.
-      transformPasted: (slice, view) => {
+      transformPasted: (clip, view) => {
+        const slice = pastedInCell(clip, view.state);
         const { $to } = view.state.selection;
         const wordsAfter = $to.parentOffset < $to.parent.content.size;
         return wordsAfter && slice.content.childCount > 1 && slice.openEnd > 0 ? new Slice(slice.content, slice.openStart, 0) : slice;
